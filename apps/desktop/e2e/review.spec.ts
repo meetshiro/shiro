@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { wholeProject } from './whole-project'
 import { pickOption } from './select'
 import { openPart } from './drawer'
+import { writeComment } from './clearText'
 
 // Review (spec 6.23 and section 7): comments anchored to text in Write, Publish › Readers with
 // reviewers' comments coming back to the passage, and one-click Send to Kindle through Cloud.
@@ -141,7 +142,7 @@ test('a comment on selected words is highlighted until it is resolved', async ({
   await page.getByRole('toolbar').getByRole('button', { name: 'Comment' }).click()
 
   const draft = beside(page).getByRole('form', { name: 'New comment' })
-  await draft.getByRole('textbox', { name: 'Your comment' }).fill('Too quiet here')
+  await writeComment(draft, 'Too quiet here')
   await draft.getByRole('button', { name: 'Add' }).click()
   await expect(text(page).locator('.comment-mark')).toHaveText('The lamp was lit.')
 

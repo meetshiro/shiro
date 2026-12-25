@@ -594,6 +594,7 @@ async function load(id: string | null) {
   const { body: text, recovered } = loaded
   keepScroll()
   const show = () => {
+    if (topOf === id) topFrom = sceneScroller.value?.scrollTop ?? 0
     loadedId.value = id
     editorScene.value = id
     workspace.lastScene = id
@@ -1263,9 +1264,14 @@ let leafAt = 0
  * (2026-12-05).
  */
 let topOf: string | null = null
+/** Where the sheet was when that scene took the place of the one before. */
+let topFrom = 0
 function toTop() {
   const box = sceneScroller.value
   if (!box) return
+  // Between the two texts the sheet is empty for a moment, and the browser may take it to its top
+  // at once: it glides from where the writer was. (A phone turns the page instead.)
+  if (!stillMotion() && !phoneNow() && box.scrollTop < topFrom) box.scrollTop = topFrom
   // Once the text is laid out: the sheet may not have its full height before.
   requestAnimationFrame(() => {
     if (sceneScroller.value !== box || box.scrollTop === 0) return

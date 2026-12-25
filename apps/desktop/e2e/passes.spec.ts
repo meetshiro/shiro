@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { wholeProject } from './whole-project'
 import { openPart } from './drawer'
+import { writeComment } from './clearText'
 
 // Revision passes: start a pass from Write, see what is typed in it take the pass's colour, keep
 // deleted text and put it back, tick the scene's checklist, follow it on the Board, and turn a
@@ -116,7 +117,7 @@ test('a comment becomes a task on the Worklist', async ({ page }) => {
   await page.keyboard.press('Shift+Home')
   await page.getByRole('toolbar').getByRole('button', { name: 'Comment' }).click()
   const draft = page.getByRole('form', { name: 'New comment' })
-  await draft.getByRole('textbox', { name: 'Your comment' }).fill('Seed Joss earlier.')
+  await writeComment(draft, 'Seed Joss earlier.')
   await draft.getByRole('button', { name: 'Add' }).click()
 
   // The thread opens from its highlighted words, beside the text.
@@ -294,7 +295,7 @@ test('a pass that reads first: answer the book, mark what to fix, then revise on
   await page.getByRole('toolbar').getByRole('button', { name: 'Comment' }).click()
   const draft = page.getByRole('form', { name: 'New comment' })
   await expect(draft.getByTestId('comment-fix-in-pass')).toContainText('Fix in the Structure pass')
-  await draft.getByRole('textbox', { name: 'Your comment' }).fill('Move this to chapter one.')
+  await writeComment(draft, 'Move this to chapter one.')
   await draft.getByRole('button', { name: 'Add' }).click()
 
   await wholeProject(page)

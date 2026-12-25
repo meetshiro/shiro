@@ -974,6 +974,8 @@ test('a backdrop picked on a plan comes back with the plan', async ({ page }) =>
 })
 
 test('Synthwave is a nook of its own: a night drive, its driver and its sky', async ({ page }) => {
+  // Without a GPU the nook's scenes take a while to draw.
+  test.slow()
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await onPlan(page)

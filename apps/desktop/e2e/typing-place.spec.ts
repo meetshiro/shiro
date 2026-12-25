@@ -9,8 +9,11 @@ import { expect, test, type Page } from '@playwright/test'
 
 const mod = process.platform === 'darwin' ? 'Meta' : 'Control'
 /** The caret to the end of the text: a Mac has no Control+End, which does nothing there. */
-const toEnd = (page: Page) =>
-  page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End')
+async function toEnd(page: Page) {
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End')
+  // The editor reads the caret a frame after it moves: keys sent sooner are undone to where it was.
+  await page.waitForTimeout(200)
+}
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
