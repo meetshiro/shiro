@@ -1,6 +1,7 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
 import { fieldsFilter, showField } from './board'
 import { pickOption } from './select'
+import { clearText } from './clearText'
 
 // The Board's Display menu, story fields, gaps and suggested scenes (docs/board): card faces, the
 // compact zoom, tiles and Colour by, kept per project on this device; what a card leaves to its
@@ -277,7 +278,7 @@ test('a card with no description shows its opening line', async ({ page }) => {
   const details = page.getByTestId('scene-details')
   await details.getByTestId('synopsis-view').click()
   const synopsis = details.getByRole('textbox', { name: 'Description' })
-  await synopsis.fill('')
+  await clearText(synopsis)
   await details.getByTestId('synopsis-save').click()
   const opening = card(page, 'SAMPLE0301').getByTestId('card-opening')
   await expect(opening).toContainText('Mara reached the harbour as the storm broke.')
