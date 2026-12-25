@@ -40,12 +40,13 @@ async function startAndPublish(page: Page, cover: string) {
   await page.goto(page.url().replace(/\/board.*$/, '/publish?section=export'))
 }
 
-/** The first page the print preview shows: its width and height, in points. */
-async function previewPage(page: Page) {
+/**
+ * The first page the print preview shows has this width and height, in points. The pages of the
+ * edition before stay on screen until the new ones are laid out.
+ */
+async function previewPage(page: Page, size: RegExp) {
   const paper = page.getByTestId('preview').locator('.paper:not(.blank)').first()
-  await expect(paper).toBeVisible({ timeout: 30_000 })
-  await expect(paper).toHaveAttribute('style', /aspect-ratio/)
-  return paper.getAttribute('style')
+  await expect(paper).toHaveAttribute('style', size, { timeout: 30_000 })
 }
 
 test('a TV hour opens Publish on its episode script, on industry pages', async ({ page }) => {
@@ -59,7 +60,7 @@ test('a TV hour opens Publish on its episode script, on industry pages', async (
   await expect(page.locator('[data-edition="kdp-ebook"]')).toHaveCount(0)
   await expect(page.getByTestId('edition')).toContainText('Starts from Script PDF')
   // US Letter, as the script is exported: 8.5 by 11 inches.
-  expect(await previewPage(page)).toMatch(/aspect-ratio: 612(\.0+)? \/ 792/)
+  await previewPage(page, /aspect-ratio: 612(\.0+)? \/ 792/)
 })
 
 test('a full-length play brings a reading edition in its own style', async ({ page }) => {
@@ -82,5 +83,5 @@ test('a full-length play brings a reading edition in its own style', async ({ pa
   // An act opens on its title alone.
   await expect(page.locator('[data-opening="title"]')).toHaveAttribute('aria-checked', 'true')
   // A 5.5 by 8.5 inch page.
-  expect(await previewPage(page)).toMatch(/aspect-ratio: 396(\.0+)? \/ 612/)
+  await previewPage(page, /aspect-ratio: 396(\.0+)? \/ 612/)
 })
