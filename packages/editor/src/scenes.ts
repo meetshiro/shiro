@@ -1,7 +1,7 @@
 import { Node } from '@tiptap/core'
 import { Fragment, Slice, type Node as PMNodeType } from '@tiptap/pm/model'
 import { Plugin, PluginKey, TextSelection, type EditorState } from '@tiptap/pm/state'
-import { Decoration, DecorationSet } from '@tiptap/pm/view'
+import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view'
 import { contentMarkdown, markdownToDoc, type PMNode } from './markdown'
 import { docToScript, isScript, scriptNodes } from './script'
 import { titleFade } from './title-fade'
@@ -82,6 +82,34 @@ export interface SceneSectionOptions {
 }
 
 export const scenesKey = new PluginKey('shiroScenes')
+
+/**
+ * A click in the blank of a scene's section can leave the browser's caret beside its text, where
+ * the section keeps nothing: the words typed there would show and never reach the document. The
+ * caret goes back in the text: where the editor has it, or at the start of the scene clicked.
+ */
+export function caretIntoText(view: EditorView) {
+  const sel = view.dom.ownerDocument.getSelection()
+  const at = sel?.anchorNode
+  if (!sel?.isCollapsed || !at || !view.editable || !view.dom.contains(at) || !view.hasFocus())
+    return
+  const section = (at instanceof Element ? at : at.parentElement)?.closest<HTMLElement>(
+    '.scene-section',
+  )
+  const text = section?.querySelector(':scope > .scene-text')
+  if (!section || !text || text.contains(at)) return
+  // A scene just come near the screen may not be laid out yet (content-visibility: auto), and the
+  // browser would type in the next one that is.
+  section.style.contentVisibility = 'visible'
+  const { state } = view
+  const from = view.posAtDOM(text, 0)
+  const $from = state.doc.resolve(from)
+  const { head, empty } = state.selection
+  if (!empty || head < from || head > $from.end())
+    view.dispatch(state.tr.setSelection(TextSelection.near($from)))
+  const to = view.domAtPos(view.state.selection.head)
+  if (text.contains(to.node)) sel.collapse(to.node, to.offset)
+}
 
 /** The document of a continuous view: only scene sections at the top. */
 export const ScenesDocument = Node.create({
@@ -432,6 +460,12 @@ export const SceneSection = Node.create<SceneSectionOptions>({
     return [
       new Plugin({
         key: scenesKey,
+        view(view) {
+          const doc = view.dom.ownerDocument
+          const back = () => caretIntoText(view)
+          doc.addEventListener('selectionchange', back)
+          return { destroy: () => doc.removeEventListener('selectionchange', back) }
+        },
         filterTransaction(tr, state) {
           if (!tr.docChanged || tr.getMeta(scenesKey)) return true
           if (sectionIds(tr.doc) !== sectionIds(state.doc)) {
@@ -473,6 +507,10 @@ export const SceneSection = Node.create<SceneSectionOptions>({
             return refuse(view.state)
           },
           handleDOMEvents: {
+            keydown(view) {
+              caretIntoText(view)
+              return false
+            },
             beforeinput(view, e) {
               if (!/^(insert|delete)/.test(e.inputType) || !refuse(view.state)) return false
               e.preventDefault()

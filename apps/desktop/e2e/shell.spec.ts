@@ -34,7 +34,8 @@ async function ribbonClick(cover: Locator) {
       // How far it has risen out of its own cover: a folded series' box stands above its front one.
       return ribbon.evaluate((el) => -new DOMMatrix(getComputedStyle(el).transform).m42)
     })
-    .toBeGreaterThan(6)
+    // Well over the 8px down it that the click lands on, or the click opens the book.
+    .toBeGreaterThan(11)
   await ribbon.click({ position: { x: 12, y: 8 } })
 }
 async function selectLowWater(page: Page) {
