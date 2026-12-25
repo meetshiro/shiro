@@ -549,22 +549,26 @@ test('during a pass over the whole text, the checklist is the caret’s scene an
 
   await page.goto('/#/p/sample/write?scene=SAMPLE0101&scope=book')
   await expect(page.getByTestId('scene-pass')).toBeVisible()
+  // Every scene the panel turns to once the text is pressed: the one pressed, and no other.
+  await page.getByTestId('scope-title').evaluate((el) => {
+    const w = window as unknown as { about: string[] }
+    w.about = []
+    const turned = new MutationObserver(() => w.about.push(el.textContent!.trim()))
+    addEventListener(
+      'pointerdown',
+      () => turned.observe(el, { subtree: true, childList: true, characterData: true }),
+      { capture: true, once: true },
+    )
+  })
   await text(page).getByText('Mara reached the harbour').first().click()
   await expect(page.getByTestId('scope-title')).toHaveText('The Harbour')
+  await page.waitForTimeout(400)
+  const about = await page.evaluate(() => (window as unknown as { about: string[] }).about)
+  expect(about.filter((scene) => scene !== 'The Harbour')).toEqual([])
   // Ticked once it is kept in the project, a moment after the click.
   const goal = page.getByTestId('scene-pass').getByRole('checkbox').first()
-  await page.evaluate(() => {
-    const w = window as any; w.L = []; const t = () => Math.round(performance.now())
-    const ws = (document.querySelector('#app') as any).__vue_app__.config.globalProperties.$pinia._s.get('workspace'); w.ws = ws
-    const box = document.querySelector('[data-testid=scene-pass] input') as HTMLInputElement
-    const at = () => [Math.round(box.getBoundingClientRect().top), Math.round(box.getBoundingClientRect().left), box.isConnected, box.checked, document.querySelector('[data-testid=scope-title]')?.textContent]
-    const st = () => ws.vault.scenes().map((s: any) => s.meta.passes ? s.title + JSON.stringify(s.meta.passes) : '').join('')
-    w.st = st; w.L.push([t(), 'start', ...at(), st()])
-    for (const k of ['pointerdown', 'mousedown', 'mouseup', 'click', 'input', 'change', 'focusin', 'focusout']) addEventListener(k, (e: any) => { w.L.push([t(), k, e.target?.tagName, e.target?.className?.slice?.(0, 40), e.clientX, e.clientY, e.defaultPrevented, ...at()]); }, true)
-    for (const k of ['updateMeta', 'saveScene', 'writeScene', 'refresh', 'reload', 'scan']) { const o = ws.vault[k]; if (typeof o === 'function') ws.vault[k] = function (...a: any[]) { w.L.push([t(), 'V.' + k, JSON.stringify(a).slice(0, 160), st()]); const r = o.apply(this, a); r?.then?.(() => w.L.push([t(), 'done ' + k, st()]), (e: any) => w.L.push([t(), 'ERR ' + e])); return r } }
-  })
   await goal.click()
-  await goal.and(page.locator(':checked')).waitFor({ timeout: 6000 }).catch(async () => { throw new Error('LOST ' + JSON.stringify(await page.evaluate(() => [(window as any).L, (window as any).st()]))) })
+  await expect(goal).toBeChecked()
   await expect(page.getByTestId('pass-pill')).toContainText('1 of 5')
 
   await page.getByTestId('step-done').click()
