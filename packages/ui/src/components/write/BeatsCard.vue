@@ -225,6 +225,8 @@ function onKey(i: number, e: KeyboardEvent) {
     e.preventDefault()
     void focusAt(i + 1, 'start')
   } else if (e.key === 'Escape') {
+    // Used here: the panel stays on its part (ScenePage.vue).
+    e.preventDefault()
     el.blur()
   }
 }

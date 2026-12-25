@@ -94,9 +94,16 @@ const fieldId = (q: TemplateQuestion) => `template-q-${q.id}`
 function confirm() {
   if (template.value) questions.answer({ ...answers.value })
 }
-/** Enter on a choice picks it and confirms, as Enter in a field does. */
+/**
+ * Enter on a choice picks it and confirms, as Enter in a field does. In an answer of several lines
+ * Enter breaks the line, and Cmd+Enter (Ctrl+Enter) confirms.
+ */
 function onKey(e: KeyboardEvent) {
   if (e.key !== 'Enter' || e.isComposing || e.shiftKey) return
+  if ((e.metaKey || e.ctrlKey) && e.target instanceof HTMLTextAreaElement) {
+    e.preventDefault()
+    return confirm()
+  }
   const radio = (e.target as HTMLElement).closest<HTMLElement>('[role=radio]')
   if (!radio) return
   e.preventDefault()

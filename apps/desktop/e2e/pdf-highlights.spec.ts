@@ -103,6 +103,8 @@ test('a source takes a PDF, its highlights cite the page, and Research lists the
   await card.getByTestId('pdf-mark-note').fill('The waking hour')
   await card.getByTestId('pdf-mark-cite').click()
   await expect(text).toContainText('[@ekirch2005, p. 301]')
+  // The caret is after it, nothing selected: the next words would not take its place.
+  expect(await page.evaluate(() => getSelection()?.isCollapsed)).toBe(true)
 
   // With the pen on, a selection is a highlight at once, in the colour picked.
   await page.keyboard.press('Escape')

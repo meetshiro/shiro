@@ -15,6 +15,8 @@ function seed(page: Page, locale: string, theme: string) {
         'shiro.ui',
         JSON.stringify({ locale, theme, editor: { view: 'scene', viewChosen: true } }),
       )
+      // The reminder offer, made once some words are in, would stand over the page.
+      localStorage.setItem('shiro.reminders', JSON.stringify({ state: { offered: true } }))
       sessionStorage.setItem('seeded', '1')
     },
     [locale, theme],
@@ -189,7 +191,9 @@ test('en paper: a whole scene Claude wrote is hovered and undone a paragraph at 
   await expect.poll(ids).toBe(3)
   // The writer types a paragraph of their own after Claude's: Claude's marks stay.
   await text(page).getByText('The sand was still warm from the day.').click()
-  await page.keyboard.press('ControlOrMeta+ArrowDown')
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End')
+  // The editor reads the caret a frame after it moved (10 to 30 ms), sooner than anyone types.
+  await page.waitForTimeout(200)
   await page.keyboard.press('Enter')
   await page.keyboard.type('It was cold.')
   await expect(text(page)).toContainText('It was cold.')

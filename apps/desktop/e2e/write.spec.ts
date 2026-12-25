@@ -710,12 +710,15 @@ test.describe('on a phone', () => {
     const item = page.getByTestId('outline-new-scene')
     await expect(item).toBeVisible()
     // The menu is in front of the sheet, not hidden behind it: a tap on it lands on it.
-    const box = (await item.boundingBox())!
-    const onTop = await item.evaluate((el, p) => el.contains(document.elementFromPoint(p.x, p.y)), {
-      x: box.x + box.width / 2,
-      y: box.y + box.height / 2,
-    })
-    expect(onTop).toBe(true)
+    // Asked until the menu has slid into place.
+    await expect
+      .poll(() =>
+        item.evaluate((el) => {
+          const b = el.getBoundingClientRect()
+          return el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2))
+        }),
+      )
+      .toBe(true)
     await item.click()
     await expect(sheet).toHaveCount(0)
   })

@@ -197,8 +197,8 @@ fields:
   await expect(sheet.getByTestId('template-questions-fields')).toHaveText(
     'Why do they say they saw a light?',
   )
-  // Enter confirms.
-  await page.keyboard.press('Enter')
+  // An answer of several lines keeps Enter: Cmd+Enter (Ctrl+Enter) confirms.
+  await page.keyboard.press('ControlOrMeta+Enter')
   await expect(sheet).toBeHidden()
   await expect(page.getByRole('article', { name: 'Old Pell', exact: true })).toBeVisible()
   await expect(page.locator('[data-field="story"]').getByRole('textbox')).toHaveAttribute(

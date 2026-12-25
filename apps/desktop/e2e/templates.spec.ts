@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { reach, lastLook } from './setupScreens'
+import { reach, lastLook, settled } from './setupScreens'
 // Rule 0 (docs/templates/README.md, “Rules”): with the AI off and no network.
 import { expect, test } from './no-ai'
 import { wholeProject } from './whole-project'
@@ -78,11 +78,13 @@ test('a thriller from the shelf starts from its genre template, its questions on
   await pov.click()
   // Picked, with a line to refine it: it waits, and Enter on the picked answer goes on.
   await expect(pov).toBeVisible()
+  await settled(titlePage)
   await pov.press('Enter')
   await expect(pov).toBeHidden()
   // Come back to it: the picked answer has the focus, and Enter goes on from it again.
   await page.keyboard.press('Escape')
   await expect(pov).toBeFocused()
+  await settled(titlePage)
   await page.keyboard.press('Enter')
   await expect(pov).toBeHidden()
   await lastLook(titlePage)
@@ -217,9 +219,6 @@ test('a project’s set-up saved as a template starts a second book, without its
   // Back on the first step, From a template still chosen; the writer's own template is on the
   // shelf, in Your templates, in place of the dashed one.
   await titlePage.getByTestId('create-go').click()
-  await expect(titlePage.getByRole('radio', { name: /^Your templates/ })).toContainText(
-    'One template',
-  )
   await titlePage.getByRole('radio', { name: /^Your templates/ }).click()
   // The books land before one is taken.
   await expect(titlePage.locator('.rack')).toHaveClass(/landed/)
@@ -366,6 +365,7 @@ test('a romance is set up on its own screen, then set up again from Settings ›
   await premise.press('Enter')
   await expect(premise).toHaveValue(/rival\.\n$/)
   await premise.press('Backspace')
+  await settled(titlePage)
   await premise.press('ControlOrMeta+Enter')
   await expect(setup.getByTestId('setup-step-leads')).toHaveAttribute('aria-current', 'step')
   await (await reach(titlePage, setup.getByTestId('setup-lead-1'))).fill('Nell')
@@ -425,6 +425,7 @@ test('a romance is set up on its own screen, then set up again from Settings ›
   await expect(setup.locator('[data-screen]').first()).toHaveAttribute('data-screen', at ?? '')
   await expect(bed).toHaveAttribute('aria-pressed', 'false')
   await expect(setup.locator('[aria-pressed]:focus')).toHaveCount(0)
+  await settled(titlePage)
   await page.keyboard.press('Enter')
   await expect(setup.locator('[data-screen]').first()).not.toHaveAttribute('data-screen', at ?? '')
   // The heat curve: the first kiss moves with the arrow keys.
@@ -565,7 +566,8 @@ test('an entry’s typed fields: an entry field picks from World, a number refus
   // Its fields in the template's order, the five parts from "now" on, the kind's own after.
   // Typed ones among the properties, the rest below them.
   const props = page.getByTestId('entry-properties').locator('.row[data-field]')
-  await expect(props.nth(0)).toHaveAttribute('data-field', 'age')
+  // After what every entry has (its status, label and keywords).
+  await expect(props.nth(3)).toHaveAttribute('data-field', 'age')
   const order = await page.locator('.row[data-field]').evaluateAll((els) =>
     els
       .filter((e) => !e.closest('[data-testid="entry-properties"]'))

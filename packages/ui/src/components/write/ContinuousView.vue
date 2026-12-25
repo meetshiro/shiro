@@ -1368,7 +1368,8 @@ defineExpose({
   /** The scenes the view shows. */
   ids,
   cutToStash: () => editor.value?.cutToStash(),
-  insertAtCaret: (markdown: string) => editor.value?.insertAtCaret(markdown) ?? false,
+  insertAtCaret: (markdown: string, caretAfter = false) =>
+    editor.value?.insertAtCaret(markdown, caretAfter) ?? false,
   selectMarker: (text: string, nth: number, scene: string) =>
     editor.value?.selectMarker(
       text,

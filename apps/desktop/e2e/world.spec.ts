@@ -403,7 +403,8 @@ test('files dropped on a folder become entries, and on an entry join it', async 
   await expect(lore.getByRole('link', { name: 'The Salt Tithe' })).toBeVisible()
 
   await dropFiles(tithe, [{ name: 'Ledger.png', type: 'image/png', base64: PNG }])
-  await expect(tithe.getByRole('img', { name: 'Main image of The Salt Tithe' })).toBeVisible()
+  // It joins the entry's images: only a drop on the portrait makes the main one.
+  await expect(tithe.getByRole('img', { name: 'Main image of The Salt Tithe' })).toHaveCount(0)
   await expect(page.getByRole('status').filter({ hasText: 'added to' })).toContainText(
     '1 file added to The Salt Tithe.',
   )

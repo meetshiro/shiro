@@ -69,7 +69,7 @@ test('the drawer shares the header’s row, and one button opens and closes it i
   const box = (await panel(page).boundingBox())!
   expect(box.y).toBe(sheet.y)
   const name = (await page.getByTestId('scope-title').boundingBox())!
-  const focus = (await page.getByRole('button', { name: 'Focus' }).boundingBox())!
+  const focus = (await page.getByRole('button', { name: 'Focus mode' }).boundingBox())!
   expect(Math.abs(name.y + name.height / 2 - (focus.y + focus.height / 2))).toBeLessThanOrEqual(1)
   expect(name.x + name.width).toBeLessThanOrEqual(closed.x)
   // The header stops at the drawer.

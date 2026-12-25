@@ -2125,10 +2125,11 @@ function cutFromText() {
   else editor.value?.cutToStash()
 }
 /** Puts Markdown at the caret in the text, as a citation from the pane beside does. */
-function insertAtCaret(markdown: string): boolean {
+/** A citation from the source beside: the caret goes after it, for the writer to type on. */
+function insertCited(markdown: string): boolean {
   return !!(props.scope
-    ? continuous.value?.insertAtCaret(markdown)
-    : editor.value?.insertAtCaret(markdown))
+    ? continuous.value?.insertAtCaret(markdown, true)
+    : editor.value?.insertAtCaret(markdown, true))
 }
 function insertStashed(markdown: string) {
   const ok = props.scope
@@ -3963,7 +3964,7 @@ onBeforeUnmount(() => saveStatus.publish(null))
       @new-alternative="newAlternative"
       @show="setPin"
       @say="say"
-      @insert="(md: string, done: (ok: boolean) => void) => done(insertAtCaret(md))"
+      @insert="(md: string, done: (ok: boolean) => void) => done(insertCited(md))"
     />
     <div
       v-if="dropping"

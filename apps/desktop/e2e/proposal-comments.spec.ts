@@ -75,10 +75,9 @@ test('a proposal waits in Comments with Apply and Reject, not in the chat', asyn
   await page.screenshot({ path: 'test-results/proposal-comment.png' })
 
   // Nothing about it in the Ask Shiro chat.
-  await page.keyboard.press('ControlOrMeta+j')
+  await expect(page.getByRole('complementary', { name: 'Shiro' })).toBeVisible()
   await expect(page.getByTestId('agent-proposals')).toHaveCount(0)
   await expect(page.getByTestId('proposals-pill')).toHaveCount(0)
-  await page.keyboard.press('Escape')
 
   await card.getByTestId('proposal-apply').click()
   await expect(card).toHaveCount(0)

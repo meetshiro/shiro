@@ -731,13 +731,14 @@ async function back() {
 /**
  * With a part open, Escape goes back to the page, as the ‹ does: when the keyboard is in the panel,
  * or nowhere (the row pressed has gone with the page). Escape in the text, or in a menu or a field
- * that has used it already, stays theirs.
+ * that has used it already, stays theirs, and so does one under a dialog open over the page.
  */
 const pageEl = useTemplateRef<HTMLElement>('pageEl')
 useEventListener(window, 'keydown', (e: KeyboardEvent) => {
   if (e.key !== 'Escape' || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey)
     return
   if (!tab.value) return
+  if (document.querySelector('[role="dialog"][data-state="open"]')) return
   const at = document.activeElement
   if (at && at !== document.body && !pageEl.value?.contains(at)) return
   e.preventDefault()

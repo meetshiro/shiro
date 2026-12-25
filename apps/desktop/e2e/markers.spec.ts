@@ -13,6 +13,8 @@ test.beforeEach(async ({ page }) => {
           editor: { view: 'scene', viewChosen: true },
         }),
       )
+      // The reminder offer would stand over the drawer.
+      localStorage.setItem('shiro.reminders', JSON.stringify({ state: { offered: true } }))
       sessionStorage.setItem('seeded', '1')
     }
   })

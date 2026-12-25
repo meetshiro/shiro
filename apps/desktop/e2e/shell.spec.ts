@@ -31,7 +31,8 @@ async function ribbonClick(cover: Locator) {
       await cover.hover()
       const after = (await cover.boundingBox())!
       if (before.x !== after.x || before.y !== after.y) return 0
-      return after.y - (await ribbon.boundingBox())!.y
+      // How far it has risen out of its own cover: a folded series' box stands above its front one.
+      return ribbon.evaluate((el) => -new DOMMatrix(getComputedStyle(el).transform).m42)
     })
     .toBeGreaterThan(6)
   await ribbon.click({ position: { x: 12, y: 8 } })

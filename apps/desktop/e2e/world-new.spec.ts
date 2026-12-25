@@ -24,7 +24,12 @@ test('World’s New keeps a few rows: pinned types, a flyout per group, a search
   await search.fill('zzz')
   await expect(menu).toContainText('No type matches “zzz”.')
   await search.fill('mind')
-  await expect(menu.getByRole('menuitem')).toHaveText(['Mind map', 'Browse all types…'])
+  await expect(menu.getByRole('menuitem')).toHaveText([
+    'Mind map',
+    'Browse all types…',
+    'Upload files…',
+    'Upload a folder…',
+  ])
   await page.keyboard.press('Escape')
   await expect(menu).toBeHidden()
 
@@ -54,8 +59,7 @@ test('World’s New button makes what fits where the writer is', async ({ page }
   await expect(button).toHaveAccessibleName('New character')
   await expect(button).toHaveAttribute('data-makes', 'character')
 
-  // On a character, a character, in the Characters folder; the column is too narrow for the
-  // whole of it, so the button says the kind and keeps the rest as its tooltip.
+  // On a character, a character, in the Characters folder.
   await outline
     .getByRole('region', { name: 'Characters', exact: true })
     .locator('[data-entry]')
@@ -63,8 +67,14 @@ test('World’s New button makes what fits where the writer is', async ({ page }
     .click()
   await expect(button).toHaveAccessibleName('New character')
   await expect(button).toHaveAttribute('data-makes', 'character')
+  // Said whole where it fits; in a column too narrow for it, the button says the kind and keeps
+  // the rest as its tooltip.
+  await expect(button).not.toHaveAttribute('title', /./)
+  const bar = button.locator('..')
+  await bar.evaluate((el) => (el.style.width = '130px'))
   await expect(button).toHaveAttribute('title', 'New character')
   await expect(button.locator('.new-label')).toContainText('Character')
+  await bar.evaluate((el) => (el.style.width = ''))
   const characters = outline.getByRole('region', { name: 'Characters', exact: true })
   const before = await characters.locator('[data-entry]').count()
   await button.click()

@@ -44,6 +44,8 @@ test('the blank book opens a title page, the shelf, the sentence, and Enter star
   await expect(radio(/With AI/)).toBeDisabled()
   await expect(radio(/With AI/)).toContainText('Coming soon.')
   await page.keyboard.press('ArrowRight')
+  await expect(radio(/A Carnet/)).toBeFocused()
+  await page.keyboard.press('ArrowRight')
   await expect(radio(/From a file or folder/)).toBeFocused()
   await page.keyboard.press('ArrowRight')
   await expect(radio(/Blank book/)).toBeFocused()
