@@ -54,6 +54,11 @@ jobs:
       matrix:
         os: [ubuntu-22.04, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    # The job builds the shell three times (clippy, tests, the native checks), which with debug
+    # info fills the Linux runner's disk.
+    env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_INCREMENTAL: 0
     steps:
       - uses: actions/checkout@v4
       - name: Linux dependencies
