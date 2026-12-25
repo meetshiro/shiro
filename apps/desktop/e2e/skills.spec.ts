@@ -410,6 +410,7 @@ test('the skill page formats as in Write and asks before losing changes', async 
   await editor.getByRole('textbox', { name: 'Title' }).fill('Tide voice')
   const body = editor.getByRole('textbox', { name: 'Instructions' })
   await body.click()
+  await page.evaluate(() => { const w = window as any; w.L = []; const t = () => Math.round(performance.now()); for (const k of ['focusin','focusout','keydown','scroll','blur','focus']) addEventListener(k, (e) => w.L.push([t(), k, (e.target as any)?.className?.slice?.(0, 40), (e as any).key]), true); document.addEventListener('selectionchange', () => w.L.push([t(), 'sel', getSelection()!.toString().length])); const a = document.activeElement as any; a.editor.on('transaction', ({ transaction: x, editor: e }: any) => w.L.push([t(), 'tr', x.steps.length, e.state.selection.from, e.state.selection.to, e.isFocused])) })
   // / opens the blocks menu, filtered by the word typed after it.
   await page.keyboard.type('/list')
   const blocks = page.getByTestId('skill-slash-menu')
@@ -421,7 +422,7 @@ test('the skill page formats as in Write and asks before losing changes', async 
   // Selected text gets the format bar.
   await page.keyboard.press('Shift+Home')
   const bar = page.getByTestId('skill-format-bar')
-  await expect(bar).toBeVisible()
+  await bar.waitFor({ timeout: 6000 }).catch(async () => { throw new Error('LOST ' + JSON.stringify((await page.evaluate(() => [(window as any).L.slice(-40), innerWidth, getSelection()!.toString()])))) })
   await bar.getByRole('button', { name: 'Bold' }).click()
   await expect(body.locator('strong')).toHaveText('Wet stone, salt air.')
 
