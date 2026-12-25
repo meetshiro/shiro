@@ -551,7 +551,10 @@ test('during a pass over the whole text, the checklist is the caret’s scene an
   await expect(page.getByTestId('scene-pass')).toBeVisible()
   await text(page).getByText('Mara reached the harbour').first().click()
   await expect(page.getByTestId('scope-title')).toHaveText('The Harbour')
-  await page.getByTestId('scene-pass').getByRole('checkbox').first().check()
+  // Ticked once it is kept in the project, a moment after the click.
+  const goal = page.getByTestId('scene-pass').getByRole('checkbox').first()
+  await goal.click()
+  await expect(goal).toBeChecked()
   await expect(page.getByTestId('pass-pill')).toContainText('1 of 5')
 
   await page.getByTestId('step-done').click()

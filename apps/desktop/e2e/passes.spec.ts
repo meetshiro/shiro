@@ -77,7 +77,10 @@ test('a Line pass colours what is typed, keeps deletions, and shows on the Board
 
   // The scene's checklist on the scene page: ticking moves the pill; Done moves on to the next scene.
   const pass = page.getByTestId('scene-pass')
-  await pass.getByRole('checkbox', { name: 'Tick “Vary sentence openings”' }).check()
+  // Ticked once it is kept in the project, a moment after the click.
+  const openings = pass.getByRole('checkbox', { name: 'Tick “Vary sentence openings”' })
+  await openings.click()
+  await expect(openings).toBeChecked()
   await expect(page.getByTestId('pass-pill')).toContainText('1 of 5 checks')
   const sceneTitle = page.locator('.scene-title')
   const firstTitle = await sceneTitle.inputValue()
