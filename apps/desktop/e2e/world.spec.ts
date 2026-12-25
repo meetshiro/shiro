@@ -288,6 +288,8 @@ test('marks the selected words for the print index', async ({ page }) => {
   await text.click()
   await page.keyboard.press(`${mod}+End`)
   await page.keyboard.type(' Circadian rhythm')
+  // The editor reads the caret a frame after it moves.
+  await page.waitForTimeout(200)
   for (let i = 0; i < 'Circadian rhythm'.length; i++) await page.keyboard.press('Shift+ArrowLeft')
   await page.getByRole('toolbar', { name: 'Shiro' }).getByTestId('selection-more').click()
   await page

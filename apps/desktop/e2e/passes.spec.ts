@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { wholeProject } from './whole-project'
 import { openPart } from './drawer'
-import { writeComment } from './clearText'
+import { selectLine, writeComment } from './clearText'
 
 // Revision passes: start a pass from Write, see what is typed in it take the pass's colour, keep
 // deleted text and put it back, tick the scene's checklist, follow it on the Board, and turn a
@@ -114,7 +114,7 @@ test('a comment becomes a task on the Worklist', async ({ page }) => {
   await text(page).click()
   await page.keyboard.type('Joss waited on the quay.')
   await expect(text(page)).toContainText('Joss waited on the quay.')
-  await page.keyboard.press('Shift+Home')
+  await selectLine(page)
   await page.getByRole('toolbar').getByRole('button', { name: 'Comment' }).click()
   const draft = page.getByRole('form', { name: 'New comment' })
   await writeComment(draft, 'Seed Joss earlier.')

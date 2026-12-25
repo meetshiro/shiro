@@ -2,6 +2,7 @@
 // Shiro chat stays, with Ask Shiro on a selection, and every other AI place is hidden: Shiro's
 // commands, rewrites, ⌘K's write, the With AI door and the AI-only settings rows.
 import { expect, test } from '@playwright/test'
+import { selectLine } from './clearText'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -23,7 +24,7 @@ test('Write keeps the chat and Ask Shiro, and drops Shiro’s commands', async (
   // The selection toolbar asks Shiro, and rewrites nothing.
   await editor.click()
   await page.keyboard.press('ControlOrMeta+Home')
-  await page.keyboard.press('Shift+End')
+  await selectLine(page, 'Shift+End')
   await expect(page.getByRole('button', { name: 'Ask Shiro' }).first()).toBeVisible()
   await expect(page.getByTestId('selection-rewrite')).toHaveCount(0)
 

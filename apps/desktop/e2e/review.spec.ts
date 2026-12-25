@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { wholeProject } from './whole-project'
 import { pickOption } from './select'
 import { openPart } from './drawer'
-import { writeComment } from './clearText'
+import { selectLine, writeComment } from './clearText'
 
 // Review (spec 6.23 and section 7): comments anchored to text in Write, Publish › Readers with
 // reviewers' comments coming back to the passage, and one-click Send to Kindle through Cloud.
@@ -43,7 +43,7 @@ test('Comment opens a new comment beside the text, with the caret in it', async 
   await expect(panel(page)).toHaveCount(0)
   await text(page).click()
   await page.keyboard.type('The lamp was lit.')
-  await page.keyboard.press('Shift+Home')
+  await selectLine(page)
   await page.getByRole('toolbar').getByRole('button', { name: 'Comment' }).click()
 
   const box = beside(page)
@@ -70,7 +70,7 @@ test('a new comment starts as the last was left: without @Shiro once taken out, 
   await page.goto('/#/p/sample/write?scene=SAMPLE0303')
   await text(page).click()
   await page.keyboard.type('The lamp was lit.')
-  await page.keyboard.press('Shift+Home')
+  await selectLine(page)
   await page.getByRole('toolbar').getByRole('button', { name: 'Comment' }).click()
   const draft = beside(page).getByRole('form', { name: 'New comment' })
   const box = draft.getByRole('textbox', { name: 'Your comment' })
@@ -86,7 +86,7 @@ test('a new comment starts as the last was left: without @Shiro once taken out, 
   await page.keyboard.press('End')
   await page.keyboard.press('Enter')
   await page.keyboard.type('The tide was out.')
-  await page.keyboard.press('Shift+Home')
+  await selectLine(page)
   await page.getByRole('toolbar').getByRole('button', { name: 'Comment' }).click()
   await expect(box).toBeFocused()
   await expect(box).toHaveText('')
@@ -114,7 +114,7 @@ test('Comment on words at the foot of the window brings the new comment into sig
     await page.keyboard.press('Enter')
   }
   await page.keyboard.type('The wind was from the south-west tonight.')
-  await page.keyboard.press('Shift+Home')
+  await selectLine(page)
   await page.getByRole('toolbar').getByRole('button', { name: 'Comment' }).click()
 
   // The box opens under the passage, below the edge, unless it is scrolled to.
@@ -138,7 +138,7 @@ test('a comment on selected words is highlighted until it is resolved', async ({
   await text(page).click()
   await page.keyboard.type('The lamp was lit.')
   await expect(text(page)).toContainText('The lamp was lit.')
-  await page.keyboard.press('Shift+Home')
+  await selectLine(page)
   await page.getByRole('toolbar').getByRole('button', { name: 'Comment' }).click()
 
   const draft = beside(page).getByRole('form', { name: 'New comment' })
@@ -182,7 +182,7 @@ test('with room beside the text, each thread sits level with its passage', async
   ] as const) {
     await text(page).locator('p').nth(line).click()
     await page.keyboard.press('End')
-    await page.keyboard.press('Shift+Home')
+    await selectLine(page)
     await page.getByRole('toolbar').getByRole('button', { name: 'Comment' }).click()
     const box = page.getByTestId('comment-margin').getByRole('textbox', { name: 'Your comment' })
     await expect(box).toBeFocused()
@@ -224,7 +224,7 @@ test('without room beside the text, a count marks the line and the thread opens 
   await page.goto('/#/p/sample/write?scene=SAMPLE0303')
   await text(page).click()
   await page.keyboard.type('The lamp was lit.')
-  await page.keyboard.press('Shift+Home')
+  await selectLine(page)
   await page.getByRole('toolbar').getByRole('button', { name: 'Comment' }).click()
   const box = page.getByTestId('comment-pop').getByRole('textbox', { name: 'Your comment' })
   await expect(box).toBeFocused()
@@ -253,7 +253,7 @@ test('a comment and a reply keep their bold and their lists, shown formatted in 
   await page.goto('/#/p/sample/write?scene=SAMPLE0303')
   await text(page).click()
   await page.keyboard.type('The lamp was lit.')
-  await page.keyboard.press('Shift+Home')
+  await selectLine(page)
   await page.getByRole('toolbar').getByRole('button', { name: 'Comment' }).click()
 
   const box = page.getByTestId('comment-pop').getByRole('textbox', { name: 'Your comment' })

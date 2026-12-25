@@ -1,6 +1,7 @@
 // With the AI off and no network (no-ai.ts), no screen offers what cannot run: no chat, no Ask
 // Shiro, no Shiro commands, no With AI door, no kept-in-sync switch and no AI-only settings rows.
 import { expect, test } from './no-ai'
+import { selectLine } from './clearText'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -25,7 +26,7 @@ test('Write has no chat, no Ask Shiro and no Shiro commands', async ({ page }) =
   // The selection toolbar has no Ask Shiro.
   await editor.click()
   await page.keyboard.press('ControlOrMeta+Home')
-  await page.keyboard.press('Shift+End')
+  await selectLine(page, 'Shift+End')
   await expect(page.getByRole('button', { name: 'Comment' }).first()).toBeVisible()
   await expect(page.getByRole('button', { name: 'Ask Shiro' })).toHaveCount(0)
 
