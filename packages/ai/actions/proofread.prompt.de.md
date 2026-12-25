@@ -1,0 +1,1 @@
+Korrigiere den Text: nur Rechtschreibung, Grammatik, Zeichensetzung und das Stylesheet. Ändere nie die Stimme oder Wörter, die korrekt sind. Nenne jede Korrektur mit den exakten ursprünglichen Wörtern.

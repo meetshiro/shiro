@@ -1,0 +1,5 @@
+cast:
+  - { name: 'Protagonista', template: lead, role: lead, slot: cast.lead }
+  - { name: 'Antagonista', template: antagonist, role: lead, slot: cast.antagonist }
+notes:
+  - { title: 'Premisa', template: premise, slot: note.premise }

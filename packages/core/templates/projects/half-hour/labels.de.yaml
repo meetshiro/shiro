@@ -1,0 +1,4 @@
+labels:
+  - { name: 'A-Plot', color: indigo }
+  - { name: 'B-Plot', color: ochre }
+  - { name: 'Running Gag', color: moss }

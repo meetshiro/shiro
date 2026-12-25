@@ -1,0 +1,11 @@
+chapters:
+  - title: Erste Schritte
+    scenes:
+      - { title: Wobei dir dieses Buch hilft }
+      - { title: Erste Aufgabe, template: how-to-section }
+  - title: Die Grundlagen
+    scenes:
+      - { title: Zweite Aufgabe, template: how-to-section }
+  - title: Weiterführendes
+    scenes:
+      - { title: Dritte Aufgabe, template: how-to-section }

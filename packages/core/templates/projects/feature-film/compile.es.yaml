@@ -1,0 +1,9 @@
+# Las páginas con las que se envía un guion especulativo: Script PDF es la página de guion estándar
+# del sector (docs/script).
+editions:
+  - {
+      id: spec-script,
+      from: script-pdf,
+      name: 'Guion especulativo',
+      settings: { front: { title: true } },
+    }

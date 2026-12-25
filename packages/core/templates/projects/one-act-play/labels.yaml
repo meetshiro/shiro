@@ -1,0 +1,3 @@
+labels:
+  - { name: 'Entrance', color: sky }
+  - { name: 'Turn', color: vermilion }

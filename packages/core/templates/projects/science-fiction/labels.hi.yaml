@@ -1,0 +1,4 @@
+labels:
+  - { name: 'मुख्य कथानक', color: indigo }
+  - { name: 'उपकथानक', color: ochre }
+  - { name: 'वर्ल्डबिल्डिंग', color: slate }

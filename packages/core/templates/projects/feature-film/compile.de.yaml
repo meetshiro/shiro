@@ -1,0 +1,9 @@
+# Die Seiten, auf denen ein Spec-Drehbuch eingereicht wird: Script PDF ist die branchenübliche
+# Drehbuchseite (docs/script).
+editions:
+  - {
+      id: spec-script,
+      from: script-pdf,
+      name: 'Spec-Drehbuch',
+      settings: { front: { title: true } },
+    }

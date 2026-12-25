@@ -1,0 +1,6 @@
+# Das Probekapitel, der letzte Teil des Exposés und das erste Kapitel des Buchs: Der Schritt
+# Probekapitel der Methode ist erledigt, sobald das Manuskript seine Länge erreicht.
+chapters:
+  - title: Probekapitel
+    scenes:
+      - { title: 'Einstieg', synopsis: 'Welches Kapitel ist es, und warum gerade dieses?' }

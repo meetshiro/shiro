@@ -1,0 +1,3 @@
+labels:
+  - { name: '史実', color: moss }
+  - { name: '創作', color: ochre }

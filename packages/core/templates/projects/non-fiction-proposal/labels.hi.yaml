@@ -1,0 +1,4 @@
+labels:
+  - { name: 'विचार', color: indigo }
+  - { name: 'उदाहरण', color: moss }
+  - { name: 'जाँचना है', color: vermilion }

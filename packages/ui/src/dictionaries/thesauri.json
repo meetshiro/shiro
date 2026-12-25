@@ -1,0 +1,34 @@
+{
+  "thesaurus-en": {
+    "kind": "thesaurus",
+    "package": "shiro-thesaurus-en",
+    "version": "3.1.14-1",
+    "license": "WordNet",
+    "mirror": true,
+    "npm": false,
+    "files": {
+      "index.thesaurus": {
+        "size": 5495552,
+        "sha256": "ab4a3a08c194197a6988e476ebf010461f61fdafe53ee66c717f943357d8ed71"
+      }
+    }
+  },
+  "thesaurus-fr": {
+    "kind": "thesaurus",
+    "package": "shiro-thesaurus-fr",
+    "version": "24.2.1-20261001-1",
+    "license": "CC-BY-SA-4.0 AND LGPL-2.1-or-later",
+    "mirror": true,
+    "npm": false,
+    "files": {
+      "wiktionnaire.thesaurus": {
+        "size": 6800409,
+        "sha256": "074629c8e63d7aaa119595429917ce511d23fd0123c6d435460b9b77f329b038"
+      },
+      "index.thesaurus": {
+        "size": 1827996,
+        "sha256": "61eaa682d603d2026aabbda794f9ce780b3d495330b57c7fa609167ebacd97cf"
+      }
+    }
+  }
+}

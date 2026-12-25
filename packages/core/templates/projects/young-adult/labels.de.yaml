@@ -1,0 +1,5 @@
+labels:
+  - { name: 'Zuhause', color: ochre }
+  - { name: 'Freunde', color: moss }
+  - { name: 'Draußen in der Welt', color: indigo }
+  - { name: 'Wendepunkt', color: vermilion }

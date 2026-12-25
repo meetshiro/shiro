@@ -1,0 +1,14 @@
+chapters:
+  - title: Ensayo 1
+    scenes:
+      - { title: Apertura, synopsis: '¿Qué pregunta plantea este ensayo?' }
+  - title: Ensayo 2
+    scenes:
+      - { title: Apertura, synopsis: '¿Qué pregunta plantea este ensayo?' }
+  - title: Ensayo 3
+    scenes:
+      - { title: Apertura, synopsis: '¿Qué pregunta plantea este ensayo?' }
+notes:
+  - { title: 'Tesis, ensayo 1', template: essay-thesis, slot: note.thesis-1 }
+  - { title: 'Tesis, ensayo 2', template: essay-thesis, slot: note.thesis-2 }
+  - { title: 'Tesis, ensayo 3', template: essay-thesis, slot: note.thesis-3 }

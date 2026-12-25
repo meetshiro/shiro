@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Wendepunkt', color: vermilion }
+  - { name: 'Reflexion', color: plum }
+  - { name: 'Motiv', color: moss }

@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Argument', color: indigo }
+  - { name: 'Exemple', color: moss }
+  - { name: 'À vérifier', color: vermilion }

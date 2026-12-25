@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Main plot', color: moss }
+  - { name: 'Subplot', color: slate }
+  - { name: 'Turning point', color: vermilion }

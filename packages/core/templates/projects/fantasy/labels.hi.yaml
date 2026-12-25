@@ -1,0 +1,4 @@
+labels:
+  - { name: 'खोज-यात्रा', color: indigo }
+  - { name: 'जादू', color: plum }
+  - { name: 'राजनीति', color: slate }

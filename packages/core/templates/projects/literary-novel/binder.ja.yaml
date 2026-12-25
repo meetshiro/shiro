@@ -1,0 +1,4 @@
+cast:
+  - { name: '主人公', template: lead, role: lead, slot: cast.lead }
+notes:
+  - { title: '前提', template: premise, slot: note.premise }

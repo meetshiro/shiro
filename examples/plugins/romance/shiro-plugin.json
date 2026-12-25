@@ -1,0 +1,124 @@
+{
+  "id": "com.meetshiro.romance",
+  "name": "Romance",
+  "nameFr": "Romance",
+  "version": "0.1.0",
+  "description": "Keep the promises of a romance: the reader's contract checked against the book, the romance never offstage too long, a Chemistry chart, the Trope deck, Longing, Banter and Almost-kiss marks, a Romance pass, and tools for Ask Shiro.",
+  "descriptionFr": "Tenez les promesses d’une romance : le contrat avec le lecteur vérifié sur le livre, la romance jamais trop longtemps hors scène, une courbe de la tension, le jeu de tropes, des marques Désir, Joute et Presque-baiser, une passe Romance et des outils pour Demander à Shiro.",
+  "author": "Shiro",
+  "repository": "https://github.com/meetshiro/shiro/tree/main/examples/plugins/romance",
+  "languages": ["en", "fr"],
+  "main": "main.js",
+  "permissions": ["read"],
+  "contributes": {
+    "trackers": ["trackers/chemistry.md"],
+    "storyChecks": [
+      {
+        "id": "reader-contract",
+        "title": "The reader's contract",
+        "titleFr": "Le contrat avec le lecteur",
+        "severity": "warning"
+      },
+      {
+        "id": "romance-offstage",
+        "title": "The romance offstage",
+        "titleFr": "La romance hors scène",
+        "severity": "note"
+      }
+    ],
+    "views": [
+      {
+        "id": "chemistry",
+        "title": "Chemistry",
+        "titleFr": "Alchimie"
+      },
+      {
+        "id": "trope-deck",
+        "title": "Trope deck",
+        "titleFr": "Jeu de tropes"
+      }
+    ],
+    "marks": [
+      {
+        "id": "longing",
+        "title": "Longing",
+        "titleFr": "Désir",
+        "color": "plum",
+        "line": "wavy"
+      },
+      {
+        "id": "banter",
+        "title": "Banter",
+        "titleFr": "Joute",
+        "color": "ochre",
+        "line": "dotted"
+      },
+      {
+        "id": "almost-kiss",
+        "title": "Almost kiss",
+        "titleFr": "Presque-baiser",
+        "color": "vermilion",
+        "line": "solid"
+      }
+    ],
+    "fieldTypes": [
+      {
+        "key": "together",
+        "name": "Together",
+        "type": "checkbox",
+        "card": true
+      }
+    ],
+    "passes": [
+      {
+        "id": "romance",
+        "title": "Romance pass",
+        "titleFr": "Passe romance",
+        "color": "plum",
+        "checklist": [
+          "Each lead wants something on the page, in every scene they share",
+          "The wound and the lie show before they are named",
+          "The meet cute has sparks and friction at once",
+          "The tension rises, with a step back before each step forward",
+          "Every trope delivers the scenes its readers wait for",
+          "The break-up comes from who they are, not from a misunderstanding a talk would fix",
+          "The grand gesture costs something and answers the wound",
+          "The ending keeps the promise of the book"
+        ],
+        "checklistFr": [
+          "Chacun des deux veut quelque chose sur la page, dans chaque scène qu’ils partagent",
+          "La blessure et le mensonge se voient avant d’être nommés",
+          "La rencontre a l’étincelle et la friction à la fois",
+          "La tension monte, avec un pas en arrière avant chaque pas en avant",
+          "Chaque trope offre les scènes que ses lecteurs attendent",
+          "La rupture vient de qui ils sont, pas d’un malentendu qu’une discussion réglerait",
+          "Le grand geste coûte quelque chose et répond à la blessure",
+          "La fin tient la promesse du livre"
+        ]
+      }
+    ],
+    "tools": [
+      {
+        "id": "next-beat",
+        "title": "Next beat of the romance",
+        "titleFr": "Prochain temps fort de la romance",
+        "description": "The next beat card of the romance the writer has not written yet: its scene, chapter, where it should fall in the book and whether readers count on it. Call it when the writer asks what to write next in a romance.",
+        "readOnly": true
+      },
+      {
+        "id": "contract",
+        "title": "The reader's contract",
+        "titleFr": "Le contrat avec le lecteur",
+        "description": "The scenes this romance promised its readers (the meet cute, the first kiss, the grand gesture, each trope's own), where each should fall in the book, where it falls now and whether it is written.",
+        "readOnly": true
+      },
+      {
+        "id": "tropes",
+        "title": "The book's tropes",
+        "titleFr": "Les tropes du livre",
+        "description": "The tropes the writer picked for this romance: what readers expect of each, how to make it fresh, and which of its scenes the book holds.",
+        "readOnly": true
+      }
+    ]
+  }
+}

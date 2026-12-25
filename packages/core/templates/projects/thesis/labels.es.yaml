@@ -1,0 +1,6 @@
+statuses: [Por hacer, Borrador, Con la dirección, Revisado, Final]
+labels:
+  - { name: 'Estado de la cuestión', color: indigo }
+  - { name: 'Método', color: slate }
+  - { name: 'Resultados', color: moss }
+  - { name: 'Discusión', color: plum }

@@ -1,0 +1,6 @@
+cast:
+  - { name: 'आप, तब', kind: character, role: lead, slot: cast.self }
+  - { name: 'वह व्यक्ति जिसने सब बदल दिया', kind: character, slot: cast.other }
+  - { name: 'वह जगह', kind: place, slot: cast.place }
+notes:
+  - { title: 'पहले और बाद में', template: before-after, slot: note.before-after }

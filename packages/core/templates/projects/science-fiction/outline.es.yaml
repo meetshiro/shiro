@@ -1,0 +1,191 @@
+# Los carriles y las tarjetas del esquema (docs/templates, “Beat cards”), y los campos de escena que
+# añade.
+lanes:
+  - { id: plot, name: 'La trama' }
+  - { id: world, name: 'El mundo' }
+beats:
+  # La trama: la estructura de siete puntos, del mundo tal como es al mundo en que se convierte.
+  - id: the-world-as-it-is
+    beat: 'Gancho'
+    name: 'El mundo tal como es'
+    at: 0
+    lane: plot
+    pov: cast.lead
+    template: the-everyday-future
+    promise: true
+    text: 'El mundo del “¿y si…?” tal como lo vive {{cast.lead}}, y dónde aprieta.'
+    expect: 'El cambio mostrado en un día cualquiera, y un protagonista al que el lector quiera seguir hasta dentro.'
+    trap: 'Una lección inicial sobre cómo el mundo llegó a ser así.'
+    pivot: 'Empieza con la tecnología fallando en algo pequeño, y nadie sorprendido.'
+    after:
+      - {
+          name: 'Lo que quiere {{cast.lead}}',
+          text: 'Lo que {{cast.lead}} quiere de este mundo, y lo que el mundo no le dará.',
+        }
+  - id: something-new
+    beat: 'Primer giro'
+    name: 'Algo nuevo'
+    at: 15
+    lane: plot
+    pov: cast.lead
+    text: 'Llega a la vida de {{cast.lead}} algo para lo que este mundo no estaba hecho.'
+    expect: 'Un suceso que pone a prueba el “¿y si…?” donde es más débil.'
+    trap: 'Un giro que podría ocurrir en cualquier mundo. Tiene que salir de este.'
+    pivot: 'Haz que la tecnología haga exactamente aquello para lo que se creó, a la persona equivocada.'
+    after:
+      - {
+          name: 'Sin vuelta atrás',
+          text: '{{cast.lead}} actúa en consecuencia, y ya no puede fingir que no lo sabe.',
+        }
+  - id: the-system-pushes-back
+    beat: 'Primer pellizco'
+    name: 'El sistema contraataca'
+    at: 35
+    lane: plot
+    pov: cast.lead
+    text: '{{cast.antagonist}}, o el sistema que lo respalda, obliga a {{cast.lead}} a actuar.'
+    expect: 'El poder de quienes dirigen el mundo, sentido por primera vez.'
+    trap: 'Un antagonista que solo es cruel. Dale una razón que convencería a un lector.'
+    pivot: 'Haz que la presión venga de alguien en quien {{cast.lead}} confía.'
+    before:
+      - {
+          name: 'Tirar del hilo',
+          text: 'Lo que descubre {{cast.lead}} al seguirlo, y quién se da cuenta.',
+        }
+  - id: the-discovery
+    beat: 'Punto medio'
+    name: 'El descubrimiento'
+    at: 50
+    lane: plot
+    pov: cast.lead
+    template: the-discovery
+    promise: true
+    text: '{{cast.lead}} descubre cómo funciona de verdad el mundo, y deja de huir de ello.'
+    expect: 'Una verdad que hace que el lector vea todo el mundo con otros ojos.'
+    trap: 'Una verdad contada por otro. Deja que el protagonista la encuentre.'
+    pivot: 'Haz que la verdad sea algo que el lector ha visto desde la primera página.'
+    after:
+      - {
+          name: 'Lo que cambia la verdad',
+          text: 'Lo que {{cast.lead}} decide hacer con ella, y quién no debe enterarse.',
+        }
+  - id: what-it-takes
+    beat: 'Segundo pellizco'
+    name: 'Lo que cuesta'
+    at: 65
+    lane: plot
+    pov: cast.lead
+    text: 'El sistema devuelve el golpe y le quita a {{cast.lead}} algo que no se puede volver a comprar.'
+    expect: 'Una pérdida que vuelve personal el precio del cambio.'
+    trap: 'Una pérdida que se deshace dos capítulos después.'
+    pivot: 'Haz que la propia tecnología sea el arma.'
+    after:
+      - {
+          name: 'A solas con ello',
+          text: '{{cast.lead}} hace recuento de lo que queda, y de lo que costaría ganar ahora.',
+        }
+  - id: the-way-through
+    beat: 'Segundo giro'
+    name: 'La salida'
+    at: 85
+    lane: plot
+    pov: cast.lead
+    text: '{{cast.lead}} encuentra lo que necesita para ganar: una herramienta, un aliado, una verdad usada por fin.'
+    expect: 'Una salida construida con las reglas que el libro ha mostrado, no con una nueva.'
+    trap: 'Una tecnología que el lector nunca ha visto y que llega para salvar la situación.'
+    pivot: 'Vuelve el “¿y si…?” contra quienes se benefician de él.'
+    before:
+      - {
+          name: 'No queda nada',
+          text: 'El sistema se lo ha quitado todo salvo una cosa, y esa la ha pasado por alto.',
+        }
+  - id: the-world-after
+    beat: 'Resolución'
+    name: 'El mundo después'
+    at: 98
+    lane: world
+    pov: cast.lead
+    text: 'El mundo, cambiado por lo que hizo {{cast.lead}}, y {{cast.lead}}, cambiado por él: el espejo de la primera página.'
+    expect: 'Un mundo que no volverá atrás, para bien o para mal.'
+    trap: 'Todo vuelve a ser como era. Los lectores vinieron por el cambio.'
+    pivot: 'Muestra el día cualquiera de la primera página, tal como es ahora.'
+  # El mundo: lo que cuesta el cambio, y cómo se mueve una vez que la verdad sale a la luz.
+  - id: someone-left-out
+    name: 'Alguien que se queda fuera'
+    at: 8
+    lane: world
+    pov: cast.lead
+    text: 'Alguien a quien el cambio ha dejado atrás, encontrado de pasada, que importará más adelante.'
+    trap: 'Alguien que solo existe para dar lástima. Dale un deseo propio.'
+  - id: the-cost-of-technology
+    name: 'El precio de la tecnología'
+    at: 26
+    lane: world
+    pov: cast.lead
+    template: the-cost-of-technology
+    promise: true
+    text: 'El lector ve quién paga para que el mundo funcione así.'
+    expect: 'El precio del “¿y si…?”, en una cara que el lector recordará.'
+    trap: 'Un precio contado en cifras.'
+    pivot: 'Haz que {{cast.lead}} esté entre quienes se benefician.'
+    after:
+      - {
+          name: 'Mirar hacia otro lado',
+          text: 'Cómo mantiene el mundo el precio fuera de la vista, y quién lo ayuda.',
+        }
+  - id: the-world-shifts
+    name: 'El mundo se mueve'
+    at: 58
+    lane: world
+    pov: cast.lead
+    text: 'Se corre la voz de lo que encontró {{cast.lead}}, y el mundo empieza a moverse: un motín, una prohibición, una fiebre de compras.'
+    trap: 'Una verdad que el mundo acepta en silencio.'
+    after:
+      - {
+          name: 'Tomar partido',
+          text: 'Quién, en la vida de {{cast.lead}}, elige el sistema, y quién elige la verdad.',
+        }
+  - id: the-price-rises
+    name: 'El precio sube'
+    at: 78
+    lane: world
+    pov: cast.lead
+    text: 'El precio de la tecnología cae sobre más gente, y más deprisa, mientras los poderosos luchan por conservarla.'
+    trap: 'Un mundo que espera al protagonista. Empeora tanto si alguien actúa como si no.'
+  - id: the-confrontation
+    name: 'El enfrentamiento'
+    at: 92
+    lane: plot
+    pov: cast.lead
+    template: the-battle
+    promise: true
+    text: '{{cast.lead}} se enfrenta a {{cast.antagonist}}, y el “¿y si…?” decide la lucha.'
+    expect: 'Un clímax librado con la propia tecnología del libro, según sus propias reglas.'
+    trap: 'Una lucha que podría estar en cualquier libro. Esta solo podría ocurrir aquí.'
+    before:
+      - {
+          name: 'El plan',
+          text: 'Lo que {{cast.lead}} está dispuesto a arriesgar, y lo que aún puede salir mal.',
+        }
+fields:
+  - { key: tension, name: 'Tensión', type: rating, card: true, help: 'Cuánta tensión tiene la escena, de 1 (calma) a 5 (sin aliento).' }
+
+# La tensión a lo largo del libro, como la sienten los lectores del género: la extraña calma del
+# mundo tal como es, el giro, la presión del sistema, el descubrimiento a mitad, la pérdida, luego
+# la subida hasta el enfrentamiento y el mundo después.
+curve:
+  [
+    [0, 22],
+    [15, 42],
+    [26, 38],
+    [35, 58],
+    [50, 70],
+    [58, 55],
+    [65, 76],
+    [78, 70],
+    [85, 82],
+    [92, 95],
+    [100, 30],
+  ]
+# Dónde gira la trama: tú colocas el primer contacto, cuando lo hay.
+drag: [first-contact]

@@ -1,0 +1,20 @@
+node_modules/
+dist/
+dist-e2e/
+.turbo/
+coverage/
+*.log
+.DS_Store
+test-results/
+playwright-report/
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/llama/*
+!apps/desktop/src-tauri/llama/.gitkeep
+
+# Brainstorm mockups from the visual companion
+.superpowers/
+views-preview/
+
+# Writing benchmark results (packages/ai bench)
+bench-results/

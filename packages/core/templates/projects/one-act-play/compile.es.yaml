@@ -1,0 +1,12 @@
+# El manuscrito que se envía a los teatros, en páginas de guion preparadas para la escena
+# (docs/script), y la obra tal como se imprime para leerla, con su propio estilo
+# (styles/play-text.es.json).
+editions:
+  - id: submission-script
+    from: script-pdf
+    name: 'Manuscrito de la obra'
+    settings: { front: { title: true } }
+  - id: reading-edition
+    from: print-5.5x8.5
+    name: 'Edición de lectura'
+    settings: { style: play-text, numbering: none, index: false, bibliography: false }

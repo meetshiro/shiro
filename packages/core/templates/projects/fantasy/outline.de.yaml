@@ -1,0 +1,274 @@
+# Die Spuren und Karten der Gliederung (docs/templates, „Beat cards“) und die Szenenfelder, die sie
+# hinzufügt.
+lanes:
+  - { id: quest, name: 'Die Quest' }
+  - { id: inner, name: 'Der innere Bogen' }
+beats:
+  # Die Quest: die Heldenreise, mit dem, was Leser erwarten, der Falle und dem, was du versuchen
+  # kannst.
+  - id: home
+    beat: 'Die gewohnte Welt'
+    name: 'Zuhause'
+    at: 0
+    lane: inner
+    pov: cast.lead
+    text: 'Die gewohnte Welt, und was schon jetzt mit ihr nicht stimmt.'
+    expect: 'Ein Zuhause, das man vermissen kann, und ein Riss darin, den die Geschichte aufbrechen wird.'
+    trap: 'Ein Rundgang durch die Welt, bevor irgendetwas passiert. Leser lernen die Karte, während der Held sie durchwandert.'
+    pivot: 'Beginne damit, dass der Held das eine tut, worin er gut ist, und dafür bezahlt.'
+    after:
+      - {
+          name: 'Was {{cast.lead}} will',
+          text: 'Der Wunsch, den {{cast.lead}} laut aussprechen kann, und das Bedürfnis, das noch niemand benannt hat.',
+        }
+  - id: the-call
+    beat: 'Der Ruf des Abenteuers'
+    name: 'Der Ruf'
+    at: 8
+    lane: quest
+    pov: cast.lead
+    template: the-call
+    promise: true
+    text: 'Etwas geschieht, das {{cast.lead}} auffordert aufzubrechen.'
+    expect: 'Ein Ereignis, das früh alles verändert, und die Frage, die die Quest beantworten wird.'
+    trap: 'Ein Ruf aus dem Nichts. Lass ihn durch den Riss kommen, den das erste Kapitel gezeigt hat.'
+    pivot: 'Lass den Ruf dem Zuhause etwas nehmen, bevor er irgendetwas verlangt.'
+  - id: not-me
+    beat: 'Die Weigerung'
+    name: 'Nicht ich'
+    at: 12
+    lane: inner
+    pov: cast.lead
+    text: '{{cast.lead}} sagt Nein, aus einem Grund, der der innere Bogen im Kleinen ist.'
+    expect: 'Ein echter Grund zu bleiben, damit das Gehen etwas kostet.'
+    trap: 'Eine Weigerung pro forma, nach einer Seite vorbei.'
+    pivot: 'Mach das Bleiben zur richtigen Wahl, bis etwas es unmöglich macht.'
+    after:
+      - {
+          name: 'Was das Bleiben kostet',
+          text: 'Der Preis für das Nein wird fällig, und der Weg hinaus ist der einzige, der noch offen ist.',
+        }
+  - id: the-mentor
+    beat: 'Die Begegnung mit dem Mentor'
+    name: 'Begegnung mit {{cast.mentor}}'
+    at: 17
+    lane: quest
+    pov: cast.lead
+    text: '{{cast.mentor}} gibt {{cast.lead}}, was zum Aufbruch nötig ist: eine Fähigkeit, ein Geschenk, eine Warnung.'
+    expect: 'Ein Lehrer mit Vergangenheit, der mehr weiß, als er sagt.'
+    trap: 'Ein Mentor, der die ganze Magie erklärt. Bring eine Regel bei, und ihren Preis.'
+    pivot: 'Lass den Mentor zuerst ablehnen, und den Helden sich die Lektion verdienen.'
+    after:
+      - {
+          name: 'Die erste Lektion',
+          text: 'Eine Regel der Magie, auf die harte Tour gelernt, und was sie kostet.',
+        }
+  - id: the-threshold
+    beat: 'Das Überschreiten der Schwelle'
+    name: 'Die Schwelle'
+    at: 25
+    lane: quest
+    pov: cast.lead
+    template: the-threshold
+    promise: true
+    text: '{{cast.lead}} legt sich fest und tritt in die Welt der Quest über.'
+    expect: 'Ein Punkt ohne Wiederkehr, den die Leser spüren: eine Grenze, ein Tor, eine Tür, die sich dahinter schließt.'
+    trap: 'Eine Schwelle, aus Versehen überschritten. Der Held muss sie wählen.'
+    pivot: 'Lass das Überschreiten das Erste kosten, was er von zu Hause mitgebracht hat.'
+    after:
+      - {
+          name: 'Die andere Seite',
+          text: 'Die ersten Stunden in der Welt der Quest, wo nichts so funktioniert wie zu Hause.',
+        }
+  - id: new-rules
+    beat: 'Bewährungsproben, Verbündete, Feinde'
+    name: 'Neue Regeln'
+    at: 30
+    lane: quest
+    pov: cast.lead
+    text: 'Die neue Welt stellt {{cast.lead}} auf die Probe und zeigt, wer Freund ist und wer nicht.'
+    expect: 'Gefährten gefunden, ein Rivale gemacht, die Regeln der Welt gelernt, indem man sie bricht.'
+    trap: 'Eine Reihe von Kämpfen, die nichts lehren. Jede Probe lehrt eine Regel.'
+    pivot: 'Mach jemanden zum Verbündeten, den man zuerst für einen Feind gehalten hat.'
+    after:
+      - {
+          name: 'Gefährten',
+          text: 'Wer sich der Quest anschließt, und was jeder davon will, das nicht das Ziel ist.',
+        }
+  - id: the-approach
+    beat: 'Das Vordringen zur tiefsten Höhle'
+    name: 'Das Vordringen'
+    at: 44
+    lane: quest
+    pov: cast.lead
+    text: 'Die Quest nähert sich ihrem Ziel, und die Gemeinschaft macht sich bereit für das, was dort wartet.'
+    expect: 'Pläne geschmiedet, Ängste ausgesprochen, eine Stille vor dem Schlimmsten.'
+    trap: 'Ein Plan, vollständig erzählt. Ein Plan, den die Leser kennen, muss scheitern.'
+    pivot: 'Lass die Gemeinschaft streiten, und jemanden gehen.'
+    before:
+      - {
+          name: 'Das letzte Lager',
+          text: 'Die Nacht davor: was jeder von ihnen sagt, und was keiner sagen wird.',
+        }
+  - id: the-ordeal
+    beat: 'Die entscheidende Prüfung'
+    name: 'Die Prüfung'
+    at: 50
+    lane: quest
+    pov: cast.lead
+    promise: true
+    text: '{{cast.lead}} stellt sich der schlimmsten Angst und überlebt sie beinahe nicht.'
+    expect: 'Ein Tod, echt oder beinahe, und ein Held, der verändert daraus hervorgeht.'
+    trap: 'Eine Prüfung, die durch Stärke gewonnen wird. Sie wird durch das gewonnen, was der Held geworden ist oder gerade wird.'
+    pivot: 'Lass den Preis der Magie das sein, was ihn rettet, oder es fast nicht tut.'
+    after:
+      - {
+          name: 'Nach der Prüfung',
+          text: 'Was die Prüfung in {{cast.lead}} verändert hat, und wer es als Erstes sieht.',
+        }
+  - id: the-reward
+    beat: 'Die Belohnung'
+    name: 'Die Belohnung'
+    at: 60
+    lane: quest
+    pov: cast.lead
+    text: 'Der Held nimmt, wofür er gekommen ist: das Schwert, das Geheimnis, den Weg hindurch.'
+    expect: 'Ein gewonnener Preis, und ein neues Verständnis dafür, wozu er da ist.'
+    trap: 'Eine Belohnung ohne Haken. Jeder Preis in einer Fantasy hat einen Haken.'
+    pivot: 'Lass den Preis ein anderer sein als der, für den der Held gekommen ist.'
+    after:
+      - {
+          name: 'Wozu er da ist',
+          text: 'Der Preis, in der Hand gewendet, und das erste Zeichen dessen, was er kosten wird.',
+        }
+  - id: the-road-back
+    beat: 'Der Rückweg'
+    name: 'Der Rückweg'
+    at: 75
+    lane: quest
+    pov: cast.lead
+    text: 'Heimwärts, mit dem Feind auf den Fersen und dem Preis der Belohnung, der fällig wird.'
+    expect: 'Die Gefahr rückt näher, die Gemeinschaft zerstreut oder zerbrochen.'
+    trap: 'Eine Heimreise, die den Hinweg noch einmal abläuft.'
+    pivot: 'Schneide den Rückweg ab: Der Held muss durch den Feind hindurch, nicht um ihn herum.'
+    after:
+      - {
+          name: 'In die Enge getrieben',
+          text: 'Kein Ort mehr zum Fliehen, und die letzte Schlacht gewählt statt erlitten.',
+        }
+  - id: the-last-battle
+    beat: 'Die Auferstehung'
+    name: 'Die letzte Schlacht'
+    at: 88
+    lane: quest
+    pov: cast.lead
+    template: the-battle
+    promise: true
+    text: 'Die letzte Probe: {{cast.lead}} beweist die Veränderung, Auge in Auge mit {{cast.antagonist}}.'
+    expect: 'Die Quest, entschieden durch die Wahl des Helden, und die Regeln der Magie bis aufs Wort eingehalten.'
+    trap: 'Eine neue Kraft, im letzten Moment gefunden. Leser nennen das Betrug.'
+    pivot: 'Lass den Helden gewinnen, indem er aufgibt, was er am Anfang wollte.'
+    before:
+      - {
+          name: 'Vor der Schlacht',
+          text: 'Das Gelände gewählt, die Gemeinschaft versammelt, und was jeder zu verlieren bereit ist.',
+        }
+    after:
+      - { name: 'Das Feld danach', text: 'Wer noch steht, und was der Sieg gekostet hat.' }
+  - id: the-return
+    beat: 'Die Rückkehr mit dem Elixier'
+    name: 'Die Rückkehr'
+    at: 97
+    lane: inner
+    pov: cast.lead
+    template: the-return
+    promise: true
+    text: '{{cast.lead}} kehrt mit etwas heim, das die gewohnte Welt heilt, und ist nicht mehr derselbe.'
+    expect: 'Ein Zuhause, verändert durch die Quest, und ein Held, der nicht mehr ganz hineinpasst.'
+    trap: 'Mit der Schlacht enden. Die Leser wollen das Zuhause wiedersehen.'
+    pivot: 'Zeig das Zuhause durch die Augen von jemandem, der geblieben ist.'
+  # Die Magie: ihr Preis, dort bezahlt, wo die Leser es sehen, damit jeder spätere Einsatz Gewicht
+  # hat.
+  - id: the-price-of-magic
+    name: 'Der Preis der Magie'
+    at: 36
+    lane: inner
+    pov: cast.lead
+    template: the-price-of-magic
+    promise: true
+    text: 'Magie wird gewirkt, und die Leser sehen ihren Preis voll bezahlt.'
+    expect: 'Der Preis wird auf der Seite einmal greifbar, damit jeder spätere Zauber sein Gewicht trägt.'
+    trap: 'Ein Preis, in den Regeln genannt und nie bezahlt.'
+    pivot: 'Lass den Preis dort fallen, wo niemand ihn erwartet hat.'
+    after:
+      - {
+          name: 'Die Rechnung',
+          text: 'Was der Preis zurückgelassen hat, und wer {{cast.lead}} jetzt anders ansieht.',
+        }
+  # Die andere Seite der Quest: was der Feind anrichten kann, bevor der Held ihm begegnet.
+  - id: the-enemys-reach
+    name: 'Die Reichweite des Feindes'
+    at: 33
+    lane: quest
+    pov: cast.lead
+    text: 'Die Leser sehen, was {{cast.antagonist}} anrichten kann, und was es kostet, wenn die Quest scheitert.'
+    expect: 'Der Einsatz auf der Seite: ein niedergebranntes Dorf, ein abtrünniger Freund, ein erloschenes Licht.'
+    trap: 'Ein Feind, den man nur vom Hörensagen kennt. Lass die Leser den angerichteten Schaden sehen.'
+  - id: a-companions-secret
+    name: 'Das Geheimnis eines Gefährten'
+    at: 68
+    lane: quest
+    pov: cast.lead
+    text: 'Einer aus der Gemeinschaft hat etwas zurückgehalten, und es kommt im schlimmsten Moment heraus.'
+    expect: 'Ein Gefährte mit einem eigenen Interesse daran, wie die Quest endet.'
+    trap: 'Ein Geheimnis, das nichts verändert. Es muss die Gemeinschaft spalten, oder den Weg.'
+  # Der innere Bogen: die Schwäche, für die bezahlt wird, und die dann aufgegeben wird.
+  - id: the-old-flaw
+    name: 'Die alte Schwäche'
+    at: 40
+    lane: inner
+    pov: cast.lead
+    text: 'Der Wunsch, mit dem die Reise begann, kostet die Gemeinschaft etwas, und {{cast.lead}} weiß es.'
+    trap: 'Zweifel in einem Monolog erzählt. Zeig ihn in einer Entscheidung, die schiefgeht.'
+  - id: what-is-given-up
+    name: 'Was {{cast.lead}} aufgibt'
+    at: 82
+    lane: inner
+    pov: cast.lead
+    text: 'Vor der letzten Schlacht wählt {{cast.lead}} das Bedürfnis statt des Wunsches.'
+    expect: 'Der innere Bogen wird entschieden, bevor die Quest es wird, damit die Schlacht es beweist.'
+    trap: 'Ein Sinneswandel ohne Preis. Etwas muss für immer losgelassen werden.'
+fields:
+  - { key: tension, name: 'Spannung', type: rating, card: true, help: 'Wie angespannt sich die Szene anfühlt, von 1 (ruhig) bis 5 (zum Luftanhalten).' }
+
+# Die Spannung über das Buch, wie Leser des Genres sie spüren: ein ruhiges Zuhause, der Ruf und die
+# Schwelle, der lange Anstieg der Proben bis zur Prüfung, ein Atemholen bei der Belohnung, dann der
+# Rückweg und die letzte Schlacht, und wieder die Stille des Zuhauses.
+curve:
+  [
+    [0, 15],
+    [8, 35],
+    [17, 28],
+    [25, 48],
+    [36, 52],
+    [44, 66],
+    [50, 86],
+    [60, 50],
+    [75, 72],
+    [88, 96],
+    [97, 30],
+    [100, 20],
+  ]
+# Der bisher bezahlte Preis: Er steigt jedes Mal, wenn auf der Seite für Magie bezahlt wird, so
+# hoch, wie die Antwort zur Einrichtung es festlegt, wie teuer sie ist.
+line:
+  {
+    question: cost,
+    label: 'Preis',
+    title: 'Was die Magie bisher gekostet hat',
+    rises: [someone-who-paid, the-price-of-magic, the-full-price],
+  }
+# Wo die Reise kippt: Du setzt den ersten bezahlten Preis und den Verlust oder Verrat des Mentors,
+# alle nach der Schwelle, damit die Anfasser ihre Reihenfolge behalten. Ein Mentor, der an der
+# Schwelle zurückbleibt, bleibt dort.
+drag: [the-price-of-magic, mentor-lost, mentor-betrays]

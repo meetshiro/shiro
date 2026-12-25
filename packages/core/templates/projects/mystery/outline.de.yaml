@@ -1,0 +1,183 @@
+# Die Spuren und Karten der Gliederung (docs/templates, „Beat cards“) und die Szenenfelder, die sie
+# hinzufügt.
+lanes:
+  - { id: investigation, name: 'Die Ermittlung' }
+  - { id: culprit, name: 'Der Plan des Täters' }
+beats:
+  # Die Ermittlung: die neun Blöcke der 27 Kapitel, wie ein Fair-Play-Krimi sie durchläuft.
+  - id: the-body
+    beat: 'Akt I: Aufbau'
+    name: 'Die Leiche'
+    at: 0
+    template: the-body
+    promise: true
+    text: 'Das Verbrechen kommt früh auf die Seite, und mit ihm die Frage, die das ganze Buch beantwortet.'
+    expect: 'Ein Tod, oder ein ebenso schweres Verbrechen, in den ersten Kapiteln.'
+    trap: 'Seitenlang das Leben des Ermittlers, bevor irgendetwas passiert.'
+    pivot: 'Beginne mit der Person, die die Leiche findet, nicht mit dem Ermittler.'
+    after:
+      - {
+          name: 'Der Tatort',
+          text: 'Was da ist, was da sein müsste und fehlt, und wer als Erstes dort ist.',
+        }
+  - id: taking-the-case
+    beat: 'Akt I: Konflikt'
+    name: 'Der Fall wird übernommen'
+    at: 11
+    pov: cast.detective
+    text: '{{cast.detective}} übernimmt den Fall oder kann ihn nicht ruhen lassen.'
+    expect: 'Ein Grund, warum es diesem Ermittler wichtig ist, über den Job hinaus.'
+    trap: 'Ein Ermittler, für den nichts auf dem Spiel steht außer Neugier.'
+    pivot: 'Verknüpfe das Opfer mit etwas aus der eigenen Vergangenheit des Ermittlers.'
+  - id: the-suspects
+    beat: 'Akt I: Auflösung'
+    name: 'Der Kreis der Verdächtigen'
+    at: 22
+    promise: true
+    text: 'Alle, die es gewesen sein könnten, sind auf der Seite, jeder mit einem Motiv.'
+    expect: 'Alle Verdächtigen früh eingeführt, der Täter unter ihnen, damit die Lösung fair ist.'
+    trap: 'Ein Täter, der spät hereinspaziert. Leser nennen das Betrug.'
+    pivot: 'Versammle sie alle in einem Raum, am Morgen danach.'
+  - id: the-victims-life
+    beat: 'Akt II: Aufbau'
+    name: 'Wer das Opfer war'
+    at: 33
+    text: 'Das Opfer war nicht, wer alle sagten, und das Geheimnis, das es das Leben gekostet hat, wird langsam sichtbar.'
+    expect: 'Ein Opfer, das sich als Mensch erweist, mit Feinden, die die Leser nicht vermutet hätten.'
+    trap: 'Ein Opfer, das nur eine Leiche ist.'
+    pivot: 'Lass das Opfer sprechen: ein Tagebuch, eine Sprachnachricht, ein nie abgeschickter Brief.'
+  - id: the-case-turns
+    beat: 'Akt II: Konflikt'
+    name: 'Der Fall kippt'
+    at: 44
+    text: 'Die erste Theorie des Ermittlers zerbricht: Ein Alibi hält, die Beweise lügen, ein Verdächtiger wird entlastet.'
+    expect: 'Eine Kehrtwende, die die Leser alles Bisherige noch einmal durchgehen lässt.'
+    trap: 'Noch mehr Befragungen, die nur bestätigen, was wir schon wissen.'
+    pivot: 'Entlaste den Verdächtigen, bei dem sich die Leser am sichersten waren.'
+  - id: the-accusation
+    beat: 'Akt II: Auflösung'
+    name: 'Die falsche Antwort'
+    at: 56
+    template: the-accusation
+    text: 'Jemand wird beschuldigt, und es sieht nach dem Ende des Falls aus.'
+    expect: 'Eine Lösung, die fast alle überzeugt, auch die Leser.'
+    trap: 'Eine falsche Lösung, so schwach, dass die Leser sie nie glauben.'
+    pivot: 'Lass den Ermittler die Anschuldigung aussprechen, und falschliegen.'
+  - id: the-last-clue
+    beat: 'Akt III: Aufbau'
+    name: 'Das Detail, das nicht passt'
+    at: 67
+    template: the-clue
+    promise: true
+    text: 'Etwas Kleines, längst gesehen, bedeutet plötzlich etwas anderes.'
+    expect: 'Der Hinweis, der offen dalag, endlich richtig gelesen.'
+    trap: 'Ein neuer Hinweis, am Ende gefunden. Die Leser hatten nie eine Chance.'
+    pivot: 'Mach es zu etwas, das eine Nebenfigur im ersten Akt gesagt hat.'
+  - id: cornered
+    beat: 'Akt III: Konflikt'
+    name: 'In die Enge getrieben'
+    at: 78
+    lane: culprit
+    text: 'Der Täter sieht den Ermittler kommen und schlägt zu: eine Drohung, eine Falle, ein weiteres Leben in Gefahr.'
+    expect: 'Gefahr am Ende, für den Ermittler oder jemanden, den er liebt.'
+    trap: 'Gefahr, die nichts mit der Lösung zu tun hat.'
+    pivot: 'Lass den Zug des Täters der Beweis sein, der ihn überführt.'
+  - id: the-reveal
+    beat: 'Akt III: Auflösung'
+    name: 'Die Auflösung'
+    at: 89
+    template: the-reveal
+    promise: true
+    text: '{{cast.detective}} benennt {{cast.culprit}} und beweist es mit dem, was die Leser schon gesehen haben.'
+    expect: 'Eine Lösung, die überrascht und im Rückblick die einzig mögliche ist.'
+    trap: 'Ein Geständnis, das dem Ermittler die Arbeit abnimmt.'
+    pivot: 'Lass den Täter den Raum fast für sich gewinnen.'
+    after:
+      - {
+          name: 'Nach der Wahrheit',
+          text: 'Was die Wahrheit zurücklässt: die Unschuldigen entlastet, der Preis gezählt, jede falsche Fährte erklärt.',
+        }
+  # Fair Play: Jeder Hinweis und jede falsche Fährte ist ein Versprechen, auf der Seite vor der
+  # Auflösung.
+  - id: clue-1
+    name: 'Der erste Hinweis'
+    at: 15
+    lane: investigation
+    template: the-clue
+    promise: true
+    text: 'Ein Detail, das die Leser sehen und übergehen, eines, das die Lösung brauchen wird.'
+    expect: 'Der Hinweis auf der Seite, fair, damit die Leser ihn bemerken oder übersehen können.'
+    trap: 'Ein Hinweis, den nur der Ermittler sieht. Fair Play heißt, dass die Leser ihn auch sehen.'
+    pivot: 'Versteck ihn in einer Aufzählung anderer Dinge.'
+  - id: red-herring
+    name: 'Die falsche Fährte'
+    at: 30
+    lane: investigation
+    template: the-red-herring
+    promise: true
+    text: 'Eine Spur, die überzeugend auf einen Unschuldigen zeigt.'
+    expect: 'Ein Verdacht, den die Leser glauben können, und eine Erklärung am Ende.'
+    trap: 'Eine falsche Spur, die das Buch zu erklären vergisst.'
+    pivot: 'Mach den Unschuldigen an etwas anderem schuldig.'
+  - id: clue-2
+    name: 'Ein Hinweis vor aller Augen'
+    at: 48
+    lane: investigation
+    template: the-clue
+    promise: true
+    text: 'Ein zweiter echter Hinweis, verborgen durch das, was ihn umgibt.'
+    expect: 'Ein Hinweis, den die Leser beim zweiten Lesen finden können, genau dort, wo er war.'
+    trap: 'Bei ihm verweilen. Die Szene geht sofort weiter.'
+    pivot: 'Versteck ihn in der falschen Fährte.'
+  # Die Verdächtigen, einer nach dem anderen befragt: der Täter unter ihnen, und er lügt wie die
+  # anderen.
+  - id: questioning-suspect-1
+    name: 'Befragung: {{cast.suspect-1}}'
+    at: 25
+    lane: investigation
+    template: questioning
+    answers: { who: suspect-1 }
+    text: 'Was {{cast.suspect-1}} verbirgt, und warum es nach Schuld aussieht.'
+  - id: questioning-culprit
+    name: 'Befragung: {{cast.culprit}}'
+    at: 28
+    lane: investigation
+    template: questioning
+    answers: { who: culprit }
+    text: '{{cast.culprit}} wird befragt wie die anderen und lügt gut.'
+    trap: 'Ein Täter, den die Leser daran erkennen, wie die Szene geschrieben ist. Gib ihm dasselbe Gewicht wie den anderen.'
+  - id: questioning-suspect-2
+    name: 'Befragung: {{cast.suspect-2}}'
+    at: 37
+    lane: investigation
+    template: questioning
+    answers: { who: suspect-2 }
+    text: 'Was {{cast.suspect-2}} verbirgt, und warum es nach Schuld aussieht.'
+  # Der Plan des Täters, abseits der Bühne: Die Leser sehen, was er bewirkt, nicht wessen Hand.
+  - id: covering-tracks
+    name: 'Spuren verwischen'
+    at: 19
+    lane: culprit
+    text: 'Der Täter versucht, die Wahrheit zu verbergen: eine Lüge, ein verrückter Gegenstand, ein umgestimmter Zeuge.'
+    trap: 'Zeigen, wessen Hand es ist. Die Leser sehen die Wirkung, nie den Täter.'
+fields:
+  - { key: tension, name: 'Spannung', type: rating, card: true, help: 'Wie angespannt sich die Szene anfühlt, von 1 (ruhig) bis 5 (zum Luftanhalten).' }
+
+# Die Spannung über das Buch, wie Krimileser sie spüren: der Schock der Leiche, die langsame Arbeit
+# der Befragungen, eine Wende in der Mitte, die Entspannung der falschen Antwort, dann der Anstieg
+# bis zum in die Enge getriebenen Täter und zur Auflösung, und die Stille danach.
+curve:
+  [
+    [0, 50],
+    [6, 55],
+    [18, 38],
+    [33, 45],
+    [44, 64],
+    [56, 52],
+    [67, 70],
+    [78, 92],
+    [89, 86],
+    [100, 30],
+  ]
+# Wo der Fall kippt: Du setzt die zweite Leiche und die falsche Antwort entlang des Buchs.
+drag: [second-body, the-accusation]

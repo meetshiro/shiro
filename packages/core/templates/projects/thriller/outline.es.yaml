@@ -1,0 +1,162 @@
+# Los carriles y las tarjetas del esquema (docs/templates, “Beat cards”): la hoja de 15 puntos clave
+# tal como la cuenta un thriller, el plan del villano junto al del héroe, y la cuenta atrás en un
+# carril propio. Las tarjetas de la cuenta atrás, el giro y su pista salen de las respuestas
+# (template.md).
+lanes:
+  - { id: hero, name: '{{cast.lead}}' }
+  - { id: villain, name: '{{cast.antagonist}}' }
+  - { id: clock, name: 'La cuenta atrás' }
+beats:
+  - id: introduce-hero
+    beat: 'Imagen de apertura'
+    at: 0
+    name: 'Presentación de {{cast.lead}}'
+    lane: hero
+    expect: 'Competencia y una grieta: la habilidad que lo salvará, y el defecto que casi lo impide.'
+    trap: 'Un héroe sin nada que perder. Dale algo que no soportaría perder.'
+    pivot: 'Muéstralo bueno en su trabajo, y solo después.'
+  - id: plan-begins
+    name: 'El plan se pone en marcha'
+    at: 3
+    lane: villain
+    text: 'El otro bando hace su primer movimiento, antes de que el héroe sepa que hay un plan.'
+    expect: 'Una amenaza precisa, competente y ya un paso por delante.'
+    trap: 'Un villano misterioso haciendo algo vago en la oscuridad. Muestra un acto concreto.'
+    pivot: 'Empieza con lo que el plan le cuesta a un desconocido.'
+  - id: the-attack
+    beat: 'Catalizador'
+    at: 10
+    name: 'El ataque'
+    lane: villain
+    template: the-attack
+    promise: true
+    expect: 'La amenaza golpea, y es peor y está más cerca de lo que nadie pensaba.'
+    trap: 'Un ataque que podría ser de cualquiera. Solo debería tener sentido para este villano.'
+    pivot: 'Haz que el héroe llegue justo demasiado tarde para impedirlo.'
+    after:
+      - {
+          name: 'Las consecuencias',
+          text: 'Quién ha muerto, qué ha desaparecido, y lo único que no cuadra.',
+        }
+  - id: why-them
+    beat: 'Debate'
+    at: 12
+    name: 'Por qué tiene que ser {{cast.lead}}'
+    lane: hero
+    expect: 'La razón por la que nadie más puede detenerlo: una habilidad, un vínculo, una deuda.'
+    trap: 'Un héroe que solo está ahí porque la trama lo necesita.'
+    pivot: 'Hazlo personal antes de que diga que sí.'
+  - id: in
+    beat: 'Paso al segundo acto'
+    at: 20
+    name: 'Sin vuelta atrás'
+    lane: hero
+    text: 'El héroe se compromete, y su antigua vida se cierra tras él.'
+    expect: 'Una decisión, tomada sabiendo el riesgo.'
+    trap: 'Que lo arrastren. Deja que elija.'
+    pivot: 'Haz que rompa una regla de su antigua vida para hacerlo.'
+  - id: enter-ally
+    beat: 'Trama B'
+    at: 22
+    name: 'Entra {{cast.ally}}'
+    lane: hero
+    expect: 'Alguien en quien el héroe tiene que confiar, y del que el lector no está seguro.'
+    trap: 'Un ayudante que solo transmite información.'
+    pivot: 'Haz que se conozcan en bandos opuestos.'
+  - id: the-chase
+    beat: 'Juegos y diversión'
+    at: 25
+    name: 'La persecución'
+    lane: hero
+    template: the-chase
+    expect: 'La premisa a toda velocidad: la caza, la huida, las grandes escenas por las que el lector eligió el libro.'
+    trap: 'Acción que no nos cuenta nada nuevo. Cada persecución termina sabiendo más, o teniendo menos.'
+    pivot: 'A mitad de camino, cambia quién persigue a quién.'
+  - id: false-win
+    beat: 'Punto medio'
+    at: 50
+    name: 'Una victoria, o eso parece'
+    lane: hero
+    text: 'El héroe se acerca y gana un asalto, y sube lo que está en juego.'
+    expect: 'Una falsa victoria o una falsa derrota, y la cuenta atrás se acelera.'
+    trap: 'Un punto medio que no cambia nada del plan.'
+    pivot: 'Haz que la victoria sea justo lo que quería el otro bando.'
+  - id: closing-in
+    beat: 'Los malos se acercan'
+    at: 55
+    name: '{{cast.antagonist}} se acerca'
+    lane: villain
+    expect: 'Presión desde fuera, dudas desde dentro: la tapadera, los aliados y el cuerpo del héroe empiezan a fallar.'
+    trap: 'Secuaces sin plan. Cada golpe debería salir de la mente del villano.'
+    pivot: 'Quítale al héroe su único lugar seguro.'
+  - id: all-is-lost
+    beat: 'Todo está perdido'
+    at: 75
+    name: 'Todo está perdido'
+    lane: hero
+    text: 'El héroe pierde: a una persona, el rastro, su libertad o su nombre.'
+    expect: 'El peor momento, con la cuenta atrás casi agotada.'
+    trap: 'Una pérdida que no le cuesta nada personal al héroe.'
+    pivot: 'Quítale al aliado.'
+  - id: new-plan
+    beat: 'Paso al tercer acto'
+    at: 80
+    name: 'La forma de entrar'
+    lane: hero
+    text: 'Lo que les enseñó el giro se convierte en el camino hacia el villano.'
+    trap: 'Un plan que el lector oye entero. Mejor déjanos ver cómo funciona, o cómo falla.'
+    pivot: 'Haz que el héroe vuelva el plan del villano en su contra.'
+  - id: the-showdown
+    beat: 'Final'
+    at: 82
+    name: 'El enfrentamiento'
+    lane: hero
+    pov: cast.lead
+    template: the-showdown
+    promise: true
+    expect: 'Héroe y villano cara a cara, y todo lo que el libro preparó da su fruto.'
+    trap: 'Que otro salve al héroe. El héroe le pone fin, con una decisión que solo él podía tomar.'
+    pivot: 'Convierte el miedo del héroe en el arma.'
+    before:
+      - { name: 'Entrar', text: 'El camino hacia el villano, y lo que cuesta llegar.' }
+    after:
+      - { name: 'El precio', text: 'Lo que costó ganar, y quién no va a volver.' }
+  - id: hero-after
+    beat: 'Imagen final'
+    at: 99
+    name: '{{cast.lead}}, después'
+    lane: hero
+    text: 'La imagen de apertura, cambiada: quién es el héroe ahora que ha terminado.'
+    trap: 'Atar todos los cabos. Deja un precio que permanezca.'
+    pivot: 'Devuélvelo al lugar donde empezó el libro, y haz que se sienta distinto.'
+fields:
+  - { key: tension, name: 'Tensión', type: rating, card: true, help: 'Cuánta tensión tiene la escena, de 1 (calma) a 5 (sin aliento).' }
+
+# La tensión a lo largo del libro, como la sienten los lectores de thriller: un pico con el ataque,
+# un trinquete por el centro sin descanso real, la caída de “todo está perdido”, y luego la carrera
+# hacia el enfrentamiento.
+curve:
+  [
+    [0, 22],
+    [10, 60],
+    [18, 42],
+    [25, 55],
+    [50, 70],
+    [55, 66],
+    [70, 86],
+    [76, 74],
+    [80, 62],
+    [88, 96],
+    [95, 98],
+    [100, 40],
+  ]
+# Lo que está en juego junto a la tensión: la respuesta a esa pregunta fija hasta dónde sube, un
+# escalón con cada tarjeta de la cuenta atrás y con el giro.
+line:
+  {
+    question: stakes,
+    label: 'Lo que está en juego',
+    title: 'Cuánto sube lo que está en juego',
+    rises: [clock-start, clock-half, clock-late, twist, clock-last],
+  }
+drag: [clock-start, clock-half, clock-late, clock-last]

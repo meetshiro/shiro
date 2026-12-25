@@ -1,0 +1,8 @@
+cast:
+  - { name: '主人公', template: lead, role: lead, slot: cast.lead }
+  - { name: '敵対者', template: antagonist, role: lead, slot: cast.antagonist }
+  - { name: '味方', template: mentor, slot: cast.ally }
+notes:
+  - { title: '前提', template: premise, slot: note.premise }
+  - { title: 'タイムリミット', template: ticking-clock, slot: note.ticking-clock }
+  - { title: '懸かっているもの', template: the-stakes, slot: note.the-stakes }

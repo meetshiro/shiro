@@ -1,0 +1,4 @@
+labels:
+  - { name: 'मुख्य कथानक', color: moss }
+  - { name: 'उपकथानक', color: slate }
+  - { name: 'मोड़', color: vermilion }

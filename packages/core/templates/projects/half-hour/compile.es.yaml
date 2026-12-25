@@ -1,0 +1,7 @@
+# Las páginas con las que se envía un episodio: Script PDF es la página de guion estándar del sector
+# (docs/script).
+editions:
+  - id: episode-script
+    from: script-pdf
+    name: 'Guion del episodio'
+    settings: { front: { title: true } }

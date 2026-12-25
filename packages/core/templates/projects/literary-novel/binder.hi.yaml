@@ -1,0 +1,4 @@
+cast:
+  - { name: 'मुख्य पात्र', template: lead, role: lead, slot: cast.lead }
+notes:
+  - { title: 'मूल विचार', template: premise, slot: note.premise }

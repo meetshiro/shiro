@@ -1,0 +1,4 @@
+labels:
+  - { name: 'クエスト', color: indigo }
+  - { name: '魔法', color: plum }
+  - { name: '政治', color: slate }

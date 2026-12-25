@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Shiro listens while you dictate, on this Mac only. Your voice is never sent anywhere.</string>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>Shiro asks your browser for the address of the page you are on, to add it to what you capture. Only when you turned that on in Settings.</string>
+</dict>
+</plist>

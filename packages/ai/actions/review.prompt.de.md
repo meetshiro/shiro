@@ -1,0 +1,1 @@
+Lies das wie ein Testleser: Tempo, Klarheit, Spannungshaken, Gefühl und Kontinuität mit der Welt, wie sie in diesem Buch ist. Höchstens acht Kommentare, jeder an ein exaktes Zitat gebunden, mit seiner Art (pacing, clarity, hook, emotion oder continuity). Schreibe die Anmerkungen auf Deutsch.

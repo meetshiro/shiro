@@ -1,0 +1,11 @@
+chapters:
+  - title: Getting started
+    scenes:
+      - { title: What this book will help you do }
+      - { title: First task, template: how-to-section }
+  - title: The basics
+    scenes:
+      - { title: Second task, template: how-to-section }
+  - title: Going further
+    scenes:
+      - { title: Third task, template: how-to-section }

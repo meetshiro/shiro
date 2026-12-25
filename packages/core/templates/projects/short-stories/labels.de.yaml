@@ -1,0 +1,3 @@
+labels:
+  - { name: 'Eingereicht', color: ochre }
+  - { name: 'Veröffentlicht', color: moss }

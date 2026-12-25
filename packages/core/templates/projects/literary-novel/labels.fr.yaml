@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Tournant', color: vermilion }
+  - { name: 'Réflexion', color: plum }
+  - { name: 'Motif', color: moss }

@@ -1,0 +1,10 @@
+cast:
+  - { name: 'मुख्य पात्र', template: lead, role: lead, slot: cast.lead }
+  - { name: 'गुरु', template: mentor, slot: cast.mentor }
+  - { name: 'अंधकार का स्वामी', template: antagonist, role: lead, slot: cast.antagonist }
+  - { name: 'जादू', template: magic, slot: cast.magic }
+  - { name: 'घर', template: place, slot: cast.home }
+  - { name: 'पहला गुट', template: faction, slot: cast.faction-1 }
+notes:
+  - { title: 'मूल विचार', template: premise, slot: note.premise }
+  - { title: 'खोज-यात्रा', template: quest, slot: note.quest }

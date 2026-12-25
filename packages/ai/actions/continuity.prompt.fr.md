@@ -1,0 +1,1 @@
+Vérifie la cohérence.

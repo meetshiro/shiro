@@ -1,0 +1,10 @@
+cast:
+  - { name: 'जासूस', template: detective, role: lead, slot: cast.detective }
+  - { name: 'पीड़ित', template: victim, slot: cast.victim }
+  - { name: 'अपराधी', template: suspect, slot: cast.culprit }
+  - { name: 'संदिग्ध', template: suspect, slot: cast.suspect-1 }
+  - { name: 'सबसे अच्छा दोस्त', template: best-friend, slot: cast.best-friend }
+notes:
+  - { title: 'क़स्बा', template: the-town, slot: note.the-town }
+  - { title: 'अपराध, जैसा वह हुआ', template: the-crime, slot: note.the-crime }
+  - { title: 'अपराध की टाइमलाइन', template: crime-timeline, slot: note.crime-timeline }

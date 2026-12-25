@@ -1,0 +1,22 @@
+diff --git a/dist/cjs/path/mountBuffer.js b/dist/cjs/path/mountBuffer.js
+index 86d8d65f384c98f50e78b117b6c1d4354e76320d..ed77ac1b827518060cfb845a972d95a341c0e38e 100644
+--- a/dist/cjs/path/mountBuffer.js
++++ b/dist/cjs/path/mountBuffer.js
+@@ -1,6 +1,6 @@
+ "use strict";
+ Object.defineProperty(exports, "__esModule", { value: true });
+-const nanoid = require("nanoid");
++const nanoid = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+ const logger_1 = require("../util/logger");
+ const isMounted_1 = require("./isMounted");
+ /**
+diff --git a/dist/esm/path/mountBuffer.js b/dist/esm/path/mountBuffer.js
+index a494e92439fa467745f010df220b3b131d0ce868..f2d3e4b21605bda1c20d8b9bb9b1c97239d7fb23 100644
+--- a/dist/esm/path/mountBuffer.js
++++ b/dist/esm/path/mountBuffer.js
+@@ -1,4 +1,4 @@
+-import * as nanoid from 'nanoid';
++const nanoid = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+ import { log } from '../util/logger';
+ import { isMounted } from './isMounted';
+ /**

@@ -1,0 +1,8 @@
+cast:
+  - { name: 'Protagonista', template: lead, role: lead, slot: cast.lead }
+  - { name: 'Antagonista', template: antagonist, role: lead, slot: cast.antagonist }
+  - { name: 'Aliado', template: mentor, slot: cast.ally }
+notes:
+  - { title: 'Premisa', template: premise, slot: note.premise }
+  - { title: 'La cuenta atrás', template: ticking-clock, slot: note.ticking-clock }
+  - { title: 'Lo que está en juego', template: the-stakes, slot: note.the-stakes }

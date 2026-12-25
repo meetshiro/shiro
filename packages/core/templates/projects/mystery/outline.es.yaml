@@ -1,0 +1,184 @@
+# Los carriles y las tarjetas del esquema (docs/templates, “Beat cards”), y los campos de escena que
+# añade.
+lanes:
+  - { id: investigation, name: 'La investigación' }
+  - { id: culprit, name: 'El plan del culpable' }
+beats:
+  # La investigación: los nueve bloques de los veintisiete capítulos, tal como los recorre un
+  # misterio con juego limpio.
+  - id: the-body
+    beat: 'Acto I: planteamiento'
+    name: 'El cadáver'
+    at: 0
+    template: the-body
+    promise: true
+    text: 'El crimen llega pronto a la página, y con él la pregunta que responde todo el libro.'
+    expect: 'Una muerte, o un crimen igual de grave, en los primeros capítulos.'
+    trap: 'Páginas de la vida del detective antes de que pase nada.'
+    pivot: 'Empieza con la persona que encuentra el cadáver, no con el detective.'
+    after:
+      - {
+          name: 'La escena del crimen',
+          text: 'Lo que hay, lo que debería haber y falta, y quién llega primero.',
+        }
+  - id: taking-the-case
+    beat: 'Acto I: conflicto'
+    name: 'Hacerse cargo del caso'
+    at: 11
+    pov: cast.detective
+    text: '{{cast.detective}} acepta el caso, o no puede dejarlo estar.'
+    expect: 'Una razón para que a este detective le importe, más allá del trabajo.'
+    trap: 'Un detective que no se juega nada salvo la curiosidad.'
+    pivot: 'Vincula a la víctima con algo del propio pasado del detective.'
+  - id: the-suspects
+    beat: 'Acto I: resolución'
+    name: 'El círculo de sospechosos'
+    at: 22
+    promise: true
+    text: 'Todos los que podrían haberlo hecho están en la página, cada uno con un motivo.'
+    expect: 'Todos los sospechosos presentados pronto, el culpable entre ellos, para que la solución sea justa.'
+    trap: 'Un culpable que aparece tarde. Los lectores lo llaman trampa.'
+    pivot: 'Reúnelos a todos en una habitación, a la mañana siguiente.'
+  - id: the-victims-life
+    beat: 'Acto II: planteamiento'
+    name: 'Quién era la víctima'
+    at: 33
+    text: 'La víctima no era quien todos decían, y el secreto que le costó la vida empieza a asomar.'
+    expect: 'Una víctima que resulta ser una persona, con enemigos que el lector no sospechaba.'
+    trap: 'Una víctima que solo es un cadáver.'
+    pivot: 'Deja hablar a la víctima: un diario, un mensaje de voz, una carta nunca enviada.'
+  - id: the-case-turns
+    beat: 'Acto II: conflicto'
+    name: 'El caso da un vuelco'
+    at: 44
+    text: 'La primera teoría del detective se rompe: una coartada se sostiene, las pruebas mienten, un sospechoso queda libre de culpa.'
+    expect: 'Un vuelco que obliga al lector a repasar todo lo anterior.'
+    trap: 'Más interrogatorios que solo confirman lo que ya sabemos.'
+    pivot: 'Exculpa al sospechoso del que el lector estaba más seguro.'
+  - id: the-accusation
+    beat: 'Acto II: resolución'
+    name: 'La respuesta equivocada'
+    at: 56
+    template: the-accusation
+    text: 'Acusan a alguien, y parece el final del caso.'
+    expect: 'Una solución que convence a casi todos, también al lector.'
+    trap: 'Una solución falsa tan débil que el lector nunca se la cree.'
+    pivot: 'Haz que el detective formule la acusación, y se equivoque.'
+  - id: the-last-clue
+    beat: 'Acto III: planteamiento'
+    name: 'El detalle que no encaja'
+    at: 67
+    template: the-clue
+    promise: true
+    text: 'Algo pequeño, visto hace tiempo, de pronto significa otra cosa.'
+    expect: 'La pista que estaba a la vista, por fin bien leída.'
+    trap: 'Una pista nueva encontrada al final. El lector nunca tuvo ninguna oportunidad.'
+    pivot: 'Que sea algo que dijo un personaje secundario en el primer acto.'
+  - id: cornered
+    beat: 'Acto III: conflicto'
+    name: 'Acorralado'
+    at: 78
+    lane: culprit
+    text: 'El culpable ve venir al detective y ataca: una amenaza, una trampa, otra vida en peligro.'
+    expect: 'Peligro al final, para el detective o para alguien a quien quiere.'
+    trap: 'Un peligro que no tiene nada que ver con la solución.'
+    pivot: 'Haz que el movimiento del culpable sea la prueba que lo condena.'
+  - id: the-reveal
+    beat: 'Acto III: resolución'
+    name: 'La revelación'
+    at: 89
+    template: the-reveal
+    promise: true
+    text: '{{cast.detective}} nombra a {{cast.culprit}}, y lo demuestra con lo que el lector ya ha visto.'
+    expect: 'Una solución que sorprende y que, mirando atrás, es la única posible.'
+    trap: 'Una confesión que le hace el trabajo al detective.'
+    pivot: 'Haz que el culpable casi se gane a la sala.'
+    after:
+      - {
+          name: 'Después de la verdad',
+          text: 'Lo que deja la verdad: los inocentes exculpados, el precio contado, cada pista falsa explicada.',
+        }
+  # Juego limpio: cada pista y cada rastro falso es una promesa, en la página antes de la
+  # revelación.
+  - id: clue-1
+    name: 'La primera pista'
+    at: 15
+    lane: investigation
+    template: the-clue
+    promise: true
+    text: 'Un detalle que el lector ve y pasa por alto, uno que la solución necesitará.'
+    expect: 'La pista en la página, con juego limpio, para que el lector la note o la pase por alto.'
+    trap: 'Una pista que solo ve el detective. Juego limpio significa que el lector también la ve.'
+    pivot: 'Ponla en una lista de otras cosas.'
+  - id: red-herring
+    name: 'La pista falsa'
+    at: 30
+    lane: investigation
+    template: the-red-herring
+    promise: true
+    text: 'Un rastro que señala, de forma convincente, a un inocente.'
+    expect: 'Una sospecha que el lector pueda creer, y una explicación al final.'
+    trap: 'Un rastro falso que el libro olvida explicar.'
+    pivot: 'Haz que el inocente sea culpable de otra cosa.'
+  - id: clue-2
+    name: 'Una pista a la vista'
+    at: 48
+    lane: investigation
+    template: the-clue
+    promise: true
+    text: 'Una segunda pista verdadera, escondida por lo que la rodea.'
+    expect: 'Una pista que el lector pueda encontrar en una segunda lectura, justo donde estaba.'
+    trap: 'Detenerse en ella. La escena sigue adelante enseguida.'
+    pivot: 'Escóndela dentro de la pista falsa.'
+  # Los sospechosos, interrogados uno tras otro: el culpable entre ellos, mintiendo como los demás.
+  - id: questioning-suspect-1
+    name: 'Interrogatorio a {{cast.suspect-1}}'
+    at: 25
+    lane: investigation
+    template: questioning
+    answers: { who: suspect-1 }
+    text: 'Lo que oculta {{cast.suspect-1}}, y por qué parece culpa.'
+  - id: questioning-culprit
+    name: 'Interrogatorio a {{cast.culprit}}'
+    at: 28
+    lane: investigation
+    template: questioning
+    answers: { who: culprit }
+    text: 'Interrogan a {{cast.culprit}} como a los demás, y miente bien.'
+    trap: 'Un culpable que el lector descubre por cómo está escrita la escena. Dale el mismo peso que al resto.'
+  - id: questioning-suspect-2
+    name: 'Interrogatorio a {{cast.suspect-2}}'
+    at: 37
+    lane: investigation
+    template: questioning
+    answers: { who: suspect-2 }
+    text: 'Lo que oculta {{cast.suspect-2}}, y por qué parece culpa.'
+  # El plan del culpable, entre bastidores: el lector ve lo que hace, no de quién es la mano.
+  - id: covering-tracks
+    name: 'Borrar el rastro'
+    at: 19
+    lane: culprit
+    text: 'El culpable mueve ficha para ocultar la verdad: una mentira, un objeto cambiado de sitio, un testigo convencido.'
+    trap: 'Mostrar de quién es la mano. El lector ve el efecto, nunca al culpable.'
+fields:
+  - { key: tension, name: 'Tensión', type: rating, card: true, help: 'Cuánta tensión tiene la escena, de 1 (calma) a 5 (sin aliento).' }
+
+# La tensión a lo largo del libro, como la sienten los lectores del género: el impacto del cadáver,
+# el trabajo lento de los interrogatorios, un giro a mitad, el alivio de la respuesta equivocada,
+# luego la subida hasta el culpable acorralado y la revelación, y la calma de después.
+curve:
+  [
+    [0, 50],
+    [6, 55],
+    [18, 38],
+    [33, 45],
+    [44, 64],
+    [56, 52],
+    [67, 70],
+    [78, 92],
+    [89, 86],
+    [100, 30],
+  ]
+# Dónde da un vuelco el caso: tú colocas el segundo cadáver y la respuesta equivocada a lo largo del
+# libro.
+drag: [second-body, the-accusation]

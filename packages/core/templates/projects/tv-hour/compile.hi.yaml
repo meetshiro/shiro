@@ -1,0 +1,6 @@
+# वे पृष्ठ जिन पर कोई एपिसोड भेजा जाता है: Script PDF इंडस्ट्री का मानक स्क्रिप्ट पृष्ठ है (docs/script)।
+editions:
+  - id: episode-script
+    from: script-pdf
+    name: 'एपिसोड की स्क्रिप्ट'
+    settings: { front: { title: true } }

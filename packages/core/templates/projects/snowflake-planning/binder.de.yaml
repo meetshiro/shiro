@@ -1,0 +1,41 @@
+# Der Absatz aus Schritt 2, ein Kapitel für jeden seiner Sätze: die Ausgangslage, drei Katastrophen
+# nach einem Viertel, der Hälfte und drei Vierteln des Buchs, und das Ende. Die Szenenliste aus
+# Schritt 8 füllt sie.
+chapters:
+  - title: Kapitel 1
+    scenes:
+      - {
+          title: 'Die Ausgangslage',
+          synopsis: 'Wer ist die Hauptfigur, wo, und was will sie, wenn die Geschichte beginnt?',
+          beat: 'Aufhänger',
+        }
+  - title: Kapitel 2
+    scenes:
+      - {
+          title: 'Erste Katastrophe',
+          synopsis: 'Was geht schief, und warum kann die Hauptfigur sich dem nicht entziehen?',
+          beat: 'Erster Wendepunkt',
+          label: 'Katastrophe',
+        }
+  - title: Kapitel 3
+    scenes:
+      - {
+          title: 'Zweite Katastrophe',
+          synopsis: 'Was geht auf halber Strecke schief, und wie ändert es die Richtung der Hauptfigur?',
+          beat: 'Mittelpunkt',
+          label: 'Katastrophe',
+        }
+  - title: Kapitel 4
+    scenes:
+      - {
+          title: 'Dritte Katastrophe',
+          synopsis: 'Was bringt die Hauptfigur an den Tiefpunkt und erzwingt das Ende?',
+          beat: 'Zweiter Wendepunkt',
+          label: 'Katastrophe',
+        }
+  - title: Kapitel 5
+    scenes:
+      - { title: 'Das Ende', synopsis: 'Wie endet es, und was hat es gekostet?', beat: 'Höhepunkt' }
+cast:
+  - { name: 'Hauptfigur', template: snowflake-character, role: lead, slot: cast.lead }
+  - { name: 'Antagonist', template: snowflake-character, role: lead, slot: cast.antagonist }

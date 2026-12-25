@@ -1,0 +1,6 @@
+# 1話分を送るときのページ：Script PDFは業界標準の脚本ページです（docs/script）。
+editions:
+  - id: episode-script
+    from: script-pdf
+    name: 'エピソードの脚本'
+    settings: { front: { title: true } }

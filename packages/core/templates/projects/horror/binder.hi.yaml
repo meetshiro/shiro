@@ -1,0 +1,9 @@
+cast:
+  - { name: 'मुख्य पात्र', template: lead, role: lead, slot: cast.lead }
+  - { name: 'ख़तरा', template: antagonist, role: lead, slot: cast.threat }
+  - { name: 'जो जानता था', template: mentor, slot: cast.witness }
+  - { name: 'वह जगह', template: place, slot: cast.place }
+notes:
+  - { title: 'मूल विचार', template: premise, slot: note.premise }
+  - { title: 'ख़तरा', template: the-threat, slot: note.the-threat }
+  - { title: 'नियम', template: threat-rules, slot: note.threat-rules }

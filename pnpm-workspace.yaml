@@ -1,0 +1,15 @@
+packages:
+  - packages/*
+  - apps/*
+
+onlyBuiltDependencies:
+  - esbuild
+
+patchedDependencies:
+  emscripten-wasm-loader@3.0.3: patches/emscripten-wasm-loader@3.0.3.patch
+  hunspell-asm@4.0.2: patches/hunspell-asm@4.0.2.patch
+
+# hunspell-asm and its loader are patched to stop importing nanoid; this keeps the unused,
+# vulnerable 2.x release out of the tree.
+overrides:
+  nanoid@<3.3.8: ^3.3.8

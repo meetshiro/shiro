@@ -1,0 +1,9 @@
+cast:
+  - { name: 'Lead', template: lead, role: lead, slot: cast.lead }
+  - { name: 'The threat', template: antagonist, role: lead, slot: cast.threat }
+  - { name: 'The one who knew', template: mentor, slot: cast.witness }
+  - { name: 'The place', template: place, slot: cast.place }
+notes:
+  - { title: 'Premise', template: premise, slot: note.premise }
+  - { title: 'The threat', template: the-threat, slot: note.the-threat }
+  - { title: 'The rules', template: threat-rules, slot: note.threat-rules }

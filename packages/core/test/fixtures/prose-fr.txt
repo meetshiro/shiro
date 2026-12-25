@@ -1,0 +1,150 @@
+# Phrases étiquetées pour le rapport de style, en français. Un paragraphe par ligne ; les lignes qui
+# commencent par # sont des notes. [règle|mots] marque ce qu’un correcteur attentif signalerait :
+#   adverb   un adverbe de manière ou de degré en -ment, sauf s’il affaiblit (filler)
+#   passive  une forme d’être et un participe passé employé comme verbe (pas comme adjectif)
+#   filler   un mot qui nuance ou atténue sans rien ajouter
+#   simpler  une tournure soutenue ou lourde qui a un équivalent plus simple ici
+#   cliche   une expression usée
+#   tag      un verbe de parole autre que dire ou demander (un geste après la réplique n’en est pas un)
+# Les marques s’imbriquent, et une marque peut nommer plusieurs règles : [simpler,adverb|…].
+# Les étiquettes disent ce qui est juste, pas ce que les règles trouvent aujourd’hui.
+
+Il marchait [adverb|lentement] vers le port.
+Elle referma la porte [adverb|doucement].
+Ils partirent [adverb|rapidement] avant l’aube.
+Il avançait [adverb|prudemment] sur la glace.
+Elle se plaignait [adverb|constamment] du froid.
+Il l’aimait [adverb|énormément].
+Elle lui sourit [adverb|gentiment].
+Il répondit [adverb|précisément] à chaque question.
+Le vent tomba [adverb|brusquement].
+Ils entrèrent [adverb|silencieusement] dans l’église.
+Elle le regarda [adverb|longuement].
+Il dormait [adverb|tranquillement] près du feu.
+Elle plia la lettre [adverb|soigneusement].
+[adverb|Finalement], personne ne vint.
+Il fallait partir [adverb|immédiatement].
+[adverb|Évidemment], il pleuvait.
+Le moment était venu de parler.
+Un mouvement dans les arbres la fit sursauter.
+Ce sentiment ne la quittait plus.
+Son appartement donnait sur la mer.
+Le gouvernement avait changé deux fois.
+Les éléments se déchaînaient.
+Il n’avait aucun argument.
+Son tempérament [passive|était connu] de tous.
+Ce document prouvait tout.
+Le jugement tomba en juin.
+Un changement de vent les surprit.
+Au commencement, il y avait la mer.
+Un frémissement parcourut la foule.
+Les enfants aiment la plage.
+Le bâtiment tremblait sous le vent.
+On parlait d’un enterrement au village.
+Elle supportait son entêtement depuis des années.
+Il travaillait avec acharnement.
+Elle le regarda avec étonnement.
+Il la renvoya sans ménagement.
+La tempête cessa comme par enchantement.
+
+La porte [passive|fut ouverte] par le gardien.
+La lettre [passive|a été écrite] en 1952.
+Les poissons [passive|sont vendus] sur le quai.
+La maison [passive|était surveillée] par la police.
+Les coupables [passive|seront punis].
+L’arbre [passive|fut abattu] pendant la nuit.
+Le voleur [passive|a été pris] au matin.
+Les marins [passive|furent arrêtés] à l’aube.
+Le phare [passive|fut construit] en 1880.
+Elle est partie avant midi.
+Il est arrivé en retard.
+Elle s’est levée sans bruit.
+Elle était fatiguée après la marche.
+Nous sommes allés au port.
+Elle est née dans ce village.
+Il est devenu pêcheur.
+Elle est restée sur le quai.
+Ils étaient épuisés.
+Elle était assise près de la fenêtre.
+Il était désespéré.
+Il était étonné de la voir.
+Elle était décidée à partir.
+C’était compliqué.
+Les enfants se sont endormis.
+Nous nous sommes perdus dans la brume.
+
+Il faisait [filler|très] froid sur le quai.
+Elle était [filler|vraiment] en colère.
+Ce n’était [filler|juste] qu’un rêve.
+C’était un homme juste.
+La chambre était [filler|assez] petite et [filler|plutôt] sombre.
+Il n’y avait pas assez de pain pour tous.
+Elle était [filler|un peu] fatiguée.
+Ajoutez un peu de sel.
+Il avait [filler|tout à fait] raison.
+Le pot était [filler|complètement] vide.
+Elle s’était [filler|totalement] trompée.
+Il en était [filler|absolument] certain.
+C’était [filler|carrément] absurde.
+Elle voulait [filler|simplement] dormir.
+Il était [filler|réellement] désolé.
+La pente était [filler|extrêmement] raide.
+[filler|Soudain], la lumière s’éteignit.
+Un bruit soudain la réveilla.
+[filler|Tout à coup], le chien aboya.
+La corde était [filler|légèrement] usée.
+[filler|En fait], personne ne vint.
+[filler|Au fond], elle l’aimait encore.
+La chambre était au fond du couloir.
+La maison [filler|semblait] pencher vers la mer.
+Il [filler|se mit à] rire.
+Elle [filler|commença à] pleurer.
+Elle préférait marcher plutôt qu’attendre.
+
+Il partit tôt [simpler|afin de] prendre la marée.
+Elle [simpler|effectua] la traversée seule.
+[simpler|Néanmoins], elle partit.
+[simpler|Toutefois], personne ne répondit.
+Il était tard, [simpler|par conséquent] ils dormirent.
+Le bateau resta au port [simpler|en raison de] la tempête.
+Ils [simpler|procédèrent à] l’inventaire.
+Elle [simpler|demeura] sur le quai.
+Il n’était pas [simpler|en mesure de] répondre.
+[simpler|Suite à] la tempête, le port ferma.
+[simpler|Au sein de] la famille, on se taisait.
+[simpler|Auparavant], il pêchait la morue.
+Il voulait [simpler|davantage] de temps.
+Elle [simpler|possédait] une petite barque.
+Le village était au niveau de la mer.
+[simpler|En dépit de] la pluie, ils sortirent.
+[simpler|Par ailleurs], le phare était éteint.
+
+Il arriva [cliche|en un clin d’œil].
+Elle devint [cliche|blanche comme un linge].
+[cliche|Le temps s’arrêta] quand la voiture dérapa.
+Son [cliche|sang se glaça].
+Elle avait [cliche|le cœur lourd].
+C’était [cliche|le calme avant la tempête].
+Il était [cliche|mort de peur].
+Elle resta [cliche|figée sur place].
+Il avait [cliche|une boule dans la gorge].
+[cliche|Contre toute attente], il gagna.
+Il pleuvait des cordes.
+Elle était muette comme une carpe.
+Il devint rouge comme une tomate.
+[cliche|En fin de compte], c’était son choix.
+
+« Viens ici », [tag|murmura]-t-elle.
+« Sortez ! » [tag|cria] le capitaine.
+« Oui », [tag|répondit] Paul.
+« Et prends la lampe », [tag|ajouta]-t-elle.
+« Où étais-tu ? » demanda-t-il.
+« Au port », dit-elle.
+— Non, [tag|répondit]-il.
+— Peut-être, hasarda-t-elle.
+— Assez ! [tag|lança] le vieux.
+« Bien », approuva Paul.
+« Très bien. » Il soupira et prit son manteau.
+Elle cria de douleur en tombant.
+« Pourquoi ? » [tag|chuchota] Mara.
+« Parce que la marée était mauvaise », [tag|expliqua]-t-il.

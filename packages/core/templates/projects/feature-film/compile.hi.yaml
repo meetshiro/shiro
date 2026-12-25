@@ -1,0 +1,9 @@
+# वे पृष्ठ जिन पर स्पेक स्क्रिप्ट भेजी जाती है: Script PDF फ़िल्म उद्योग में चलने वाला पटकथा का पृष्ठ है
+# (docs/script)।
+editions:
+  - {
+      id: spec-script,
+      from: script-pdf,
+      name: 'स्पेक स्क्रिप्ट',
+      settings: { front: { title: true } },
+    }

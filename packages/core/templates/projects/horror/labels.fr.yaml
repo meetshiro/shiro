@@ -1,0 +1,3 @@
+labels:
+  - { name: 'Angoisse', color: plum }
+  - { name: 'Frayeur', color: vermilion }

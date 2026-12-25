@@ -1,0 +1,8 @@
+cast:
+  - { name: 'Hauptfigur', template: lead, role: lead, slot: cast.lead }
+  - { name: 'Antagonist', template: antagonist, slot: cast.antagonist }
+  - { name: 'Die Technologie', template: technology, slot: cast.technology }
+  - { name: 'Die Gesellschaft', template: faction, slot: cast.society }
+notes:
+  - { title: 'Prämisse', template: premise, slot: note.premise }
+  - { title: 'Was wäre, wenn', template: what-if, slot: note.what-if }

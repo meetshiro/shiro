@@ -1,0 +1,4 @@
+labels:
+  - { name: 'सुराग रखा गया', color: moss }
+  - { name: 'सुराग सुलझा', color: indigo }
+  - { name: 'भटकाने वाला सुराग', color: vermilion }

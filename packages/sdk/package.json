@@ -1,0 +1,30 @@
+{
+  "name": "@shiro/sdk",
+  "version": "0.1.0-preview",
+  "private": true,
+  "description": "Shiro plugin SDK (preview) and API client.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./test": "./src/testing.ts",
+    "./panel.css": "./panel.css"
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit",
+    "runtime": "node scripts/runtime.mjs",
+    "docs": "node scripts/docs.mjs"
+  },
+  "dependencies": {
+    "@shiro/core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.0",
+    "vitest": "^5.0.5",
+    "@types/node": "^22.0.0",
+    "esbuild": "0.28.2"
+  }
+}

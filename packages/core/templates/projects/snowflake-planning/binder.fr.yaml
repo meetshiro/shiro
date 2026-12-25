@@ -1,0 +1,45 @@
+# Le paragraphe de l’étape 2, un chapitre pour chacune de ses phrases : la mise en place, trois
+# désastres au quart, à la moitié et aux trois quarts du livre, et la fin. La liste des scènes de
+# l’étape 8 les remplit.
+chapters:
+  - title: Chapitre 1
+    scenes:
+      - {
+          title: 'La mise en place',
+          synopsis: 'Qui est le personnage principal, où, et quel est son désir quand l’histoire s’ouvre ?',
+          beat: 'Accroche',
+        }
+  - title: Chapitre 2
+    scenes:
+      - {
+          title: 'Premier désastre',
+          synopsis: 'Qu’est-ce qui tourne mal, et pourquoi impossible de s’en détourner ?',
+          beat: 'Premier nœud dramatique',
+          label: 'Désastre',
+        }
+  - title: Chapitre 3
+    scenes:
+      - {
+          title: 'Deuxième désastre',
+          synopsis: 'Qu’est-ce qui tourne mal à mi-chemin, et comment la direction change-t-elle ?',
+          beat: 'Point médian',
+          label: 'Désastre',
+        }
+  - title: Chapitre 4
+    scenes:
+      - {
+          title: 'Troisième désastre',
+          synopsis: 'Qu’est-ce qui mène au point le plus bas, et force la fin ?',
+          beat: 'Second nœud dramatique',
+          label: 'Désastre',
+        }
+  - title: Chapitre 5
+    scenes:
+      - {
+          title: 'La fin',
+          synopsis: 'Comment cela finit-il, et qu’est-ce que cela a coûté ?',
+          beat: 'Climax',
+        }
+cast:
+  - { name: 'Protagoniste', template: snowflake-character, role: lead, slot: cast.lead }
+  - { name: 'Antagoniste', template: snowflake-character, role: lead, slot: cast.antagonist }

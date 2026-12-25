@@ -1,0 +1,4 @@
+labels:
+  - { name: 'アイデア', color: indigo }
+  - { name: '例', color: moss }
+  - { name: '演習', color: ochre }

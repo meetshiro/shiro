@@ -1,0 +1,3 @@
+labels:
+  - { name: 'Fait', color: moss }
+  - { name: 'Inventé', color: ochre }

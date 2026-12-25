@@ -1,0 +1,3 @@
+labels:
+  - { name: 'Submitted', color: ochre }
+  - { name: 'Published', color: moss }

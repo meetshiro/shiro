@@ -1,0 +1,30 @@
+/* Fonts are bundled with the app: no Google Fonts call, works offline.
+   Import the per-weight files (400.css), never the per-subset ones (latin-400.css): only the
+   per-weight files give each subset its unicode-range. Without it every subset claims every
+   character, and Chromium draws À from the Latin Extended file as a bare A with a lowercase grave
+   ("A`"). With it, a subset is only downloaded once a character in its range appears. */
+@import '@fontsource/eb-garamond/400.css';
+@import '@fontsource/eb-garamond/400-italic.css';
+@import '@fontsource/eb-garamond/500.css';
+@import '@fontsource/eb-garamond/500-italic.css';
+@import '@fontsource/eb-garamond/600.css';
+@import '@fontsource/eb-garamond/600-italic.css';
+@import '@fontsource/figtree/400.css';
+@import '@fontsource/figtree/400-italic.css';
+@import '@fontsource/figtree/500.css';
+@import '@fontsource/figtree/600.css';
+@import '@fontsource/figtree/600-italic.css';
+@import '@fontsource/jetbrains-mono/400.css';
+/* Scripts (screenplays and stage plays) are set in Courier Prime, as industry pages are. */
+@import '@fontsource/courier-prime/400.css';
+@import '@fontsource/courier-prime/400-italic.css';
+@import '@fontsource/courier-prime/700.css';
+/* Reading aids for the manuscript; only downloaded by the webview once chosen in Settings › Editor. */
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/400-italic.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+@import '@fontsource/atkinson-hyperlegible/700-italic.css';
+@import '@fontsource/opendyslexic/400.css';
+@import '@fontsource/opendyslexic/400-italic.css';
+@import '@fontsource/opendyslexic/700.css';
+@import '@fontsource/opendyslexic/700-italic.css';

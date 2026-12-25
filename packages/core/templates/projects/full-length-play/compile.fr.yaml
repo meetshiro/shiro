@@ -1,0 +1,11 @@
+# Le manuscrit envoyé aux théâtres, sur des pages de script mises pour la scène (docs/script), et
+# la pièce imprimée pour être lue, dans son style (styles/play-text.fr.json).
+editions:
+  - id: submission-script
+    from: script-pdf
+    name: 'Manuscrit de la pièce'
+    settings: { front: { title: true } }
+  - id: reading-edition
+    from: print-5.5x8.5
+    name: 'Édition de lecture'
+    settings: { style: play-text, numbering: none, index: false, bibliography: false }

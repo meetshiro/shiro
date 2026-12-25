@@ -1,0 +1,5 @@
+labels:
+  - { name: 'घर', color: ochre }
+  - { name: 'दोस्त', color: moss }
+  - { name: 'बाहर की दुनिया', color: indigo }
+  - { name: 'मोड़', color: vermilion }

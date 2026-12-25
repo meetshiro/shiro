@@ -1,0 +1,186 @@
+# アウトラインのレーンとカード（docs/templates、「Beat cards」）、およびアウトラインが追加するシーンの項目。
+lanes:
+  - { id: plot, name: 'プロット' }
+  - { id: world, name: '世界' }
+beats:
+  # プロット：7ポイント構成。ありのままの世界から、変わっていく世界へ。
+  - id: the-world-as-it-is
+    beat: 'フック'
+    name: 'ありのままの世界'
+    at: 0
+    lane: plot
+    pov: cast.lead
+    template: the-everyday-future
+    promise: true
+    text: '{{cast.lead}}が生きる「もしも」の世界と、その世界のどこが窮屈なのか。'
+    expect: 'ありふれた1日の中に見える変化と、読者がその中へついていきたくなる主人公。'
+    trap: '世界がどうしてこうなったのかを冒頭で講義してしまうこと。'
+    pivot: 'テクノロジーが小さく故障し、誰も驚かない場面から始めましょう。'
+    after:
+      - {
+          name: '{{cast.lead}}が望むもの',
+          text: '{{cast.lead}}がこの世界に望むものと、世界が与えようとしないもの。',
+        }
+  - id: something-new
+    beat: 'プロットターン1'
+    name: '新しい何か'
+    at: 15
+    lane: plot
+    pov: cast.lead
+    text: 'この世界が想定していなかった何かが、{{cast.lead}}の人生に入り込む。'
+    expect: '「もしも」をその最も弱いところで試す出来事。'
+    trap: 'どんな世界でも起こりうる転換。この世界から生まれるものでなければなりません。'
+    pivot: 'テクノロジーに、作られた目的どおりのことをさせましょう。ただし、相手を間違えて。'
+    after:
+      - {
+          name: 'もう戻れない',
+          text: '{{cast.lead}}はそれに従って行動し、もう知らないふりはできなくなる。',
+        }
+  - id: the-system-pushes-back
+    beat: 'ピンチ1'
+    name: 'システムの反撃'
+    at: 35
+    lane: plot
+    pov: cast.lead
+    text: '{{cast.antagonist}}、あるいはその背後にあるシステムが、{{cast.lead}}に行動を強いる。'
+    expect: '世界を動かす者たちの力を、初めて肌で感じること。'
+    trap: 'ただ残酷なだけの敵対者。読者を納得させるだけの理由を与えましょう。'
+    pivot: '圧力は、{{cast.lead}}が信頼している人物から来るようにしましょう。'
+    before:
+      - {
+          name: '糸をたぐる',
+          text: 'それを追う中で{{cast.lead}}が知ることと、それに気づく者。',
+        }
+  - id: the-discovery
+    beat: 'ミッドポイント'
+    name: '発見'
+    at: 50
+    lane: plot
+    pov: cast.lead
+    template: the-discovery
+    promise: true
+    text: '{{cast.lead}}は世界が本当はどう動いているのかを知り、そこから逃げるのをやめる。'
+    expect: '読者に世界全体を新たな目で見させる真実。'
+    trap: '他の誰かが語る真実。主人公自身に見つけさせましょう。'
+    pivot: 'その真実を、読者が最初のページからずっと目にしてきたものにしましょう。'
+    after:
+      - {
+          name: '真実が変えるもの',
+          text: '{{cast.lead}}がそれをどうするか決めることと、決して知られてはならない相手。',
+        }
+  - id: what-it-takes
+    beat: 'ピンチ2'
+    name: '奪われるもの'
+    at: 65
+    lane: plot
+    pov: cast.lead
+    text: 'システムが反撃し、{{cast.lead}}から買い戻すことのできない何かを奪う。'
+    expect: '変化の代償を個人的なものにする喪失。'
+    trap: '2章後には取り消される喪失。'
+    pivot: 'テクノロジーそのものを武器にしましょう。'
+    after:
+      - {
+          name: 'ひとりきりで',
+          text: '{{cast.lead}}は残されたものと、今勝つには何を失うのかを数える。',
+        }
+  - id: the-way-through
+    beat: 'プロットターン2'
+    name: '突破口'
+    at: 85
+    lane: plot
+    pov: cast.lead
+    text: '{{cast.lead}}は勝つために必要なものを見つける。道具、味方、ついに使われる真実。'
+    expect: '新しいルールではなく、作品が示してきたルールで組み立てられた出口。'
+    trap: '読者が一度も見たことのないテクノロジーが現れて窮地を救うこと。'
+    pivot: '「もしも」を、それで利益を得ている者たちに向けて逆手に取りましょう。'
+    before:
+      - {
+          name: '何も残っていない',
+          text: 'システムは1つを除いてすべてを奪ったが、その1つを見落としている。',
+        }
+  - id: the-world-after
+    beat: '結末'
+    name: 'その後の世界'
+    at: 98
+    lane: world
+    pov: cast.lead
+    text: '{{cast.lead}}の行いによって変わった世界と、それによって変わった{{cast.lead}}。最初のページと鏡合わせになる。'
+    expect: '良くも悪くも、もう元には戻らない世界。'
+    trap: 'すべてが元どおりになること。読者は変化を求めてこの本を読んだのです。'
+    pivot: '最初のページのありふれた1日を、今の姿で見せましょう。'
+  # 世界：変化が払わせる代償と、真実が明るみに出たあと世界がどう動くか。
+  - id: someone-left-out
+    name: '取り残された者'
+    at: 8
+    lane: world
+    pov: cast.lead
+    text: '変化に取り残された誰か。すれ違いざまに出会い、後で重要になる。'
+    trap: '哀れまれるためだけに存在する人物。その人物自身の望みを与えましょう。'
+  - id: the-cost-of-technology
+    name: 'テクノロジーの代償'
+    at: 26
+    lane: world
+    pov: cast.lead
+    template: the-cost-of-technology
+    promise: true
+    text: '世界がこのように回っていることの代償を誰が払っているのか、読者が目にする。'
+    expect: '「もしも」の代償を、読者の記憶に残る顔で見せること。'
+    trap: '数字で語られる代償。'
+    pivot: '{{cast.lead}}を、その恩恵を受けている側の1人にしましょう。'
+    after:
+      - {
+          name: '目をそらす',
+          text: '世界がどうやってその代償を人目から隠しているのか、そして誰がそれに手を貸しているのか。',
+        }
+  - id: the-world-shifts
+    name: '世界が動く'
+    at: 58
+    lane: world
+    pov: cast.lead
+    text: '{{cast.lead}}が見つけたことが広まり、世界が動き始める。暴動、禁止令、買い占め。'
+    trap: '世界が静かに受け入れてしまう真実。'
+    after:
+      - {
+          name: 'どちらにつくか',
+          text: '{{cast.lead}}の周りで、誰がシステムを選び、誰が真実を選ぶのか。',
+        }
+  - id: the-price-rises
+    name: '代償が膨らむ'
+    at: 78
+    lane: world
+    pov: cast.lead
+    text: '権力者たちがテクノロジーを手放すまいと争うにつれ、その代償はより多くの人に、より速く降りかかる。'
+    trap: '主人公を待ってくれる世界。誰が行動しようとしまいと、事態は悪化していきます。'
+  - id: the-confrontation
+    name: '対決'
+    at: 92
+    lane: plot
+    pov: cast.lead
+    template: the-battle
+    promise: true
+    text: '{{cast.lead}}が{{cast.antagonist}}と対峙し、「もしも」が戦いの行方を決める。'
+    expect: 'その作品ならではのテクノロジーで、その作品のルールに従って戦われるクライマックス。'
+    trap: 'どの本にもありそうな戦い。この戦いは、この作品でしか起こりえないものです。'
+    before:
+      - { name: '計画', text: '{{cast.lead}}が何を賭けるのか、そしてまだ何がうまくいかない可能性があるのか。' }
+fields:
+  - { key: tension, name: '緊張感', type: rating, card: true, help: 'シーンの張り詰め具合。1（穏やか）から5（息もできない）まで。' }
+
+# 作品全体の緊張感。このジャンルの読者が感じるとおりに：ありのままの世界の奇妙な静けさ、転換、
+# システムからの圧力、中盤の発見、喪失、そして対決への上昇と、その後の世界。
+curve:
+  [
+    [0, 22],
+    [15, 42],
+    [26, 38],
+    [35, 58],
+    [50, 70],
+    [58, 55],
+    [65, 76],
+    [78, 70],
+    [85, 82],
+    [92, 95],
+    [100, 30],
+  ]
+# プロットが転じる場所：ファーストコンタクトがある場合は、その位置を書き手が決めます。
+drag: [first-contact]

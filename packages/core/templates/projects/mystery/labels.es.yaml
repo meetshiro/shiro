@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Pista sembrada', color: moss }
+  - { name: 'Pista resuelta', color: indigo }
+  - { name: 'Pista falsa', color: vermilion }

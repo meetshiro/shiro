@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Intrigue principale', color: moss }
+  - { name: 'Intrigue secondaire', color: slate }
+  - { name: 'Désastre', color: vermilion }

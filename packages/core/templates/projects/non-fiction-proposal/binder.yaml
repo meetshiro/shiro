@@ -1,0 +1,6 @@
+# The sample chapter, the last part of the proposal and the first the book has: the process's
+# Sample chapter step is done once the manuscript reaches its length.
+chapters:
+  - title: Sample chapter
+    scenes:
+      - { title: 'Opening', synopsis: 'Which chapter is it, and why this one to show?' }

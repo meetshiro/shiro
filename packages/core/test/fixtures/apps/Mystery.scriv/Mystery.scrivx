@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A Scrivener 3 project template, as small as it can be and in the shape the .scriv importer
+     reads: written by hand from what the importer and its tests know of a .scrivx. The element that
+     keeps Default Template for Subdocuments (DefaultSubdocumentTemplate) was not seen in a real file. -->
+<ScrivenerProject Identifier="F1" Version="2.0" Creator="SCRMAC-3.3.6">
+<Binder>
+ <BinderItem UUID="DRAFT" Type="DraftFolder"><Title>Manuscript</Title>
+  <MetaData><DefaultSubdocumentTemplate>TS</DefaultSubdocumentTemplate></MetaData>
+  <Children>
+   <BinderItem UUID="C1" Type="Folder"><Title>The body</Title>
+    <MetaData><DefaultSubdocumentTemplate>TK</DefaultSubdocumentTemplate></MetaData>
+    <Children>
+     <BinderItem UUID="S1" Type="Text"><Title>Found at dawn</Title>
+      <MetaData><LabelID>1</LabelID><StatusID>1</StatusID>
+       <CustomMetaData><MetaDataItem><FieldID>victim</FieldID><Value>The mayor</Value></MetaDataItem></CustomMetaData>
+      </MetaData>
+      <Keywords><KeywordID>0</KeywordID></Keywords>
+     </BinderItem>
+     <BinderItem UUID="S2" Type="Text"><Title>First questions</Title></BinderItem>
+    </Children>
+   </BinderItem>
+   <BinderItem UUID="C2" Type="Folder"><Title>The reveal</Title>
+    <Children><BinderItem UUID="S3" Type="Text"><Title>Everyone in the library</Title></BinderItem></Children>
+   </BinderItem>
+  </Children>
+ </BinderItem>
+ <BinderItem UUID="RES" Type="ResearchFolder"><Title>Research</Title>
+  <Children><BinderItem UUID="R1" Type="PDF"><Title>Poisons</Title></BinderItem></Children>
+ </BinderItem>
+ <BinderItem UUID="N1" Type="Text"><Title>The crime as it happened</Title></BinderItem>
+ <BinderItem UUID="TF" Type="Folder"><Title>Template Sheets</Title>
+  <Children>
+   <BinderItem UUID="TC" Type="Text"><Title>Character Sketch</Title></BinderItem>
+   <BinderItem UUID="TP" Type="Text"><Title>Setting Sketch</Title></BinderItem>
+   <BinderItem UUID="TS" Type="Text"><Title>Scene</Title></BinderItem>
+   <BinderItem UUID="TK" Type="Text"><Title>Clue</Title></BinderItem>
+   <BinderItem UUID="TI" Type="Text"><Title>Research note</Title></BinderItem>
+  </Children>
+ </BinderItem>
+ <BinderItem UUID="TRASH" Type="TrashFolder"><Title>Trash</Title></BinderItem>
+</Binder>
+<LabelSettings><Title>Label</Title><Labels><Label ID="-1">No Label</Label><Label ID="1" Color="0.8 0.2 0.1">Clue</Label><Label ID="2" Color="0.1 0.2 0.8">Red herring</Label></Labels></LabelSettings>
+<StatusSettings><Title>Status</Title><StatusItems><Status ID="-1">No Status</Status><Status ID="1">To do</Status><Status ID="2">First draft</Status></StatusItems></StatusSettings>
+<Keywords><Keyword ID="0"><Title>night</Title><Color>0 0 0</Color></Keyword><Keyword ID="1"><Title>alibi</Title><Color>0 0 0</Color></Keyword></Keywords>
+<CustomMetaDataSettings>
+ <MetaDataField Type="Text" ID="victim"><Title>Victim</Title></MetaDataField>
+ <MetaDataField Type="Checkbox" ID="solved"><Title>Solved</Title></MetaDataField>
+ <MetaDataField Type="List" ID="suspect"><Title>Suspect</Title><ListOptions><Option ID="s1">Butler</Option><Option ID="s2">Cook</Option></ListOptions></MetaDataField>
+ <MetaDataField Type="Date" ID="day"><Title>Day</Title></MetaDataField>
+ <MetaDataField Type="Number" ID="hour"><Title>Hour</Title></MetaDataField>
+</CustomMetaDataSettings>
+</ScrivenerProject>

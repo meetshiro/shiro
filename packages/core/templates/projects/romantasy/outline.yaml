@@ -1,0 +1,397 @@
+# The outline's lanes and cards (docs/templates, "Beat cards"): the romance on Romancing the Beat,
+# each lead's heart, and the quest on the lane a romance gives its outside plot, so a trope's
+# outside cards land on the quest.
+lanes:
+  - { id: romance, name: 'The romance' }
+  - { id: lead-1, name: '{{cast.lead-1}}' }
+  - { id: lead-2, name: '{{cast.lead-2}}' }
+  - { id: outside, name: 'The quest' }
+beats:
+  - id: introduce-lead-1
+    beat: 'Introduce lead one'
+    name: 'Introducing {{cast.lead-1}}'
+    at: 0
+    lane: lead-1
+    pov: cast.lead-1
+    expect: 'Their place in the world, what it asks of them, and the wound it left.'
+    trap: 'Opening on the map. Open on the person, and let the world show through what they want.'
+    pivot: 'Open on them breaking one small rule of their world.'
+    after:
+      - {
+          name: 'What {{cast.lead-1}} wants',
+          text: 'The goal their world has set them, and why they cannot refuse it.',
+        }
+  - id: introduce-lead-2
+    beat: 'Introduce lead two'
+    name: 'Introducing {{cast.lead-2}}'
+    at: 5
+    lane: lead-2
+    pov: cast.lead-2
+    expect: 'The other side of the world: another place, another loyalty, a wound of its own.'
+    trap: 'A love interest who is only dark and mysterious. Give them a want the reader can follow.'
+    pivot: 'Show them doing their duty well, and hating one part of it.'
+  - id: price-of-magic
+    name: 'The price of magic'
+    at: 15
+    lane: outside
+    text: 'The reader sees what magic costs, paid by someone who does not matter yet.'
+    expect: 'A rule, a cost, and the first hint that someone will pay it for love.'
+    trap: 'Explaining the magic. Show one use and one price.'
+    pivot: 'Let one lead pay a small price in front of the other.'
+  - id: meet-cute
+    beat: 'Meet cute'
+    name: 'Meet cute'
+    at: 10
+    template: meet-cute
+    promise: true
+    expect: 'Danger and pull at once: they meet as what the world says they are.'
+    trap: 'A meeting that could happen in any world. Make the magic or the war part of it.'
+    pivot: 'Let one of them win the first clash, unfairly.'
+    after:
+      - {
+          name: 'Replaying it',
+          text: 'Alone, each one decides what the other is, and gets it wrong.',
+        }
+  - id: no-way
+    beat: 'No way'
+    name: 'No way'
+    at: 18
+    expect: 'The world’s reasons, said out loud: sides, laws, blood, an oath.'
+    trap: 'Reasons that are only feelings. In a romantasy the world itself says no.'
+    pivot: 'Let someone they trust forbid it before either of them has said a word.'
+  - id: adhesion
+    beat: 'Adhesion'
+    name: 'Adhesion'
+    at: 25
+    expect: 'The quest binds them: an order, a bargain, a bond neither can refuse.'
+    trap: 'Travelling together for no reason. The quest needs both of them, and both know it.'
+    pivot: 'Make one of them the price of the other’s quest.'
+    after:
+      - {
+          name: 'Terms of the road',
+          text: 'Stuck together, they set terms to survive each other. One term is already a lie.',
+        }
+  - id: no-way-2
+    beat: 'No way, again'
+    name: 'No way, again'
+    at: 28
+    expect: 'The no, again, now that the quest has made walking away impossible.'
+    trap: 'The same no, word for word. It costs more now that they owe each other.'
+    pivot: 'Let one save the other’s life, and both resent it.'
+  - id: inkling-of-desire
+    beat: 'Inkling of desire'
+    name: 'Inkling of desire'
+    at: 33
+    expect: 'Wanting the enemy, the stranger, the wrong one, and hating it.'
+    trap: 'Desire with no danger. Wanting them should put something at risk.'
+    pivot: 'Let the magic notice before they do.'
+  - id: deepening-desire
+    beat: 'Deepening desire'
+    name: 'Deepening desire'
+    at: 37
+    expect: 'They see who the other is under the role the world gave them.'
+    trap: 'A tour of the world instead of a look at the person.'
+    pivot: 'Let one watch the other pay a small price of the magic, alone.'
+  - id: first-kiss
+    name: 'First kiss'
+    at: 40
+    lane: romance
+    template: first-kiss
+    promise: true
+    text: 'The first kiss, or the first touch that changes what they are to each other.'
+    expect: 'Tension released, and a line crossed that their sides will not forgive.'
+    trap: 'A kiss the world does not react to.'
+    pivot: 'Put it in the middle of danger, or just after it.'
+    after:
+      - {
+          name: 'What the kiss cost',
+          text: 'What the kiss changes, and what each of them now has to hide from their own side.',
+        }
+  - id: maybe-this-could-work
+    beat: 'Maybe this could work'
+    name: 'Maybe this could work'
+    at: 44
+    expect: 'A night, a place, an hour where the world leaves them alone, and they see what they could be.'
+    trap: 'A pause with no clock. Let the reader hear the quest waiting.'
+    pivot: 'Let them use their magic for something that is only for each other.'
+  - id: midpoint-of-love
+    beat: 'Midpoint of love'
+    name: 'Midpoint of love'
+    at: 50
+    promise: true
+    expect: 'Real closeness, and a truth about the world that changes what they are to each other.'
+    trap: 'A midpoint for the romance alone. The quest should turn here too.'
+    pivot: 'Tie the closeness to a secret of the magic.'
+  - id: inkling-of-doubt
+    beat: 'Inkling of doubt'
+    name: 'Inkling of doubt'
+    at: 60
+    expect: 'The world comes back: a loyalty, an order, a prophecy they had let themselves forget.'
+    trap: 'Doubt with no cause in the world. Tie it to a side or a secret.'
+    pivot: 'Send someone from one of their sides.'
+  - id: deepening-doubt
+    beat: 'Deepening doubt'
+    name: 'Deepening doubt'
+    at: 63
+    expect: 'Proof, or what looks like it: a letter, a mark, a spell that cannot lie.'
+    trap: 'Proof one honest question would clear. Make asking dangerous.'
+    pivot: 'Let the magic itself seem to accuse one of them.'
+  - id: retreat
+    beat: 'Retreat'
+    name: 'Retreat'
+    at: 65
+    expect: 'One steps back to protect the other, or their own side, and says nothing.'
+    trap: 'A retreat with no reason the reader knows.'
+    pivot: 'Make the retreat a sacrifice the other reads as a betrayal.'
+  - id: shields-up
+    beat: 'Shields up'
+    name: 'Shields up'
+    at: 68
+    expect: 'Each goes back to their side, and their side takes them back a little too easily.'
+    trap: 'A villain doing the work the wounds should do.'
+    pivot: 'Let one of them choose the quest over love, out loud.'
+  - id: break-up
+    beat: 'Break-up'
+    name: 'Break-up'
+    at: 75
+    template: the-betrayal
+    promise: true
+    expect: 'The break, for reasons the reader understands on both sides, with the quest at its worst.'
+    trap: 'A betrayal the reader cannot forgive later. Let it be a choice they understand.'
+    pivot: 'Let them both be right, and both be serving someone else.'
+    before:
+      - {
+          name: 'The crack',
+          text: 'The small thing in the quest that should not matter, and does.',
+        }
+    after:
+      - {
+          name: 'Alone on the road',
+          text: 'Each goes on with the quest alone, and is worse at it.',
+        }
+  - id: dark-night
+    beat: 'Dark night'
+    name: 'Dark night'
+    at: 80
+    expect: 'Each one alone with the truth about themselves, and about their side.'
+    trap: 'Wallowing while the world waits. The quest should press on them.'
+    pivot: 'Let the magic’s price come due on one of them.'
+  - id: wake-up
+    beat: 'Wake up'
+    name: 'Wake up'
+    at: 84
+    expect: 'Each sees their own part in the break, and what their side made them believe.'
+    trap: 'A change that comes from outside. It has to be a choice.'
+    pivot: 'Let them wake up because of something the other did while they were apart.'
+  - id: confession
+    name: 'Confession'
+    at: 86
+    lane: romance
+    template: confession
+    promise: true
+    text: 'One of them says it, out loud, where their side can hear.'
+    expect: 'The words the whole book waited for, with the world listening.'
+    trap: 'A confession that risks nothing in the world.'
+    pivot: 'Have it said in the middle of the last fight.'
+  - id: price-paid
+    name: 'The price paid'
+    at: 88
+    lane: outside
+    template: the-price-paid
+    promise: true
+    text: 'One of them pays the price of magic, for the other or for the world.'
+    expect: 'The cost set up in the first act, paid in full.'
+    trap: 'A price waived at the last minute. Readers feel cheated, and they are right.'
+    pivot: 'Let the one who pays be the one who swore never to.'
+  - id: grand-gesture
+    beat: 'Grand gesture'
+    name: 'Grand gesture'
+    at: 90
+    template: grand-gesture
+    promise: true
+    expect: 'One of them risks their side, their magic or their life for the other, in a way only they could.'
+    trap: 'A gesture that is only big. Make it cost what the world said it would.'
+    pivot: 'Turn the gesture into the answer to the no way: the world’s rule, broken for love.'
+    after:
+      - {
+          name: 'The answer',
+          text: 'The other answers the gesture in their own way, and the world sees it.',
+        }
+  - id: whole-hearted
+    beat: 'Whole-hearted'
+    name: 'Whole-hearted'
+    at: 97
+    promise: true
+    expect: 'Together and changed, and the world changed a little by them.'
+    trap: 'Ending on the kiss. Show what the world looks like with the two of them in it, together.'
+    pivot: 'Echo the meet cute, on the same side this time.'
+  # Each lead's heart: the lie their world taught them, tested, then the truth they choose.
+  - id: lie-tested-1
+    name: '{{cast.lead-1}}’s lie, tested'
+    at: 30
+    lane: lead-1
+    pov: cast.lead-1
+    text: 'Something {{cast.lead-2}} does makes the lie {{cast.lead-1}} lives by wobble.'
+    trap: 'Saying the lie out loud. Let it show in a choice.'
+  - id: lie-tested-2
+    name: '{{cast.lead-2}}’s lie, tested'
+    at: 33
+    lane: lead-2
+    pov: cast.lead-2
+    text: 'Something {{cast.lead-1}} does makes the lie {{cast.lead-2}} lives by wobble.'
+    trap: 'Saying the lie out loud. Let it show in a choice.'
+  - id: truth-1
+    name: '{{cast.lead-1}} chooses the truth'
+    at: 83
+    lane: lead-1
+    pov: cast.lead-1
+    text: '{{cast.lead-1}} chooses the truth over the lie, and over what their side expects of them.'
+    pivot: 'Let the truth come from the quest, not from a speech.'
+  - id: truth-2
+    name: '{{cast.lead-2}} chooses the truth'
+    at: 84
+    lane: lead-2
+    pov: cast.lead-2
+    text: '{{cast.lead-2}} chooses the truth over the lie, and over what their side expects of them.'
+    pivot: 'Let the truth come from the quest, not from a speech.'
+fields:
+  - { key: tension, name: 'Tension', type: rating, card: true, help: 'How tight the scene feels, from 1 (calm) to 5 (can’t breathe).' }
+  - { key: heat, name: 'Heat', type: rating, help: 'How sensual the scene is, from 1 (a look) to 5 (all on the page).' }
+
+# The setup screen: the two leads and their archetypes, each with wounds the world gave them and the
+# lie each teaches, a line on why a pair sparks, the tension across the book, and the cards the
+# writer can drag along it.
+leads: [lead-1, lead-2]
+archetypes:
+  grumpy:
+    spark: 'trusts no one from the other side, and makes one exception without meaning to'
+    wounds:
+      - {
+          wound: 'Lost a sworn brother to the other side’s magic.',
+          lie: 'Anyone from there will turn on you in the end.',
+        }
+      - {
+          wound: 'Was made into a weapon young, and kept apart to stay sharp.',
+          lie: 'I am useful, not lovable.',
+        }
+  sunshine:
+    spark: 'keeps hope alive in a world at war, and hides what it costs'
+    wounds:
+      - {
+          wound: 'The only one of their village who came back from the war.',
+          lie: 'I have to be worth the ones who died.',
+        }
+      - {
+          wound: 'Their gift heals everyone but themselves.',
+          lie: 'My pain is the price of being needed.',
+        }
+  rogue:
+    spark: 'belongs to no side, until one person makes them choose'
+    wounds:
+      - {
+          wound: 'Sold their first loyalty, and watched what it cost.',
+          lie: 'Loyalty is a debt that always comes due.',
+        }
+      - {
+          wound: 'Exiled from a court that once called them family.',
+          lie: 'Every home is a place you will be thrown out of.',
+        }
+  wallflower:
+    spark: 'is overlooked by a court that only sees power, and sees everything'
+    wounds:
+      - {
+          wound: 'Born without the magic the rest of the family has.',
+          lie: 'Without power, I do not count.',
+        }
+      - {
+          wound: 'Hidden away because of what their blood might wake.',
+          lie: 'If they knew what I am, they would be afraid of me.',
+        }
+  golden-retriever:
+    spark: 'gives their whole heart to a cause and to a person, and fears they cannot keep both'
+    wounds:
+      - {
+          wound: 'Swore an oath at fifteen, and has kept every word of it.',
+          lie: 'Wanting something for myself is a betrayal.',
+        }
+      - { wound: 'Loved someone the war took.', lie: 'Loving someone is how you lose them.' }
+  ice-cold:
+    spark: 'rules their magic by control, and loses it around one person'
+    wounds:
+      - {
+          wound: 'Lost control of their power once, and someone died.',
+          lie: 'If I feel too much, people burn.',
+        }
+      - {
+          wound: 'Raised to inherit a throne, never a heart.',
+          lie: 'A ruler cannot afford to love.',
+        }
+  protector:
+    spark: 'stands between their people and the dark, and has never let anyone stand beside them'
+    wounds:
+      - {
+          wound: 'Failed to save the one the prophecy named.',
+          lie: 'If I stop keeping watch, everyone falls.',
+        }
+      - {
+          wound: 'Took a curse that was meant for a sibling.',
+          lie: 'My life is the price the others are worth.',
+        }
+  overachiever:
+    spark: 'has a plan to win the trial, the war or the throne, and love is not in it'
+    wounds:
+      - {
+          wound: 'Clawed up from nothing in a court of old blood.',
+          lie: 'One mistake and they will throw me back.',
+        }
+      - {
+          wound: 'Only ever praised for what their power could do.',
+          lie: 'I am worth my magic, and nothing more.',
+        }
+sparks:
+  - {
+      pair: [grumpy, sunshine],
+      line: 'One has given up on the other side; the other gives up on no one, and that is what gets through.',
+    }
+  - {
+      pair: [ice-cold, golden-retriever],
+      line: 'Control meets an open heart, and the magic between them answers the heart.',
+    }
+  - {
+      pair: [rogue, protector],
+      line: 'The one who belongs nowhere meets the one who guards everyone, and both learn what it is to be chosen.',
+    }
+  - {
+      pair: [wallflower, overachiever],
+      line: 'The one the court overlooks sees straight through the one the court is watching.',
+    }
+  - {
+      pair: [rogue, wallflower],
+      line: 'The one with no side finds the one no side has noticed, and notices them.',
+    }
+  - {
+      pair: [protector, sunshine],
+      line: 'Both carry their people; together they learn to set the weight down.',
+    }
+# Tension across the book: up through the first kiss, a peak where the quest and the romance turn
+# together at the midpoint, the highest at the break-up, the low of the dark night, then the last
+# fight and the price paid, higher than in a romance, before the release.
+curve:
+  [
+    [0, 15],
+    [10, 35],
+    [25, 45],
+    [40, 62],
+    [50, 66],
+    [62, 74],
+    [75, 92],
+    [81, 35],
+    [88, 88],
+    [93, 95],
+    [100, 50],
+  ]
+# The heat beside the tension: the heat question's answer sets how high it goes, and it rises at
+# the first kiss and again at the first night.
+line:
+  { question: heat, label: 'Heat', title: 'Where the heat lands', rises: [first-kiss, first-night] }
+drag: [first-kiss, first-night]

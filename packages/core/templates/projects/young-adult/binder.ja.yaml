@@ -1,0 +1,6 @@
+cast:
+  - { name: '主人公', template: young-lead, role: lead, slot: cast.lead }
+notes:
+  - { title: '前提', template: premise, slot: note.premise }
+  - { title: '大人の世界', template: adult-world, slot: note.adult-world }
+  - { title: '最初の選択', template: first-choice, slot: note.first-choice }

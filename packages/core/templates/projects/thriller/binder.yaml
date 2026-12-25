@@ -1,0 +1,8 @@
+cast:
+  - { name: 'Lead', template: lead, role: lead, slot: cast.lead }
+  - { name: 'Antagonist', template: antagonist, role: lead, slot: cast.antagonist }
+  - { name: 'Ally', template: mentor, slot: cast.ally }
+notes:
+  - { title: 'Premise', template: premise, slot: note.premise }
+  - { title: 'The clock', template: ticking-clock, slot: note.ticking-clock }
+  - { title: 'The stakes', template: the-stakes, slot: note.the-stakes }

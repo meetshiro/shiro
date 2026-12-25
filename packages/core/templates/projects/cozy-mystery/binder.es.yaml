@@ -1,0 +1,10 @@
+cast:
+  - { name: 'Detective aficionada', template: detective, role: lead, slot: cast.detective }
+  - { name: 'Víctima', template: victim, slot: cast.victim }
+  - { name: 'Culpable', template: suspect, slot: cast.culprit }
+  - { name: 'Sospechoso', template: suspect, slot: cast.suspect-1 }
+  - { name: 'Mejor amigo', template: best-friend, slot: cast.best-friend }
+notes:
+  - { title: 'El pueblo', template: the-town, slot: note.the-town }
+  - { title: 'El crimen tal como ocurrió', template: the-crime, slot: note.the-crime }
+  - { title: 'Cronología del crimen', template: crime-timeline, slot: note.crime-timeline }

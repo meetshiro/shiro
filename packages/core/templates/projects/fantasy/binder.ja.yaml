@@ -1,0 +1,10 @@
+cast:
+  - { name: '主人公', template: lead, role: lead, slot: cast.lead }
+  - { name: 'メンター', template: mentor, slot: cast.mentor }
+  - { name: '魔王', template: antagonist, role: lead, slot: cast.antagonist }
+  - { name: '魔法', template: magic, slot: cast.magic }
+  - { name: '故郷', template: place, slot: cast.home }
+  - { name: '最初の勢力', template: faction, slot: cast.faction-1 }
+notes:
+  - { title: '前提', template: premise, slot: note.premise }
+  - { title: 'クエスト', template: quest, slot: note.quest }

@@ -1,0 +1,11 @@
+/* @shiro/sdk/panel.css: the basics for an HTML panel, from Shiro's design tokens. Shiro adds it to every panel. */
+:root { color-scheme: light dark; }
+html, body { margin: 0; background: transparent; color: var(--shiro-ink); font: var(--shiro-type-ui-body); }
+body { padding: var(--shiro-space-3); }
+h1, h2, h3 { font: var(--shiro-type-ui-heading); margin: 0 0 var(--shiro-space-2); }
+small, .muted { font: var(--shiro-type-ui-small); color: var(--shiro-ink-muted); }
+a { color: var(--shiro-ink); }
+button { height: 28px; padding: 0 10px; border: 1px solid var(--shiro-line-control); border-radius: var(--shiro-radius-md); background: var(--shiro-sheet); color: var(--shiro-ink); font: 500 13px/26px var(--shiro-font-sans); cursor: pointer; }
+button.primary { background: var(--shiro-ink); color: var(--shiro-on-ink); border-color: transparent; }
+input, select, textarea { padding: 4px 8px; border: 1px solid var(--shiro-line-control); border-radius: var(--shiro-radius-md); background: var(--shiro-sheet); color: var(--shiro-ink); font: var(--shiro-type-ui-small); }
+:focus-visible { outline: 2px solid var(--shiro-focus); outline-offset: 1px; }

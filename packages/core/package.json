@@ -1,0 +1,49 @@
+{
+  "name": "@shiro/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Vault format, binder and metadata model, World mention detection, compile engine.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tagger": "./src/prose/tagger-en.ts",
+    "./frequency": "./src/prose/frequency.ts",
+    "./hindi-words": "./src/hindi/words.ts",
+    "./sync/api": "./src/sync/api.ts",
+    "./focus": "./src/focus.ts"
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests --testTimeout=30000",
+    "typecheck": "tsc --noEmit",
+    "epubcheck": "node scripts/epubcheck.mjs",
+    "frequency": "node scripts/frequency.mjs",
+    "processes": "node scripts/processes.mjs",
+    "structures": "node scripts/structures.mjs",
+    "templates": "node scripts/templates.mjs"
+  },
+  "dependencies": {
+    "compromise": "14.18.0",
+    "docx": "^9.15.0",
+    "fast-xml-parser": "^5.11.2",
+    "fflate": "^0.8.3",
+    "hash-wasm": "4.13.0",
+    "markdown-it": "^15.0.3",
+    "yaml": "^2.9.1",
+    "yjs": "^13.6.33"
+  },
+  "devDependencies": {
+    "@expo-google-fonts/alegreya": "0.4.2",
+    "@expo-google-fonts/cinzel": "0.4.2",
+    "@expo-google-fonts/eb-garamond": "0.4.3",
+    "@myriaddreamin/typst-ts-web-compiler": "0.7.0",
+    "@myriaddreamin/typst.ts": "0.7.0",
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^22.0.0",
+    "jiti": "2.7.0",
+    "typescript": "~6.0.0",
+    "vitest": "^5.0.5"
+  }
+}

@@ -1,0 +1,1 @@
+Comprueba la continuidad.

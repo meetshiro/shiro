@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Trama A', color: indigo }
+  - { name: 'Trama B', color: ochre }
+  - { name: 'Gag recurrente', color: moss }

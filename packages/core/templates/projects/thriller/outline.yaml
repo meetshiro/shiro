@@ -1,0 +1,160 @@
+# The outline's lanes and cards (docs/templates, "Beat cards"): Save the Cat as a thriller tells
+# it, the villain's plan beside the hero's, and the clock on a lane of its own. The clock's cards,
+# the twist and its clue come from the answers (template.md).
+lanes:
+  - { id: hero, name: '{{cast.lead}}' }
+  - { id: villain, name: '{{cast.antagonist}}' }
+  - { id: clock, name: 'The clock' }
+beats:
+  - id: introduce-hero
+    beat: 'Opening image'
+    at: 0
+    name: 'Introducing {{cast.lead}}'
+    lane: hero
+    expect: 'Competence and a crack: the skill that will save them, and the flaw that nearly won’t.'
+    trap: 'A hero with nothing to lose. Give them one thing they cannot bear to lose.'
+    pivot: 'Show them good at the job, and alone after it.'
+  - id: plan-begins
+    name: 'The plan begins'
+    at: 3
+    lane: villain
+    text: 'The other side makes its first move, before the hero knows there is a plan.'
+    expect: 'A threat that is precise, competent, and already ahead.'
+    trap: 'A mystery villain doing something vague in the dark. Show one exact act.'
+    pivot: 'Open on what the plan costs a stranger.'
+  - id: the-attack
+    beat: 'Catalyst'
+    at: 10
+    name: 'The attack'
+    lane: villain
+    template: the-attack
+    promise: true
+    expect: 'The threat strikes, and it is worse and closer than anyone thought.'
+    trap: 'An attack that could be anyone’s. It should only make sense for this villain.'
+    pivot: 'Let the hero arrive just too late to stop it.'
+    after:
+      - {
+          name: 'The aftermath',
+          text: 'Who is dead, what is gone, and the one thing that does not add up.',
+        }
+  - id: why-them
+    beat: 'Debate'
+    at: 12
+    name: 'Why it has to be {{cast.lead}}'
+    lane: hero
+    expect: 'The reason no one else can stop it: a skill, a link, a debt.'
+    trap: 'A hero who is only there because the plot needs them.'
+    pivot: 'Make it personal before they say yes.'
+  - id: in
+    beat: 'Break into two'
+    at: 20
+    name: 'No way back'
+    lane: hero
+    text: 'The hero commits, and the old life closes behind them.'
+    expect: 'A choice, made knowing the risk.'
+    trap: 'Being dragged in. Let them choose.'
+    pivot: 'Have them break a rule of their old life to do it.'
+  - id: enter-ally
+    beat: 'B story'
+    at: 22
+    name: 'Enter {{cast.ally}}'
+    lane: hero
+    expect: 'Someone the hero has to trust, and the reader is not sure about.'
+    trap: 'A helper who only carries information.'
+    pivot: 'Let them meet on opposite sides.'
+  - id: the-chase
+    beat: 'Fun and games'
+    at: 25
+    name: 'The chase'
+    lane: hero
+    template: the-chase
+    expect: 'The premise at full speed: the hunt, the run, the set pieces readers picked the book for.'
+    trap: 'Action that tells us nothing new. Every chase ends knowing more, or having less.'
+    pivot: 'Swap who is chasing whom halfway.'
+  - id: false-win
+    beat: 'Midpoint'
+    at: 50
+    name: 'A win, or so it seems'
+    lane: hero
+    text: 'The hero gets close and wins a round, and the stakes go up.'
+    expect: 'A false victory or a false defeat, and the clock speeding up.'
+    trap: 'A midpoint that changes nothing about the plan.'
+    pivot: 'Let the win be exactly what the other side wanted.'
+  - id: closing-in
+    beat: 'Bad guys close in'
+    at: 55
+    name: '{{cast.antagonist}} closes in'
+    lane: villain
+    expect: 'Pressure from outside, doubt from inside: the hero’s cover, allies and body start to fail.'
+    trap: 'Henchmen with no plan. Every blow should come from the villain’s mind.'
+    pivot: 'Take away the hero’s one safe place.'
+  - id: all-is-lost
+    beat: 'All is lost'
+    at: 75
+    name: 'All is lost'
+    lane: hero
+    text: 'The hero loses: a person, the trail, their freedom or their name.'
+    expect: 'The worst moment, with the clock almost out.'
+    trap: 'A loss that costs the hero nothing personally.'
+    pivot: 'Take the ally away.'
+  - id: new-plan
+    beat: 'Break into three'
+    at: 80
+    name: 'The way in'
+    lane: hero
+    text: 'What the twist taught them becomes the way to the villain.'
+    trap: 'A plan the reader hears in full. Let us see it work, or fail, instead.'
+    pivot: 'Let the hero use the villain’s own plan against them.'
+  - id: the-showdown
+    beat: 'Finale'
+    at: 82
+    name: 'The showdown'
+    lane: hero
+    pov: cast.lead
+    template: the-showdown
+    promise: true
+    expect: 'Hero and villain face to face, with everything the book set up paying off.'
+    trap: 'Someone else saving the hero. The hero ends it, by a choice only they could make.'
+    pivot: 'Turn the hero’s fear into the weapon.'
+    before:
+      - { name: 'Getting in', text: 'The way to the villain, and what it costs to get there.' }
+    after:
+      - { name: 'The cost', text: 'What winning took, and who is not coming back.' }
+  - id: hero-after
+    beat: 'Final image'
+    at: 99
+    name: '{{cast.lead}}, after'
+    lane: hero
+    text: 'The opening image, changed: who the hero is now that it is over.'
+    trap: 'Tying every thread. Leave one cost that stays.'
+    pivot: 'Put them back where the book began, and let it feel different.'
+fields:
+  - { key: tension, name: 'Tension', type: rating, card: true, help: 'How tight the scene feels, from 1 (calm) to 5 (can’t breathe).' }
+
+# Tension across the book, as thriller readers feel it: a spike at the attack, a ratchet through
+# the middle with no real rest, the drop of all is lost, then the run to the showdown.
+curve:
+  [
+    [0, 22],
+    [10, 60],
+    [18, 42],
+    [25, 55],
+    [50, 70],
+    [55, 66],
+    [70, 86],
+    [76, 74],
+    [80, 62],
+    [88, 96],
+    [95, 98],
+    [100, 40],
+  ]
+# The stakes beside the tension: the stakes question's answer sets how high they climb, a step at
+# each card of the clock and at the twist.
+line:
+  {
+    question: stakes,
+    label: 'Stakes',
+    title: 'How high the stakes climb',
+    rises: [clock-start, clock-half, clock-late, twist, clock-last],
+  }
+drag: [clock-start, clock-half, clock-late, clock-last]

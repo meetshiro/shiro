@@ -1,0 +1,133 @@
+# Les lignes et les cartes du plan (docs/templates, « Beat cards ») : trois actes tels que
+# l’horreur les raconte, la ligne du protagoniste, l’escalade de la menace, et ce qui s’est passé
+# avant. Le premier détail qui cloche, la révélation et la fin viennent des réponses
+# (template.fr.md).
+lanes:
+  - { id: lead, name: '{{cast.lead}}' }
+  - { id: threat, name: '{{cast.threat}}' }
+  - { id: past, name: 'Ce qui s’est passé avant' }
+beats:
+  - id: ordinary
+    beat: 'Accroche'
+    at: 1
+    name: 'L’ordinaire, fêlé'
+    lane: lead
+    pov: cast.lead
+    expect: 'Une vie qui vaut d’être perdue, et une raison d’être ici, en ce lieu.'
+    trap: 'Une frayeur dès la première page, avant qu’on tienne à celui qui a peur.'
+    pivot: 'Ouvrez sur une chose qu’ils aiment, juste avant qu’elle tourne mal.'
+  - id: it-happens
+    beat: 'Élément déclencheur'
+    at: 12
+    name: 'Cela leur arrive'
+    lane: threat
+    text: 'Quelque chose d’indéniable, qu’on peut encore expliquer.'
+    expect: 'La première fois que la menace les touche eux, et pas seulement le lieu.'
+    trap: 'Voir trop grand. Laissez de la place au doute.'
+    pivot: 'Que cela arrive devant quelqu’un d’autre, qui ne voit rien.'
+  - id: the-warning
+    name: 'L’avertissement'
+    at: 20
+    lane: past
+    template: the-warning
+    text: '{{cast.witness}} essaie de leur dire ce que c’est, et personne ne prend sa parole au sérieux.'
+    expect: 'Quelqu’un qui savait, entre folie et bienveillance, et un avertissement qui se vérifiera.'
+    trap: 'Un avertissement qui explique tout. Donnez-leur une seule vérité dans beaucoup de bruit.'
+    pivot: 'Que l’avertissement arrive trop tard pour quelqu’un d’autre.'
+  - id: no-way-out
+    beat: 'Premier nœud dramatique'
+    at: 25
+    name: 'Pas d’issue'
+    lane: lead
+    text: 'Le moment où partir n’est plus possible.'
+    expect: 'Une réponse à « pourquoi ne partent-ils pas, tout simplement ? »'
+    trap: 'Rester sans raison. L’argent, l’amour, un enfant, une promesse, ou une porte qui ne s’ouvre pas.'
+    pivot: 'Qu’ils essaient de partir, et échouent.'
+  - id: rising-dread
+    beat: 'Montée de la tension'
+    at: 30
+    name: 'L’angoisse'
+    lane: threat
+    template: the-dread
+    text: 'Elle se rapproche, et ils ne voient encore presque rien.'
+    expect: 'Une escalade à petits pas, chacun pire que le précédent.'
+    trap: 'La même frayeur deux fois. Chacune doit briser quelque chose de nouveau.'
+    pivot: 'Retirez une lumière, un téléphone, une personne.'
+  - id: rules-learned
+    beat: 'Point médian'
+    at: 50
+    name: 'Les règles, apprises'
+    lane: past
+    text: 'Ils découvrent ce qu’elle est et ce qu’elle veut, ou croient le découvrir.'
+    expect: 'Le passage de la fuite à la riposte.'
+    trap: 'Apprendre les règles dans un vieux livre, d’une traite. Faites-leur payer chacune.'
+    pivot: 'Qu’ils mettent une règle à l’épreuve, et aient raison, une fois.'
+  - id: rules-break
+    beat: 'Crise'
+    at: 62
+    name: 'Les règles cèdent'
+    lane: threat
+    text: 'Ce qui les protégeait cesse de marcher.'
+    expect: 'Le sol se dérobe : la règle à laquelle ils se fiaient était fausse, ou elle a changé.'
+    trap: 'Briser une règle que le lecteur n’a jamais vue. Ce doit être une règle connue.'
+    pivot: 'Qu’elle cède à cause de quelque chose qu’ils ont fait.'
+  - id: monster-seen
+    name: 'Le monstre en face'
+    at: 72
+    lane: threat
+    template: the-monster-seen
+    promise: true
+    text: 'On la voit en entier pour la première fois, aussi tard que le livre peut le supporter.'
+    expect: 'Le paiement de chaque scène où elle se cachait, et pourtant pas tout.'
+    trap: 'La montrer trop tôt, ou trop bien. Ce qu’on voit est toujours plus petit que ce qu’on redoutait.'
+    pivot: 'Montrez-la dans un reflet, une photo, ou sur le visage de quelqu’un d’autre.'
+  - id: face-to-face
+    beat: 'Climax'
+    at: 90
+    name: 'Face à face'
+    lane: lead
+    pov: cast.lead
+    promise: true
+    text: 'Ils retournent les règles contre elle, à un prix.'
+    expect: 'Tout ce qu’ils ont appris, utilisé d’un coup, et un prix que personne n’évite.'
+    trap: 'Une victoire par chance, ou grâce à quelqu’un d’autre.'
+    pivot: 'Que le moyen de la vaincre soit ce qu’ils redoutent le plus.'
+    before:
+      - {
+          name: 'Y retourner',
+          text: 'Ils retournent là où elle est la plus forte, de leur plein gré cette fois.',
+        }
+fields:
+  - { key: dread, name: 'Angoisse', type: rating, card: true, help: 'La peur que la scène installe, de 1 (malaise) à 5 (terreur).' }
+
+# La tension au fil du livre, telle que les lecteurs d’horreur la ressentent : basse et inquiète,
+# un cliquet avec de courts relâchements, la chute quand les règles cèdent, le sommet au monstre
+# et au climax, puis le calme de la fin.
+curve:
+  [
+    [0, 8],
+    [5, 16],
+    [12, 30],
+    [20, 26],
+    [25, 40],
+    [30, 46],
+    [40, 40],
+    [50, 58],
+    [62, 72],
+    [72, 88],
+    [78, 70],
+    [90, 96],
+    [97, 35],
+    [100, 45],
+  ]
+# L’angoisse à côté de la tension : la réponse à la question de l’angoisse fixe jusqu’où elle
+# monte, d’une marche à chaque détail qui cloche, à l’avertissement, au premier mort, quand les
+# règles cèdent et quand le monstre apparaît.
+line:
+  {
+    question: dread,
+    label: 'Angoisse',
+    title: 'Comment monte l’angoisse',
+    rises: [first-wrong-thing, the-warning, rising-dread, first-death, rules-break, monster-seen],
+  }
+drag: [first-wrong-thing, monster-seen]

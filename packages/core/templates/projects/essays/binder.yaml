@@ -1,0 +1,14 @@
+chapters:
+  - title: Essay 1
+    scenes:
+      - { title: Opening, synopsis: 'What question does this essay ask?' }
+  - title: Essay 2
+    scenes:
+      - { title: Opening, synopsis: 'What question does this essay ask?' }
+  - title: Essay 3
+    scenes:
+      - { title: Opening, synopsis: 'What question does this essay ask?' }
+notes:
+  - { title: 'Thesis, essay 1', template: essay-thesis, slot: note.thesis-1 }
+  - { title: 'Thesis, essay 2', template: essay-thesis, slot: note.thesis-2 }
+  - { title: 'Thesis, essay 3', template: essay-thesis, slot: note.thesis-3 }

@@ -1,0 +1,20 @@
+chapters:
+  - title: Introduction
+    scenes:
+      - {
+          title: Question de recherche,
+          synopsis: 'Que demande la thèse, et pourquoi est-ce important ?',
+        }
+      - { title: Plan, synopsis: 'Comment les chapitres y répondent-ils ?' }
+  - title: État de l’art
+    scenes: [État du champ, Le manque]
+  - title: Méthode
+    scenes: [Approche, Corpus et sources]
+  - title: Résultats
+    scenes: [Premiers résultats]
+  - title: Discussion
+    scenes: [Ce que disent les résultats, Limites]
+  - title: Conclusion
+    scenes: [Réponse à la question, Pistes de recherche]
+notes:
+  - { title: Journal de suivi, template: research-log }

@@ -1,0 +1,19 @@
+{
+  "id": "com.meetshiro.stardate",
+  "name": "Stardates",
+  "nameFr": "Dates stellaires",
+  "version": "0.1.0",
+  "description": "A calendar engine for dates no rules can express: stardates such as SD 4153.7, one per day, the decimal a tenth of a day.",
+  "descriptionFr": "Un moteur de calendrier pour les dates qu’aucune règle n’exprime : des dates stellaires comme SD 4153.7, une par jour, la décimale en dixièmes de jour.",
+  "author": "Shiro",
+  "repository": "https://github.com/meetshiro/shiro/tree/main/examples/plugins/stardate",
+  "languages": ["en", "fr"],
+  "main": "main.js",
+  "permissions": ["read"],
+  "contributes": {
+    "calendars": [
+      "calendars/stardates.md",
+      { "id": "stardate", "title": "Stardates", "titleFr": "Dates stellaires" }
+    ]
+  }
+}

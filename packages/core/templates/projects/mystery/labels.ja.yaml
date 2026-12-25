@@ -1,0 +1,4 @@
+labels:
+  - { name: '手がかりの設置', color: moss }
+  - { name: '手がかりの回収', color: indigo }
+  - { name: 'ミスリード', color: vermilion }

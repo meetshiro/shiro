@@ -1,0 +1,102 @@
+/* Shared by the Publish sections: titled groups of rows on islands, or plain rows on a page with one section. */
+.pub {
+  max-width: 720px;
+}
+.pub h2 {
+  margin: 0 0 4px;
+  font: var(--type-page-title);
+  letter-spacing: -0.01em;
+}
+.pub .lede {
+  margin: 0 0 28px;
+  font: var(--type-ui-body);
+  color: var(--ink-muted);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 0;
+}
+.row > .what {
+  flex: 1;
+  min-width: 0;
+}
+.row b {
+  display: block;
+  font: var(--type-ui-body-strong);
+}
+.row small {
+  display: block;
+  font: var(--type-ui-meta);
+  color: var(--ink-muted);
+}
+/* On an island the title is the one strong thing, and spacing replaces the hairlines. */
+.shiro-island .row {
+  padding: 8px 0;
+  border-bottom: 0;
+}
+.shiro-island .row b {
+  font: var(--type-ui-body);
+}
+.shiro-island .state {
+  font-weight: 400;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 20px;
+}
+.grid .wide {
+  grid-column: 1 / -1;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  font: var(--type-ui-label);
+  color: var(--ink-muted);
+}
+.field input,
+.field textarea {
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid var(--field-edge);
+  border-radius: var(--radius-md);
+  background: var(--lift);
+  color: var(--ink);
+  font: var(--type-ui-body);
+}
+.field .shiro-select {
+  height: 36px;
+}
+.field textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+.field input.serif {
+  font: var(--type-card-title);
+}
+.state {
+  flex: none;
+  font: var(--type-ui-body);
+  font-weight: 500;
+}
+.state.ok {
+  color: var(--success);
+}
+.state.todo {
+  color: var(--warning);
+}
+.state.optional {
+  color: var(--ink-faint);
+}
+@media (max-width: 899px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .row {
+    flex-wrap: wrap;
+  }
+}

@@ -1,0 +1,14 @@
+chapters:
+  - title: エッセイ1
+    scenes:
+      - { title: 書き出し, synopsis: 'このエッセイはどんな問いを立てるのか？' }
+  - title: エッセイ2
+    scenes:
+      - { title: 書き出し, synopsis: 'このエッセイはどんな問いを立てるのか？' }
+  - title: エッセイ3
+    scenes:
+      - { title: 書き出し, synopsis: 'このエッセイはどんな問いを立てるのか？' }
+notes:
+  - { title: 'エッセイ1の論旨', template: essay-thesis, slot: note.thesis-1 }
+  - { title: 'エッセイ2の論旨', template: essay-thesis, slot: note.thesis-2 }
+  - { title: 'エッセイ3の論旨', template: essay-thesis, slot: note.thesis-3 }

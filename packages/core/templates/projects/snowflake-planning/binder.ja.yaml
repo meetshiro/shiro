@@ -1,0 +1,40 @@
+# ステップ2の段落を、その1文ごとに1章ずつ：導入、本の4分の1・半分・4分の3にある3つの災難、
+# そして結末。ステップ8のシーンリストがそれらを埋めていきます。
+chapters:
+  - title: 第1章
+    scenes:
+      - {
+          title: '導入',
+          synopsis: '物語が始まるとき、主人公は誰で、どこにいて、何を望んでいますか？',
+          beat: 'フック',
+        }
+  - title: 第2章
+    scenes:
+      - {
+          title: '第1の災難',
+          synopsis: '何がうまくいかなくなり、なぜ主人公はそこから逃げられないのですか？',
+          beat: 'プロットポイント1',
+          label: '災難',
+        }
+  - title: 第3章
+    scenes:
+      - {
+          title: '第2の災難',
+          synopsis: '物語の半ばで何がうまくいかなくなり、それが主人公の進む方向をどう変えますか？',
+          beat: 'ミッドポイント',
+          label: '災難',
+        }
+  - title: 第4章
+    scenes:
+      - {
+          title: '第3の災難',
+          synopsis: '何が主人公をどん底に突き落とし、結末へと追い込みますか？',
+          beat: 'プロットポイント2',
+          label: '災難',
+        }
+  - title: 第5章
+    scenes:
+      - { title: '結末', synopsis: 'どう終わり、その代償は何でしたか？', beat: 'クライマックス' }
+cast:
+  - { name: '主人公', template: snowflake-character, role: lead, slot: cast.lead }
+  - { name: '敵対者', template: snowflake-character, role: lead, slot: cast.antagonist }

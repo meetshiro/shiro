@@ -1,0 +1,1 @@
+Read this as a beta reader: pacing, clarity, hooks, emotion, and continuity against the World as of this book. At most eight comments, each tied to an exact quote, with its kind (pacing, clarity, hook, emotion or continuity). Write the notes in {{language}}.

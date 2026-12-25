@@ -1,0 +1,8 @@
+cast:
+  - { name: 'Protagoniste', template: lead, role: lead, slot: cast.lead }
+  - { name: 'Antagoniste', template: antagonist, role: lead, slot: cast.antagonist }
+  - { name: 'Allié', template: mentor, slot: cast.ally }
+notes:
+  - { title: 'Prémisse', template: premise, slot: note.premise }
+  - { title: 'Le compte à rebours', template: ticking-clock, slot: note.ticking-clock }
+  - { title: 'Les enjeux', template: the-stakes, slot: note.the-stakes }

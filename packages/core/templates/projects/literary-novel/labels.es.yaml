@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Punto de giro', color: vermilion }
+  - { name: 'Reflexión', color: plum }
+  - { name: 'Motivo', color: moss }

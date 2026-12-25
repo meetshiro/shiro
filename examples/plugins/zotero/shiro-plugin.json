@@ -1,0 +1,22 @@
+{
+  "id": "com.meetshiro.zotero",
+  "name": "Zotero",
+  "version": "0.1.0",
+  "description": "Your Zotero library in the chat: search references and cite them while you write.",
+  "descriptionFr": "Votre bibliothèque Zotero dans le chat : cherchez des références et citez-les en écrivant.",
+  "author": "Shiro",
+  "repository": "https://github.com/meetshiro/shiro/tree/main/examples/plugins/zotero",
+  "license": "MIT",
+  "skills": ["skills/citations"],
+  "permissions": ["connectors"],
+  "contributes": {
+    "connectors": [
+      {
+        "id": "zotero",
+        "title": "Zotero",
+        "command": "uvx",
+        "args": ["zotero-mcp"]
+      }
+    ]
+  }
+}

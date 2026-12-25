@@ -1,0 +1,1 @@
+Lee esto como un lector beta: ritmo, claridad, ganchos, emoción y continuidad con el Mundo tal como es en este libro. Ocho comentarios como máximo, cada uno ligado a una cita exacta, con su tipo (pacing, clarity, hook, emotion o continuity). Escribe las notas en español.

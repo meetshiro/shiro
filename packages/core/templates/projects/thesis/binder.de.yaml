@@ -1,0 +1,17 @@
+chapters:
+  - title: Einleitung
+    scenes:
+      - { title: Forschungsfrage, synopsis: 'Was fragt die Arbeit, und warum ist das wichtig?' }
+      - { title: Aufbau, synopsis: 'Wie beantworten die Kapitel sie?' }
+  - title: Forschungsstand
+    scenes: [Stand der Forschung, Die Forschungslücke]
+  - title: Methode
+    scenes: [Ansatz, Korpus und Quellen]
+  - title: Ergebnisse
+    scenes: [Erste Ergebnisse]
+  - title: Diskussion
+    scenes: [Was die Ergebnisse bedeuten, Grenzen]
+  - title: Fazit
+    scenes: [Antwort auf die Frage, Ausblick]
+notes:
+  - { title: Betreuungsprotokoll, template: research-log }

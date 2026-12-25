@@ -1,0 +1,42 @@
+{
+  "name": "@shiro/ai",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shiro's context engine, tool prompts in English and French, and model adapters.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./mcp-serve": "./src/mcp/serve.ts"
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit",
+    "eval": "node scripts/eval.mjs",
+    "tools-doc": "node scripts/tools-doc.mjs",
+    "skills": "node scripts/skills.mjs",
+    "actions": "node scripts/actions.mjs",
+    "views": "node scripts/views.mjs",
+    "bench": "node scripts/bench.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "0.133.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@shiro/core": "workspace:*",
+    "fflate": "^0.8.3",
+    "openai": "7.32.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@types/node": "^22.0.0",
+    "ajv": "^8.20.0",
+    "esbuild": "0.28.2",
+    "jiti": "2.7.0",
+    "typescript": "~6.0.0",
+    "vitest": "^5.0.5"
+  }
+}

@@ -1,0 +1,429 @@
+# The outline's lanes and cards (docs/templates, "Beat cards"), and the scene fields it adds.
+lanes:
+  - { id: romance, name: 'The romance' }
+  - { id: lead-1, name: '{{cast.lead-1}}' }
+  - { id: lead-2, name: '{{cast.lead-2}}' }
+  - { id: outside, name: 'The outside plot' }
+beats:
+  # The romance: Romancing the Beat, with what readers expect, the trap and what to try.
+  - id: introduce-lead-1
+    beat: 'Introduce lead one'
+    name: 'Introducing {{cast.lead-1}}'
+    at: 0
+    lane: lead-1
+    pov: cast.lead-1
+    expect: 'Their ordinary life, and a hole in it the shape of the wound.'
+    trap: 'A backstory dump. Show the wound in what they do, not in a flashback.'
+    pivot: 'Open on them turning down something good.'
+    after:
+      - {
+          name: 'What {{cast.lead-1}} wants',
+          text: 'The goal that has nothing to do with love, and what stands in its way.',
+        }
+  - id: introduce-lead-2
+    beat: 'Introduce lead two'
+    name: 'Introducing {{cast.lead-2}}'
+    at: 5
+    lane: lead-2
+    pov: cast.lead-2
+    expect: 'The other life, with its own wound, that will collide with the first.'
+    trap: 'A second lead who only exists for the first.'
+    pivot: 'Give them a goal that has nothing to do with love.'
+    after:
+      - {
+          name: 'What {{cast.lead-2}} wants',
+          text: 'The goal that has nothing to do with love, and what stands in its way.',
+        }
+  - id: meet-cute
+    beat: 'Meet cute'
+    name: 'Meet cute'
+    at: 10
+    template: meet-cute
+    promise: true
+    expect: 'Sparks and friction at once. The reader sees why they fit before they do.'
+    trap: 'A meeting that could happen to anyone. Make it only possible for these two.'
+    pivot: 'Put them on opposite sides of something small.'
+    before:
+      - {
+          name: 'Before they meet',
+          text: 'One of them on an ordinary day, already a little off balance, heading for the other without knowing.',
+        }
+    after:
+      - {
+          name: 'Replaying it',
+          text: 'Alone again, each replays the meeting and gets the other one wrong.',
+        }
+  - id: no-way
+    beat: 'No way'
+    name: 'No way'
+    at: 18
+    expect: 'Each one says why this can never work, out loud or to themselves.'
+    trap: 'Reasons one honest conversation would clear up.'
+    pivot: 'Tie the no to the wound.'
+    after:
+      - {
+          name: 'Telling someone',
+          text: 'One of them tells the best friend why it will never happen, and the friend does not believe a word.',
+        }
+  - id: adhesion
+    beat: 'Adhesion'
+    name: 'Adhesion'
+    at: 25
+    expect: 'The outside plot binds them. Neither can walk away now.'
+    trap: 'Coincidence. Let a choice, even a bad one, bind them.'
+    pivot: 'Let someone else make the decision for them.'
+    after:
+      - {
+          name: 'Ground rules',
+          text: 'Stuck together, they set rules to keep it simple. One rule is already in danger.',
+        }
+  - id: no-way-2
+    beat: 'No way, again'
+    name: 'No way, again'
+    at: 28
+    expect: 'The no, said again, now that walking away is no longer possible.'
+    trap: 'Repeating the first no word for word. It has to cost more now.'
+    pivot: 'Make the no a lie the reader can see through.'
+  - id: inkling-of-desire
+    beat: 'Inkling of desire'
+    name: 'Inkling of desire'
+    at: 33
+    expect: 'A look held too long, a body noticed, and the annoyance of noticing.'
+    trap: 'Desire with no friction. They should not want this yet.'
+    pivot: 'Let them notice in the middle of a fight.'
+  - id: deepening-desire
+    beat: 'Deepening desire'
+    name: 'Deepening desire'
+    at: 37
+    expect: 'They see who the other really is, behind the mask.'
+    trap: 'All banter, no vulnerability.'
+    pivot: 'Let one see the other alone, unguarded.'
+  - id: first-kiss
+    name: 'First kiss'
+    at: 40
+    lane: romance
+    template: first-kiss
+    promise: true
+    text: 'The first kiss, or the first touch that changes everything.'
+    expect: 'Tension earned, then released, and something that cannot be taken back.'
+    trap: 'A kiss with no consequence the next morning.'
+    pivot: 'Interrupt it, and let it happen later, worse timed.'
+    before:
+      - {
+          name: 'Too close',
+          text: 'Something puts them close enough that neither can pretend not to notice.',
+        }
+    after:
+      - {
+          name: 'The morning after the kiss',
+          text: 'What the kiss changed, and how each pretends it changed nothing.',
+        }
+  - id: maybe-this-could-work
+    beat: 'Maybe this could work'
+    name: 'Maybe this could work'
+    at: 44
+    expect: 'A day where it works: a glimpse of what they could be together.'
+    trap: 'Sweetness with no shadow. Let the reader feel the clock.'
+    pivot: 'Let someone else see them as a couple first.'
+  - id: midpoint-of-love
+    beat: 'Midpoint of love'
+    name: 'Midpoint of love'
+    at: 50
+    promise: true
+    expect: 'Real closeness, and a step past the point of safety.'
+    trap: 'A midpoint that only repeats the closeness before it.'
+    pivot: 'Make the closeness cost one of them a secret.'
+    after:
+      - {
+          name: 'Guard down',
+          text: 'A quiet scene of the new closeness, and the first secret it puts at risk.',
+        }
+  - id: inkling-of-doubt
+    beat: 'Inkling of doubt'
+    name: 'Inkling of doubt'
+    at: 60
+    expect: 'The old wounds wake up. Happiness starts to feel dangerous.'
+    trap: 'Doubt from nowhere. Tie it to the wound and the lie.'
+    pivot: 'Bring back someone from the past.'
+  - id: deepening-doubt
+    beat: 'Deepening doubt'
+    name: 'Deepening doubt'
+    at: 63
+    expect: 'The doubt grows teeth: a sign, a secret, a word overheard.'
+    trap: 'Evidence a single question would clear. Make asking impossible for them.'
+    pivot: 'Let the lie each one lives by read the sign for them.'
+  - id: retreat
+    beat: 'Retreat'
+    name: 'Retreat'
+    at: 65
+    expect: 'One steps back, quietly, and the other feels the cold before they understand it.'
+    trap: 'A retreat with no reason the reader knows.'
+    pivot: 'Make the retreat look like kindness.'
+  - id: shields-up
+    beat: 'Shields up'
+    name: 'Shields up'
+    at: 68
+    expect: 'They protect themselves from each other, and it hurts both.'
+    trap: 'A villain doing the work the wounds should do.'
+    pivot: 'Let one of them choose the outside plot over love.'
+    after:
+      - {
+          name: 'Saying nothing',
+          text: 'The old closeness is still in reach, and neither one reaches for it.',
+        }
+  - id: break-up
+    beat: 'Break-up'
+    name: 'Break-up'
+    at: 75
+    template: the-fight
+    promise: true
+    expect: 'The relationship breaks, for reasons the reader understands on both sides.'
+    trap: 'A misunderstanding a single text would fix.'
+    pivot: 'Let them both be right.'
+    before:
+      - { name: 'The crack', text: 'The small thing that should not matter, and does.' }
+    after:
+      - { name: 'The fallout', text: 'Each walks away, telling themselves they were right.' }
+  - id: dark-night
+    beat: 'Dark night'
+    name: 'Dark night'
+    at: 80
+    expect: 'Each one alone with the truth about themselves.'
+    trap: 'Wallowing. Something has to shift inside.'
+    pivot: 'Send the best friend to say the hard thing.'
+    after:
+      - {
+          name: 'The hard truth',
+          text: 'Someone who loves them says what they have been refusing to hear.',
+        }
+  - id: wake-up
+    beat: 'Wake up'
+    name: 'Wake up'
+    at: 84
+    expect: 'The moment each one sees their own part in the break, and decides to change.'
+    trap: 'A change that comes from outside. It has to be a choice.'
+    pivot: 'Let them wake up because of something small and ordinary.'
+  - id: confession
+    name: 'Confession'
+    at: 86
+    lane: romance
+    template: confession
+    promise: true
+    text: 'One of them says what they feel, out loud, with everything at stake.'
+    expect: 'The words the whole book waited for.'
+    trap: 'A confession with nothing to lose.'
+    pivot: 'Have it said to the wrong person first.'
+    after:
+      - {
+          name: 'Waiting for the answer',
+          text: 'The words are out. Now the silence, and what it costs to wait.',
+        }
+  - id: grand-gesture
+    beat: 'Grand gesture'
+    name: 'Grand gesture'
+    at: 90
+    template: grand-gesture
+    promise: true
+    expect: 'One of them risks everything to win the other back, in a way only they could.'
+    trap: 'A gesture that is only big. Make it specific to the wound.'
+    pivot: 'Turn the gesture into an answer to the no way.'
+    before:
+      - {
+          name: 'The plan',
+          text: 'One of them decides to risk it all, and gets ready, alone or with help.',
+        }
+    after:
+      - { name: 'The answer', text: 'The other answers the gesture, in their own way.' }
+  - id: whole-hearted
+    beat: 'Whole-hearted'
+    name: 'Whole-hearted'
+    at: 97
+    promise: true
+    expect: 'What love looks like now that they have changed: together at the end.'
+    trap: 'Ending on the kiss. Show the new normal.'
+    pivot: 'Echo the meet cute, turned around.'
+  # Each lead's heart: the wound, the lie they believe, the truth they learn.
+  - id: lie-tested-1
+    name: '{{cast.lead-1}}’s lie, tested'
+    at: 30
+    lane: lead-1
+    pov: cast.lead-1
+    text: 'Something {{cast.lead-2}} does makes the lie {{cast.lead-1}} lives by wobble.'
+    trap: 'Saying the lie out loud. Let it show in a choice.'
+  - id: lie-tested-2
+    name: '{{cast.lead-2}}’s lie, tested'
+    at: 33
+    lane: lead-2
+    pov: cast.lead-2
+    text: 'Something {{cast.lead-1}} does makes the lie {{cast.lead-2}} lives by wobble.'
+    trap: 'Saying the lie out loud. Let it show in a choice.'
+  - id: lie-wins-1
+    name: '{{cast.lead-1}} falls back on the lie'
+    at: 70
+    lane: lead-1
+    pov: cast.lead-1
+    text: 'Afraid, {{cast.lead-1}} chooses the old belief, and it seems to be proven right.'
+  - id: lie-wins-2
+    name: '{{cast.lead-2}} falls back on the lie'
+    at: 71
+    lane: lead-2
+    pov: cast.lead-2
+    text: 'Afraid, {{cast.lead-2}} chooses the old belief, and it seems to be proven right.'
+  - id: truth-1
+    name: '{{cast.lead-1}} learns the truth'
+    at: 83
+    lane: lead-1
+    pov: cast.lead-1
+    text: '{{cast.lead-1}} chooses the truth over the lie, at a cost.'
+    pivot: 'Let the truth come from the outside plot, not from a speech.'
+  - id: truth-2
+    name: '{{cast.lead-2}} learns the truth'
+    at: 84
+    lane: lead-2
+    pov: cast.lead-2
+    text: '{{cast.lead-2}} chooses the truth over the lie, at a cost.'
+    pivot: 'Let the truth come from the outside plot, not from a speech.'
+fields:
+  - { key: tension, name: 'Tension', type: rating, card: true, help: 'How tight the scene feels, from 1 (calm) to 5 (can’t breathe).' }
+  - { key: heat, name: 'Heat', type: rating, help: 'How sensual the scene is, from 1 (a look) to 5 (all on the page).' }
+
+# The setup screen: the two leads, their archetypes (a line on why a pair sparks, and wounds to
+# suggest with the lie each teaches), the tension readers feel across the book, and the cards the
+# writer can drag along it.
+leads: [lead-1, lead-2]
+archetypes:
+  grumpy:
+    spark: 'keeps everyone out, and lets one person in without meaning to'
+    wounds:
+      - {
+          wound: 'Opened up once, and was laughed at for it.',
+          lie: 'Letting people in only gives them a way to hurt you.',
+        }
+      - {
+          wound: 'Looked after a sick parent while everyone else left.',
+          lie: 'People leave. Count only on yourself.',
+        }
+  sunshine:
+    spark: 'lights up every room, and hides the one thing that still hurts'
+    wounds:
+      - {
+          wound: 'Grew up keeping the peace in a house full of shouting.',
+          lie: 'I am only loved when everyone around me is happy.',
+        }
+      - {
+          wound: 'Left at the altar, and smiled through it.',
+          lie: 'Big gestures are lies. Better to expect nothing.',
+        }
+  rogue:
+    spark: 'never stays, until leaving costs more than staying'
+    wounds:
+      - {
+          wound: 'Watched their parents’ marriage go cold.',
+          lie: 'Love always ends. Leave before it does.',
+        }
+      - {
+          wound: 'Lost the one person who ever stayed.',
+          lie: 'Getting attached is how you get broken.',
+        }
+  wallflower:
+    spark: 'is never the one chosen, and sees everything'
+    wounds:
+      - {
+          wound: 'The forgotten middle child.',
+          lie: 'Nobody would choose me if they had a choice.',
+        }
+      - {
+          wound: 'Mocked for a crush at fifteen.',
+          lie: 'Wanting something out loud is humiliating.',
+        }
+  golden-retriever:
+    spark: 'gives their whole heart at once, and fears it is too much'
+    wounds:
+      - {
+          wound: 'Loved too much, too fast, and was told so.',
+          lie: 'I am too much for anyone to keep.',
+        }
+      - {
+          wound: 'Always the friend, never the one.',
+          lie: 'I am easy to like and impossible to love.',
+        }
+  ice-cold:
+    spark: 'controls everything, except what they feel around this one person'
+    wounds:
+      - {
+          wound: 'Betrayed by a partner, in public.',
+          lie: 'Feelings are a weakness others will use.',
+        }
+      - { wound: 'Raised to win, never to rest.', lie: 'Control is the only safety there is.' }
+  protector:
+    spark: 'looks after everyone, and has never let anyone look after them'
+    wounds:
+      - {
+          wound: 'Could not save someone they loved.',
+          lie: 'If I stop watching, someone gets hurt.',
+        }
+      - {
+          wound: 'Became the parent at twelve.',
+          lie: 'My needs come last. That is what I am worth.',
+        }
+  overachiever:
+    spark: 'has a plan for everything, and love is not in it'
+    wounds:
+      - {
+          wound: 'Grew up poor, and swore never again.',
+          lie: 'Love is a distraction I cannot afford.',
+        }
+      - { wound: 'Only ever praised for results.', lie: 'I am worth what I achieve.' }
+sparks:
+  - {
+      pair: [grumpy, sunshine],
+      line: 'One’s light gets past the other’s walls, and the walls are what make the light feel safe.',
+    }
+  - {
+      pair: [rogue, wallflower],
+      line: 'The one who never stays meets the one nobody notices, and notices them.',
+    }
+  - {
+      pair: [ice-cold, golden-retriever],
+      line: 'All control against all heart: each is what the other is afraid to be.',
+    }
+  - {
+      pair: [protector, overachiever],
+      line: 'Two people who carry everything, learning to put it down together.',
+    }
+  - {
+      pair: [rogue, overachiever],
+      line: 'Chaos meets the plan, and the plan was missing something.',
+    }
+  - {
+      pair: [ice-cold, sunshine],
+      line: 'A warmth that will not give up meets a cold that is only armour.',
+    }
+  - {
+      pair: [protector, wallflower],
+      line: 'The one who watches over everyone finally sees the one nobody sees.',
+    }
+  - {
+      pair: [grumpy, golden-retriever],
+      line: 'Every no meets another yes, until the no runs out of reasons.',
+    }
+# Tension across the book, as readers of the genre feel it: up to the first kiss, a peak at the
+# midpoint, the highest before the break-up, the low of the dark moment, then the release.
+curve:
+  [
+    [0, 10],
+    [10, 30],
+    [25, 40],
+    [40, 62],
+    [50, 58],
+    [62, 72],
+    [74, 92],
+    [82, 30],
+    [90, 70],
+    [100, 55],
+  ]
+# The heat beside the tension: the heat question's answer sets how high it goes, and it rises at
+# the first kiss and again at the first night.
+line:
+  { question: heat, label: 'Heat', title: 'Where the heat lands', rises: [first-kiss, first-night] }
+drag: [first-kiss, first-night]

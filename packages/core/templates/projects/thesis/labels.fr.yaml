@@ -1,0 +1,6 @@
+statuses: [À faire, Brouillon, Chez le directeur, Révisé, Final]
+labels:
+  - { name: 'État de l’art', color: indigo }
+  - { name: 'Méthode', color: slate }
+  - { name: 'Résultats', color: moss }
+  - { name: 'Discussion', color: plum }

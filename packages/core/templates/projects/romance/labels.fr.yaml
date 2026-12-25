@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Ensemble', color: ochre }
+  - { name: 'Séparés', color: slate }
+  - { name: 'Tournant', color: vermilion }

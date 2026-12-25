@@ -1,0 +1,6 @@
+# The pages an episode is sent on: Script PDF is the industry script page (docs/script).
+editions:
+  - id: episode-script
+    from: script-pdf
+    name: 'Episode script'
+    settings: { front: { title: true } }

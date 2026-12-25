@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Hinweis gelegt', color: moss }
+  - { name: 'Hinweis aufgelöst', color: indigo }
+  - { name: 'Falsche Fährte', color: vermilion }

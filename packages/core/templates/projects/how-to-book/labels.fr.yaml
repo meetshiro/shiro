@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Notion', color: indigo }
+  - { name: 'Exemple', color: moss }
+  - { name: 'Exercice', color: ochre }

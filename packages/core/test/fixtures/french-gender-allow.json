@@ -1,0 +1,1097 @@
+[
+  {
+    "file": "chapters/chapter-with-exercise.fr.md",
+    "text": "Que doit-il avoir fait",
+    "why": "le lecteur, générique"
+  },
+  {
+    "file": "chapters/chapter-with-exercise.fr.md",
+    "text": "ce chapitre résout-il",
+    "why": "le chapitre"
+  },
+  {
+    "file": "chapters/chapter-with-exercise.fr.md",
+    "text": "qu’il ne savait pas faire",
+    "why": "le lecteur, générique"
+  },
+  {
+    "file": "chapters/countdown-chapter.fr.md",
+    "text": "il finit avec moins de temps",
+    "why": "le chapitre"
+  },
+  {
+    "file": "chapters/discussion.fr.md",
+    "text": "Qu’en découle-t-il pour la recherche",
+    "why": "impersonnel"
+  },
+  {
+    "file": "chapters/discussion.fr.md",
+    "text": "chaque résultat est-il discuté",
+    "why": "le résultat"
+  },
+  {
+    "file": "chapters/essay.fr.md",
+    "text": "Où l’essai laisse-t-il le lecteur",
+    "why": "l’essai"
+  },
+  {
+    "file": "chapters/essay.fr.md",
+    "text": "Pourquoi a-t-il sa place",
+    "why": "l’essai"
+  },
+  {
+    "file": "chapters/essay.fr.md",
+    "text": "cet essai pose-t-il",
+    "why": "l’essai"
+  },
+  {
+    "file": "chapters/essay.fr.md",
+    "text": "et où il laisse le lecteur",
+    "why": "l’essai"
+  },
+  {
+    "file": "chapters/methods.fr.md",
+    "text": "Un autre chercheur pourrait-il refaire",
+    "why": "un chercheur hypothétique, générique"
+  },
+  {
+    "file": "chapters/methods.fr.md",
+    "text": "et où est-il défendu",
+    "why": "le choix de méthode"
+  },
+  {
+    "file": "chapters/methods.fr.md",
+    "text": "le jury interrogera-t-il d’abord",
+    "why": "le jury"
+  },
+  {
+    "file": "chapters/methods.fr.md",
+    "text": "le matériau a-t-il été analysé",
+    "why": "le matériau"
+  },
+  {
+    "file": "chapters/part-opener.fr.md",
+    "text": "Que doit-il arriver avant",
+    "why": "impersonnel"
+  },
+  {
+    "file": "chapters/play-act.fr.md",
+    "text": "S’il s’achève sur l’entracte",
+    "why": "l’acte"
+  },
+  {
+    "file": "chapters/play-act.fr.md",
+    "text": "le public parlera-t-il au foyer",
+    "why": "le public"
+  },
+  {
+    "file": "chapters/play-act.fr.md",
+    "text": "le rideau sur lequel il tombe",
+    "why": "l’acte"
+  },
+  {
+    "file": "chapters/results.fr.md",
+    "text": "Y a-t-il déjà ici",
+    "why": "impersonnel (il y a)"
+  },
+  {
+    "file": "chapters/results.fr.md",
+    "text": "ce chapitre répond-il",
+    "why": "le chapitre"
+  },
+  {
+    "file": "chapters/reveal-chapter.fr.md",
+    "text": "celui-ci répond-il enfin",
+    "why": "le chapitre"
+  },
+  {
+    "file": "chapters/romance-chapter.fr.md",
+    "text": "le lecteur voudra-t-il passer",
+    "why": "le lecteur, générique"
+  },
+  {
+    "file": "chapters/teaser.fr.md",
+    "text": "le teaser lance-t-il",
+    "why": "le teaser"
+  },
+  {
+    "file": "chapters/tv-act.fr.md",
+    "text": "Sur quel retournement finit-il",
+    "why": "l’acte"
+  },
+  {
+    "file": "chapters/tv-act.fr.md",
+    "text": "la fin d’acte sur laquelle il s’arrête",
+    "why": "l’acte"
+  },
+  {
+    "file": "chapters/tv-act.fr.md",
+    "text": "le public reviendra-t-il après la coupure",
+    "why": "le public"
+  },
+  {
+    "file": "entries/antagonist.fr.md",
+    "text": "cela coûte-t-il au protagoniste",
+    "why": "cela (ce que veut ce personnage)"
+  },
+  {
+    "file": "entries/clue.fr.md",
+    "text": "Où le lecteur le voit-il",
+    "why": "le lecteur (nom générique)"
+  },
+  {
+    "file": "entries/clue.fr.md",
+    "text": "Que signifie-t-il vraiment",
+    "why": "l’indice"
+  },
+  {
+    "file": "entries/clue.fr.md",
+    "text": "d’abord qu’il signifie",
+    "why": "l’indice"
+  },
+  {
+    "file": "entries/goal-motivation-conflict.fr.md",
+    "text": "ce but compte-t-il maintenant",
+    "why": "le but"
+  },
+  {
+    "file": "entries/lead-overachiever.fr.md",
+    "text": "Quel but l’amour vient-il contrarier",
+    "why": "l’amour"
+  },
+  {
+    "file": "entries/lead-overachiever.fr.md",
+    "text": "son agenda est-il plein",
+    "why": "l’agenda"
+  },
+  {
+    "file": "entries/lead-rogue.fr.md",
+    "text": "Que le charme empêche-t-il",
+    "why": "le charme"
+  },
+  {
+    "file": "entries/lead-rogue.fr.md",
+    "text": "de lui demander",
+    "why": "lui COI devant le verbe, neutre"
+  },
+  {
+    "file": "entries/lead-rogue.fr.md",
+    "text": "que lui apporterait ce choix",
+    "why": "lui COI devant le verbe, neutre"
+  },
+  {
+    "file": "entries/place.fr.md",
+    "text": "En quoi a-t-il changé",
+    "why": "le lieu"
+  },
+  {
+    "file": "entries/romance-lead.fr.md",
+    "text": "que lui a fait conclure",
+    "why": "lui COI devant le verbe, neutre"
+  },
+  {
+    "file": "entries/the-audience.fr.md",
+    "text": "Qui doit-il croire",
+    "why": "le public"
+  },
+  {
+    "file": "entries/the-audience.fr.md",
+    "text": "s’il découvre la vérité",
+    "why": "le public"
+  },
+  {
+    "file": "notes/crime-timeline.fr.md",
+    "text": "cette chronologie est-il découvert",
+    "why": "chaque élément de la chronologie"
+  },
+  {
+    "file": "notes/essay-thesis.fr.md",
+    "text": "Qui cela devrait-il concerner",
+    "why": "cela (la thèse), impersonnel"
+  },
+  {
+    "file": "notes/loose-ends.fr.md",
+    "text": "Chaque indice est-il résolu",
+    "why": "l’indice"
+  },
+  {
+    "file": "notes/quest.fr.md",
+    "text": "et ce qu’il coûte",
+    "why": "le voyage"
+  },
+  {
+    "file": "notes/quest.fr.md",
+    "text": "le voyage doit-il passer",
+    "why": "le voyage"
+  },
+  {
+    "file": "notes/the-arrangement.fr.md",
+    "text": "## Ce qu’il cache",
+    "why": "l’arrangement"
+  },
+  {
+    "file": "notes/the-crime.fr.md",
+    "text": "Le crime tel qu’il s’est passé",
+    "why": "le crime"
+  },
+  {
+    "file": "notes/the-rules.fr.md",
+    "text": "Quand cela s’arrête-t-il",
+    "why": "cela (l’accord)"
+  },
+  {
+    "file": "notes/the-threat.fr.md",
+    "text": "que le lecteur en voit-il",
+    "why": "le lecteur, générique"
+  },
+  {
+    "file": "notes/threat-rules.fr.md",
+    "text": "le lecteur apprend-il en dernier",
+    "why": "le lecteur, générique"
+  },
+  {
+    "file": "notes/threat-rules.fr.md",
+    "text": "quand cela cessera-t-il de marcher",
+    "why": "cela (ce qui la retient)"
+  },
+  {
+    "file": "notes/ticking-clock.fr.md",
+    "text": "chaque acte aggrave-t-il les choses",
+    "why": "l’acte"
+  },
+  {
+    "file": "notes/ticking-clock.fr.md",
+    "text": "le compte à rebours va-t-il",
+    "why": "le compte à rebours"
+  },
+  {
+    "file": "notes/tropes.fr.md",
+    "text": "Comment chacun surprend-il un lecteur",
+    "why": "chaque code (trope)"
+  },
+  {
+    "file": "notes/tropes.fr.md",
+    "text": "comment il finit, et comment",
+    "why": "le livre"
+  },
+  {
+    "file": "notes/tropes.fr.md",
+    "text": "et comment il les renouvelle",
+    "why": "le livre"
+  },
+  {
+    "file": "notes/what-if.fr.md",
+    "text": "Que ne pourra-t-il jamais faire",
+    "why": "le changement (et si)"
+  },
+  {
+    "file": "projects/cozy-mystery/binder.fr.yaml",
+    "text": "Le crime tel qu’il s’est passé",
+    "why": "le crime (titre de note)"
+  },
+  {
+    "file": "projects/cozy-mystery/outline.fr.yaml",
+    "text": "Il doit resserrer le cercle",
+    "why": "le danger"
+  },
+  {
+    "file": "projects/cozy-mystery/outline.fr.yaml",
+    "text": "les champs de scène qu’il ajoute",
+    "why": "le plan"
+  },
+  {
+    "file": "projects/cozy-mystery/template.fr.md",
+    "text": "Le crime tel qu’il s’est passé",
+    "why": "le crime (titre de note)"
+  },
+  {
+    "file": "projects/cozy-mystery/template.fr.md",
+    "text": "la femme qu’il avait quittée",
+    "why": "le conseiller de l’exemple, « he » en anglais"
+  },
+  {
+    "file": "projects/essays/binder.fr.yaml",
+    "text": "Quelle question cet essai pose-t-il",
+    "why": "l’essai"
+  },
+  {
+    "file": "projects/essays/template.fr.md",
+    "text": "pour la thèse qu’il défend",
+    "why": "chaque essai"
+  },
+  {
+    "file": "projects/fantasy/entries/magic.fr.md",
+    "text": "le lecteur la voit-il échouer",
+    "why": "le lecteur (generic reader)"
+  },
+  {
+    "file": "projects/fantasy/outline.fr.yaml",
+    "text": "Ce à quoi il sert",
+    "why": "le trésor (the prize)"
+  },
+  {
+    "file": "projects/fantasy/outline.fr.yaml",
+    "text": "Il doit diviser la compagnie",
+    "why": "le secret"
+  },
+  {
+    "file": "projects/fantasy/outline.fr.yaml",
+    "text": "Qu’il passe par la fêlure",
+    "why": "l’appel (the call)"
+  },
+  {
+    "file": "projects/fantasy/outline.fr.yaml",
+    "text": "ce qu’il en coûtera si",
+    "why": "impersonal (il en coûtera)"
+  },
+  {
+    "file": "projects/fantasy/outline.fr.yaml",
+    "text": "ce à quoi il sert",
+    "why": "le prix gagné (the prize)"
+  },
+  {
+    "file": "projects/fantasy/outline.fr.yaml",
+    "text": "champs de scène qu’il ajoute",
+    "why": "le plan (the outline)"
+  },
+  {
+    "file": "projects/fantasy/outline.fr.yaml",
+    "text": "il monte chaque fois que",
+    "why": "le prix payé (comment)"
+  },
+  {
+    "file": "projects/fantasy/outline.fr.yaml",
+    "text": "signe de ce qu’il coûtera",
+    "why": "le trésor (the prize)"
+  },
+  {
+    "file": "projects/fantasy/template.fr.md",
+    "text": "Ce prix est-il lourd",
+    "why": "le prix"
+  },
+  {
+    "file": "projects/fantasy/template.fr.md",
+    "text": "Ce qu’il advient du mentor",
+    "why": "impersonal (il advient)"
+  },
+  {
+    "file": "projects/fantasy/template.fr.md",
+    "text": "Il fixe la hauteur de",
+    "why": "le prix (answer to “Ce prix est-il lourd ?”)"
+  },
+  {
+    "file": "projects/fantasy/template.fr.md",
+    "text": "au moment où il coûte",
+    "why": "le prix"
+  },
+  {
+    "file": "projects/fantasy/template.fr.md",
+    "text": "ou dont il s’éloigne",
+    "why": "chaque chapitre"
+  },
+  {
+    "file": "projects/horror/template.fr.md",
+    "text": "Ce qu’il peut et ne",
+    "why": "the haunting thing"
+  },
+  {
+    "file": "projects/horror/template.fr.md",
+    "text": "Comment cela finit-il",
+    "why": "cela (it)"
+  },
+  {
+    "file": "projects/horror/template.fr.md",
+    "text": "Il n’entre que là où",
+    "why": "the haunting thing (example)"
+  },
+  {
+    "file": "projects/horror/template.fr.md",
+    "text": "Qu’il ne veuille encore rien",
+    "why": "l’indice (the clue)"
+  },
+  {
+    "file": "projects/horror/template.fr.md",
+    "text": "alors qu’il n’y était pas",
+    "why": "quelque chose (a thing)"
+  },
+  {
+    "file": "projects/horror/template.fr.md",
+    "text": "ce dont il était question",
+    "why": "impersonal (il était question)"
+  },
+  {
+    "file": "projects/horror/template.fr.md",
+    "text": "celle qu’il espérait",
+    "why": "le lecteur (generic reader)"
+  },
+  {
+    "file": "projects/horror/template.fr.md",
+    "text": "de celle qu’il n’a pas",
+    "why": "le lecteur (generic reader)"
+  },
+  {
+    "file": "projects/horror/template.fr.md",
+    "text": "et ce qu’il peut et",
+    "why": "ce qui hante (the haunting)"
+  },
+  {
+    "file": "projects/horror/template.fr.md",
+    "text": "et il se souvient de",
+    "why": "the haunting thing (example)"
+  },
+  {
+    "file": "projects/horror/template.fr.md",
+    "text": "quelqu’un qu’il commençait à aimer",
+    "why": "le lecteur (generic reader)"
+  },
+  {
+    "file": "projects/horror/template.fr.md",
+    "text": "qui il hante, et",
+    "why": "ce qui hante (the haunting)"
+  },
+  {
+    "file": "projects/mystery/binder.fr.yaml",
+    "text": "Le crime tel qu’il s’est passé",
+    "why": "le crime"
+  },
+  {
+    "file": "projects/mystery/outline.fr.yaml",
+    "text": "champs de scène qu’il ajoute",
+    "why": "le plan (the outline)"
+  },
+  {
+    "file": "projects/mystery/outline.fr.yaml",
+    "text": "et avec lui la question",
+    "why": "le crime"
+  },
+  {
+    "file": "projects/mystery/outline.fr.yaml",
+    "text": "exactement où il était",
+    "why": "l’indice (the clue)"
+  },
+  {
+    "file": "projects/mystery/template.fr.md",
+    "text": "Il doit mener ailleurs",
+    "why": "le second corps (the body as a plot device)"
+  },
+  {
+    "file": "projects/mystery/template.fr.md",
+    "text": "Il va sur la fiche",
+    "why": "le premier indice (the clue question)"
+  },
+  {
+    "file": "projects/mystery/template.fr.md",
+    "text": "Le crime tel qu’il s’est passé",
+    "why": "le crime"
+  },
+  {
+    "file": "projects/mystery/template.fr.md",
+    "text": "Le crime tel qu’il s’est passé, la vérité",
+    "why": "le crime (note title)"
+  },
+  {
+    "file": "projects/non-fiction-proposal/binder.fr.yaml",
+    "text": "De quel chapitre s’agit-il",
+    "why": "impersonal s’agir"
+  },
+  {
+    "file": "projects/non-fiction-proposal/template.fr.md",
+    "text": "dans lesquelles il s’écrit",
+    "why": "le genre de livre"
+  },
+  {
+    "file": "projects/romance/outline.fr.yaml",
+    "text": "Il doit coûter plus cher",
+    "why": "le non (the refusal)"
+  },
+  {
+    "file": "projects/romance/outline.fr.yaml",
+    "text": "Qu’il réponde à la blessure",
+    "why": "le geste (the gesture)"
+  },
+  {
+    "file": "projects/romance/outline.fr.yaml",
+    "text": "Qu’il soit d’abord dit",
+    "why": "l’aveu (the confession)"
+  },
+  {
+    "file": "projects/romance/outline.fr.yaml",
+    "text": "champs de scène qu’il ajoute",
+    "why": "le plan (the outline)"
+  },
+  {
+    "file": "projects/romance/outline.fr.yaml",
+    "text": "il manquait quelque chose au plan",
+    "why": "impersonal (il manquait)"
+  },
+  {
+    "file": "projects/romance/template.fr.md",
+    "text": "Il sait qui a écrit",
+    "why": "example character; English is gendered too (\"He knows… her family\")"
+  },
+  {
+    "file": "projects/romance/template.fr.md",
+    "text": "et il montre ce qu’ils",
+    "why": "le projet"
+  },
+  {
+    "file": "projects/romance/template.fr.md",
+    "text": "il n’y aurait pas d’histoire",
+    "why": "impersonal (il n’y aurait)"
+  },
+  {
+    "file": "projects/romantasy/entries/magic.fr.md",
+    "text": "le lecteur la voit-il échouer",
+    "why": "le lecteur (generic reader)"
+  },
+  {
+    "file": "projects/romantasy/outline.fr.yaml",
+    "text": "Faites-en un choix qu’il comprend",
+    "why": "le lecteur (generic reader)"
+  },
+  {
+    "file": "projects/romantasy/outline.fr.yaml",
+    "text": "Il coûte plus cher maintenant",
+    "why": "le non (the refusal)"
+  },
+  {
+    "file": "projects/romantasy/outline.fr.yaml",
+    "text": "Qu’il coûte ce que le monde",
+    "why": "le geste (the gesture)"
+  },
+  {
+    "file": "projects/romantasy/outline.fr.yaml",
+    "text": "Qu’il se voie dans un choix",
+    "why": "le mensonge (the lie)"
+  },
+  {
+    "file": "projects/romantasy/outline.fr.yaml",
+    "text": "Qu’il soit dit au milieu",
+    "why": "l’aveu (the confession)"
+  },
+  {
+    "file": "projects/romantasy/outline.fr.yaml",
+    "text": "c’est le monde lui-même",
+    "why": "le monde"
+  },
+  {
+    "file": "projects/romantasy/outline.fr.yaml",
+    "text": "et cache ce qu’il en coûte",
+    "why": "impersonal (il en coûte)"
+  },
+  {
+    "file": "projects/romantasy/template.fr.md",
+    "text": "Il doit se faire plus pressant",
+    "why": "l’ordre (the order)"
+  },
+  {
+    "file": "projects/romantasy/template.fr.md",
+    "text": "coûte plus qu’il ne devrait",
+    "why": "le premier moyen (the first way)"
+  },
+  {
+    "file": "projects/romantasy/template.fr.md",
+    "text": "il sait ce qui peut",
+    "why": "le lecteur (generic reader)"
+  },
+  {
+    "file": "projects/romantasy/template.fr.md",
+    "text": "pour qu’il fasse mal plus tard",
+    "why": "le prix"
+  },
+  {
+    "file": "projects/science-fiction/entries/technology.fr.md",
+    "text": "le lecteur la voit-il d’abord",
+    "why": "le lecteur (generic reader)"
+  },
+  {
+    "file": "projects/science-fiction/outline.fr.yaml",
+    "text": "Ce qu’il en coûte",
+    "why": "impersonal (il en coûte)"
+  },
+  {
+    "file": "projects/science-fiction/outline.fr.yaml",
+    "text": "Il doit venir de celui-ci",
+    "why": "le tournant"
+  },
+  {
+    "file": "projects/science-fiction/outline.fr.yaml",
+    "text": "Il empire, que quelqu’un agisse",
+    "why": "le monde"
+  },
+  {
+    "file": "projects/science-fiction/outline.fr.yaml",
+    "text": "Le monde tel qu’il est",
+    "why": "le monde"
+  },
+  {
+    "file": "projects/science-fiction/outline.fr.yaml",
+    "text": "au monde tel qu’il devient",
+    "why": "le monde (comment)"
+  },
+  {
+    "file": "projects/science-fiction/outline.fr.yaml",
+    "text": "celle qu’il a négligée",
+    "why": "le système"
+  },
+  {
+    "file": "projects/science-fiction/outline.fr.yaml",
+    "text": "champs de scène qu’il ajoute",
+    "why": "le plan (the outline)"
+  },
+  {
+    "file": "projects/science-fiction/outline.fr.yaml",
+    "text": "du monde tel qu’il est",
+    "why": "le monde (comment)"
+  },
+  {
+    "file": "projects/science-fiction/outline.fr.yaml",
+    "text": "et comment il bouge une",
+    "why": "le monde (comment)"
+  },
+  {
+    "file": "projects/science-fiction/outline.fr.yaml",
+    "text": "et là où il blesse",
+    "why": "le monde du « et si »"
+  },
+  {
+    "file": "projects/science-fiction/outline.fr.yaml",
+    "text": "là où il est le plus faible",
+    "why": "le « et si »"
+  },
+  {
+    "file": "projects/science-fiction/outline.fr.yaml",
+    "text": "quand il y en a un",
+    "why": "impersonal (il y en a)"
+  },
+  {
+    "file": "projects/science-fiction/outline.fr.yaml",
+    "text": "tel qu’il est, le tournant",
+    "why": "le monde (comment)"
+  },
+  {
+    "file": "projects/science-fiction/template.fr.md",
+    "text": "ce qu’il ne peut pas faire",
+    "why": "le « et si » (the what-if)"
+  },
+  {
+    "file": "projects/science-fiction/template.fr.md",
+    "text": "commence à agir sur lui",
+    "why": "le monde"
+  },
+  {
+    "file": "projects/science-fiction/template.fr.md",
+    "text": "et pourquoi il doit rester",
+    "why": "le monde"
+  },
+  {
+    "file": "projects/science-fiction/template.fr.md",
+    "text": "il ne pardonne pas une",
+    "why": "le lecteur (generic reader)"
+  },
+  {
+    "file": "projects/science-fiction/template.fr.md",
+    "text": "pourquoi il ne doit pas changer",
+    "why": "le monde"
+  },
+  {
+    "file": "projects/science-fiction/template.fr.md",
+    "text": "rester tel qu’il est",
+    "why": "le monde"
+  },
+  {
+    "file": "projects/snowflake-planning/binder.fr.yaml",
+    "text": "Comment cela finit-il",
+    "why": "cela (the story)"
+  },
+  {
+    "file": "projects/thriller/outline.fr.yaml",
+    "text": "et ce qu’il coûte",
+    "why": "le chemin"
+  },
+  {
+    "file": "projects/thriller/template.fr.md",
+    "text": "Il ajoute les quatre cartes",
+    "why": "le choix (la réponse)"
+  },
+  {
+    "file": "projects/thriller/template.fr.md",
+    "text": "Il doit pointer quelque part",
+    "why": "le détail"
+  },
+  {
+    "file": "projects/thriller/template.fr.md",
+    "text": "Montrez-le avant qu’il compte",
+    "why": "le passé"
+  },
+  {
+    "file": "projects/thriller/template.fr.md",
+    "text": "et ce qu’il lui coûte",
+    "why": "le geste"
+  },
+  {
+    "file": "projects/thriller/template.fr.md",
+    "text": "il était là depuis le début",
+    "why": "l’indice bien en vue (quelque chose)"
+  },
+  {
+    "file": "projects/thriller/template.fr.md",
+    "text": "si caché qu’il ressemble à une triche",
+    "why": "l’indice"
+  },
+  {
+    "file": "projects/young-adult/notes/first-choice.fr.md",
+    "text": "## Où il tombe",
+    "why": "le choix (heading)"
+  },
+  {
+    "file": "projects/young-adult/notes/first-choice.fr.md",
+    "text": "clôt le livre répond-il à celui-ci",
+    "why": "le choix qui clôt le livre"
+  },
+  {
+    "file": "projects/young-adult/notes/first-choice.fr.md",
+    "text": "et que permet-il",
+    "why": "ce choix"
+  },
+  {
+    "file": "projects/young-adult/template.fr.md",
+    "text": "Il va dans la note",
+    "why": "le choix (the answer)"
+  },
+  {
+    "file": "projects/young-adult/template.fr.md",
+    "text": "une énigme. Il apporte",
+    "why": "un roman young adult"
+  },
+  {
+    "file": "scenes/act-out.fr.md",
+    "text": "l’acte suivant doit-il s’ouvrir",
+    "why": "l’acte suivant"
+  },
+  {
+    "file": "scenes/case-study.fr.md",
+    "text": "De quel cas s’agit-il",
+    "why": "impersonal s’agir"
+  },
+  {
+    "file": "scenes/case-study.fr.md",
+    "text": "De qui s’agit-il",
+    "why": "impersonal s’agir"
+  },
+  {
+    "file": "scenes/case-study.fr.md",
+    "text": "Le cas est-il réel",
+    "why": "le cas"
+  },
+  {
+    "file": "scenes/case-study.fr.md",
+    "text": "Où le cas s’écarte-t-il",
+    "why": "le cas"
+  },
+  {
+    "file": "scenes/case-study.fr.md",
+    "text": "et le livre le dit-il",
+    "why": "le livre"
+  },
+  {
+    "file": "scenes/case-study.fr.md",
+    "text": "et que montre-t-il que",
+    "why": "le cas"
+  },
+  {
+    "file": "scenes/confession.fr.md",
+    "text": "lui coûte-t-il de le dire",
+    "why": "impersonal il (de le dire)"
+  },
+  {
+    "file": "scenes/confession.fr.md",
+    "text": "que lui coûte-t-il de le dire",
+    "why": "indirect-object lui"
+  },
+  {
+    "file": "scenes/exercise.fr.md",
+    "text": "et qu’aura-t-il en main",
+    "why": "le lecteur, generic"
+  },
+  {
+    "file": "scenes/exercise.fr.md",
+    "text": "ou que remarquera-t-il, à la fin",
+    "why": "le lecteur, generic"
+  },
+  {
+    "file": "scenes/exercise.fr.md",
+    "text": "un lecteur bloqué peut-il commencer",
+    "why": "un lecteur, generic"
+  },
+  {
+    "file": "scenes/first-kiss.fr.md",
+    "text": "Que change-t-il, le lendemain",
+    "why": "le baiser"
+  },
+  {
+    "file": "scenes/grand-gesture.fr.md",
+    "text": "Comment répond-il à la blessure",
+    "why": "le geste"
+  },
+  {
+    "file": "scenes/how-to-section.fr.md",
+    "text": "## Ce qu’il vous faut",
+    "why": "impersonal falloir"
+  },
+  {
+    "file": "scenes/how-to-section.fr.md",
+    "text": "De quoi le lecteur a-t-il besoin",
+    "why": "le lecteur, generic"
+  },
+  {
+    "file": "scenes/key-points.fr.md",
+    "text": "Le lecteur peut-il mettre chacun",
+    "why": "le lecteur, generic"
+  },
+  {
+    "file": "scenes/key-points.fr.md",
+    "text": "le chapitre suivant s’appuiera-t-il",
+    "why": "le chapitre suivant"
+  },
+  {
+    "file": "scenes/key-points.fr.md",
+    "text": "s’il ne retient rien d’autre",
+    "why": "le lecteur, generic"
+  },
+  {
+    "file": "scenes/reaction.fr.md",
+    "text": "ce moment a-t-il brisée",
+    "why": "ce moment"
+  },
+  {
+    "file": "scenes/reflection.fr.md",
+    "text": "Où rend-il la main",
+    "why": "le passage"
+  },
+  {
+    "file": "scenes/reflection.fr.md",
+    "text": "Que laisse-t-il en suspens",
+    "why": "le passage"
+  },
+  {
+    "file": "scenes/reflection.fr.md",
+    "text": "Sur quoi ce passage revient-il",
+    "why": "ce passage"
+  },
+  {
+    "file": "scenes/reflection.fr.md",
+    "text": "ce passage revient-il, et avec",
+    "why": "ce passage"
+  },
+  {
+    "file": "scenes/reflection.fr.md",
+    "text": "ou refuse-t-il de pardonner",
+    "why": "le passage"
+  },
+  {
+    "file": "scenes/scene-from-memory.fr.md",
+    "text": "Où le souvenir devient-il flou",
+    "why": "le souvenir"
+  },
+  {
+    "file": "scenes/scene-from-memory.fr.md",
+    "text": "comment il finirait",
+    "why": "ce moment"
+  },
+  {
+    "file": "scenes/scene-from-memory.fr.md",
+    "text": "le temps qu’il faisait",
+    "why": "impersonal faire (weather)"
+  },
+  {
+    "file": "scenes/scene-from-the-record.fr.md",
+    "text": "comment le récit signale-t-il ce manque",
+    "why": "le récit"
+  },
+  {
+    "file": "scenes/scene-from-the-record.fr.md",
+    "text": "et où est-il cité",
+    "why": "le détail"
+  },
+  {
+    "file": "scenes/scene-from-the-record.fr.md",
+    "text": "le lecteur aura-t-il du mal",
+    "why": "le lecteur, generic"
+  },
+  {
+    "file": "scenes/section-with-sources.fr.md",
+    "text": "laquelle un jury s’attendrait-il à trouver",
+    "why": "un jury (institution)"
+  },
+  {
+    "file": "scenes/the-accusation.fr.md",
+    "text": "{{accused}} paraît-il juste",
+    "why": "the act of accusing"
+  },
+  {
+    "file": "scenes/the-argument.fr.md",
+    "text": "et que lui répondre",
+    "why": "indirect-object lui, generic reader"
+  },
+  {
+    "file": "scenes/the-argument.fr.md",
+    "text": "le lecteur la croirait-il",
+    "why": "le lecteur, generic"
+  },
+  {
+    "file": "scenes/the-bargain.fr.md",
+    "text": "à quoi cela les lie-t-il",
+    "why": "cela (the deal)"
+  },
+  {
+    "file": "scenes/the-chase.fr.md",
+    "text": "Comment cela finit-il",
+    "why": "cela (the chase)"
+  },
+  {
+    "file": "scenes/the-chase.fr.md",
+    "text": "et que leur retire-t-il",
+    "why": "le lieu"
+  },
+  {
+    "file": "scenes/the-clock.fr.md",
+    "text": "comment le lecteur l’apprend-il",
+    "why": "le lecteur, generic"
+  },
+  {
+    "file": "scenes/the-clue.fr.md",
+    "text": "Comment le lecteur le voit-il",
+    "why": "le lecteur, generic"
+  },
+  {
+    "file": "scenes/the-clue.fr.md",
+    "text": "Que croit-on qu’il signifie",
+    "why": "l’indice"
+  },
+  {
+    "file": "scenes/the-clue.fr.md",
+    "text": "Que prouvera-t-il sur {{points_to}}",
+    "why": "l’indice"
+  },
+  {
+    "file": "scenes/the-clue.fr.md",
+    "text": "Vers quoi mène-t-il",
+    "why": "l’indice"
+  },
+  {
+    "file": "scenes/the-clue.fr.md",
+    "text": "la manière dont il a été commis",
+    "why": "le crime"
+  },
+  {
+    "file": "scenes/the-clue.fr.md",
+    "text": "sans voir qu’il compte",
+    "why": "l’indice"
+  },
+  {
+    "file": "scenes/the-context.fr.md",
+    "text": "De quelles sources est-il tiré",
+    "why": "le passage"
+  },
+  {
+    "file": "scenes/the-context.fr.md",
+    "text": "ce passage répond-il",
+    "why": "ce passage"
+  },
+  {
+    "file": "scenes/the-context.fr.md",
+    "text": "À quelle scène rend-il la main",
+    "why": "le passage"
+  },
+  {
+    "file": "scenes/the-cost-of-technology.fr.md",
+    "text": "À quoi faudrait-il que",
+    "why": "impersonal falloir"
+  },
+  {
+    "file": "scenes/the-document.fr.md",
+    "text": "De quel document s’agit-il",
+    "why": "impersonal s’agir"
+  },
+  {
+    "file": "scenes/the-document.fr.md",
+    "text": "Le document est-il réel",
+    "why": "le document"
+  },
+  {
+    "file": "scenes/the-document.fr.md",
+    "text": "où le livre le dira-t-il",
+    "why": "le livre"
+  },
+  {
+    "file": "scenes/the-document.fr.md",
+    "text": "que sait l’histoire qu’il ignore",
+    "why": "ce document"
+  },
+  {
+    "file": "scenes/the-dread.fr.md",
+    "text": "où leur regard revient-il sans cesse",
+    "why": "leur regard"
+  },
+  {
+    "file": "scenes/the-first-wrong-thing.fr.md",
+    "text": "personne d’autre ne le remarque-t-il",
+    "why": "personne, indefinite pronoun"
+  },
+  {
+    "file": "scenes/the-first-wrong-thing.fr.md",
+    "text": "sans qu’il cesse de se faire sentir",
+    "why": "ce qui cloche"
+  },
+  {
+    "file": "scenes/the-monster-seen.fr.md",
+    "text": "Que les pousse-t-il à faire",
+    "why": "le monstre (seeing it)"
+  },
+  {
+    "file": "scenes/the-price-of-magic.fr.md",
+    "text": "Comment le lecteur le voit-il payé",
+    "why": "le lecteur, generic"
+  },
+  {
+    "file": "scenes/the-price-of-magic.fr.md",
+    "text": "ce prix se rattrape-t-il un jour",
+    "why": "ce prix"
+  },
+  {
+    "file": "scenes/the-red-herring.fr.md",
+    "text": "Pourquoi tout accuse-t-il {{framed}}",
+    "why": "tout (everything)"
+  },
+  {
+    "file": "scenes/the-red-herring.fr.md",
+    "text": "un lecteur attentif croirait-il",
+    "why": "un lecteur, generic"
+  },
+  {
+    "file": "scenes/the-reveal.fr.md",
+    "text": "où le lecteur a-t-il vu",
+    "why": "le lecteur, generic"
+  },
+  {
+    "file": "scenes/the-reveal.fr.md",
+    "text": "quand il n’y a plus d’issue",
+    "why": "impersonal il y a"
+  },
+  {
+    "file": "scenes/the-warning.fr.md",
+    "text": "Pourquoi est-il si facile",
+    "why": "impersonal il est facile"
+  },
+  {
+    "file": "tropes/friends-to-lovers.fr.md",
+    "text": "avant même qu’il soit question",
+    "why": "impersonnel (il est question)"
+  },
+  {
+    "file": "tropes/only-one-bed.fr.md",
+    "text": "Il n’y a qu’un lit",
+    "why": "impersonnel (il y a)"
+  }
+]

@@ -1,0 +1,41 @@
+# The paragraph of step 2, one chapter to each of its sentences: the setup, three disasters at a
+# quarter, a half and three quarters of the book, and the ending. The scene list of step 8 fills
+# them in.
+chapters:
+  - title: Chapter 1
+    scenes:
+      - {
+          title: 'The setup',
+          synopsis: 'Who is the lead, where, and what do they want when the story opens?',
+          beat: 'Hook',
+        }
+  - title: Chapter 2
+    scenes:
+      - {
+          title: 'First disaster',
+          synopsis: 'What goes wrong, and why can the lead not walk away from it?',
+          beat: 'Plot point one',
+          label: 'Disaster',
+        }
+  - title: Chapter 3
+    scenes:
+      - {
+          title: 'Second disaster',
+          synopsis: 'What goes wrong halfway, and how does it change the lead’s direction?',
+          beat: 'Midpoint',
+          label: 'Disaster',
+        }
+  - title: Chapter 4
+    scenes:
+      - {
+          title: 'Third disaster',
+          synopsis: 'What brings the lead to the lowest point, and forces the ending?',
+          beat: 'Plot point two',
+          label: 'Disaster',
+        }
+  - title: Chapter 5
+    scenes:
+      - { title: 'The ending', synopsis: 'How does it end, and what has it cost?', beat: 'Climax' }
+cast:
+  - { name: 'Lead', template: snowflake-character, role: lead, slot: cast.lead }
+  - { name: 'Antagonist', template: snowflake-character, role: lead, slot: cast.antagonist }

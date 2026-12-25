@@ -1,0 +1,143 @@
+# Los carriles y las tarjetas del esquema (docs/templates, “Beat cards”), y los campos de escena que
+# añade.
+lanes:
+  - { id: investigation, name: 'La investigación' }
+  - { id: town, name: 'La vida en el pueblo' }
+beats:
+  # Tres actos, tal como los lleva un cozy: primero el pueblo, una muerte fuera de la página, una
+  # aficionada que no se lo deja a la policía, y el pueblo en orden al final.
+  - id: an-ordinary-day
+    beat: 'Gancho'
+    name: 'Un día cualquiera'
+    at: 1
+    lane: town
+    pov: cast.detective
+    promise: true
+    text: '{{cast.detective}} trabajando entre los habituales, el día antes de que todo cambie.'
+    expect: 'El pueblo, la tienda, la gente por la que volverán los lectores.'
+    trap: 'Un paseo por el pueblo sin nada fuera de lugar. Siembra una disputa en las primeras páginas.'
+    pivot: 'Empieza con una discusión en público con la persona que va a morir.'
+  - id: the-body
+    beat: 'Detonante'
+    name: 'El cadáver'
+    at: 12
+    template: the-body
+    promise: true
+    text: 'Aparece muerto alguien a quien el pueblo conoce, y la muerte queda fuera de la página.'
+    expect: 'Una muerte que conmociona al pueblo, sin sangre en la página.'
+    trap: 'Recrearse en la herida. Un cozy muestra el impacto, no el cadáver.'
+    pivot: 'Haz que la detective lo encuentre en un lugar que es suyo.'
+  - id: why-meddle
+    beat: 'Primer punto de giro'
+    name: 'Por qué se mete la detective'
+    at: 25
+    pov: cast.detective
+    text: 'La policía sospecha de {{cast.suspect-1}}, y {{cast.detective}} está segura de que se equivoca.'
+    expect: 'Un motivo por el que una aficionada no puede dejárselo a la policía.'
+    trap: 'Una detective que investiga solo por curiosidad.'
+    pivot: 'Haz que la policía sospeche de la detective, o de su mejor amiga.'
+  - id: asking-around
+    beat: 'Acción ascendente'
+    name: 'Preguntar por ahí'
+    at: 30
+    template: questioning
+    answers: { who: culprit }
+    text: 'Chismes, favores y algo recién salido del horno: así consigue una aficionada que la gente hable.'
+    expect: 'Preguntas que solo alguien del pueblo podría hacer, y respuestas que solo ella obtendría.'
+    trap: 'Preguntas que solo podría hacer un policía.'
+    pivot: 'Deja que pregunte la mejor amiga.'
+  - id: too-close
+    beat: 'Punto medio'
+    name: 'Demasiado cerca de casa'
+    at: 50
+    text: 'Un aviso en la puerta de la detective, un robo en la tienda, una segunda muerte: ahora el caso es personal.'
+    expect: 'El peligro, más cerca de casa, aún fuera de la página.'
+    trap: 'Un peligro que solo sube el volumen. Tiene que reducir la lista de sospechosos.'
+    pivot: 'Haz que el aviso venga de alguien en quien confía la detective.'
+  - id: the-accusation
+    beat: 'Crisis'
+    name: 'La detención equivocada'
+    at: 62
+    template: the-accusation
+    text: 'La policía detiene a alguien de cuya inocencia está segura la detective, y el pueblo toma partido.'
+    expect: 'El pueblo dividido, y la detective sola.'
+    trap: 'Un policía que es solo un tonto. Haz que la detención tenga sentido.'
+    pivot: 'Detén a la mejor amiga.'
+  - id: the-last-clue
+    beat: 'Segundo punto de giro'
+    name: 'El detalle que no encaja'
+    at: 75
+    template: the-clue
+    promise: true
+    text: 'Algo pequeño de la vida del pueblo, visto hace tiempo, ahora significa otra cosa.'
+    expect: 'La pista que estaba a la vista de todos, leída bien por fin.'
+    trap: 'Una pista nueva encontrada al final. El lector nunca tuvo opción.'
+    pivot: 'Escóndela en una receta, un turno, un aviso de la parroquia.'
+  - id: the-reveal
+    beat: 'Clímax'
+    name: 'La revelación'
+    at: 90
+    template: the-reveal
+    promise: true
+    text: '{{cast.detective}} se enfrenta a {{cast.culprit}}, a menudo sola y en peligro, y la verdad sale a la luz.'
+    expect: 'Una solución que el lector podría haber encontrado, y una detective lista, no con suerte.'
+    trap: 'La policía que llega a hacer el trabajo.'
+    pivot: 'Haz que el trabajo de día le dé a la detective la salida.'
+  - id: back-to-normal
+    beat: 'Resolución'
+    name: 'Vuelta a la normalidad'
+    at: 97
+    lane: town
+    promise: true
+    text: 'El pueblo en orden, los habituales juntos otra vez, y un indicio del libro siguiente.'
+    expect: 'Consuelo: el mundo reparado, y un motivo para volver.'
+    trap: 'Terminar con la detención. Los lectores vienen por el pueblo.'
+    pivot: 'Termina donde empezó el libro, en el mismo lugar, cambiado.'
+  # Juego limpio, con pistas y una pista falsa en la página antes de la revelación.
+  - id: clue-1
+    name: 'La primera pista'
+    at: 20
+    lane: investigation
+    template: the-clue
+    promise: true
+    text: 'Un detalle que el lector ve y pasa por alto, uno que necesitará la solución.'
+    expect: 'La pista en la página, con juego limpio, para que el lector la note o se le escape.'
+    trap: 'Una pista que solo ve la detective. Juego limpio significa que el lector también la ve.'
+    pivot: 'Ponla en medio de los chismes del pueblo.'
+  - id: red-herring
+    name: 'La pista falsa'
+    at: 40
+    lane: investigation
+    template: the-red-herring
+    promise: true
+    answers: { framed: suspect-1 }
+    text: 'Un rastro que apunta, de forma convincente, a alguien inocente.'
+    expect: 'Una sospecha que el lector puede creerse, y una explicación al final.'
+    trap: 'Una pista falsa que el libro olvida explicar.'
+    pivot: 'Haz que el inocente sea culpable de algo pequeño y muy local.'
+  # La vida en el pueblo, corriendo por debajo del caso.
+  - id: town-life
+    name: 'La vida sigue'
+    at: 45
+    lane: town
+    text: 'La tienda, la fiesta, el ensayo: la vida del pueblo, con el caso corriendo por debajo.'
+    trap: 'Una subtrama que detiene el misterio. Haz que aparezca una pista en ella.'
+fields:
+  - { key: tension, name: 'Tensión', type: rating, card: true, help: 'Cuánta tensión tiene la escena, de 1 (calma) a 5 (sin aliento).' }
+
+# La tensión a lo largo del libro, tal como la sienten los lectores de cozy: suave, un golpe con el
+# cadáver, una subida cuando el caso llega a casa, el bajón de la detención equivocada, la subida
+# hasta la revelación, y luego la calidez del final.
+curve:
+  [
+    [0, 15],
+    [12, 50],
+    [25, 38],
+    [40, 42],
+    [50, 60],
+    [62, 55],
+    [75, 66],
+    [90, 85],
+    [97, 25],
+    [100, 15],
+  ]

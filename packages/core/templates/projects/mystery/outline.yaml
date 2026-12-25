@@ -1,0 +1,180 @@
+# The outline's lanes and cards (docs/templates, "Beat cards"), and the scene fields it adds.
+lanes:
+  - { id: investigation, name: 'The investigation' }
+  - { id: culprit, name: 'The culprit’s plan' }
+beats:
+  # The investigation: the twenty-seven chapters' nine blocks, as a fair-play mystery runs them.
+  - id: the-body
+    beat: 'Act I set-up'
+    name: 'The body'
+    at: 0
+    template: the-body
+    promise: true
+    text: 'The crime comes onto the page early, and with it the question the whole book answers.'
+    expect: 'A death, or a crime as grave, in the first chapters.'
+    trap: 'Pages of the detective’s life before anything happens.'
+    pivot: 'Open on the person who finds the body, not on the detective.'
+    after:
+      - {
+          name: 'The scene of the crime',
+          text: 'What is there, what should be there and is not, and who gets there first.',
+        }
+  - id: taking-the-case
+    beat: 'Act I conflict'
+    name: 'Taking the case'
+    at: 11
+    pov: cast.detective
+    text: '{{cast.detective}} takes the case, or cannot leave it alone.'
+    expect: 'A reason for this detective to care, beyond the job.'
+    trap: 'A detective with nothing at stake but curiosity.'
+    pivot: 'Tie the victim to something in the detective’s own past.'
+  - id: the-suspects
+    beat: 'Act I resolution'
+    name: 'The circle of suspects'
+    at: 22
+    promise: true
+    text: 'Everyone who could have done it is on the page, each with a reason to.'
+    expect: 'Every suspect met early, the culprit among them, so the solution is fair.'
+    trap: 'A culprit who walks in late. Readers call it cheating.'
+    pivot: 'Gather them all in one room, the morning after.'
+  - id: the-victims-life
+    beat: 'Act II set-up'
+    name: 'Who the victim was'
+    at: 33
+    text: 'The victim was not who everyone said, and the secret that got them killed starts to show.'
+    expect: 'A victim who turns out to be a person, with enemies the reader did not suspect.'
+    trap: 'A victim who is only a body.'
+    pivot: 'Let the victim speak: a diary, a voicemail, a letter never sent.'
+  - id: the-case-turns
+    beat: 'Act II conflict'
+    name: 'The case turns'
+    at: 44
+    text: 'The detective’s first theory breaks: an alibi holds, the evidence lies, a suspect is cleared.'
+    expect: 'A reversal that makes the reader go back over everything so far.'
+    trap: 'More questioning that only confirms what we know.'
+    pivot: 'Clear the suspect the reader was surest of.'
+  - id: the-accusation
+    beat: 'Act II resolution'
+    name: 'The wrong answer'
+    at: 56
+    template: the-accusation
+    text: 'Someone is accused, and it looks like the end of the case.'
+    expect: 'A solution that convinces almost everyone, the reader too.'
+    trap: 'A false solution so weak the reader never believes it.'
+    pivot: 'Let the detective make the accusation, and be wrong.'
+  - id: the-last-clue
+    beat: 'Act III set-up'
+    name: 'The detail that does not fit'
+    at: 67
+    template: the-clue
+    promise: true
+    text: 'Something small, seen long ago, suddenly means something else.'
+    expect: 'The clue that was in plain sight, read right at last.'
+    trap: 'A new clue found at the end. The reader never had a chance.'
+    pivot: 'Make it something a minor character said in the first act.'
+  - id: cornered
+    beat: 'Act III conflict'
+    name: 'Cornered'
+    at: 78
+    lane: culprit
+    text: 'The culprit sees the detective coming and strikes: a threat, a trap, another life at risk.'
+    expect: 'Danger at the end, for the detective or someone they love.'
+    trap: 'Danger that has nothing to do with the solution.'
+    pivot: 'Let the culprit’s move be the proof that convicts them.'
+  - id: the-reveal
+    beat: 'Act III resolution'
+    name: 'The reveal'
+    at: 89
+    template: the-reveal
+    promise: true
+    text: '{{cast.detective}} names {{cast.culprit}}, and proves it with what the reader has already seen.'
+    expect: 'A solution that surprises and, looking back, is the only one possible.'
+    trap: 'A confession that does the detective’s work.'
+    pivot: 'Let the culprit almost win the room.'
+    after:
+      - {
+          name: 'After the truth',
+          text: 'What the truth leaves behind: the innocent cleared, the cost counted, every red herring explained.',
+        }
+  # Fair play: each clue and false trail is a promise, on the page before the reveal.
+  - id: clue-1
+    name: 'The first clue'
+    at: 15
+    lane: investigation
+    template: the-clue
+    promise: true
+    text: 'A detail the reader sees and passes over, one the solution will need.'
+    expect: 'The clue on the page, fairly, for the reader to notice or miss.'
+    trap: 'A clue only the detective sees. Fair play means the reader sees it too.'
+    pivot: 'Put it in a list of other things.'
+  - id: red-herring
+    name: 'The red herring'
+    at: 30
+    lane: investigation
+    template: the-red-herring
+    promise: true
+    text: 'A trail that points, convincingly, at someone innocent.'
+    expect: 'A suspicion the reader can believe, and an explanation at the end.'
+    trap: 'A false trail the book forgets to explain.'
+    pivot: 'Make the innocent one guilty of something else.'
+  - id: clue-2
+    name: 'A clue in plain sight'
+    at: 48
+    lane: investigation
+    template: the-clue
+    promise: true
+    text: 'A second true clue, hidden by what is around it.'
+    expect: 'A clue the reader can find on a second reading, exactly where it was.'
+    trap: 'Lingering on it. The scene moves on at once.'
+    pivot: 'Hide it inside the red herring.'
+  # The suspects, each questioned in turn: the culprit among them, lying like the rest.
+  - id: questioning-suspect-1
+    name: 'Questioning {{cast.suspect-1}}'
+    at: 25
+    lane: investigation
+    template: questioning
+    answers: { who: suspect-1 }
+    text: 'What {{cast.suspect-1}} hides, and why it looks like guilt.'
+  - id: questioning-culprit
+    name: 'Questioning {{cast.culprit}}'
+    at: 28
+    lane: investigation
+    template: questioning
+    answers: { who: culprit }
+    text: '{{cast.culprit}} is questioned like the others, and lies well.'
+    trap: 'A culprit the reader spots from how the scene is written. Give them the same weight as the rest.'
+  - id: questioning-suspect-2
+    name: 'Questioning {{cast.suspect-2}}'
+    at: 37
+    lane: investigation
+    template: questioning
+    answers: { who: suspect-2 }
+    text: 'What {{cast.suspect-2}} hides, and why it looks like guilt.'
+  # The culprit's plan, offstage: the reader sees what it does, not whose hand.
+  - id: covering-tracks
+    name: 'Covering the tracks'
+    at: 19
+    lane: culprit
+    text: 'The culprit moves to hide the truth: a lie told, a thing moved, a witness talked round.'
+    trap: 'Showing whose hand it is. The reader sees the effect, never the culprit.'
+fields:
+  - { key: tension, name: 'Tension', type: rating, card: true, help: 'How tight the scene feels, from 1 (calm) to 5 (can’t breathe).' }
+
+# Tension across the book, as readers of the genre feel it: the shock of the body, the slow work of
+# the questioning, a turn at the middle, the release of the wrong answer, then the climb to the
+# culprit cornered and the reveal, and the quiet after.
+curve:
+  [
+    [0, 50],
+    [6, 55],
+    [18, 38],
+    [33, 45],
+    [44, 64],
+    [56, 52],
+    [67, 70],
+    [78, 92],
+    [89, 86],
+    [100, 30],
+  ]
+# Where the case turns: the writer places the second body and the wrong answer along the book.
+drag: [second-body, the-accusation]

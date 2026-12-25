@@ -1,0 +1,11 @@
+# 劇場に送る原稿（舞台用に組んだ脚本ページ、docs/script）と、読むために印刷する戯曲
+# （独自のスタイル、styles/play-text.ja.json）。
+editions:
+  - id: submission-script
+    from: script-pdf
+    name: '提出用台本'
+    settings: { front: { title: true } }
+  - id: reading-edition
+    from: print-5.5x8.5
+    name: '読書版'
+    settings: { style: play-text, numbering: none, index: false, bibliography: false }

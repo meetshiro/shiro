@@ -1,0 +1,10 @@
+cast:
+  - { name: 'Protagoniste', template: lead, role: lead, slot: cast.lead }
+  - { name: 'Mentor', template: mentor, slot: cast.mentor }
+  - { name: 'Seigneur noir', template: antagonist, role: lead, slot: cast.antagonist }
+  - { name: 'Magie', template: magic, slot: cast.magic }
+  - { name: 'Le foyer', template: place, slot: cast.home }
+  - { name: 'La première faction', template: faction, slot: cast.faction-1 }
+notes:
+  - { title: 'Prémisse', template: premise, slot: note.premise }
+  - { title: 'La quête', template: quest, slot: note.quest }

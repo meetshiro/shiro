@@ -1,0 +1,11 @@
+chapters:
+  - title: शुरुआत
+    scenes:
+      - { title: यह किताब आपको क्या करने में मदद करेगी }
+      - { title: पहला काम, template: how-to-section }
+  - title: बुनियादी बातें
+    scenes:
+      - { title: दूसरा काम, template: how-to-section }
+  - title: और आगे
+    scenes:
+      - { title: तीसरा काम, template: how-to-section }

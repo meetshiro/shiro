@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Account, billing, web and phone apps
+    url: mailto:hello@meetshiro.com
+    about: These are not in this repository. Write to us.

@@ -1,0 +1,5 @@
+cast:
+  - { name: 'मुख्य व्यक्ति', template: subject, role: lead, slot: cast.subject }
+  - { name: 'एक स्रोत', template: source, slot: cast.source-1 }
+notes:
+  - { title: 'शोध लॉग', template: research-log, slot: note.research-log }

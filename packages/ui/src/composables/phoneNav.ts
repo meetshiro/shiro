@@ -1,0 +1,25 @@
+import { useMediaQuery } from '@vueuse/core'
+import { computed } from 'vue'
+import { usePlatform } from '../platform'
+
+// How a phone gets around a book (picked 2026-11-16). Everywhere: one line above the text (‹, where
+// you are, Shiro) and a book page behind ‹ that leads to every lens. In the installed app, and in
+// the web app added to the home screen, there is no browser bar at the foot of the screen, so a row
+// of tabs sits there too, on every screen but the one you write in. In Safari, the browser's own bar
+// already takes that room: no tabs.
+
+/** Where the phone layout starts and ends: the same 699px as the shell's. */
+export const PHONE = '(max-width: 699px)'
+
+export function usePhoneNav() {
+  const phone = useMediaQuery(PHONE)
+  const standalone = useMediaQuery('(display-mode: standalone)')
+  const platform = usePlatform()
+  // iOS Safari's own word for a page opened from the home screen.
+  const homeScreen =
+    (globalThis.navigator as (Navigator & { standalone?: boolean }) | undefined)?.standalone ===
+    true
+  /** No browser bar at the foot of the screen: the installed app, or a home screen web app. */
+  const bare = computed(() => platform.kind === 'desktop' || standalone.value || homeScreen)
+  return { phone, bare, tabs: computed(() => phone.value && bare.value) }
+}

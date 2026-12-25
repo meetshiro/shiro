@@ -1,0 +1,3 @@
+labels:
+  - { name: 'भेजी गई', color: ochre }
+  - { name: 'प्रकाशित', color: moss }

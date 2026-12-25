@@ -1,0 +1,21 @@
+cast:
+  - {
+      name: 'Lead 1',
+      template: romance-lead,
+      role: lead,
+      slot: cast.lead-1,
+      relations: [{ to: cast.lead-2, kind: 'love interest of' }],
+    }
+  - { name: 'Lead 2', template: romance-lead, role: lead, slot: cast.lead-2 }
+  - {
+      name: '{{cast.lead-1}} & {{cast.lead-2}}',
+      template: couple,
+      slot: cast.couple,
+      links: { members: [cast.lead-1, cast.lead-2] },
+      spark: why,
+    }
+  - { name: 'Magic', template: magic, slot: cast.magic }
+  - { name: 'The court', template: faction, slot: cast.faction-1 }
+notes:
+  - { title: 'Tropes', template: tropes, slot: note.tropes }
+  - { title: 'The quest', template: quest, slot: note.quest }

@@ -1,0 +1,4 @@
+labels:
+  - { name: 'साथ', color: ochre }
+  - { name: 'अलग', color: slate }
+  - { name: 'मोड़', color: vermilion }

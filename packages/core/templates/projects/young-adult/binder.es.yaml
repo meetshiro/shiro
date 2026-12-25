@@ -1,0 +1,6 @@
+cast:
+  - { name: 'Protagonista', template: young-lead, role: lead, slot: cast.lead }
+notes:
+  - { title: 'Premisa', template: premise, slot: note.premise }
+  - { title: 'El mundo adulto', template: adult-world, slot: note.adult-world }
+  - { title: 'La primera decisión', template: first-choice, slot: note.first-choice }

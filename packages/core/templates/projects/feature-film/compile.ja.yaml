@@ -1,0 +1,3 @@
+# スペック脚本を送るときのページ：Script PDFは業界標準の脚本ページです（docs/script）。
+editions:
+  - { id: spec-script, from: script-pdf, name: 'スペック脚本', settings: { front: { title: true } } }

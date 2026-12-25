@@ -1,0 +1,5 @@
+cast:
+  - { name: 'El protagonista', template: subject, role: lead, slot: cast.subject }
+  - { name: 'Una fuente', template: source, slot: cast.source-1 }
+notes:
+  - { title: 'Diario de investigación', template: research-log, slot: note.research-log }

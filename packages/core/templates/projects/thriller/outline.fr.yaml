@@ -1,0 +1,162 @@
+# Les lignes et les cartes du plan (docs/templates, « Beat cards ») : Save the Cat tel qu’un
+# thriller le raconte, le plan de l’adversaire à côté de celui du héros, et le compte à rebours sur
+# sa propre ligne. Les cartes du compte à rebours, le retournement et son indice viennent des
+# réponses (template.fr.md).
+lanes:
+  - { id: hero, name: '{{cast.lead}}' }
+  - { id: villain, name: '{{cast.antagonist}}' }
+  - { id: clock, name: 'Le compte à rebours' }
+beats:
+  - id: introduce-hero
+    beat: 'Image d’ouverture'
+    at: 0
+    name: 'Présentation de {{cast.lead}}'
+    lane: hero
+    expect: 'Du talent et une faille : le savoir-faire qui le sauvera, et le défaut qui manquera le perdre.'
+    trap: 'Un héros qui n’a rien à perdre. Donnez-lui une chose dont la perte serait insupportable.'
+    pivot: 'Montrez son talent dans son métier, et sa solitude ensuite.'
+  - id: plan-begins
+    name: 'Le plan se met en marche'
+    at: 3
+    lane: villain
+    text: 'L’autre camp joue son premier coup, avant que le héros sache qu’il y a un plan.'
+    expect: 'Une menace précise, compétente, et qui a déjà de l’avance.'
+    trap: 'Un méchant mystérieux qui fait quelque chose de vague dans le noir. Montrez un geste exact.'
+    pivot: 'Ouvrez sur ce que le plan coûte à un inconnu.'
+  - id: the-attack
+    beat: 'Catalyseur'
+    at: 10
+    name: 'L’attaque'
+    lane: villain
+    template: the-attack
+    promise: true
+    expect: 'La menace frappe, et elle est pire et plus proche qu’on ne le croyait.'
+    trap: 'Une attaque qui pourrait venir de n’importe qui. Elle ne doit avoir de sens que pour cet adversaire.'
+    pivot: 'Que le héros arrive juste trop tard pour l’empêcher.'
+    after:
+      - {
+          name: 'Après l’attaque',
+          text: 'Qui est mort, ce qui a disparu, et la seule chose qui ne colle pas.',
+        }
+  - id: why-them
+    beat: 'Débat'
+    at: 12
+    name: 'Pourquoi ce doit être {{cast.lead}}'
+    lane: hero
+    expect: 'La raison pour laquelle personne d’autre ne peut l’arrêter : un talent, un lien, une dette.'
+    trap: 'Un héros qui n’est là que parce que l’intrigue en a besoin.'
+    pivot: 'Rendez l’enjeu personnel avant que le héros dise oui.'
+  - id: in
+    beat: 'Passage à l’acte deux'
+    at: 20
+    name: 'Pas de retour possible'
+    lane: hero
+    text: 'Le héros s’engage, et sa vie d’avant se referme dans son dos.'
+    expect: 'Un choix, fait en connaissant le risque.'
+    trap: 'Être entraîné malgré soi. Laissez-le choisir.'
+    pivot: 'Que le héros enfreigne une règle de sa vie d’avant pour le faire.'
+  - id: enter-ally
+    beat: 'Intrigue B'
+    at: 22
+    name: 'Arrivée de {{cast.ally}}'
+    lane: hero
+    expect: 'Quelqu’un à qui le héros doit faire confiance, et dont le lecteur n’est pas sûr.'
+    trap: 'Un allié qui ne sert qu’à apporter des informations.'
+    pivot: 'Qu’ils se rencontrent dans des camps opposés.'
+  - id: the-chase
+    beat: 'Promesse du concept'
+    at: 25
+    name: 'La poursuite'
+    lane: hero
+    template: the-chase
+    expect: 'Le concept à pleine vitesse : la traque, la fuite, les morceaux de bravoure pour lesquels on a choisi le livre.'
+    trap: 'De l’action qui n’apprend rien. Chaque poursuite finit en sachant plus, ou en ayant moins.'
+    pivot: 'Inversez à mi-chemin qui poursuit qui.'
+  - id: false-win
+    beat: 'Point médian'
+    at: 50
+    name: 'Une victoire, en apparence'
+    lane: hero
+    text: 'Le héros s’approche, remporte une manche, et les enjeux montent.'
+    expect: 'Une fausse victoire ou une fausse défaite, et le compte à rebours qui s’accélère.'
+    trap: 'Un point médian qui ne change rien au plan.'
+    pivot: 'Que la victoire soit exactement ce que voulait l’autre camp.'
+  - id: closing-in
+    beat: 'Les méchants se rapprochent'
+    at: 55
+    name: '{{cast.antagonist}} se rapproche'
+    lane: villain
+    expect: 'La pression du dehors, le doute du dedans : la couverture, les alliés et le corps du héros commencent à lâcher.'
+    trap: 'Des hommes de main sans plan. Chaque coup doit venir de la tête de l’adversaire.'
+    pivot: 'Retirez au héros son seul endroit sûr.'
+  - id: all-is-lost
+    beat: 'Tout est perdu'
+    at: 75
+    name: 'Tout est perdu'
+    lane: hero
+    text: 'Le héros perd : une personne, la piste, sa liberté ou son nom.'
+    expect: 'Le pire moment, le compte à rebours presque à zéro.'
+    trap: 'Une perte qui ne coûte rien personnellement au héros.'
+    pivot: 'Enlevez-lui son allié.'
+  - id: new-plan
+    beat: 'Passage à l’acte trois'
+    at: 80
+    name: 'Le chemin jusqu’à l’adversaire'
+    lane: hero
+    text: 'Ce que le retournement leur a appris devient le chemin jusqu’à l’adversaire.'
+    trap: 'Un plan que le lecteur entend en entier. Montrez-le réussir, ou échouer, à la place.'
+    pivot: 'Que le héros retourne le plan de l’adversaire contre son auteur.'
+  - id: the-showdown
+    beat: 'Final'
+    at: 82
+    name: 'L’affrontement'
+    lane: hero
+    pov: cast.lead
+    template: the-showdown
+    promise: true
+    expect: 'Le héros et l’adversaire face à face, et tout ce que le livre a mis en place qui paie.'
+    trap: 'Quelqu’un d’autre qui sauve le héros. C’est le héros qui y met fin, par un choix que personne d’autre ne pouvait faire.'
+    pivot: 'Faites de la peur du héros son arme.'
+    before:
+      - { name: 'Entrer', text: 'Le chemin jusqu’à l’adversaire, et ce qu’il coûte.' }
+    after:
+      - { name: 'Le prix', text: 'Ce qu’a coûté la victoire, et qui ne reviendra pas.' }
+  - id: hero-after
+    beat: 'Image finale'
+    at: 99
+    name: '{{cast.lead}}, après'
+    lane: hero
+    text: 'L’image d’ouverture, changée : qui est le héros maintenant que c’est fini.'
+    trap: 'Nouer tous les fils. Laissez un prix qui reste.'
+    pivot: 'Ramenez-le là où le livre a commencé, et que ce ne soit plus pareil.'
+fields:
+  - { key: tension, name: 'Tension', type: rating, card: true, help: 'À quel point la scène est tendue, de 1 (calme) à 5 (on retient son souffle).' }
+
+# La tension au fil du livre, telle que les lecteurs de thriller la ressentent : un pic à
+# l’attaque, un cliquet au milieu sans vrai repos, la chute de tout est perdu, puis la course
+# jusqu’à l’affrontement.
+curve:
+  [
+    [0, 22],
+    [10, 60],
+    [18, 42],
+    [25, 55],
+    [50, 70],
+    [55, 66],
+    [70, 86],
+    [76, 74],
+    [80, 62],
+    [88, 96],
+    [95, 98],
+    [100, 40],
+  ]
+# Les enjeux à côté de la tension : la réponse à la question des enjeux fixe jusqu’où ils montent,
+# d’une marche à chaque carte du compte à rebours et au retournement.
+line:
+  {
+    question: stakes,
+    label: 'Enjeux',
+    title: 'Jusqu’où montent les enjeux',
+    rises: [clock-start, clock-half, clock-late, twist, clock-last],
+  }
+drag: [clock-start, clock-half, clock-late, clock-last]

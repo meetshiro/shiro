@@ -1,0 +1,142 @@
+# Les lignes et les cartes du plan (docs/templates, « Beat cards »), et les champs de scène qu’il ajoute.
+lanes:
+  - { id: investigation, name: 'L’enquête' }
+  - { id: town, name: 'La vie au village' }
+beats:
+  # Trois actes, tels que les mène un polar cosy : le village d’abord, une mort hors de la page, un
+  # amateur qui ne laisse pas faire la police, et le village remis d’aplomb à la fin.
+  - id: an-ordinary-day
+    beat: 'Accroche'
+    name: 'Un jour ordinaire'
+    at: 1
+    lane: town
+    pov: cast.detective
+    promise: true
+    text: '{{cast.detective}} au travail parmi les habitués, la veille du jour où tout change.'
+    expect: 'Le village, la boutique, les gens que les lecteurs reviendront voir.'
+    trap: 'Une visite du village où rien ne cloche. Posez une querelle dès les premières pages.'
+    pivot: 'Ouvrez sur une dispute en public avec la future victime.'
+  - id: the-body
+    beat: 'Élément déclencheur'
+    name: 'La découverte du corps'
+    at: 12
+    template: the-body
+    promise: true
+    text: 'Quelqu’un que le village connaît est retrouvé mort, et la mort reste hors de la page.'
+    expect: 'Une mort qui choque le village, sans violence sur la page.'
+    trap: 'S’attarder sur la blessure. Un cosy montre le choc, pas le corps.'
+    pivot: 'Que l’enquêteur le trouve dans un lieu qui est le sien.'
+  - id: why-meddle
+    beat: 'Premier nœud dramatique'
+    name: 'Pourquoi l’amateur s’en mêle'
+    at: 25
+    pov: cast.detective
+    text: 'La police soupçonne {{cast.suspect-1}}, et {{cast.detective}} n’y croit pas.'
+    expect: 'Une raison pour laquelle un amateur ne peut pas laisser faire la police.'
+    trap: 'Un enquêteur qui ne mène l’enquête que par curiosité.'
+    pivot: 'Que la police soupçonne l’enquêteur, ou la personne qui lui est la plus proche.'
+  - id: asking-around
+    beat: 'Montée de la tension'
+    name: 'On pose des questions'
+    at: 30
+    template: questioning
+    answers: { who: culprit }
+    text: 'Ragots, services rendus et une fournée tout juste sortie du four : comment un amateur fait parler les gens.'
+    expect: 'Des questions que seul quelqu’un du village peut poser, et des réponses que personne d’autre n’obtiendrait.'
+    trap: 'Des questions que seul un policier pourrait poser.'
+    pivot: 'Que la personne la plus proche de l’enquêteur pose les questions.'
+  - id: too-close
+    beat: 'Point médian'
+    name: 'Trop près de chez soi'
+    at: 50
+    text: 'Un avertissement sur la porte, un cambriolage à la boutique, une seconde mort : l’affaire devient personnelle.'
+    expect: 'Le danger plus près de chez soi, toujours hors de la page.'
+    trap: 'Un danger qui ne fait que monter le volume. Il doit resserrer le cercle des suspects.'
+    pivot: 'Que l’avertissement vienne de quelqu’un en qui l’enquêteur a confiance.'
+  - id: the-accusation
+    beat: 'Crise'
+    name: 'La mauvaise arrestation'
+    at: 62
+    template: the-accusation
+    text: 'La police arrête quelqu’un que l’enquêteur sait innocent, et le village prend parti.'
+    expect: 'Le village divisé, et l’enquêteur seul.'
+    trap: 'Un policier qui n’est qu’un imbécile. Que l’arrestation ait du sens.'
+    pivot: 'Arrêtez la personne la plus proche de l’enquêteur.'
+  - id: the-last-clue
+    beat: 'Second nœud dramatique'
+    name: 'Le détail qui ne colle pas'
+    at: 75
+    template: the-clue
+    promise: true
+    text: 'Un petit détail de la vie du village, vu il y a longtemps, change soudain de sens.'
+    expect: 'L’indice qui était en pleine vue, enfin bien lu.'
+    trap: 'Un nouvel indice trouvé à la fin. Le lecteur n’avait aucune chance.'
+    pivot: 'Cachez-le dans une recette, un planning, une annonce à l’église.'
+  - id: the-reveal
+    beat: 'Climax'
+    name: 'La révélation'
+    at: 90
+    template: the-reveal
+    promise: true
+    text: '{{cast.detective}} fait face à {{cast.culprit}}, souvent sans aide et en danger, et la vérité éclate.'
+    expect: 'Une solution que le lecteur aurait pu trouver, et un enquêteur habile, pas chanceux.'
+    trap: 'La police qui arrive pour faire le travail.'
+    pivot: 'Que le métier de l’enquêteur lui donne la porte de sortie.'
+  - id: back-to-normal
+    beat: 'Dénouement'
+    name: 'Tout rentre dans l’ordre'
+    at: 97
+    lane: town
+    promise: true
+    text: 'Le village remis d’aplomb, les habitués de nouveau réunis, et un clin d’œil au prochain livre.'
+    expect: 'Du réconfort : le monde réparé, et une raison de revenir.'
+    trap: 'Finir sur l’arrestation. Les lecteurs viennent pour le village.'
+    pivot: 'Finissez là où le livre a commencé, au même endroit, changé.'
+  # Franc-jeu, avec des indices et une fausse piste sur la page avant la révélation.
+  - id: clue-1
+    name: 'Le premier indice'
+    at: 20
+    lane: investigation
+    template: the-clue
+    promise: true
+    text: 'Un détail que le lecteur voit sans s’y arrêter, et dont la solution aura besoin.'
+    expect: 'L’indice sur la page, loyalement, à remarquer ou à manquer.'
+    trap: 'Un indice que seul l’enquêteur voit. Le franc-jeu veut que le lecteur le voie aussi.'
+    pivot: 'Glissez-le au milieu des ragots du village.'
+  - id: red-herring
+    name: 'La fausse piste'
+    at: 40
+    lane: investigation
+    template: the-red-herring
+    promise: true
+    answers: { framed: suspect-1 }
+    text: 'Une piste qui accuse, de façon convaincante, un innocent.'
+    expect: 'Un soupçon auquel le lecteur peut croire, et une explication à la fin.'
+    trap: 'Une fausse piste que le livre oublie d’expliquer.'
+    pivot: 'Rendez l’innocent coupable d’une petite chose, très locale.'
+  # La vie au village, qui court sous l’enquête.
+  - id: town-life
+    name: 'La vie continue'
+    at: 45
+    lane: town
+    text: 'La boutique, la fête, la répétition : la vie du village, avec l’enquête qui court dessous.'
+    trap: 'Une intrigue secondaire qui arrête l’énigme. Qu’un indice y apparaisse.'
+fields:
+  - { key: tension, name: 'Tension', type: rating, card: true, help: 'À quel point la scène est tendue, de 1 (calme) à 5 (on retient son souffle).' }
+
+# La tension au fil du livre, telle que la ressentent les lecteurs de cosy : douce, un choc à la
+# découverte du corps, une montée quand l’affaire devient personnelle, le creux de la mauvaise
+# arrestation, la montée vers la révélation, puis la chaleur de la fin.
+curve:
+  [
+    [0, 15],
+    [12, 50],
+    [25, 38],
+    [40, 42],
+    [50, 60],
+    [62, 55],
+    [75, 66],
+    [90, 85],
+    [97, 25],
+    [100, 15],
+  ]

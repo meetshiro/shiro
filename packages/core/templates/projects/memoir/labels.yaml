@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Memory', color: plum }
+  - { name: 'Reflection', color: slate }
+  - { name: 'To check', color: vermilion }

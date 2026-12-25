@@ -1,0 +1,180 @@
+# Les lignes et les cartes du plan (docs/templates, « Beat cards »), et les champs de scène qu’il ajoute.
+lanes:
+  - { id: investigation, name: 'L’enquête' }
+  - { id: culprit, name: 'Le plan du coupable' }
+beats:
+  # L’enquête : les neuf blocs des vingt-sept chapitres, tels que les mène un polar franc-jeu.
+  - id: the-body
+    beat: 'Mise en place, acte I'
+    name: 'La découverte du corps'
+    at: 0
+    template: the-body
+    promise: true
+    text: 'Le crime arrive tôt sur la page, et avec lui la question à laquelle tout le livre répond.'
+    expect: 'Une mort, ou un crime aussi grave, dès les premiers chapitres.'
+    trap: 'Des pages de la vie de l’enquêteur avant qu’il se passe quoi que ce soit.'
+    pivot: 'Ouvrez sur celui qui trouve le corps, pas sur l’enquêteur.'
+    after:
+      - {
+          name: 'La scène du crime',
+          text: 'Ce qui est là, ce qui devrait y être et n’y est pas, et qui arrive en premier.',
+        }
+  - id: taking-the-case
+    beat: 'Conflit, acte I'
+    name: 'L’affaire'
+    at: 11
+    pov: cast.detective
+    text: '{{cast.detective}} prend l’affaire, ou ne peut pas la lâcher.'
+    expect: 'Une raison pour cet enquêteur de s’en soucier, au-delà du métier.'
+    trap: 'Un enquêteur qui n’a rien en jeu que sa curiosité.'
+    pivot: 'Liez la victime à quelque chose du passé de l’enquêteur.'
+  - id: the-suspects
+    beat: 'Résolution, acte I'
+    name: 'Le cercle des suspects'
+    at: 22
+    promise: true
+    text: 'Tous ceux qui auraient pu le faire sont sur la page, chacun avec une raison.'
+    expect: 'Chaque suspect rencontré tôt, le coupable parmi eux, pour que la solution soit loyale.'
+    trap: 'Un coupable qui entre tard. Les lecteurs parlent de tricherie.'
+    pivot: 'Réunissez-les tous dans une pièce, le lendemain matin.'
+  - id: the-victims-life
+    beat: 'Mise en place, acte II'
+    name: 'Qui était la victime'
+    at: 33
+    text: 'La victime n’était pas celle que l’on disait, et le secret qui l’a tuée commence à se voir.'
+    expect: 'Une victime qui devient une personne, avec des ennemis que le lecteur ne soupçonnait pas.'
+    trap: 'Une victime qui n’est qu’un corps.'
+    pivot: 'Faites parler la victime : un journal, un message, une lettre jamais envoyée.'
+  - id: the-case-turns
+    beat: 'Conflit, acte II'
+    name: 'L’enquête bascule'
+    at: 44
+    text: 'La première théorie de l’enquêteur s’effondre : un alibi tient, une preuve ment, un suspect est mis hors de cause.'
+    expect: 'Un retournement qui oblige le lecteur à tout reprendre depuis le début.'
+    trap: 'D’autres interrogatoires qui confirment ce qu’on sait déjà.'
+    pivot: 'Innocentez le suspect dont le lecteur était le plus sûr.'
+  - id: the-accusation
+    beat: 'Résolution, acte II'
+    name: 'La mauvaise réponse'
+    at: 56
+    template: the-accusation
+    text: 'Quelqu’un est accusé, et l’affaire semble close.'
+    expect: 'Une solution qui convainc presque tout le monde, le lecteur aussi.'
+    trap: 'Une fausse solution si faible que le lecteur n’y croit jamais.'
+    pivot: 'Que l’enquêteur porte l’accusation en personne, et se trompe.'
+  - id: the-last-clue
+    beat: 'Mise en place, acte III'
+    name: 'Le détail qui ne colle pas'
+    at: 67
+    template: the-clue
+    promise: true
+    text: 'Un petit détail, vu il y a longtemps, change soudain de sens.'
+    expect: 'L’indice qui était en pleine vue, enfin bien lu.'
+    trap: 'Un nouvel indice trouvé à la fin. Le lecteur n’avait aucune chance.'
+    pivot: 'Faites-en une phrase dite par un personnage secondaire dans le premier acte.'
+  - id: cornered
+    beat: 'Conflit, acte III'
+    name: 'Acculé'
+    at: 78
+    lane: culprit
+    text: 'Le coupable voit venir l’enquêteur et frappe : une menace, un piège, une autre vie en danger.'
+    expect: 'Du danger à la fin, pour l’enquêteur ou pour un être cher.'
+    trap: 'Un danger sans rapport avec la solution.'
+    pivot: 'Que le geste du coupable soit la preuve qui le confond.'
+  - id: the-reveal
+    beat: 'Résolution, acte III'
+    name: 'La révélation'
+    at: 89
+    template: the-reveal
+    promise: true
+    text: '{{cast.detective}} nomme {{cast.culprit}}, et le prouve avec ce que le lecteur a déjà vu.'
+    expect: 'Une solution qui surprend et qui, après coup, est la seule possible.'
+    trap: 'Des aveux qui font le travail de l’enquêteur.'
+    pivot: 'Que le coupable manque de retourner l’assemblée.'
+    after:
+      - {
+          name: 'Après la vérité',
+          text: 'Ce que laisse la vérité : les innocents lavés, le prix payé, chaque fausse piste expliquée.',
+        }
+  # Franc-jeu : chaque indice et chaque fausse piste est une promesse, sur la page avant la révélation.
+  - id: clue-1
+    name: 'Le premier indice'
+    at: 15
+    lane: investigation
+    template: the-clue
+    promise: true
+    text: 'Un détail que le lecteur voit sans s’y arrêter, et dont la solution aura besoin.'
+    expect: 'L’indice sur la page, loyalement, à remarquer ou à manquer.'
+    trap: 'Un indice que seul l’enquêteur voit. Le franc-jeu veut que le lecteur le voie aussi.'
+    pivot: 'Glissez-le dans une liste d’autres choses.'
+  - id: red-herring
+    name: 'La fausse piste'
+    at: 30
+    lane: investigation
+    template: the-red-herring
+    promise: true
+    text: 'Une piste qui accuse, de façon convaincante, un innocent.'
+    expect: 'Un soupçon auquel le lecteur peut croire, et une explication à la fin.'
+    trap: 'Une fausse piste que le livre oublie d’expliquer.'
+    pivot: 'Rendez l’innocent coupable d’autre chose.'
+  - id: clue-2
+    name: 'Un indice en pleine vue'
+    at: 48
+    lane: investigation
+    template: the-clue
+    promise: true
+    text: 'Un second vrai indice, caché par ce qui l’entoure.'
+    expect: 'Un indice qu’on retrouve à la relecture, exactement où il était.'
+    trap: 'S’y attarder. La scène passe aussitôt à autre chose.'
+    pivot: 'Cachez-le dans la fausse piste.'
+  # Les suspects, interrogés tour à tour : le coupable parmi eux, qui ment comme les autres.
+  - id: questioning-suspect-1
+    name: 'L’interrogatoire de {{cast.suspect-1}}'
+    at: 25
+    lane: investigation
+    template: questioning
+    answers: { who: suspect-1 }
+    text: 'Ce que cache {{cast.suspect-1}}, et pourquoi cela ressemble à de la culpabilité.'
+  - id: questioning-culprit
+    name: 'L’interrogatoire de {{cast.culprit}}'
+    at: 28
+    lane: investigation
+    template: questioning
+    answers: { who: culprit }
+    text: '{{cast.culprit}} passe l’interrogatoire comme les autres, et ment bien.'
+    trap: 'Un coupable que le lecteur repère à la façon dont la scène est écrite. Donnez-lui le même poids qu’aux autres.'
+  - id: questioning-suspect-2
+    name: 'L’interrogatoire de {{cast.suspect-2}}'
+    at: 37
+    lane: investigation
+    template: questioning
+    answers: { who: suspect-2 }
+    text: 'Ce que cache {{cast.suspect-2}}, et pourquoi cela ressemble à de la culpabilité.'
+  # Le plan du coupable, hors champ : le lecteur en voit les effets, pas la main.
+  - id: covering-tracks
+    name: 'Brouiller les pistes'
+    at: 19
+    lane: culprit
+    text: 'Le coupable agit pour cacher la vérité : un mensonge, un objet déplacé, un témoin convaincu de se taire.'
+    trap: 'Montrer de qui vient la main. Le lecteur voit l’effet, jamais le coupable.'
+fields:
+  - { key: tension, name: 'Tension', type: rating, card: true, help: 'À quel point la scène est tendue, de 1 (calme) à 5 (on retient son souffle).' }
+
+# La tension au fil du livre, telle que la ressentent les lecteurs du genre : le choc du corps, le
+# lent travail des interrogatoires, un retournement au milieu, le répit de la mauvaise réponse, puis
+# la montée jusqu’au coupable acculé et à la révélation, et le calme après.
+curve:
+  [
+    [0, 50],
+    [6, 55],
+    [18, 38],
+    [33, 45],
+    [44, 64],
+    [56, 52],
+    [67, 70],
+    [78, 92],
+    [89, 86],
+    [100, 30],
+  ]
+# Là où l’affaire bascule : l’auteur place le second corps et la mauvaise réponse dans le livre.
+drag: [second-body, the-accusation]

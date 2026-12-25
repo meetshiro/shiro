@@ -1,0 +1,34 @@
+{
+  "name": "shiro",
+  "private": true,
+  "description": "Shiro: Scrivener's structure, Sudowrite's AI. Your words stay yours.",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "pnpm --filter @shiro/desktop dev",
+    "tauri": "pnpm --filter @shiro/desktop tauri",
+    "test": "turbo run test",
+    "e2e": "pnpm --filter @shiro/desktop e2e",
+    "typecheck": "turbo run typecheck",
+    "lint": "eslint .",
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.13.0",
+    "eslint-plugin-vue": "^10.12.0",
+    "globals": "^17.13.0",
+    "prettier": "^3.9.10",
+    "turbo": "^2.11.10",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.72.1",
+    "vitest": "^5.0.5",
+    "vue-eslint-parser": "^10.4.1"
+  },
+  "type": "module"
+}

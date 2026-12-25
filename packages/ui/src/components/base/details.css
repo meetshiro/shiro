@@ -1,0 +1,85 @@
+/* Details as rows, shared by Publish › Details and Settings › Pen names: a label on the left, a
+   value on the right that turns into a field when clicked (InlineValue), and the empty details
+   waiting as dashed "+" chips under their group. Use it as a scoped style
+   (`<style scoped src="../base/details.css">`). `--prop-label-width` narrows the label column. */
+.props {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.prop {
+  display: grid;
+  grid-template-columns: var(--prop-label-width, 168px) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.prop-label {
+  padding-top: 6px;
+  font: var(--type-ui-body);
+  color: var(--ink-muted);
+}
+.prop > .prop-label {
+  min-height: 32px;
+}
+.prop-text {
+  padding: 6px 0;
+  font: var(--type-ui-body);
+}
+.prop :deep(.inline-value) {
+  font: var(--type-ui-body);
+}
+/* Words that print (a bio, a description) rest in the book's serif. */
+.prop :deep(.inline-value.prose),
+:deep(.inline-value.prose) {
+  font: var(--type-card-title);
+  font-weight: 400;
+  line-height: 26px;
+}
+.prop :deep(.inline-value.italic) {
+  font-style: italic;
+}
+.tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink-muted);
+  font: var(--type-ui-body);
+  cursor: pointer;
+}
+.chip:hover {
+  border-style: solid;
+  background: var(--hover);
+  color: var(--ink);
+}
+@media (forced-colors: active) {
+  .chip {
+    border-color: ButtonText;
+  }
+}
+@media (max-width: 899px) {
+  .prop {
+    grid-template-columns: min(var(--prop-label-width, 168px), 120px) minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .prop {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .prop > .prop-label {
+    min-height: 0;
+    font: var(--type-ui-meta);
+  }
+}

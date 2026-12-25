@@ -1,0 +1,180 @@
+# Labelled sentences for the prose report, English. One paragraph per line; lines starting with #
+# are notes. [rule|words] marks what a careful editor would flag under each check's definition:
+#   adverb   an adverb in -ly (not "only", nor a linking word such as "consequently"),
+#            unless it is a weakener
+#   passive  "be" or "get" (with any adverb between) and a past participle used as a verb
+#   filler   a qualifier or hedge that softens without adding (not "just" meaning a moment ago)
+#   simpler  a formal or wordy word with a plainer one that fits the sentence
+#   cliche   a set phrase worn smooth by use
+#   tag      a dialogue tag other than said or asked (an action beat is not a tag)
+# Marks nest, and one mark can name several checks: [simpler,adverb|approximately].
+# Labels say what is true, not what the checks find today: misses and false alarms are the point.
+
+She walked [adverb|slowly] to the door and opened it.
+The harbour lay [adverb|quietly] under a lonely moon.
+He folded the letter [adverb|carefully] and put it in his pocket.
+Her friendly neighbour waved from a lovely garden.
+The only family on the street had an ugly dog and a silly cat.
+Kelly smiled [adverb|sadly] at Emily across the table.
+They arrived [adverb|early] and left late.
+The early train was full of elderly passengers reading the daily paper.
+It was likely to rain, so she took the costly umbrella.
+He spoke [adverb|gently], and the child [adverb|finally] stopped crying.
+The wind blew hard against the shutters.
+She [adverb|barely] noticed the curly-haired boy by the chilly window.
+The ghostly light made the deadly silence feel lively somehow.
+He [adverb|nearly] fell, but caught the rail [adverb|easily].
+The butterfly landed on the holly, and a fly buzzed in the assembly hall.
+She would reply in July, once the supply ship came from Italy.
+They argued [adverb|loudly] and then sat [adverb|wearily] in the kitchen.
+He [adverb|briefly] considered running, then stood [adverb|firmly] where he was.
+She [adverb|probably] knew more than she said.
+The plan was [adverb|clearly] doomed, and everyone [adverb|eventually] admitted it.
+Her belly ached and her jelly sandwich was gone.
+He [adverb|usually] walked to work, [adverb|especially] in spring.
+She breathed [adverb|deeply] and counted to ten.
+We could [adverb|hardly] hear the band over the crowd.
+The holy man spoke of his early life in a smelly fishing town.
+
+The letter [passive|was written] by her grandfather in 1952.
+The keys [passive|were taken] from the drawer while she slept.
+Her bicycle [passive|had been stolen] twice that summer.
+He felt he [passive|was being watched] from the trees.
+The promise [passive|was [adverb|quickly] forgotten] once the ship sailed.
+The parcel [passive|will be sent] on Monday.
+The body [passive|was found] near the old mill.
+We [passive|were told] to wait in the hall.
+The house [passive|was painted] blue the year they married.
+She [passive|was named] after her mother's sister.
+The bridge [passive|was built] by convicts.
+The answer [passive|is known] to everyone in the village.
+He [passive|got fired] from the cannery in March.
+She was tired after the long walk.
+The children were excited about the fair.
+He was interested in birds, not people.
+She is used to the cold by now.
+They were supposed to meet at noon.
+She was walking home when the storm broke.
+By morning he was gone.
+The door was open and the lamp was on.
+He was frustrated with the engine and with himself.
+She was impressed with the cathedral.
+He was depressed for most of that winter.
+The old dog was worried about the thunder.
+The boat [passive|was dragged] up the shingle by four men.
+The decision [passive|has been made], and it [passive|cannot be undone].
+
+It was [filler|very] cold on the quay.
+She was [filler|really] angry, though she hid it.
+It was [filler|just] a dream, nothing more.
+He had just left when the phone rang.
+The room was [filler|quite] small and [filler|rather] dark.
+The soup was [filler|somewhat] salty.
+I [filler|actually] liked him, at first.
+It was [filler|basically] a shed with a window.
+She was [filler|totally] wrong about the date.
+The jar was [filler|completely] empty.
+He was [filler|absolutely] certain of it.
+She [filler|literally] ran into him at the market.
+We will [filler|definitely] be there.
+It was [filler|certainly] the strangest night of her life.
+He was [filler|truly] sorry.
+The climb was [filler|extremely] steep.
+The view was [filler|incredibly] clear that morning.
+[filler|Suddenly] the lights went out.
+The rope was [filler|slightly] frayed.
+She felt [filler|a bit] foolish.
+He was [filler|a little] tired after the drive.
+A little boy stood at the gate.
+She [filler|kind of] wanted him to stay.
+What kind of man leaves his dog behind?
+It was [filler|sort of] funny, in a sad way.
+This sort of thing happened every spring.
+He [filler|began to] laugh.
+She [filler|started to] cry.
+The house [filler|seemed to] lean toward the sea.
+[filler|In fact], nobody came.
+She did not mind [filler|at all].
+A lot of people came to the funeral.
+She would walk rather than wait for the bus.
+They reached the very end of the pier.
+He ran just in time to catch the ferry.
+
+They tried to [simpler|utilize] every scrap of wood.
+She [simpler|utilized] the old map to find the path.
+He left [adverb|early] [simpler|in order to] catch the tide.
+The ceremony will [simpler|commence] at dusk.
+The crossing took [simpler,adverb|approximately] three hours.
+There was not [simpler|sufficient] water for the horses.
+She needed no [simpler|assistance] with the boat.
+He wanted to [simpler|demonstrate] his skill.
+They [simpler|purchased] a cottage by the sea.
+She bought [simpler|additional] rope for the climb.
+There were [simpler|numerous] gulls on the roof.
+He checked the ropes [simpler|prior to] the storm.
+She wrote [simpler|regarding] the cottage.
+He [simpler|inquired] about the next ferry.
+She [simpler|obtained] a copy of the will.
+Several [simpler|individuals] waited outside.
+He [simpler|attempted] to open the door.
+[simpler|Consequently], they missed the boat.
+[simpler|Nevertheless], she went.
+They [simpler|proceeded] down the hill.
+She had to [simpler|retain] every receipt.
+The flag would [simpler|indicate] the wind.
+She showed her fishing permit to the warden.
+His purchase of the boat surprised everyone.
+[simpler|The majority of] the village came.
+He [simpler|is able to] mend nets.
+It was late, [simpler|therefore] they slept.
+He hummed [simpler|whilst] he worked.
+She spent [simpler|a great deal of] time alone.
+The [simpler|remainder] of the bread was stale.
+
+He arrived [cliche|in the nick of time].
+[cliche|All of a sudden], the dog barked.
+Her hands were [cliche|cold as ice].
+The room went [cliche|quiet as a mouse].
+She went [cliche|white as a sheet].
+[cliche|Time stood still] as the car skidded.
+Her [cliche|heart skipped a beat] when she saw him.
+A shiver ran [cliche|down his spine].
+She had [cliche|butterflies in her stomach] all morning.
+It was [cliche|the calm before the storm].
+The instructions were [cliche|crystal clear].
+The cellar was [cliche|pitch black].
+She waited with [cliche|bated breath].
+He had a heart of stone.
+She was scared stiff of the dark.
+He froze like a deer in headlights.
+For once she was at a loss for words.
+The coat had a silver lining that caught the light.
+He woke in a [cliche|cold sweat].
+[cliche|At the end of the day], it was her choice.
+The news came [cliche|out of the blue].
+She was [cliche|head over heels] for the fisherman.
+His [cliche|jaw dropped] at the price.
+
+“Come here,” she [tag|whispered].
+“Get out!” he [tag|shouted].
+“Not now,” she [tag|muttered], turning away.
+“Yes,” he [tag|replied].
+“And bring the lamp,” she [tag|added] [adverb|quietly].
+“Enough,” he [tag|snapped].
+“Quiet,” she [tag|hissed].
+“Where were you?” he asked.
+“At the harbour,” she said.
+“Fine.” He laughed and picked up his coat.
+“Go,” he [tag|told] her.
+“No,” she [tag|breathed].
+“Now,” he [tag|barked].
+“All right,” she [tag|conceded].
+“Please wait,” she [tag|pleaded].
+“Yes,” she lied.
+“Mm,” she hummed, not looking up.
+She whispered a prayer and left the church.
+He shouted across the field at the dogs.
+“Because the tide was wrong,” he [tag|explained].
+“I am staying,” she [tag|insisted].
+“Tell me,” he [tag|demanded].
+“Dinner,” Mara [tag|announced], “is ready.”

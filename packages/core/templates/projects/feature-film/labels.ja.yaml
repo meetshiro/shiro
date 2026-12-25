@@ -1,0 +1,3 @@
+labels:
+  - { name: '仕込み', color: sky }
+  - { name: '回収', color: moss }

@@ -1,0 +1,48 @@
+{
+  "id": "com.meetshiro.mystery",
+  "name": "Mystery",
+  "nameFr": "Polar",
+  "version": "0.1.0",
+  "description": "Follow the clues of a mystery: a Clues tracker, a check that every clue the reveal cites is planted before it, and a clue board.",
+  "descriptionFr": "Suivez les indices d’une enquête : un suivi des indices, une vérification que chaque indice cité par la révélation est posé avant elle, et un tableau des indices.",
+  "author": "Shiro",
+  "repository": "https://github.com/meetshiro/shiro/tree/main/examples/plugins/mystery",
+  "languages": ["en", "fr"],
+  "main": "main.js",
+  "permissions": ["read"],
+  "contributes": {
+    "trackers": ["trackers/clues.md"],
+    "storyChecks": [
+      {
+        "id": "reveal-order",
+        "title": "Clues before the reveal",
+        "titleFr": "Les indices avant la révélation",
+        "severity": "warning"
+      }
+    ],
+    "views": [
+      {
+        "id": "clue-board",
+        "title": "Clue board",
+        "titleFr": "Tableau des indices"
+      }
+    ],
+    "marks": [
+      {
+        "id": "red-herring",
+        "title": "Red herring",
+        "titleFr": "Fausse piste",
+        "color": "ochre",
+        "line": "dotted"
+      }
+    ],
+    "fieldTypes": [
+      {
+        "key": "reveal",
+        "name": "Reveal",
+        "type": "checkbox",
+        "card": true
+      }
+    ]
+  }
+}

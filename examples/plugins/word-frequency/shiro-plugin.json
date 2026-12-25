@@ -1,0 +1,24 @@
+{
+  "id": "com.meetshiro.word-frequency",
+  "name": "Word frequency",
+  "version": "0.1.0",
+  "description": "The words you use most, and a word list to export.",
+  "author": "Shiro",
+  "repository": "https://github.com/meetshiro/shiro/tree/main/examples/plugins/word-frequency",
+  "main": "main.js",
+  "permissions": ["read"],
+  "contributes": {
+    "commands": [
+      { "id": "top-words", "title": "Most used words", "titleFr": "Mots les plus utilisés" }
+    ],
+    "exporters": [
+      {
+        "id": "csv",
+        "title": "Word list (CSV)",
+        "titleFr": "Liste de mots (CSV)",
+        "extension": "csv",
+        "mime": "text/csv"
+      }
+    ]
+  }
+}

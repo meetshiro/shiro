@@ -1,0 +1,3 @@
+labels:
+  - { name: '投稿済み', color: ochre }
+  - { name: '発表済み', color: moss }

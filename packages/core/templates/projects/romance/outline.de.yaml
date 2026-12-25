@@ -1,0 +1,440 @@
+# Die Spuren und Karten der Gliederung (docs/templates, „Beat cards“) und die Szenenfelder, die sie
+# hinzufügt.
+lanes:
+  - { id: romance, name: 'Die Liebesgeschichte' }
+  - { id: lead-1, name: '{{cast.lead-1}}' }
+  - { id: lead-2, name: '{{cast.lead-2}}' }
+  - { id: outside, name: 'Die äußere Handlung' }
+beats:
+  # Die Liebesgeschichte: Romancing the Beat, mit dem, was Leser erwarten, der Falle und dem, was du
+  # versuchen kannst.
+  - id: introduce-lead-1
+    beat: 'Erste Hauptfigur vorstellen'
+    name: '{{cast.lead-1}} stellt sich vor'
+    at: 0
+    lane: lead-1
+    pov: cast.lead-1
+    expect: 'Ihr gewohntes Leben, und ein Loch darin in der Form der Wunde.'
+    trap: 'Eine Ladung Vorgeschichte. Zeig die Wunde in dem, was sie tun, nicht in einer Rückblende.'
+    pivot: 'Beginne damit, dass sie etwas Gutes ablehnen.'
+    after:
+      - {
+          name: 'Was {{cast.lead-1}} will',
+          text: 'Das Ziel, das nichts mit Liebe zu tun hat, und was ihm im Weg steht.',
+        }
+  - id: introduce-lead-2
+    beat: 'Zweite Hauptfigur vorstellen'
+    name: '{{cast.lead-2}} stellt sich vor'
+    at: 5
+    lane: lead-2
+    pov: cast.lead-2
+    expect: 'Das andere Leben, mit seiner eigenen Wunde, das mit dem ersten zusammenprallen wird.'
+    trap: 'Eine zweite Hauptfigur, die nur für die erste existiert.'
+    pivot: 'Gib ihr ein Ziel, das nichts mit Liebe zu tun hat.'
+    after:
+      - {
+          name: 'Was {{cast.lead-2}} will',
+          text: 'Das Ziel, das nichts mit Liebe zu tun hat, und was ihm im Weg steht.',
+        }
+  - id: meet-cute
+    beat: 'Meet Cute'
+    name: 'Meet Cute'
+    at: 10
+    template: meet-cute
+    promise: true
+    expect: 'Funken und Reibung zugleich. Die Leser sehen, warum die beiden zusammenpassen, bevor die beiden es sehen.'
+    trap: 'Eine Begegnung, die jedem passieren könnte. Mach sie nur für diese zwei möglich.'
+    pivot: 'Stell sie bei etwas Kleinem auf entgegengesetzte Seiten.'
+    before:
+      - {
+          name: 'Bevor sie sich begegnen',
+          text: 'Einer von beiden an einem gewöhnlichen Tag, schon ein wenig aus dem Gleichgewicht, auf dem Weg zum anderen, ohne es zu wissen.',
+        }
+    after:
+      - {
+          name: 'Noch einmal durchspielen',
+          text: 'Wieder allein, spielt jeder die Begegnung noch einmal durch und versteht den anderen falsch.',
+        }
+  - id: no-way
+    beat: 'Auf keinen Fall'
+    name: 'Auf keinen Fall'
+    at: 18
+    expect: 'Jeder sagt, warum das niemals funktionieren kann, laut oder zu sich selbst.'
+    trap: 'Gründe, die ein einziges ehrliches Gespräch ausräumen würde.'
+    pivot: 'Verknüpfe das Nein mit der Wunde.'
+    after:
+      - {
+          name: 'Es jemandem erzählen',
+          text: 'Einer von beiden erzählt der besten Freundin, warum es nie passieren wird, und sie glaubt kein Wort.',
+        }
+  - id: adhesion
+    beat: 'Bindung'
+    name: 'Bindung'
+    at: 25
+    expect: 'Die äußere Handlung bindet sie aneinander. Keiner kann jetzt noch gehen.'
+    trap: 'Zufall. Lass eine Entscheidung sie binden, auch eine schlechte.'
+    pivot: 'Lass jemand anderen die Entscheidung für sie treffen.'
+    after:
+      - {
+          name: 'Spielregeln',
+          text: 'Aneinander gebunden, stellen sie Regeln auf, damit es einfach bleibt. Eine Regel wackelt schon.',
+        }
+  - id: no-way-2
+    beat: 'Immer noch nein'
+    name: 'Immer noch nein'
+    at: 28
+    expect: 'Das Nein, noch einmal gesagt, jetzt, wo Weggehen nicht mehr möglich ist.'
+    trap: 'Das erste Nein Wort für Wort wiederholen. Es muss jetzt mehr kosten.'
+    pivot: 'Mach das Nein zu einer Lüge, die die Leser durchschauen.'
+  - id: inkling-of-desire
+    beat: 'Erstes Verlangen'
+    name: 'Erstes Verlangen'
+    at: 33
+    expect: 'Ein Blick, der zu lange hält, ein Körper, der auffällt, und der Ärger darüber, dass er auffällt.'
+    trap: 'Verlangen ohne Reibung. Sie sollten das noch nicht wollen.'
+    pivot: 'Lass sie es mitten in einem Streit bemerken.'
+  - id: deepening-desire
+    beat: 'Wachsendes Verlangen'
+    name: 'Wachsendes Verlangen'
+    at: 37
+    expect: 'Sie sehen, wer der andere hinter der Maske wirklich ist.'
+    trap: 'Nur Schlagabtausch, keine Verletzlichkeit.'
+    pivot: 'Lass einen den anderen allein sehen, ungeschützt.'
+  - id: first-kiss
+    name: 'Der erste Kuss'
+    at: 40
+    lane: romance
+    template: first-kiss
+    promise: true
+    text: 'Der erste Kuss, oder die erste Berührung, die alles verändert.'
+    expect: 'Spannung, verdient und dann gelöst, und etwas, das sich nicht zurücknehmen lässt.'
+    trap: 'Ein Kuss ohne Folgen am nächsten Morgen.'
+    pivot: 'Unterbrich ihn, und lass ihn später geschehen, zu einem schlechteren Zeitpunkt.'
+    before:
+      - {
+          name: 'Zu nah',
+          text: 'Etwas bringt sie so nah zusammen, dass keiner mehr so tun kann, als würde er es nicht bemerken.',
+        }
+    after:
+      - {
+          name: 'Der Morgen nach dem Kuss',
+          text: 'Was der Kuss verändert hat, und wie jeder so tut, als hätte er nichts verändert.',
+        }
+  - id: maybe-this-could-work
+    beat: 'Vielleicht könnte es klappen'
+    name: 'Vielleicht könnte es klappen'
+    at: 44
+    expect: 'Ein Tag, an dem es funktioniert: ein Blick darauf, was sie zusammen sein könnten.'
+    trap: 'Süße ohne Schatten. Lass die Leser die Uhr spüren.'
+    pivot: 'Lass jemand anderen sie zuerst als Paar sehen.'
+  - id: midpoint-of-love
+    beat: 'Mittelpunkt der Liebe'
+    name: 'Mittelpunkt der Liebe'
+    at: 50
+    promise: true
+    expect: 'Echte Nähe, und ein Schritt über die Grenze des Sicheren hinaus.'
+    trap: 'Ein Mittelpunkt, der nur die Nähe davor wiederholt.'
+    pivot: 'Lass die Nähe einen von beiden ein Geheimnis kosten.'
+    after:
+      - {
+          name: 'Deckung runter',
+          text: 'Eine stille Szene der neuen Nähe, und das erste Geheimnis, das sie gefährdet.',
+        }
+  - id: inkling-of-doubt
+    beat: 'Erster Zweifel'
+    name: 'Erster Zweifel'
+    at: 60
+    expect: 'Die alten Wunden erwachen. Glück beginnt sich gefährlich anzufühlen.'
+    trap: 'Zweifel aus dem Nichts. Verknüpfe ihn mit der Wunde und der Lüge.'
+    pivot: 'Hol jemanden aus der Vergangenheit zurück.'
+  - id: deepening-doubt
+    beat: 'Wachsender Zweifel'
+    name: 'Wachsender Zweifel'
+    at: 63
+    expect: 'Der Zweifel bekommt Zähne: ein Zeichen, ein Geheimnis, ein aufgeschnapptes Wort.'
+    trap: 'Beweise, die eine einzige Frage klären würde. Mach das Fragen für sie unmöglich.'
+    pivot: 'Lass die Lüge, nach der jeder lebt, das Zeichen für sie deuten.'
+  - id: retreat
+    beat: 'Rückzug'
+    name: 'Rückzug'
+    at: 65
+    expect: 'Einer tritt leise einen Schritt zurück, und der andere spürt die Kälte, bevor er sie versteht.'
+    trap: 'Ein Rückzug ohne einen Grund, den die Leser kennen.'
+    pivot: 'Lass den Rückzug wie Freundlichkeit aussehen.'
+  - id: shields-up
+    beat: 'Schilde hoch'
+    name: 'Schilde hoch'
+    at: 68
+    expect: 'Sie schützen sich voreinander, und es tut beiden weh.'
+    trap: 'Ein Bösewicht, der die Arbeit erledigt, die die Wunden tun sollten.'
+    pivot: 'Lass einen von beiden die äußere Handlung der Liebe vorziehen.'
+    after:
+      - {
+          name: 'Nichts sagen',
+          text: 'Die alte Nähe ist noch in Reichweite, und keiner greift nach ihr.',
+        }
+  - id: break-up
+    beat: 'Trennung'
+    name: 'Trennung'
+    at: 75
+    template: the-fight
+    promise: true
+    expect: 'Die Beziehung zerbricht, aus Gründen, die die Leser auf beiden Seiten verstehen.'
+    trap: 'Ein Missverständnis, das eine einzige Nachricht aufklären würde.'
+    pivot: 'Lass beide recht haben.'
+    before:
+      - {
+          name: 'Der Riss',
+          text: 'Die Kleinigkeit, die keine Rolle spielen sollte, und es doch tut.',
+        }
+    after:
+      - { name: 'Die Folgen', text: 'Jeder geht und redet sich ein, recht gehabt zu haben.' }
+  - id: dark-night
+    beat: 'Dunkle Nacht'
+    name: 'Dunkle Nacht'
+    at: 80
+    expect: 'Jeder allein mit der Wahrheit über sich selbst.'
+    trap: 'Selbstmitleid. Im Inneren muss sich etwas verschieben.'
+    pivot: 'Schick die beste Freundin, um das Unbequeme auszusprechen.'
+    after:
+      - {
+          name: 'Die harte Wahrheit',
+          text: 'Jemand, der sie liebt, sagt, was sie nicht hören wollten.',
+        }
+  - id: wake-up
+    beat: 'Erwachen'
+    name: 'Erwachen'
+    at: 84
+    expect: 'Der Moment, in dem jeder seinen eigenen Anteil an der Trennung sieht und beschließt, sich zu ändern.'
+    trap: 'Eine Veränderung, die von außen kommt. Es muss eine Entscheidung sein.'
+    pivot: 'Lass sie wegen etwas Kleinem, Alltäglichem erwachen.'
+  - id: confession
+    name: 'Geständnis'
+    at: 86
+    lane: romance
+    template: confession
+    promise: true
+    text: 'Einer von beiden sagt laut, was er fühlt, und alles steht auf dem Spiel.'
+    expect: 'Die Worte, auf die das ganze Buch gewartet hat.'
+    trap: 'Ein Geständnis ohne jedes Risiko.'
+    pivot: 'Lass es zuerst der falschen Person gesagt werden.'
+    after:
+      - {
+          name: 'Warten auf die Antwort',
+          text: 'Die Worte sind gesagt. Jetzt die Stille, und was das Warten kostet.',
+        }
+  - id: grand-gesture
+    beat: 'Große Geste'
+    name: 'Große Geste'
+    at: 90
+    template: grand-gesture
+    promise: true
+    expect: 'Einer von beiden riskiert alles, um den anderen zurückzugewinnen, auf eine Weise, die nur er kann.'
+    trap: 'Eine Geste, die nur groß ist. Mach sie passend zur Wunde.'
+    pivot: 'Mach die Geste zur Antwort auf das „Auf keinen Fall“.'
+    before:
+      - {
+          name: 'Der Plan',
+          text: 'Einer von beiden beschließt, alles zu riskieren, und bereitet sich vor, allein oder mit Hilfe.',
+        }
+    after:
+      - { name: 'Die Antwort', text: 'Der andere antwortet auf die Geste, auf seine eigene Weise.' }
+  - id: whole-hearted
+    beat: 'Mit ganzem Herzen'
+    name: 'Mit ganzem Herzen'
+    at: 97
+    promise: true
+    expect: 'Wie Liebe aussieht, jetzt, wo sie sich verändert haben: am Ende zusammen.'
+    trap: 'Mit dem Kuss enden. Zeig den neuen Alltag.'
+    pivot: 'Lass das Meet Cute anklingen, umgekehrt.'
+  # Das Herz jeder Hauptfigur: die Wunde, die Lüge, an die sie glaubt, die Wahrheit, die sie lernt.
+  - id: lie-tested-1
+    name: 'Die Lüge von {{cast.lead-1}}, auf die Probe gestellt'
+    at: 30
+    lane: lead-1
+    pov: cast.lead-1
+    text: 'Etwas, das {{cast.lead-2}} tut, bringt die Lüge ins Wanken, nach der {{cast.lead-1}} lebt.'
+    trap: 'Die Lüge laut aussprechen. Lass sie sich in einer Entscheidung zeigen.'
+  - id: lie-tested-2
+    name: 'Die Lüge von {{cast.lead-2}}, auf die Probe gestellt'
+    at: 33
+    lane: lead-2
+    pov: cast.lead-2
+    text: 'Etwas, das {{cast.lead-1}} tut, bringt die Lüge ins Wanken, nach der {{cast.lead-2}} lebt.'
+    trap: 'Die Lüge laut aussprechen. Lass sie sich in einer Entscheidung zeigen.'
+  - id: lie-wins-1
+    name: '{{cast.lead-1}} flüchtet sich in die Lüge'
+    at: 70
+    lane: lead-1
+    pov: cast.lead-1
+    text: 'Aus Angst wählt {{cast.lead-1}} den alten Glauben, und er scheint sich zu bestätigen.'
+  - id: lie-wins-2
+    name: '{{cast.lead-2}} flüchtet sich in die Lüge'
+    at: 71
+    lane: lead-2
+    pov: cast.lead-2
+    text: 'Aus Angst wählt {{cast.lead-2}} den alten Glauben, und er scheint sich zu bestätigen.'
+  - id: truth-1
+    name: '{{cast.lead-1}} erkennt die Wahrheit'
+    at: 83
+    lane: lead-1
+    pov: cast.lead-1
+    text: '{{cast.lead-1}} wählt die Wahrheit statt der Lüge, zu einem Preis.'
+    pivot: 'Lass die Wahrheit aus der äußeren Handlung kommen, nicht aus einer Rede.'
+  - id: truth-2
+    name: '{{cast.lead-2}} erkennt die Wahrheit'
+    at: 84
+    lane: lead-2
+    pov: cast.lead-2
+    text: '{{cast.lead-2}} wählt die Wahrheit statt der Lüge, zu einem Preis.'
+    pivot: 'Lass die Wahrheit aus der äußeren Handlung kommen, nicht aus einer Rede.'
+fields:
+  - { key: tension, name: 'Spannung', type: rating, card: true, help: 'Wie angespannt sich die Szene anfühlt, von 1 (ruhig) bis 5 (zum Luftanhalten).' }
+  - { key: heat, name: 'Spice', type: rating, help: 'Wie sinnlich die Szene ist, von 1 (ein Blick) bis 5 (alles auf der Seite).' }
+
+# Der Einrichtungsbildschirm: die zwei Hauptfiguren, ihre Archetypen (ein Satz dazu, warum ein Paar
+# Funken schlägt, und Wunden als Vorschläge, jede mit der Lüge, die sie lehrt), die Spannung, die
+# Leser über das Buch hinweg spüren, und die Karten, die du entlang der Kurve verschieben kannst.
+leads: [lead-1, lead-2]
+archetypes:
+  grumpy:
+    spark: 'hält alle auf Abstand und lässt, ohne es zu wollen, einen einzigen Menschen herein'
+    wounds:
+      - {
+          wound: 'Hat sich einmal geöffnet und wurde dafür ausgelacht.',
+          lie: 'Wer Menschen hereinlässt, gibt ihnen nur eine Möglichkeit, einen zu verletzen.',
+        }
+      - {
+          wound: 'Hat einen kranken Elternteil gepflegt, während alle anderen gingen.',
+          lie: 'Menschen gehen. Verlass dich nur auf dich selbst.',
+        }
+  sunshine:
+    spark: 'bringt jeden Raum zum Leuchten und versteckt das eine, das noch wehtut'
+    wounds:
+      - {
+          wound: 'Ist in einem Haus voller Geschrei als Friedensstifterin aufgewachsen.',
+          lie: 'Ich werde nur geliebt, wenn alle um mich herum glücklich sind.',
+        }
+      - {
+          wound: 'Wurde vor dem Altar stehen gelassen und hat dabei gelächelt.',
+          lie: 'Große Gesten sind Lügen. Besser, nichts zu erwarten.',
+        }
+  rogue:
+    spark: 'bleibt nie, bis das Gehen mehr kostet als das Bleiben'
+    wounds:
+      - {
+          wound: 'Hat zugesehen, wie die Ehe der Eltern erkaltete.',
+          lie: 'Liebe endet immer. Geh, bevor sie es tut.',
+        }
+      - {
+          wound: 'Hat den einzigen Menschen verloren, der je geblieben ist.',
+          lie: 'Wer sich bindet, wird zerbrochen.',
+        }
+  wallflower:
+    spark: 'wird nie ausgewählt und sieht alles'
+    wounds:
+      - {
+          wound: 'Das vergessene mittlere Kind.',
+          lie: 'Niemand würde mich wählen, wenn er die Wahl hätte.',
+        }
+      - {
+          wound: 'Mit fünfzehn für eine Schwärmerei verspottet.',
+          lie: 'Etwas laut zu wollen ist demütigend.',
+        }
+  golden-retriever:
+    spark: 'verschenkt das ganze Herz auf einmal und fürchtet, dass es zu viel ist'
+    wounds:
+      - {
+          wound: 'Hat zu sehr geliebt, zu schnell, und bekam es zu hören.',
+          lie: 'Ich bin zu viel, als dass mich jemand behalten würde.',
+        }
+      - {
+          wound: 'Immer der gute Freund, nie der Eine.',
+          lie: 'Man mag mich leicht, aber lieben kann man mich nicht.',
+        }
+  ice-cold:
+    spark: 'kontrolliert alles, nur nicht das, was sie in der Nähe dieses einen Menschen fühlt'
+    wounds:
+      - {
+          wound: 'Vom Partner verraten, vor aller Augen.',
+          lie: 'Gefühle sind eine Schwäche, die andere ausnutzen.',
+        }
+      - {
+          wound: 'Zum Gewinnen erzogen, nie zum Ausruhen.',
+          lie: 'Kontrolle ist die einzige Sicherheit, die es gibt.',
+        }
+  protector:
+    spark: 'kümmert sich um alle und hat noch nie zugelassen, dass sich jemand um sie kümmert'
+    wounds:
+      - {
+          wound: 'Konnte jemanden, den sie liebte, nicht retten.',
+          lie: 'Wenn ich aufhöre aufzupassen, wird jemand verletzt.',
+        }
+      - {
+          wound: 'Wurde mit zwölf selbst zum Elternteil.',
+          lie: 'Meine Bedürfnisse kommen zuletzt. So viel bin ich wert.',
+        }
+  overachiever:
+    spark: 'hat für alles einen Plan, und die Liebe kommt darin nicht vor'
+    wounds:
+      - {
+          wound: 'Ist arm aufgewachsen und hat geschworen: nie wieder.',
+          lie: 'Liebe ist eine Ablenkung, die ich mir nicht leisten kann.',
+        }
+      - {
+          wound: 'Wurde immer nur für Ergebnisse gelobt.',
+          lie: 'Ich bin so viel wert wie das, was ich leiste.',
+        }
+sparks:
+  - {
+      pair: [grumpy, sunshine],
+      line: 'Das Licht des einen dringt durch die Mauern des anderen, und gerade die Mauern lassen das Licht sicher wirken.',
+    }
+  - {
+      pair: [rogue, wallflower],
+      line: 'Wer nie bleibt, trifft auf den Menschen, den niemand bemerkt, und bemerkt ihn.',
+    }
+  - {
+      pair: [ice-cold, golden-retriever],
+      line: 'Ganz Kontrolle gegen ganz Herz: Jeder ist, was der andere zu sein fürchtet.',
+    }
+  - {
+      pair: [protector, overachiever],
+      line: 'Zwei, die alles tragen, lernen, es gemeinsam abzulegen.',
+    }
+  - {
+      pair: [rogue, overachiever],
+      line: 'Chaos trifft auf den Plan, und dem Plan hat etwas gefehlt.',
+    }
+  - {
+      pair: [ice-cold, sunshine],
+      line: 'Eine Wärme, die nicht aufgibt, trifft auf eine Kälte, die nur eine Rüstung ist.',
+    }
+  - {
+      pair: [protector, wallflower],
+      line: 'Wer über alle wacht, sieht endlich den Menschen, den niemand sieht.',
+    }
+  - {
+      pair: [grumpy, golden-retriever],
+      line: 'Jedes Nein trifft auf ein neues Ja, bis dem Nein die Gründe ausgehen.',
+    }
+# Die Spannung über das Buch, wie Leser des Genres sie spüren: aufwärts bis zum ersten Kuss, ein
+# Gipfel am Mittelpunkt, der höchste Punkt vor der Trennung, das Tief des dunklen Moments, dann die
+# Lösung.
+curve:
+  [
+    [0, 10],
+    [10, 30],
+    [25, 40],
+    [40, 62],
+    [50, 58],
+    [62, 72],
+    [74, 92],
+    [82, 30],
+    [90, 70],
+    [100, 55],
+  ]
+# Spice neben der Spannung: Die Antwort auf die Spice-Frage legt fest, wie hoch es geht, und es
+# steigt beim ersten Kuss und noch einmal bei der ersten Nacht.
+line: { question: heat, label: 'Spice', title: 'Wo es heiß wird', rises: [first-kiss, first-night] }
+drag: [first-kiss, first-night]

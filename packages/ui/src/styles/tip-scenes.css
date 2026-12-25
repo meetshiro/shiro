@@ -1,0 +1,105 @@
+/* The painted tip scenes (TipCard, the lens tour): each scene's colours, the same in Paper and Ink,
+   as the Practice Deck's box keeps its own. Put .tip-paint and data-scene on the card; TipArt draws
+   the picture on top. */
+.tip-paint {
+  /* Write: the Practice Deck's own night. */
+  --hi: var(--gift-night-hi);
+  --mid: var(--gift-night-mid);
+  --lo: var(--gift-night-lo);
+  --on: var(--on-gift-night);
+  --light: var(--gift-spark);
+  --btn: var(--gift-cream);
+  --btn-ink: var(--on-gift-cream);
+  --star: rgb(255 255 255 / 0.65);
+  --glow-at: 74% 30px;
+  --muted: color-mix(in srgb, var(--on) 72%, transparent);
+  --faint: color-mix(in srgb, var(--on) 45%, transparent);
+  --rule: color-mix(in srgb, var(--on) 16%, transparent);
+  background:
+    radial-gradient(
+      140px 110px at var(--glow-at),
+      color-mix(in srgb, var(--light) 26%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(176deg, var(--hi) 0%, var(--mid) 48px, var(--lo) 104px, var(--lo) 100%);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.22),
+    var(--shadow-float);
+  color: var(--on);
+}
+.tip-paint[data-scene='moss'] {
+  --hi: var(--tip-moss-hi);
+  --mid: var(--tip-moss-mid);
+  --lo: var(--tip-moss-lo);
+  --on: var(--on-tip-moss);
+  --light: var(--tip-moss-light);
+  --btn: var(--on-tip-moss);
+  --btn-ink: var(--tip-moss-lo);
+  --glow-at: 22% 64px;
+}
+.tip-paint[data-scene='plum'] {
+  --hi: var(--tip-plum-hi);
+  --mid: var(--tip-plum-mid);
+  --lo: var(--tip-plum-lo);
+  --on: var(--on-tip-plum);
+  --light: var(--tip-plum-light);
+  --btn: var(--on-tip-plum);
+  --btn-ink: var(--tip-plum-lo);
+  --glow-at: 84% 40px;
+}
+.tip-paint[data-scene='ochre'] {
+  --hi: var(--tip-ochre-hi);
+  --mid: var(--tip-ochre-mid);
+  --lo: var(--tip-ochre-lo);
+  --on: var(--on-tip-ochre);
+  --light: var(--tip-ochre-light);
+  --btn: var(--on-tip-ochre);
+  --btn-ink: var(--tip-ochre-lo);
+  --glow-at: 50% 74px;
+}
+.tip-paint[data-scene='indigo'] {
+  --hi: var(--tip-indigo-hi);
+  --mid: var(--tip-indigo-mid);
+  --lo: var(--tip-indigo-lo);
+  --on: var(--on-tip-indigo);
+  --light: var(--tip-indigo-light);
+  --btn: var(--on-tip-indigo);
+  --btn-ink: var(--tip-indigo-lo);
+  --glow-at: 30% 34px;
+}
+.tip-paint[data-scene='rain'] {
+  --hi: var(--tip-indigo-mid);
+  --mid: var(--tip-indigo-mid);
+  --lo: var(--tip-indigo-lo);
+  --on: var(--on-tip-indigo);
+  --light: var(--tip-indigo-light);
+  --btn: var(--on-tip-indigo);
+  --btn-ink: var(--tip-indigo-lo);
+  --glow-at: 76% 34px;
+}
+.tip-paint[data-scene='hour'] {
+  /* The offer of a reminder at the writer's hour: a rose evening, a bell. */
+  --hi: var(--tip-hour-hi);
+  --mid: var(--tip-hour-mid);
+  --lo: var(--tip-hour-lo);
+  --on: var(--on-tip-hour);
+  --light: var(--tip-hour-light);
+  --btn: var(--on-tip-hour);
+  --btn-ink: var(--tip-hour-lo);
+  --star: rgb(255 255 255 / 0.55);
+  --glow-at: 22% 72px;
+}
+.tip-paint[data-scene='day'] {
+  --hi: var(--tip-day-hi);
+  --mid: var(--gift-cream);
+  --lo: var(--tip-day-lo);
+  --on: var(--on-gift-cream);
+  --light: var(--vermilion);
+  --btn: var(--vermilion);
+  --btn-ink: var(--on-vermilion);
+  --star: transparent;
+  --glow-at: 78% 34px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--on-gift-cream) 14%, transparent),
+    var(--shadow-float);
+}

@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Intrigue A', color: indigo }
+  - { name: 'Intrigue B', color: ochre }
+  - { name: 'Gag récurrent', color: moss }

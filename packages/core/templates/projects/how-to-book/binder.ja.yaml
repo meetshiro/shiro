@@ -1,0 +1,11 @@
+chapters:
+  - title: はじめに
+    scenes:
+      - { title: この本でできるようになること }
+      - { title: 1つ目の課題, template: how-to-section }
+  - title: 基本
+    scenes:
+      - { title: 2つ目の課題, template: how-to-section }
+  - title: さらに先へ
+    scenes:
+      - { title: 3つ目の課題, template: how-to-section }

@@ -1,0 +1,165 @@
+# Die Spuren und Karten der Gliederung (docs/templates, „Beat cards“): das 15-Beat-Sheet, wie ein
+# Thriller es erzählt, der Plan des Schurken neben dem des Helden und die tickende Uhr in einer
+# eigenen Spur. Die Karten der Uhr, die Wendung und ihr Hinweis kommen aus den Antworten
+# (template.md).
+lanes:
+  - { id: hero, name: '{{cast.lead}}' }
+  - { id: villain, name: '{{cast.antagonist}}' }
+  - { id: clock, name: 'Die tickende Uhr' }
+beats:
+  - id: introduce-hero
+    beat: 'Eröffnungsbild'
+    at: 0
+    name: '{{cast.lead}} stellt sich vor'
+    lane: hero
+    expect: 'Können und ein Riss: die Fähigkeit, die sie retten wird, und die Schwäche, die es fast verhindert.'
+    trap: 'Ein Held, der nichts zu verlieren hat. Gib ihm eine Sache, deren Verlust er nicht ertragen könnte.'
+    pivot: 'Zeig, wie gut sie in ihrem Job sind, und wie allein danach.'
+  - id: plan-begins
+    name: 'Der Plan beginnt'
+    at: 3
+    lane: villain
+    text: 'Die Gegenseite macht ihren ersten Zug, bevor der Held weiß, dass es einen Plan gibt.'
+    expect: 'Eine Bedrohung, die präzise ist, fähig und schon einen Schritt voraus.'
+    trap: 'Ein geheimnisvoller Schurke, der im Dunkeln etwas Vages tut. Zeig eine genaue Tat.'
+    pivot: 'Beginne mit dem, was der Plan einen Fremden kostet.'
+  - id: the-attack
+    beat: 'Katalysator'
+    at: 10
+    name: 'Der Anschlag'
+    lane: villain
+    template: the-attack
+    promise: true
+    expect: 'Die Bedrohung schlägt zu, und sie ist schlimmer und näher, als irgendjemand dachte.'
+    trap: 'Ein Anschlag, der von jedem stammen könnte. Er sollte nur für diesen Schurken Sinn ergeben.'
+    pivot: 'Lass den Helden gerade zu spät kommen, um ihn zu verhindern.'
+    after:
+      - {
+          name: 'Die Folgen',
+          text: 'Wer tot ist, was fehlt, und die eine Sache, die nicht aufgeht.',
+        }
+  - id: why-them
+    beat: 'Debatte'
+    at: 12
+    name: 'Warum es {{cast.lead}} sein muss'
+    lane: hero
+    expect: 'Der Grund, warum niemand sonst es aufhalten kann: eine Fähigkeit, eine Verbindung, eine Schuld.'
+    trap: 'Ein Held, der nur da ist, weil die Handlung ihn braucht.'
+    pivot: 'Mach es persönlich, bevor er Ja sagt.'
+  - id: in
+    beat: 'Übergang in den zweiten Akt'
+    at: 20
+    name: 'Kein Zurück'
+    lane: hero
+    text: 'Der Held legt sich fest, und das alte Leben schließt sich hinter ihm.'
+    expect: 'Eine Entscheidung, getroffen im Wissen um das Risiko.'
+    trap: 'Hineingezogen werden. Lass ihn wählen.'
+    pivot: 'Lass ihn dafür eine Regel seines alten Lebens brechen.'
+  - id: enter-ally
+    beat: 'B-Plot'
+    at: 22
+    name: 'Auftritt {{cast.ally}}'
+    lane: hero
+    expect: 'Jemand, dem der Held vertrauen muss, und bei dem sich die Leser nicht sicher sind.'
+    trap: 'Ein Helfer, der nur Informationen überbringt.'
+    pivot: 'Lass sie sich auf entgegengesetzten Seiten begegnen.'
+  - id: the-chase
+    beat: 'Spaß und Spiele'
+    at: 25
+    name: 'Die Jagd'
+    lane: hero
+    template: the-chase
+    expect: 'Die Prämisse in voller Fahrt: die Jagd, die Flucht, die großen Szenen, für die die Leser das Buch gewählt haben.'
+    trap: 'Action, die uns nichts Neues erzählt. Jede Verfolgung endet mit mehr Wissen oder mit weniger in der Hand.'
+    pivot: 'Tausch auf halbem Weg, wer wen jagt.'
+  - id: false-win
+    beat: 'Mittelpunkt'
+    at: 50
+    name: 'Ein Sieg, scheinbar'
+    lane: hero
+    text: 'Der Held kommt nah heran und gewinnt eine Runde, und der Einsatz steigt.'
+    expect: 'Ein falscher Sieg oder eine falsche Niederlage, und die Uhr tickt schneller.'
+    trap: 'Ein Mittelpunkt, der nichts am Plan ändert.'
+    pivot: 'Lass den Sieg genau das sein, was die Gegenseite wollte.'
+  - id: closing-in
+    beat: 'Die Bösen rücken näher'
+    at: 55
+    name: '{{cast.antagonist}} rückt näher'
+    lane: villain
+    expect: 'Druck von außen, Zweifel von innen: Tarnung, Verbündete und Körper des Helden beginnen zu versagen.'
+    trap: 'Handlanger ohne Plan. Jeder Schlag sollte aus dem Kopf des Schurken kommen.'
+    pivot: 'Nimm dem Helden seinen einzigen sicheren Ort.'
+  - id: all-is-lost
+    beat: 'Alles ist verloren'
+    at: 75
+    name: 'Alles ist verloren'
+    lane: hero
+    text: 'Der Held verliert: einen Menschen, die Spur, seine Freiheit oder seinen Namen.'
+    expect: 'Der schlimmste Moment, und die Uhr ist fast abgelaufen.'
+    trap: 'Ein Verlust, der den Helden persönlich nichts kostet.'
+    pivot: 'Nimm ihm den Verbündeten.'
+  - id: new-plan
+    beat: 'Übergang in den dritten Akt'
+    at: 80
+    name: 'Der Weg hinein'
+    lane: hero
+    text: 'Was die Wendung sie gelehrt hat, wird zum Weg zum Schurken.'
+    trap: 'Ein Plan, den die Leser vollständig hören. Lass uns lieber sehen, wie er funktioniert oder scheitert.'
+    pivot: 'Lass den Helden den Plan des Schurken gegen ihn selbst wenden.'
+  - id: the-showdown
+    beat: 'Finale'
+    at: 82
+    name: 'Der Showdown'
+    lane: hero
+    pov: cast.lead
+    template: the-showdown
+    promise: true
+    expect: 'Held und Schurke Auge in Auge, und alles, was das Buch angelegt hat, zahlt sich aus.'
+    trap: 'Jemand anderes rettet den Helden. Der Held beendet es, durch eine Entscheidung, die nur er treffen konnte.'
+    pivot: 'Mach die Angst des Helden zur Waffe.'
+    before:
+      - {
+          name: 'Hineinkommen',
+          text: 'Der Weg zum Schurken, und was es kostet, dorthin zu gelangen.',
+        }
+    after:
+      - { name: 'Der Preis', text: 'Was der Sieg gekostet hat, und wer nicht zurückkommt.' }
+  - id: hero-after
+    beat: 'Schlussbild'
+    at: 99
+    name: '{{cast.lead}}, danach'
+    lane: hero
+    text: 'Das Eröffnungsbild, verwandelt: wer der Held ist, jetzt, wo es vorbei ist.'
+    trap: 'Jeden Faden verknüpfen. Lass einen Preis, der bleibt.'
+    pivot: 'Bring ihn dorthin zurück, wo das Buch begann, und lass es sich anders anfühlen.'
+fields:
+  - { key: tension, name: 'Spannung', type: rating, card: true, help: 'Wie angespannt sich die Szene anfühlt, von 1 (ruhig) bis 5 (zum Luftanhalten).' }
+
+# Die Spannung über das Buch, wie Thrillerleser sie spüren: ein Ausschlag beim Anschlag, eine
+# Ratsche durch die Mitte ohne echte Pause, der Absturz bei „Alles ist verloren“, dann der Lauf zum
+# Showdown.
+curve:
+  [
+    [0, 22],
+    [10, 60],
+    [18, 42],
+    [25, 55],
+    [50, 70],
+    [55, 66],
+    [70, 86],
+    [76, 74],
+    [80, 62],
+    [88, 96],
+    [95, 98],
+    [100, 40],
+  ]
+# Der Einsatz neben der Spannung: Die Antwort auf die Einsatz-Frage legt fest, wie hoch er steigt,
+# eine Stufe bei jeder Karte der Uhr und bei der Wendung.
+line:
+  {
+    question: stakes,
+    label: 'Einsatz',
+    title: 'Wie hoch der Einsatz steigt',
+    rises: [clock-start, clock-half, clock-late, twist, clock-last],
+  }
+drag: [clock-start, clock-half, clock-late, clock-last]

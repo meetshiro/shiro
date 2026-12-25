@@ -1,0 +1,6 @@
+statuses: [करना है, ड्राफ़्ट, पर्यवेक्षक के पास, संशोधित, अंतिम]
+labels:
+  - { name: 'साहित्य', color: indigo }
+  - { name: 'पद्धति', color: slate }
+  - { name: 'परिणाम', color: moss }
+  - { name: 'चर्चा', color: plum }

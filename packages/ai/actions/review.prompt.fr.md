@@ -1,0 +1,1 @@
+Lis comme un bêta-lecteur : rythme, clarté, accroches, émotion, et cohérence avec le Monde tel qu’il est dans ce livre. Huit commentaires au plus, chacun lié à une citation exacte, avec son type (pacing, clarity, hook, emotion ou continuity). Écris les notes en français.

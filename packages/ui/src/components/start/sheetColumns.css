@@ -1,0 +1,115 @@
+/* The columns With AI's sheet shows a book's outline in (OutlineDraftEditor, BeatsColumns): one
+   column a chapter, its scenes as cards, the Board's own look (docs/board), the sheet scrolling
+   sideways when they do not fit. Used as a scoped stylesheet by both. */
+.sc-columns {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 272px;
+  gap: 14px;
+  align-content: start;
+  align-items: start;
+  padding-bottom: var(--space-4);
+}
+.sc-column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 80px;
+}
+.sc-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 2px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.sc-part {
+  min-height: 18px;
+  font: var(--type-ui-caption);
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The chapter's number as the book gives it ("Chapter 3"), over its name, as Whole book shows it. */
+.sc-number {
+  font: var(--type-ui-caption);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sc-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 28px;
+}
+.sc-chapter {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: var(--type-ui-heading);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sc-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow:
+    var(--shadow-card),
+    0 0 0 1px var(--card-edge);
+  outline: none;
+}
+.sc-card:focus-visible {
+  box-shadow:
+    var(--shadow-card),
+    0 0 0 2px var(--focus);
+}
+.sc-title {
+  font: 500 15px/20px var(--font-serif);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.sc-synopsis {
+  font: italic 400 14px/20px var(--font-serif);
+  color: var(--ink-muted);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.sc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.sc-beat,
+.sc-template {
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  font: var(--type-ui-caption);
+}
+.sc-beat {
+  background: color-mix(in srgb, var(--kind-structure) 14%, transparent);
+  color: var(--kind-structure);
+}
+.sc-template {
+  background: var(--card-inset);
+  color: var(--ink-muted);
+}
+.sc-brief {
+  font: italic 400 13px/18px var(--font-serif);
+  color: var(--ink-faint);
+}

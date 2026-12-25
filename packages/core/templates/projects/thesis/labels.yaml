@@ -1,0 +1,6 @@
+statuses: [To do, Draft, With supervisor, Revised, Final]
+labels:
+  - { name: 'Literature', color: indigo }
+  - { name: 'Method', color: slate }
+  - { name: 'Results', color: moss }
+  - { name: 'Discussion', color: plum }

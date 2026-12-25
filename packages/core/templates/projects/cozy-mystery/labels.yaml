@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Clue planted', color: moss }
+  - { name: 'Clue paid off', color: indigo }
+  - { name: 'Red herring', color: vermilion }

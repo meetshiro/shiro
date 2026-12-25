@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Haupthandlung', color: indigo }
+  - { name: 'Nebenhandlung', color: ochre }
+  - { name: 'Worldbuilding', color: slate }

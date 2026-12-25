@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Aプロット', color: indigo }
+  - { name: 'Bプロット', color: ochre }
+  - { name: 'アクトアウト', color: vermilion }

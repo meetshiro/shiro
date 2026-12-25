@@ -1,0 +1,4 @@
+labels:
+  - { name: 'दृश्य', color: moss }
+  - { name: 'संदर्भ', color: slate }
+  - { name: 'जाँचना है', color: vermilion }

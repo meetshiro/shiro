@@ -1,0 +1,17 @@
+chapters:
+  - title: 序論
+    scenes:
+      - { title: 研究課題, synopsis: 'この論文は何を問い、なぜそれが重要なのですか？' }
+      - { title: 論文の構成, synopsis: '各章はその問いにどう答えますか？' }
+  - title: 先行研究
+    scenes: [研究の現状, 研究の空白]
+  - title: 研究方法
+    scenes: [アプローチ, コーパスと資料]
+  - title: 結果
+    scenes: [最初の結果]
+  - title: 考察
+    scenes: [結果が意味すること, 本研究の限界]
+  - title: 結論
+    scenes: [問いへの答え, 今後の課題]
+notes:
+  - { title: 指導記録, template: research-log }

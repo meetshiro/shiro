@@ -1,0 +1,10 @@
+cast:
+  - { name: 'Sleuth', template: detective, role: lead, slot: cast.detective }
+  - { name: 'Victim', template: victim, slot: cast.victim }
+  - { name: 'Culprit', template: suspect, slot: cast.culprit }
+  - { name: 'Suspect', template: suspect, slot: cast.suspect-1 }
+  - { name: 'Best friend', template: best-friend, slot: cast.best-friend }
+notes:
+  - { title: 'The town', template: the-town, slot: note.the-town }
+  - { title: 'The crime as it happened', template: the-crime, slot: note.the-crime }
+  - { title: 'Timeline of the crime', template: crime-timeline, slot: note.crime-timeline }

@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Book trailer</title>
+    <link rel="stylesheet" href="@shiro/sdk/panel.css" />
+    <link rel="stylesheet" href="trailer.css" />
+  </head>
+  <body>
+    <header>
+      <h1 data-en="Book trailer" data-fr="Bande-annonce"></h1>
+      <button
+        id="write"
+        class="primary"
+        data-en="Write the shot list"
+        data-fr="Écrire la liste de plans"
+      ></button>
+      <button id="play" data-en="Play the trailer" data-fr="Lire la bande-annonce" hidden></button>
+    </header>
+    <p id="status" class="muted" role="status"></p>
+    <video id="player" controls hidden></video>
+    <ol id="shots"></ol>
+    <script src="trailer.js"></script>
+  </body>
+</html>

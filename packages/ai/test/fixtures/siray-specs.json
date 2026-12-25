@@ -1,0 +1,475 @@
+{
+  "gpt-image-2.6-flare-edit": {
+    "info": {
+      "title": "GPT Image 2.6 Flare Edit API",
+      "description": "GPT Image 2.6 Flare Edit by OpenAI is a image editing AI model for image editing and compositing. It delivers high-quality results for rapid iteration and dependable production workflows."
+    },
+    "paths": {
+      "/v1/images/generations/async": {
+        "post": {
+          "description": "Generate an image using the GPT Image 2.6 Flare Edit model",
+          "operationId": "image_model-nsvikdxmxsjjsv4k",
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "background": "auto",
+                  "complexity": "low",
+                  "frame_count": 2,
+                  "frame_duration_ms": 20,
+                  "height": 1,
+                  "images": ["example_value"],
+                  "mask": "example_value",
+                  "model": "openai/gpt-image-2.6-flare-edit",
+                  "moderation": "auto",
+                  "n": 1,
+                  "output_format": "jpg",
+                  "prompt": "example_value",
+                  "quality": "low",
+                  "size": "auto",
+                  "width": 1
+                },
+                "schema": {
+                  "description": "Request format for image generation models",
+                  "properties": {
+                    "background": {
+                      "description": "Background of the generated image",
+                      "enum": ["auto", "opaque", "transparent"],
+                      "type": "string"
+                    },
+                    "complexity": {
+                      "description": "Generation complexity level. Supported values: low, medium, high.",
+                      "enum": ["low", "medium", "high"],
+                      "type": "string"
+                    },
+                    "frame_count": {
+                      "description": "Number of frames in the generated GIF. Supported range: [2, 16].",
+                      "maximum": 16,
+                      "minimum": 2,
+                      "type": "integer"
+                    },
+                    "frame_duration_ms": {
+                      "description": "Duration of each frame in the generated GIF, in milliseconds. Supported range: [20, 2000].",
+                      "maximum": 2000,
+                      "minimum": 20,
+                      "type": "integer"
+                    },
+                    "height": {
+                      "description": "Height of the output. Only takes effect when size is \"custom\".",
+                      "type": "integer"
+                    },
+                    "images": {
+                      "description": "Array of input images, which can be data URL or image URL",
+                      "items": {
+                        "type": "string"
+                      },
+                      "maxItems": 16,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "mask": {
+                      "description": "Mask image for inpainting, it can be data URL or image URL",
+                      "type": "string"
+                    },
+                    "model": {
+                      "description": "Model name to use for the request",
+                      "enum": ["openai/gpt-image-2.6-flare-edit"],
+                      "type": "string"
+                    },
+                    "moderation": {
+                      "description": "Content moderation strategy",
+                      "enum": ["auto", "low"],
+                      "type": "string"
+                    },
+                    "n": {
+                      "default": 1,
+                      "description": "Number of outputs to generate",
+                      "maximum": 10,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "output_format": {
+                      "description": "Output format for the 3D model",
+                      "enum": ["jpg", "png", "webp", "gif"],
+                      "type": "string"
+                    },
+                    "prompt": {
+                      "description": "Text prompt for generation",
+                      "type": "string"
+                    },
+                    "quality": {
+                      "description": "Quality option",
+                      "enum": ["low", "medium", "high", "xhigh", "max"],
+                      "type": "string"
+                    },
+                    "size": {
+                      "description": "Output size. Choose a preset, or set to \"custom\" to specify an arbitrary size; the width and height fields only take effect when size is \"custom\".",
+                      "enum": [
+                        "auto",
+                        "1024x768",
+                        "768x1024",
+                        "1024x1024",
+                        "1024x1536",
+                        "1536x1024",
+                        "2560x1440",
+                        "1440x2560",
+                        "3840x2160",
+                        "2160x3840",
+                        "custom"
+                      ],
+                      "type": "string"
+                    },
+                    "width": {
+                      "description": "Width of the output. Only takes effect when size is \"custom\".",
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["model", "prompt", "images", "size"],
+                  "title": "Image Generation Request",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Request payload",
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/TaskResponse"
+                  }
+                }
+              },
+              "description": "Successful response"
+            }
+          },
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "summary": "Generate image",
+          "tags": ["GPT Image 2.6 Flare Edit"]
+        }
+      },
+      "/v1/images/generations/async/{task_id}": {
+        "get": {
+          "description": "Query the status and result of an image generation task",
+          "operationId": "query_image_task_model-nsvikdxmxsjjsv4k",
+          "parameters": [
+            {
+              "description": "Task ID returned from the image generation request",
+              "in": "path",
+              "name": "task_id",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/TaskStatusResponse"
+                  }
+                }
+              },
+              "description": "Task status and result"
+            }
+          },
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "summary": "Query image generation task",
+          "tags": ["GPT Image 2.6 Flare Edit"]
+        }
+      }
+    },
+    "components": {
+      "schemas": {}
+    }
+  },
+  "wan-3.0-i2v": {
+    "info": {
+      "title": "Wan 3.0 i2v API",
+      "description": "Wan 3.0 i2v by Alibaba Cloud is a image-to-video AI model for image animation and cinematic video. It delivers high-quality results for rapid iteration and dependable production workflows."
+    },
+    "paths": {
+      "/v1/video/generations": {
+        "post": {
+          "description": "Generate a video using the Wan 3.0 i2v model",
+          "operationId": "video_model-q4ipdxgn9tae1ftr",
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "aspect_ratio": "adaptive",
+                  "audio_enable": false,
+                  "duration": 2,
+                  "end_image": "example_value",
+                  "image": "example_value",
+                  "model": "alibaba/wan-3.0-i2v",
+                  "prompt": "example_value",
+                  "prompt_expansion_enable": true,
+                  "seed": -1,
+                  "size": "480p"
+                },
+                "schema": {
+                  "description": "Request format for video generation models",
+                  "properties": {
+                    "aspect_ratio": {
+                      "description": "Aspect ratio",
+                      "enum": ["adaptive", "16:9", "9:16", "1:1", "4:3", "3:4"],
+                      "type": "string"
+                    },
+                    "audio_enable": {
+                      "description": "Whether to generate audio along with video",
+                      "type": "boolean"
+                    },
+                    "duration": {
+                      "description": "Fixed duration",
+                      "enum": [
+                        2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
+                        23, 24, 25, 26, 27, 28, 29, 30
+                      ],
+                      "type": "integer"
+                    },
+                    "end_image": {
+                      "description": "End frame image URL for image-to-video generation",
+                      "type": "string"
+                    },
+                    "image": {
+                      "description": "Input image for generation, it can be data URL or image URL",
+                      "type": "string"
+                    },
+                    "model": {
+                      "description": "Model name to use for the request",
+                      "enum": ["alibaba/wan-3.0-i2v"],
+                      "type": "string"
+                    },
+                    "prompt": {
+                      "description": "Text prompt for generation",
+                      "type": "string"
+                    },
+                    "prompt_expansion_enable": {
+                      "default": true,
+                      "description": "Whether to automatically expand the prompt for better results",
+                      "type": "boolean"
+                    },
+                    "seed": {
+                      "description": "Random seed for generation",
+                      "maximum": 2147483647,
+                      "minimum": -1,
+                      "type": "integer"
+                    },
+                    "size": {
+                      "description": "Size",
+                      "enum": ["480p", "720p", "1080p"],
+                      "type": "string"
+                    }
+                  },
+                  "required": ["model", "prompt", "image", "duration", "size", "aspect_ratio"],
+                  "title": "Video Generation Request",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Request payload",
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/TaskResponse"
+                  }
+                }
+              },
+              "description": "Successful response"
+            }
+          },
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "summary": "Generate video",
+          "tags": ["Wan 3.0 i2v"]
+        }
+      },
+      "/v1/video/generations/{task_id}": {
+        "get": {
+          "description": "Query the status and result of a video generation task",
+          "operationId": "query_video_task_model-q4ipdxgn9tae1ftr",
+          "parameters": [
+            {
+              "description": "Task ID returned from the video generation request",
+              "in": "path",
+              "name": "task_id",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/TaskStatusResponse"
+                  }
+                }
+              },
+              "description": "Task status and result"
+            }
+          },
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "summary": "Query video generation task",
+          "tags": ["Wan 3.0 i2v"]
+        }
+      }
+    },
+    "components": {
+      "schemas": {}
+    }
+  },
+  "seedance-2.5-t2v": {
+    "info": {
+      "title": "Seedance 2.5 t2v API",
+      "description": "Seedance 2.5 t2v by ByteDance is a text-to-video AI model for text-to-video storytelling. It delivers high-quality results for rapid iteration and dependable production workflows."
+    },
+    "paths": {
+      "/v1/video/generations": {
+        "post": {
+          "description": "Generate a video using the Seedance 2.5 t2v model",
+          "operationId": "video_model-3zs1negwa7erhylx",
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "aspect_ratio": "adaptive",
+                  "audio_enable": false,
+                  "duration": 4,
+                  "model": "bytedance/seedance-2.5-t2v",
+                  "prompt": "example_value",
+                  "size": "720p"
+                },
+                "schema": {
+                  "description": "Request format for video generation models",
+                  "properties": {
+                    "aspect_ratio": {
+                      "description": "Aspect ratio",
+                      "enum": ["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16", "21:9"],
+                      "type": "string"
+                    },
+                    "audio_enable": {
+                      "description": "Whether to generate audio along with video",
+                      "type": "boolean"
+                    },
+                    "duration": {
+                      "description": "Fixed duration",
+                      "enum": [
+                        4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+                        24, 25, 26, 27, 28, 29, 30
+                      ],
+                      "type": "integer"
+                    },
+                    "model": {
+                      "description": "Model name to use for the request",
+                      "enum": ["bytedance/seedance-2.5-t2v"],
+                      "type": "string"
+                    },
+                    "prompt": {
+                      "description": "Text prompt for generation",
+                      "type": "string"
+                    },
+                    "size": {
+                      "description": "Size",
+                      "enum": ["720p", "480p", "1080p"],
+                      "type": "string"
+                    }
+                  },
+                  "required": ["model", "prompt", "duration", "size", "aspect_ratio"],
+                  "title": "Video Generation Request",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Request payload",
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/TaskResponse"
+                  }
+                }
+              },
+              "description": "Successful response"
+            }
+          },
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "summary": "Generate video",
+          "tags": ["Seedance 2.5 t2v"]
+        }
+      },
+      "/v1/video/generations/{task_id}": {
+        "get": {
+          "description": "Query the status and result of a video generation task",
+          "operationId": "query_video_task_model-3zs1negwa7erhylx",
+          "parameters": [
+            {
+              "description": "Task ID returned from the video generation request",
+              "in": "path",
+              "name": "task_id",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/TaskStatusResponse"
+                  }
+                }
+              },
+              "description": "Task status and result"
+            }
+          },
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "summary": "Query video generation task",
+          "tags": ["Seedance 2.5 t2v"]
+        }
+      }
+    },
+    "components": {
+      "schemas": {}
+    }
+  }
+}

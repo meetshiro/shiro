@@ -1,0 +1,26 @@
+cast:
+  - {
+      name: '主人公1',
+      template: romance-lead,
+      role: lead,
+      slot: cast.lead-1,
+      relations: [{ to: cast.lead-2, kind: '恋の相手' }],
+    }
+  - { name: '主人公2', template: romance-lead, role: lead, slot: cast.lead-2 }
+  - {
+      name: '{{cast.lead-1}}と{{cast.lead-2}}',
+      template: couple,
+      slot: cast.couple,
+      links: { members: [cast.lead-1, cast.lead-2] },
+      spark: why,
+    }
+  - {
+      name: '{{cast.lead-1}}の親友',
+      template: best-friend,
+      slot: cast.best-friend,
+      relations: [{ to: cast.lead-1, kind: '友人' }],
+    }
+notes:
+  - { title: 'プレミス', template: premise, slot: note.premise }
+  - { title: '外側のプロット', template: outside-plot, slot: note.outside-plot }
+  - { title: '定番展開', template: tropes, slot: note.tropes }

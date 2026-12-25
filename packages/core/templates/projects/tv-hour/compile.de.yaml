@@ -1,0 +1,7 @@
+# Die Seiten, auf denen eine Folge eingereicht wird: Script PDF ist die branchenübliche
+# Drehbuchseite (docs/script).
+editions:
+  - id: episode-script
+    from: script-pdf
+    name: 'Drehbuch der Folge'
+    settings: { front: { title: true } }

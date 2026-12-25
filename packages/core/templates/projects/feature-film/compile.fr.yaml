@@ -1,0 +1,3 @@
+# Les pages que l’on envoie : Script PDF est la page de scénario du métier, en A4 (docs/script).
+editions:
+  - { id: spec-script, from: script-pdf, name: 'Scénario', settings: { front: { title: true } } }

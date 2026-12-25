@@ -1,0 +1,6 @@
+statuses: [Offen, Entwurf, Bei der Betreuung, Überarbeitet, Final]
+labels:
+  - { name: 'Forschungsstand', color: indigo }
+  - { name: 'Methode', color: slate }
+  - { name: 'Ergebnisse', color: moss }
+  - { name: 'Diskussion', color: plum }

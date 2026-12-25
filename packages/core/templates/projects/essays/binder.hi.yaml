@@ -1,0 +1,14 @@
+chapters:
+  - title: निबंध 1
+    scenes:
+      - { title: शुरुआत, synopsis: 'यह निबंध कौन-सा सवाल पूछता है?' }
+  - title: निबंध 2
+    scenes:
+      - { title: शुरुआत, synopsis: 'यह निबंध कौन-सा सवाल पूछता है?' }
+  - title: निबंध 3
+    scenes:
+      - { title: शुरुआत, synopsis: 'यह निबंध कौन-सा सवाल पूछता है?' }
+notes:
+  - { title: 'मुख्य तर्क, निबंध 1', template: essay-thesis, slot: note.thesis-1 }
+  - { title: 'मुख्य तर्क, निबंध 2', template: essay-thesis, slot: note.thesis-2 }
+  - { title: 'मुख्य तर्क, निबंध 3', template: essay-thesis, slot: note.thesis-3 }

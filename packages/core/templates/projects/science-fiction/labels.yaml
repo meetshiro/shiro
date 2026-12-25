@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Main plot', color: indigo }
+  - { name: 'Subplot', color: ochre }
+  - { name: 'Worldbuilding', color: slate }

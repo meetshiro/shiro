@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Escena', color: moss }
+  - { name: 'Contexto', color: slate }
+  - { name: 'Por comprobar', color: vermilion }

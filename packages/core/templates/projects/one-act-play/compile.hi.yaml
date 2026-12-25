@@ -1,0 +1,11 @@
+# थिएटरों को भेजी जाने वाली पांडुलिपि, मंच के लिए तैयार स्क्रिप्ट पृष्ठों पर (docs/script), और नाटक
+# जैसा वह पढ़ने के लिए छपता है, अपनी स्टाइल में (styles/play-text.hi.json)।
+editions:
+  - id: submission-script
+    from: script-pdf
+    name: 'थिएटर के लिए पांडुलिपि'
+    settings: { front: { title: true } }
+  - id: reading-edition
+    from: print-5.5x8.5
+    name: 'पठन संस्करण'
+    settings: { style: play-text, numbering: none, index: false, bibliography: false }

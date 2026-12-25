@@ -1,0 +1,9 @@
+cast:
+  - { name: '主人公', template: lead, role: lead, slot: cast.lead }
+  - { name: '脅威', template: antagonist, role: lead, slot: cast.threat }
+  - { name: '知っていた者', template: mentor, slot: cast.witness }
+  - { name: '場所', template: place, slot: cast.place }
+notes:
+  - { title: '前提', template: premise, slot: note.premise }
+  - { title: '脅威', template: the-threat, slot: note.the-threat }
+  - { title: 'ルール', template: threat-rules, slot: note.threat-rules }

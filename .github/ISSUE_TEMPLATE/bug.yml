@@ -1,0 +1,37 @@
+name: Bug
+description: Something in the desktop app, the command-line tool or a package does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is public: leave out your manuscript and your API keys. For a security problem, follow
+        SECURITY.md instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      placeholder: |
+        1. Open a sample project
+        2. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Shiro version, or the commit you built
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [macOS, Windows, Linux]
+    validations:
+      required: true

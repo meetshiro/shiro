@@ -1,0 +1,22 @@
+{
+  "id": "com.meetshiro.final-draft",
+  "name": "Final Draft export",
+  "version": "0.1.0",
+  "description": "Exports a screenplay to Final Draft (.fdx): scene headings, action, characters and dialogue.",
+  "descriptionFr": "Exporte un scénario vers Final Draft (.fdx) : en-têtes de scène, action, personnages et dialogues.",
+  "author": "Shiro",
+  "repository": "https://github.com/meetshiro/shiro/tree/main/examples/plugins/final-draft",
+  "license": "MIT",
+  "main": "main.js",
+  "permissions": ["read"],
+  "contributes": {
+    "exporters": [
+      {
+        "id": "fdx",
+        "title": "Final Draft (.fdx)",
+        "extension": "fdx",
+        "mime": "application/xml"
+      }
+    ]
+  }
+}

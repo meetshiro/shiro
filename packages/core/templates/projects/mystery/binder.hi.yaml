@@ -1,0 +1,11 @@
+cast:
+  - { name: 'जासूस', template: detective, role: lead, slot: cast.detective }
+  - { name: 'पीड़ित', template: victim, slot: cast.victim }
+  - { name: 'अपराधी', template: suspect, slot: cast.culprit }
+  - { name: 'संदिग्ध 1', template: suspect, slot: cast.suspect-1 }
+  - { name: 'संदिग्ध 2', template: suspect, slot: cast.suspect-2 }
+  - { name: 'पहला सुराग', template: clue, slot: cast.clue-1 }
+notes:
+  - { title: 'मूल विचार', template: premise, slot: note.premise }
+  - { title: 'अपराध, जैसा वह हुआ', template: the-crime, slot: note.the-crime }
+  - { title: 'अपराध की टाइमलाइन', template: crime-timeline, slot: note.crime-timeline }

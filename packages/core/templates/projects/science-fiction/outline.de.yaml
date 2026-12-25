@@ -1,0 +1,191 @@
+# Die Spuren und Karten der Gliederung (docs/templates, „Beat cards“) und die Szenenfelder, die sie
+# hinzufügt.
+lanes:
+  - { id: plot, name: 'Die Handlung' }
+  - { id: world, name: 'Die Welt' }
+beats:
+  # Die Handlung: die 7-Punkte-Struktur, von der Welt, wie sie ist, zur Welt, wie sie wird.
+  - id: the-world-as-it-is
+    beat: 'Aufhänger'
+    name: 'Die Welt, wie sie ist'
+    at: 0
+    lane: plot
+    pov: cast.lead
+    template: the-everyday-future
+    promise: true
+    text: 'Die Welt des Was-wäre-wenn, wie {{cast.lead}} sie erlebt, und wo sie drückt.'
+    expect: 'Die Veränderung, gezeigt an einem gewöhnlichen Tag, und eine Hauptfigur, der die Leser hinein folgen wollen.'
+    trap: 'Ein Vortrag zu Beginn, wie die Welt so geworden ist.'
+    pivot: 'Beginne damit, dass die Technik im Kleinen versagt, und niemand ist überrascht.'
+    after:
+      - {
+          name: 'Was {{cast.lead}} will',
+          text: 'Was {{cast.lead}} von dieser Welt will, und was die Welt nicht hergibt.',
+        }
+  - id: something-new
+    beat: 'Erster Wendepunkt'
+    name: 'Etwas Neues'
+    at: 15
+    lane: plot
+    pov: cast.lead
+    text: 'Etwas tritt in das Leben von {{cast.lead}}, für das diese Welt nicht gebaut ist.'
+    expect: 'Ein Ereignis, das das Was-wäre-wenn an seiner schwächsten Stelle prüft.'
+    trap: 'Eine Wende, die in jeder Welt passieren könnte. Sie muss aus dieser kommen.'
+    pivot: 'Lass die Technik genau das tun, wofür sie gemacht wurde, bei der falschen Person.'
+    after:
+      - {
+          name: 'Kein Zurück',
+          text: '{{cast.lead}} handelt danach und kann nicht mehr so tun, als wüsste sie es nicht.',
+        }
+  - id: the-system-pushes-back
+    beat: 'Erster Druckpunkt'
+    name: 'Das System schlägt zurück'
+    at: 35
+    lane: plot
+    pov: cast.lead
+    text: '{{cast.antagonist}}, oder das System dahinter, zwingt {{cast.lead}} zum Handeln.'
+    expect: 'Die Macht derer, die die Welt lenken, zum ersten Mal spürbar.'
+    trap: 'Ein Gegenspieler, der nur grausam ist. Gib ihm einen Grund, der die Leser überzeugen würde.'
+    pivot: 'Lass den Druck von jemandem kommen, dem {{cast.lead}} vertraut.'
+    before:
+      - {
+          name: 'Dem Faden folgen',
+          text: 'Was {{cast.lead}} dabei herausfindet, und wer es bemerkt.',
+        }
+  - id: the-discovery
+    beat: 'Mittelpunkt'
+    name: 'Die Entdeckung'
+    at: 50
+    lane: plot
+    pov: cast.lead
+    template: the-discovery
+    promise: true
+    text: '{{cast.lead}} erfährt, wie die Welt wirklich funktioniert, und läuft nicht mehr davor weg.'
+    expect: 'Eine Wahrheit, die die Leser die ganze Welt neu sehen lässt.'
+    trap: 'Eine Wahrheit, die jemand anderes erzählt. Lass die Hauptfigur sie finden.'
+    pivot: 'Mach die Wahrheit zu etwas, das die Leser seit der ersten Seite sehen.'
+    after:
+      - {
+          name: 'Was die Wahrheit ändert',
+          text: 'Was {{cast.lead}} damit anfangen will, und wer es nicht erfahren darf.',
+        }
+  - id: what-it-takes
+    beat: 'Zweiter Druckpunkt'
+    name: 'Was es kostet'
+    at: 65
+    lane: plot
+    pov: cast.lead
+    text: 'Das System schlägt zurück und nimmt {{cast.lead}} etwas, das sich nicht zurückkaufen lässt.'
+    expect: 'Ein Verlust, der den Preis der Veränderung persönlich macht.'
+    trap: 'Ein Verlust, der zwei Kapitel später rückgängig gemacht wird.'
+    pivot: 'Lass die Technik selbst die Waffe sein.'
+    after:
+      - {
+          name: 'Allein damit',
+          text: '{{cast.lead}} zählt, was bleibt, und was ein Sieg jetzt kosten würde.',
+        }
+  - id: the-way-through
+    beat: 'Zweiter Wendepunkt'
+    name: 'Der Weg hindurch'
+    at: 85
+    lane: plot
+    pov: cast.lead
+    text: '{{cast.lead}} findet, was zum Sieg nötig ist: ein Werkzeug, einen Verbündeten, eine Wahrheit, endlich genutzt.'
+    expect: 'Ein Ausweg, gebaut aus den Regeln, die das Buch gezeigt hat, nicht aus einer neuen.'
+    trap: 'Eine Technik, die die Leser nie gesehen haben und die gerade rechtzeitig zur Rettung kommt.'
+    pivot: 'Wende das Was-wäre-wenn gegen die, die davon profitieren.'
+    before:
+      - {
+          name: 'Nichts mehr übrig',
+          text: 'Das System hat alles genommen bis auf eine Sache, und genau die hat es übersehen.',
+        }
+  - id: the-world-after
+    beat: 'Auflösung'
+    name: 'Die Welt danach'
+    at: 98
+    lane: world
+    pov: cast.lead
+    text: 'Die Welt, verändert durch das, was {{cast.lead}} getan hat, und {{cast.lead}}, verändert durch sie: das Spiegelbild der ersten Seite.'
+    expect: 'Eine Welt, die nicht zurückkann, im Guten wie im Schlechten.'
+    trap: 'Alles wieder so, wie es war. Die Leser sind wegen der Veränderung gekommen.'
+    pivot: 'Zeig den gewöhnlichen Tag der ersten Seite, wie er jetzt ist.'
+  # Die Welt: was die Veränderung kostet, und wie sie sich bewegt, sobald die Wahrheit heraus ist.
+  - id: someone-left-out
+    name: 'Jemand, der zurückbleibt'
+    at: 8
+    lane: world
+    pov: cast.lead
+    text: 'Jemand, den die Veränderung zurückgelassen hat, im Vorbeigehen getroffen, der später wichtig wird.'
+    trap: 'Jemand, der nur da ist, um bemitleidet zu werden. Gib ihm einen eigenen Wunsch.'
+  - id: the-cost-of-technology
+    name: 'Der Preis der Technik'
+    at: 26
+    lane: world
+    pov: cast.lead
+    template: the-cost-of-technology
+    promise: true
+    text: 'Die Leser sehen, wer dafür bezahlt, dass die Welt so funktioniert.'
+    expect: 'Der Preis des Was-wäre-wenn, auf einem Gesicht, an das sich die Leser erinnern werden.'
+    trap: 'Ein Preis, in Zahlen erzählt.'
+    pivot: 'Lass {{cast.lead}} zu denen gehören, die davon profitieren.'
+    after:
+      - {
+          name: 'Wegsehen',
+          text: 'Wie die Welt den Preis aus dem Blick hält, und wer ihr dabei hilft.',
+        }
+  - id: the-world-shifts
+    name: 'Die Welt gerät in Bewegung'
+    at: 58
+    lane: world
+    pov: cast.lead
+    text: 'Was {{cast.lead}} gefunden hat, spricht sich herum, und die Welt beginnt sich zu bewegen: ein Aufstand, ein Verbot, ein Ansturm auf die Läden.'
+    trap: 'Eine Wahrheit, die die Welt still hinnimmt.'
+    after:
+      - {
+          name: 'Seiten wählen',
+          text: 'Wer im Leben von {{cast.lead}} sich für das System entscheidet, und wer für die Wahrheit.',
+        }
+  - id: the-price-rises
+    name: 'Der Preis steigt'
+    at: 78
+    lane: world
+    pov: cast.lead
+    text: 'Der Preis der Technik trifft mehr Menschen, und schneller, während die Mächtigen darum kämpfen, sie zu behalten.'
+    trap: 'Eine Welt, die auf die Hauptfigur wartet. Es wird schlimmer, ob jemand handelt oder nicht.'
+  - id: the-confrontation
+    name: 'Die Konfrontation'
+    at: 92
+    lane: plot
+    pov: cast.lead
+    template: the-battle
+    promise: true
+    text: '{{cast.lead}} stellt sich {{cast.antagonist}}, und das Was-wäre-wenn entscheidet den Kampf.'
+    expect: 'Ein Höhepunkt, ausgefochten mit der eigenen Technik des Buchs, nach seinen eigenen Regeln.'
+    trap: 'Ein Kampf, der in jedem Buch stehen könnte. Dieser hier könnte nur hier passieren.'
+    before:
+      - {
+          name: 'Der Plan',
+          text: 'Was {{cast.lead}} riskieren will, und was noch schiefgehen kann.',
+        }
+fields:
+  - { key: tension, name: 'Spannung', type: rating, card: true, help: 'Wie angespannt sich die Szene anfühlt, von 1 (ruhig) bis 5 (zum Luftanhalten).' }
+
+# Die Spannung über das Buch, wie Leser des Genres sie spüren: die seltsame Ruhe der Welt, wie sie
+# ist, die Wende, der Druck des Systems, die Entdeckung in der Mitte, der Verlust, dann der Anstieg
+# zur Konfrontation und die Welt danach.
+curve:
+  [
+    [0, 22],
+    [15, 42],
+    [26, 38],
+    [35, 58],
+    [50, 70],
+    [58, 55],
+    [65, 76],
+    [78, 70],
+    [85, 82],
+    [92, 95],
+    [100, 30],
+  ]
+# Wo die Handlung kippt: Du setzt den ersten Kontakt, wenn es einen gibt.
+drag: [first-contact]

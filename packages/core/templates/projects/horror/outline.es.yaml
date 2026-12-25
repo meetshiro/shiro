@@ -1,0 +1,132 @@
+# Los carriles y las tarjetas del esquema (docs/templates, “Beat cards”): tres actos como los cuenta el
+# terror, el carril del protagonista, la escalada de la amenaza y lo que pasó antes. Lo primero que
+# va mal, la revelación y el final salen de las respuestas (template.md).
+lanes:
+  - { id: lead, name: '{{cast.lead}}' }
+  - { id: threat, name: '{{cast.threat}}' }
+  - { id: past, name: 'Lo que pasó antes' }
+beats:
+  - id: ordinary
+    beat: 'Gancho'
+    at: 1
+    name: 'Lo cotidiano, resquebrajado'
+    lane: lead
+    pov: cast.lead
+    expect: 'Una vida que merezca perderse, y una razón para que estén aquí, en este lugar.'
+    trap: 'Un susto en la primera página, antes de que nos importe quién se asusta.'
+    pivot: 'Empieza con algo que aman, justo antes de que salga mal.'
+  - id: it-happens
+    beat: 'Detonante'
+    at: 12
+    name: 'Les pasa a ellos'
+    lane: threat
+    text: 'Algo innegable, aunque todavía tenga explicación.'
+    expect: 'La primera vez que la amenaza los toca a ellos, no solo al lugar.'
+    trap: 'Pasarse de la raya. Deja sitio para la duda.'
+    pivot: 'Haz que ocurra con alguien más en la habitación, que no ve nada.'
+  - id: the-warning
+    name: 'La advertencia'
+    at: 20
+    lane: past
+    template: the-warning
+    text: '{{cast.witness}} intenta decirles qué es esto, y nadie le cree.'
+    expect: 'Alguien que lo sabía, medio loco o medio bondadoso, y una advertencia que se cumplirá.'
+    trap: 'Una advertencia que lo explica todo. Dales una sola verdad entre mucho ruido.'
+    pivot: 'Haz que la advertencia llegue tarde para otra persona.'
+  - id: no-way-out
+    beat: 'Primer punto de giro'
+    at: 25
+    name: 'Sin salida'
+    lane: lead
+    text: 'El momento en que marcharse deja de ser posible.'
+    expect: 'Una respuesta a “¿por qué no se van y ya?”'
+    trap: 'Quedarse sin motivo. Dinero, amor, un hijo, una promesa o una puerta que no se abre.'
+    pivot: 'Haz que intenten irse, y fracasen.'
+  - id: rising-dread
+    beat: 'Acción ascendente'
+    at: 30
+    name: 'La angustia'
+    lane: threat
+    template: the-dread
+    text: 'Se acerca, y aun así no ven casi nada.'
+    expect: 'Una escalada en pasos pequeños, cada uno peor que el anterior.'
+    trap: 'El mismo susto dos veces. Cada uno debería romper algo nuevo.'
+    pivot: 'Quítales una luz, un teléfono, una persona.'
+  - id: rules-learned
+    beat: 'Punto medio'
+    at: 50
+    name: 'Las reglas, aprendidas'
+    lane: past
+    text: 'Descubren qué es y qué quiere, o creen descubrirlo.'
+    expect: 'Un giro de la huida a la resistencia.'
+    trap: 'Aprender las reglas de un libro de una sentada. Haz que paguen por cada una.'
+    pivot: 'Deja que pongan a prueba una regla y acierten, una sola vez.'
+  - id: rules-break
+    beat: 'Crisis'
+    at: 62
+    name: 'Las reglas se rompen'
+    lane: threat
+    text: 'Lo que los mantenía a salvo deja de funcionar.'
+    expect: 'El suelo cede: la regla en la que confiaban era falsa, o ha cambiado.'
+    trap: 'Romper una regla que el lector nunca vio. Tiene que ser una que conocíamos.'
+    pivot: 'Haz que se rompa por algo que hicieron ellos.'
+  - id: monster-seen
+    name: 'El monstruo, a la vista'
+    at: 72
+    lane: threat
+    template: the-monster-seen
+    promise: true
+    text: 'Se ve entero por primera vez, tan tarde como el libro lo aguante.'
+    expect: 'La recompensa de cada escena en la que se escondía, y aun así no todo.'
+    trap: 'Mostrarlo demasiado pronto, o demasiado bien. Lo que se ve siempre es más pequeño que lo que se temía.'
+    pivot: 'Muéstralo en un reflejo, una fotografía o la cara de otra persona.'
+  - id: face-to-face
+    beat: 'Clímax'
+    at: 90
+    name: 'Cara a cara'
+    lane: lead
+    pov: cast.lead
+    promise: true
+    text: 'Vuelven las reglas en su contra, a un precio.'
+    expect: 'Todo lo aprendido, usado a la vez, y un precio del que nadie sale indemne.'
+    trap: 'Una victoria por suerte, o gracias a otro.'
+    pivot: 'Haz que la forma de vencerlo sea lo que más temen.'
+    before:
+      - {
+          name: 'Volver a entrar',
+          text: 'Vuelven a donde es más fuerte, esta vez por decisión propia.',
+        }
+fields:
+  - { key: dread, name: 'Angustia', type: rating, card: true, help: 'Cuánto miedo construye la escena, de 1 (inquietud) a 5 (terror).' }
+
+# La tensión a lo largo del libro, como la sienten los lectores de terror: baja e inquietante, un
+# trinquete con breves respiros, la caída cuando se rompen las reglas, el pico con el monstruo y el
+# clímax, y luego la calma del final.
+curve:
+  [
+    [0, 8],
+    [5, 16],
+    [12, 30],
+    [20, 26],
+    [25, 40],
+    [30, 46],
+    [40, 40],
+    [50, 58],
+    [62, 72],
+    [72, 88],
+    [78, 70],
+    [90, 96],
+    [97, 35],
+    [100, 45],
+  ]
+# La angustia junto a la tensión: la respuesta a la pregunta de la angustia fija hasta dónde sube,
+# un escalón con cada cosa que va mal, la advertencia, la primera muerte, la ruptura de las reglas y
+# el monstruo a la vista.
+line:
+  {
+    question: dread,
+    label: 'Angustia',
+    title: 'Cómo crece la angustia',
+    rises: [first-wrong-thing, the-warning, rising-dread, first-death, rules-break, monster-seen],
+  }
+drag: [first-wrong-thing, monster-seen]

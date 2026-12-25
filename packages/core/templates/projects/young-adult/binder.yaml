@@ -1,0 +1,6 @@
+cast:
+  - { name: 'Lead', template: young-lead, role: lead, slot: cast.lead }
+notes:
+  - { title: 'Premise', template: premise, slot: note.premise }
+  - { title: 'The adult world', template: adult-world, slot: note.adult-world }
+  - { title: 'The first choice', template: first-choice, slot: note.first-choice }

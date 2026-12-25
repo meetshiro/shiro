@@ -1,0 +1,4 @@
+labels:
+  - { name: '一緒', color: ochre }
+  - { name: '別々', color: slate }
+  - { name: '転換点', color: vermilion }

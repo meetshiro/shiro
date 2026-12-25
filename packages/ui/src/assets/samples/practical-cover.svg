@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2560" viewBox="0 0 1600 2560">
+  <rect width="1600" height="2560" fill="rgb(242,237,226)"/>
+  <rect x="80" y="80" width="1440" height="2400" fill="none" stroke="rgb(52,58,64)" stroke-width="4"/>
+  <g fill="none" stroke="rgb(52,58,64)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M760 1380 C 760 1260, 860 1220, 900 1150 C 930 1100, 900 1060, 860 1070"/>
+    <path d="M860 1070 L 780 1095"/>
+    <path d="M760 1380 C 720 1470, 640 1520, 560 1530 C 700 1560, 820 1520, 880 1420 C 920 1350, 860 1300, 800 1330"/>
+    <path d="M780 1520 L 770 1760 M 810 1515 L 830 1760"/>
+  </g>
+  <path d="M440 1800 C 620 1770, 980 1770, 1160 1800" fill="none" stroke="rgb(120,140,150)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M520 1850 C 680 1830, 920 1830, 1080 1850" fill="none" stroke="rgb(120,140,150)" stroke-width="4" stroke-linecap="round"/>
+  <text x="800" y="560" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="230" letter-spacing="12" fill="rgb(52,58,64)">Shiro</text>
+  <line x1="620" y1="660" x2="980" y2="660" stroke="rgb(176,74,52)" stroke-width="6"/>
+  <text x="800" y="800" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="96" font-style="italic" fill="rgb(52,58,64)">A Practical Guide</text>
+  <text x="800" y="2180" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="56" fill="rgb(90,96,102)">From the first note to the finished book</text>
+  <text x="800" y="2340" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="64" letter-spacing="20" fill="rgb(52,58,64)">SHIRO</text>
+</svg>

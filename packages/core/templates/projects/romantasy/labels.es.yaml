@@ -1,0 +1,3 @@
+labels:
+  - { name: 'Romance', color: ochre }
+  - { name: 'Búsqueda', color: indigo }

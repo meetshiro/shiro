@@ -1,0 +1,271 @@
+# The outline's lanes and cards (docs/templates, "Beat cards"), and the scene fields it adds.
+lanes:
+  - { id: quest, name: 'The quest' }
+  - { id: inner, name: 'The inner arc' }
+beats:
+  # The quest: the Hero's Journey, with what readers expect, the trap and what to try.
+  - id: home
+    beat: 'Ordinary world'
+    name: 'Home'
+    at: 0
+    lane: inner
+    pov: cast.lead
+    text: 'The ordinary world, and what is already wrong with it.'
+    expect: 'A home worth missing, and a crack in it the story will open.'
+    trap: 'A tour of the world before anything happens. Readers learn the map as the hero walks it.'
+    pivot: 'Open on the hero doing the one thing they are good at, and paying for it.'
+    after:
+      - {
+          name: 'What {{cast.lead}} wants',
+          text: 'The want {{cast.lead}} can say out loud, and the need no one has named yet.',
+        }
+  - id: the-call
+    beat: 'Call to adventure'
+    name: 'The call'
+    at: 8
+    lane: quest
+    pov: cast.lead
+    template: the-call
+    promise: true
+    text: 'Something comes that asks {{cast.lead}} to leave.'
+    expect: 'An event that changes everything, early, and the question the quest will answer.'
+    trap: 'A call from nowhere. Let it come through the crack the first chapter showed.'
+    pivot: 'Let the call take something from home before it asks for anything.'
+  - id: not-me
+    beat: 'Refusal of the call'
+    name: 'Not me'
+    at: 12
+    lane: inner
+    pov: cast.lead
+    text: '{{cast.lead}} says no, for a reason that is the inner arc in small.'
+    expect: 'A real reason to stay, so that going costs something.'
+    trap: 'A refusal for form’s sake, over in a page.'
+    pivot: 'Make staying the right choice, until something makes it impossible.'
+    after:
+      - {
+          name: 'What staying costs',
+          text: 'The price of saying no comes due, and the road out is the only one left open.',
+        }
+  - id: the-mentor
+    beat: 'Meeting the mentor'
+    name: 'Meeting {{cast.mentor}}'
+    at: 17
+    lane: quest
+    pov: cast.lead
+    text: '{{cast.mentor}} gives {{cast.lead}} what is needed to go: a skill, a gift, a warning.'
+    expect: 'A teacher with a past, who knows more than they say.'
+    trap: 'A mentor who explains the whole magic. Teach one rule, and its price.'
+    pivot: 'Let the mentor refuse first, and the hero earn the lesson.'
+    after:
+      - {
+          name: 'The first lesson',
+          text: 'One rule of the magic, learned the hard way, and what it costs.',
+        }
+  - id: the-threshold
+    beat: 'Crossing the threshold'
+    name: 'The threshold'
+    at: 25
+    lane: quest
+    pov: cast.lead
+    template: the-threshold
+    promise: true
+    text: '{{cast.lead}} commits, and crosses into the world of the quest.'
+    expect: 'A point of no return the reader feels: a border, a gate, a door that shuts behind.'
+    trap: 'A threshold crossed by accident. The hero has to choose it.'
+    pivot: 'Make the crossing cost the first thing brought from home.'
+    after:
+      - {
+          name: 'The other side',
+          text: 'The first hours in the world of the quest, where nothing works as it did at home.',
+        }
+  - id: new-rules
+    beat: 'Tests, allies, enemies'
+    name: 'New rules'
+    at: 30
+    lane: quest
+    pov: cast.lead
+    text: 'The new world tests {{cast.lead}}, and shows who is a friend and who is not.'
+    expect: 'Companions found, a rival made, the rules of the world learned by breaking them.'
+    trap: 'A string of fights that teach nothing. Each test teaches one rule.'
+    pivot: 'Make an ally of someone first taken for an enemy.'
+    after:
+      - {
+          name: 'Companions',
+          text: 'Who joins the quest, and what each one wants from it that is not the goal.',
+        }
+  - id: the-approach
+    beat: 'Approach'
+    name: 'The approach'
+    at: 44
+    lane: quest
+    pov: cast.lead
+    text: 'The quest closes on its goal, and the company gets ready for what waits there.'
+    expect: 'Plans made, fears said aloud, a quiet before the worst.'
+    trap: 'A plan told in full. A plan the reader knows is a plan that has to fail.'
+    pivot: 'Let the company quarrel, and someone walk away.'
+    before:
+      - {
+          name: 'The last camp',
+          text: 'The night before: what each of them says, and what none of them will.',
+        }
+  - id: the-ordeal
+    beat: 'The ordeal'
+    name: 'The ordeal'
+    at: 50
+    lane: quest
+    pov: cast.lead
+    promise: true
+    text: '{{cast.lead}} faces the worst fear, and nearly does not survive it.'
+    expect: 'A death, real or nearly, and a hero who comes out of it changed.'
+    trap: 'An ordeal won by strength. It is won by who the hero has become, or is becoming.'
+    pivot: 'Let the price of magic be what saves them, or almost fails to.'
+    after:
+      - {
+          name: 'After the ordeal',
+          text: 'What the ordeal changed in {{cast.lead}}, and who sees it first.',
+        }
+  - id: the-reward
+    beat: 'Reward'
+    name: 'The reward'
+    at: 60
+    lane: quest
+    pov: cast.lead
+    text: 'The hero takes what they came for: the sword, the secret, the way through.'
+    expect: 'A prize won, and a new understanding of what it is for.'
+    trap: 'A reward with no catch. Every prize in a fantasy has a string on it.'
+    pivot: 'Let the prize be other than the one the hero came for.'
+    after:
+      - {
+          name: 'What it is for',
+          text: 'The prize turned over in the hand, and the first sign of what it will cost.',
+        }
+  - id: the-road-back
+    beat: 'The road back'
+    name: 'The road back'
+    at: 75
+    lane: quest
+    pov: cast.lead
+    text: 'Homewards, with the enemy following and the reward’s price coming due.'
+    expect: 'The danger closing in, the company scattered or broken.'
+    trap: 'A journey home that walks the road out again.'
+    pivot: 'Cut off the way back: the hero has to go through the enemy, not around.'
+    after:
+      - {
+          name: 'Cornered',
+          text: 'Nowhere left to run, and the last battle chosen rather than suffered.',
+        }
+  - id: the-last-battle
+    beat: 'Resurrection'
+    name: 'The last battle'
+    at: 88
+    lane: quest
+    pov: cast.lead
+    template: the-battle
+    promise: true
+    text: 'The last test: {{cast.lead}} proves the change, face to face with {{cast.antagonist}}.'
+    expect: 'The quest decided by the hero’s choice, and the magic’s rules kept to the letter.'
+    trap: 'A new power found at the last moment. Readers call it cheating.'
+    pivot: 'Make the hero win by giving up what they wanted at the start.'
+    before:
+      - {
+          name: 'Before the battle',
+          text: 'The ground chosen, the company gathered, and what each of them is ready to lose.',
+        }
+    after:
+      - { name: 'The field after', text: 'Who is left standing, and what the victory cost.' }
+  - id: the-return
+    beat: 'Return with the elixir'
+    name: 'The return'
+    at: 97
+    lane: inner
+    pov: cast.lead
+    template: the-return
+    promise: true
+    text: '{{cast.lead}} comes home with something that heals the ordinary world, and is not the same.'
+    expect: 'Home changed by the quest, and a hero who no longer quite fits in it.'
+    trap: 'Ending on the battle. Readers want to see home again.'
+    pivot: 'Show home through the eyes of someone who stayed.'
+  # The magic: its price paid where the reader can see it, so that every later use weighs.
+  - id: the-price-of-magic
+    name: 'The price of magic'
+    at: 36
+    lane: inner
+    pov: cast.lead
+    template: the-price-of-magic
+    promise: true
+    text: 'Magic is used, and the reader sees its price paid in full.'
+    expect: 'The cost made real on the page, once, so every later spell carries its weight.'
+    trap: 'A price named in the rules and never paid.'
+    pivot: 'Let the price fall where no one expected it.'
+    after:
+      - {
+          name: 'Counting the cost',
+          text: 'What the price left behind, and who looks at {{cast.lead}} differently now.',
+        }
+  # The quest's other side: what the enemy can do, before the hero meets it.
+  - id: the-enemys-reach
+    name: 'The enemy’s reach'
+    at: 33
+    lane: quest
+    pov: cast.lead
+    text: 'The reader sees what {{cast.antagonist}} can do, and what it will cost if the quest fails.'
+    expect: 'Stakes on the page: a village burned, a friend turned, a light gone out.'
+    trap: 'An enemy known only by reputation. Let the reader see the harm done.'
+  - id: a-companions-secret
+    name: 'A companion’s secret'
+    at: 68
+    lane: quest
+    pov: cast.lead
+    text: 'One of the company has kept something back, and it comes out at the worst moment.'
+    expect: 'A companion with a stake of their own in how the quest ends.'
+    trap: 'A secret that changes nothing. It has to split the company, or the road.'
+  # The inner arc: the flaw paid for, then given up.
+  - id: the-old-flaw
+    name: 'The old flaw'
+    at: 40
+    lane: inner
+    pov: cast.lead
+    text: 'The want that started the journey costs the company something, and {{cast.lead}} knows it.'
+    trap: 'Doubt told in a monologue. Show it in a choice that goes wrong.'
+  - id: what-is-given-up
+    name: 'What {{cast.lead}} gives up'
+    at: 82
+    lane: inner
+    pov: cast.lead
+    text: 'Before the last battle, {{cast.lead}} chooses the need over the want.'
+    expect: 'The inner arc decided before the quest is, so the battle proves it.'
+    trap: 'A change of heart with no price. Something has to be let go of for good.'
+fields:
+  - { key: tension, name: 'Tension', type: rating, card: true, help: 'How tight the scene feels, from 1 (calm) to 5 (can’t breathe).' }
+
+# Tension across the book, as readers of the genre feel it: a quiet home, the call and the
+# threshold, the long climb of the tests to the ordeal, a breath at the reward, then the road back
+# and the last battle, and the quiet of home again.
+curve:
+  [
+    [0, 15],
+    [8, 35],
+    [17, 28],
+    [25, 48],
+    [36, 52],
+    [44, 66],
+    [50, 86],
+    [60, 50],
+    [75, 72],
+    [88, 96],
+    [97, 30],
+    [100, 20],
+  ]
+# The price paid so far: it rises each time magic is paid for on the page, as high as the setup's
+# answer on how dear it is.
+line:
+  {
+    question: cost,
+    label: 'Price',
+    title: 'What magic has cost so far',
+    rises: [someone-who-paid, the-price-of-magic, the-full-price],
+  }
+# Where the journey turns: the writer places the price first paid and the mentor's loss or
+# betrayal, all after the threshold, so the handles keep their order. A mentor who leaves at the
+# threshold stays there.
+drag: [the-price-of-magic, mentor-lost, mentor-betrays]

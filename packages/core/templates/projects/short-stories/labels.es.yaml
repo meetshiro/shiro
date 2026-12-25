@@ -1,0 +1,3 @@
+labels:
+  - { name: 'Enviado', color: ochre }
+  - { name: 'Publicado', color: moss }

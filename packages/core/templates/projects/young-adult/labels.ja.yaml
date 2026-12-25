@@ -1,0 +1,5 @@
+labels:
+  - { name: '家', color: ochre }
+  - { name: '友達', color: moss }
+  - { name: '外の世界', color: indigo }
+  - { name: '転機', color: vermilion }

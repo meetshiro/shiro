@@ -1,0 +1,11 @@
+cast:
+  - { name: 'Detective', template: detective, role: lead, slot: cast.detective }
+  - { name: 'Víctima', template: victim, slot: cast.victim }
+  - { name: 'Culpable', template: suspect, slot: cast.culprit }
+  - { name: 'Sospechoso 1', template: suspect, slot: cast.suspect-1 }
+  - { name: 'Sospechoso 2', template: suspect, slot: cast.suspect-2 }
+  - { name: 'La primera pista', template: clue, slot: cast.clue-1 }
+notes:
+  - { title: 'Premisa', template: premise, slot: note.premise }
+  - { title: 'El crimen tal como ocurrió', template: the-crime, slot: note.the-crime }
+  - { title: 'Cronología del crimen', template: crime-timeline, slot: note.crime-timeline }

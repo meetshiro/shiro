@@ -1,0 +1,8 @@
+cast:
+  - { name: 'Hauptfigur', template: lead, role: lead, slot: cast.lead }
+  - { name: 'Antagonist', template: antagonist, role: lead, slot: cast.antagonist }
+  - { name: 'Verbündeter', template: mentor, slot: cast.ally }
+notes:
+  - { title: 'Prämisse', template: premise, slot: note.premise }
+  - { title: 'Die tickende Uhr', template: ticking-clock, slot: note.ticking-clock }
+  - { title: 'Was auf dem Spiel steht', template: the-stakes, slot: note.the-stakes }

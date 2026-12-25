@@ -1,0 +1,4 @@
+labels:
+  - { name: 'A कहानी', color: indigo }
+  - { name: 'B कहानी', color: ochre }
+  - { name: 'अंक का अंत', color: vermilion }

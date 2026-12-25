@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Souvenir', color: plum }
+  - { name: 'Réflexion', color: slate }
+  - { name: 'À vérifier', color: vermilion }

@@ -1,0 +1,187 @@
+# The outline's lanes and cards (docs/templates, "Beat cards"), and the scene fields it adds.
+lanes:
+  - { id: plot, name: 'The plot' }
+  - { id: world, name: 'The world' }
+beats:
+  # The plot: the 7-point structure, from the world as it is to the world as it becomes.
+  - id: the-world-as-it-is
+    beat: 'Hook'
+    name: 'The world as it is'
+    at: 0
+    lane: plot
+    pov: cast.lead
+    template: the-everyday-future
+    promise: true
+    text: 'The world of the what-if as {{cast.lead}} lives it, and where it pinches.'
+    expect: 'The change shown in an ordinary day, and a lead the reader wants to follow into it.'
+    trap: 'An opening lecture on how the world got this way.'
+    pivot: 'Open on the technology failing in a small way, and no one surprised.'
+    after:
+      - {
+          name: 'What {{cast.lead}} wants',
+          text: 'What {{cast.lead}} wants from this world, and what the world will not give.',
+        }
+  - id: something-new
+    beat: 'Plot turn one'
+    name: 'Something new'
+    at: 15
+    lane: plot
+    pov: cast.lead
+    text: 'Something comes into the life of {{cast.lead}} that this world was not built to handle.'
+    expect: 'An event that tests the what-if where it is weakest.'
+    trap: 'A turn that could happen in any world. It has to come from this one.'
+    pivot: 'Let the technology do exactly what it was made to do, to the wrong person.'
+    after:
+      - {
+          name: 'No going back',
+          text: '{{cast.lead}} acts on it, and can no longer pretend not to know.',
+        }
+  - id: the-system-pushes-back
+    beat: 'Pinch one'
+    name: 'The system pushes back'
+    at: 35
+    lane: plot
+    pov: cast.lead
+    text: '{{cast.antagonist}}, or the system behind them, forces the hand of {{cast.lead}}.'
+    expect: 'The power of those who run the world, felt for the first time.'
+    trap: 'An antagonist who is only cruel. Give them a reason that would convince a reader.'
+    pivot: 'Let the push come from someone {{cast.lead}} trusts.'
+    before:
+      - {
+          name: 'Pulling the thread',
+          text: 'What {{cast.lead}} learns by following it, and who notices.',
+        }
+  - id: the-discovery
+    beat: 'Midpoint'
+    name: 'The discovery'
+    at: 50
+    lane: plot
+    pov: cast.lead
+    template: the-discovery
+    promise: true
+    text: '{{cast.lead}} learns how the world really works, and stops running from it.'
+    expect: 'A truth that makes the reader see the whole world anew.'
+    trap: 'A truth told by someone else. Let the lead find it.'
+    pivot: 'Make the truth something the reader has seen since the first page.'
+    after:
+      - {
+          name: 'What the truth changes',
+          text: 'What {{cast.lead}} decides to do with it, and who must not find out.',
+        }
+  - id: what-it-takes
+    beat: 'Pinch two'
+    name: 'What it takes'
+    at: 65
+    lane: plot
+    pov: cast.lead
+    text: 'The system strikes back, and takes from {{cast.lead}} something that cannot be bought back.'
+    expect: 'A loss that makes the cost of the change personal.'
+    trap: 'A loss undone two chapters later.'
+    pivot: 'Let the technology itself be the weapon.'
+    after:
+      - {
+          name: 'Alone with it',
+          text: '{{cast.lead}} counts what is left, and what winning would cost now.',
+        }
+  - id: the-way-through
+    beat: 'Plot turn two'
+    name: 'The way through'
+    at: 85
+    lane: plot
+    pov: cast.lead
+    text: '{{cast.lead}} finds what is needed to win: a tool, an ally, a truth used at last.'
+    expect: 'A way out built from the rules the book has shown, not a new one.'
+    trap: 'A technology the reader has never seen, arriving to save the day.'
+    pivot: 'Turn the what-if against the people who profit from it.'
+    before:
+      - {
+          name: 'Nothing left',
+          text: 'The system has taken everything but one thing, and it has overlooked that one.',
+        }
+  - id: the-world-after
+    beat: 'Resolution'
+    name: 'The world after'
+    at: 98
+    lane: world
+    pov: cast.lead
+    text: 'The world, changed by what {{cast.lead}} did, and {{cast.lead}} changed by it: the mirror of the first page.'
+    expect: 'A world that will not go back, for better or worse.'
+    trap: 'Everything put back as it was. Readers came for the change.'
+    pivot: 'Show the ordinary day of the first page, as it is now.'
+  # The world: what the change costs, and how it moves once the truth is out.
+  - id: someone-left-out
+    name: 'Someone left out'
+    at: 8
+    lane: world
+    pov: cast.lead
+    text: 'Someone the change has left behind, met in passing, who will matter later.'
+    trap: 'Someone who exists only to be pitied. Give them a want of their own.'
+  - id: the-cost-of-technology
+    name: 'The cost of the technology'
+    at: 26
+    lane: world
+    pov: cast.lead
+    template: the-cost-of-technology
+    promise: true
+    text: 'The reader sees who pays for the world working this way.'
+    expect: 'The price of the what-if, on a face the reader will remember.'
+    trap: 'A cost told in numbers.'
+    pivot: 'Let {{cast.lead}} be among those who profit.'
+    after:
+      - {
+          name: 'Looking away',
+          text: 'How the world keeps the cost out of sight, and who helps it.',
+        }
+  - id: the-world-shifts
+    name: 'The world shifts'
+    at: 58
+    lane: world
+    pov: cast.lead
+    text: 'Word of what {{cast.lead}} found spreads, and the world starts to move: a riot, a ban, a rush to buy.'
+    trap: 'A truth the world takes quietly.'
+    after:
+      - {
+          name: 'Taking sides',
+          text: 'Who in the life of {{cast.lead}} chooses the system, and who chooses the truth.',
+        }
+  - id: the-price-rises
+    name: 'The price rises'
+    at: 78
+    lane: world
+    pov: cast.lead
+    text: 'The cost of the technology falls on more people, and faster, as the powerful fight to keep it.'
+    trap: 'A world that waits for the lead. It gets worse whether or not anyone acts.'
+  - id: the-confrontation
+    name: 'The confrontation'
+    at: 92
+    lane: plot
+    pov: cast.lead
+    template: the-battle
+    promise: true
+    text: '{{cast.lead}} faces {{cast.antagonist}}, and the what-if decides the fight.'
+    expect: 'A climax fought with the book’s own technology, by its own rules.'
+    trap: 'A fight that could be in any book. This one could only happen here.'
+    before:
+      - { name: 'The plan', text: 'What {{cast.lead}} will risk, and what can still go wrong.' }
+fields:
+  - { key: tension, name: 'Tension', type: rating, card: true, help: 'How tight the scene feels, from 1 (calm) to 5 (can’t breathe).' }
+
+# Tension across the book, as readers of the genre feel it: the strange calm of the world as it
+# is, the turn, the pressure of the system, the discovery at the middle, the loss, then the climb
+# to the confrontation and the world after.
+curve:
+  [
+    [0, 22],
+    [15, 42],
+    [26, 38],
+    [35, 58],
+    [50, 70],
+    [58, 55],
+    [65, 76],
+    [78, 70],
+    [85, 82],
+    [92, 95],
+    [100, 30],
+  ]
+# Where the plot turns: the writer places the first contact, when there is one.
+drag: [first-contact]

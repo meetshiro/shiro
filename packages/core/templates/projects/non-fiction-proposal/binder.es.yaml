@@ -1,0 +1,6 @@
+# El capítulo de muestra, la última parte de la propuesta y el primer capítulo del libro: el paso
+# Capítulo de muestra del proceso queda hecho cuando el manuscrito alcanza su extensión.
+chapters:
+  - title: Capítulo de muestra
+    scenes:
+      - { title: 'Apertura', synopsis: '¿Qué capítulo es, y por qué mostrar precisamente este?' }

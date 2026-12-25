@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Trama principal', color: indigo }
+  - { name: 'Subtrama', color: ochre }
+  - { name: 'Construcción del mundo', color: slate }

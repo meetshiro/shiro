@@ -1,0 +1,11 @@
+cast:
+  - { name: 'Détective', template: detective, role: lead, slot: cast.detective }
+  - { name: 'Victime', template: victim, slot: cast.victim }
+  - { name: 'Coupable', template: suspect, slot: cast.culprit }
+  - { name: 'Suspect 1', template: suspect, slot: cast.suspect-1 }
+  - { name: 'Suspect 2', template: suspect, slot: cast.suspect-2 }
+  - { name: 'Le premier indice', template: clue, slot: cast.clue-1 }
+notes:
+  - { title: 'Prémisse', template: premise, slot: note.premise }
+  - { title: 'Le crime tel qu’il s’est passé', template: the-crime, slot: note.the-crime }
+  - { title: 'Chronologie du crime', template: crime-timeline, slot: note.crime-timeline }

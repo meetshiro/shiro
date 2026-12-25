@@ -1,0 +1,41 @@
+# El párrafo del paso 2, un capítulo por cada una de sus frases: el planteamiento, tres desastres
+# a un cuarto, a la mitad y a tres cuartos del libro, y el final. La lista de escenas del paso 8
+# los rellena.
+chapters:
+  - title: Capítulo 1
+    scenes:
+      - {
+          title: 'El planteamiento',
+          synopsis: '¿Quién es el protagonista, dónde está y qué quiere cuando empieza la historia?',
+          beat: 'Gancho',
+        }
+  - title: Capítulo 2
+    scenes:
+      - {
+          title: 'Primer desastre',
+          synopsis: '¿Qué sale mal, y por qué el protagonista no puede desentenderse?',
+          beat: 'Primer punto de giro',
+          label: 'Desastre',
+        }
+  - title: Capítulo 3
+    scenes:
+      - {
+          title: 'Segundo desastre',
+          synopsis: '¿Qué sale mal a mitad de camino, y cómo cambia el rumbo del protagonista?',
+          beat: 'Punto medio',
+          label: 'Desastre',
+        }
+  - title: Capítulo 4
+    scenes:
+      - {
+          title: 'Tercer desastre',
+          synopsis: '¿Qué lleva al protagonista al punto más bajo y fuerza el final?',
+          beat: 'Segundo punto de giro',
+          label: 'Desastre',
+        }
+  - title: Capítulo 5
+    scenes:
+      - { title: 'El final', synopsis: '¿Cómo termina, y qué ha costado?', beat: 'Clímax' }
+cast:
+  - { name: 'Protagonista', template: snowflake-character, role: lead, slot: cast.lead }
+  - { name: 'Antagonista', template: snowflake-character, role: lead, slot: cast.antagonist }

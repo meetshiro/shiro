@@ -1,0 +1,9 @@
+# Le chapitre d’exemple, dernière partie de la proposition et premier chapitre du livre : l’étape
+# Chapitre d’exemple de la méthode est faite quand le manuscrit atteint sa longueur.
+chapters:
+  - title: Chapitre d’exemple
+    scenes:
+      - {
+          title: 'Ouverture',
+          synopsis: 'De quel chapitre s’agit-il, et pourquoi le montrer, lui ?',
+        }

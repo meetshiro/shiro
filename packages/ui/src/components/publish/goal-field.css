@@ -1,0 +1,67 @@
+/* Publish › Goals: a setting's value as text that opens its popover, as Details' rows do. */
+.goal-value {
+  display: inline-flex;
+  justify-self: start;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 32px;
+  margin-left: -8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: var(--type-ui-body);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.goal-value:hover,
+.goal-value[data-state='open'] {
+  background: var(--hover);
+}
+.goal-value:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.goal-value .unset {
+  color: var(--ink-faint);
+}
+.goal-pop {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 300px;
+}
+.goal-pop .sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 4px 4px;
+}
+.goal-pop .size {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--sheet-sunken);
+  font: var(--type-ui-body);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.goal-pop .size:hover,
+.goal-pop .size:focus-visible {
+  background: var(--hover);
+  outline: none;
+}
+.goal-pop .size.on {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.goal-pop .shiro-menu-item {
+  width: 100%;
+}
+.goal-pop .muted {
+  color: var(--ink-muted);
+}

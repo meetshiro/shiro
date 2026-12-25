@@ -1,0 +1,17 @@
+chapters:
+  - title: Introducción
+    scenes:
+      - { title: Pregunta de investigación, synopsis: '¿Qué pregunta la tesis, y por qué importa?' }
+      - { title: Estructura, synopsis: '¿Cómo la responden los capítulos?' }
+  - title: Estado de la cuestión
+    scenes: [Panorama del campo, El vacío]
+  - title: Método
+    scenes: [Enfoque, Corpus y fuentes]
+  - title: Resultados
+    scenes: [Primeros resultados]
+  - title: Discusión
+    scenes: [Qué significan los resultados, Limitaciones]
+  - title: Conclusión
+    scenes: [Respuesta a la pregunta, Líneas futuras]
+notes:
+  - { title: Registro de tutorías, template: research-log }

@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Búsqueda', color: indigo }
+  - { name: 'Magia', color: plum }
+  - { name: 'Política', color: slate }

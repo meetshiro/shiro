@@ -1,0 +1,8 @@
+cast:
+  - { name: 'मुख्य पात्र', template: lead, role: lead, slot: cast.lead }
+  - { name: 'प्रतिपक्षी', template: antagonist, role: lead, slot: cast.antagonist }
+  - { name: 'सहयोगी', template: mentor, slot: cast.ally }
+notes:
+  - { title: 'मूल विचार', template: premise, slot: note.premise }
+  - { title: 'टिक-टिक करती घड़ी', template: ticking-clock, slot: note.ticking-clock }
+  - { title: 'दाँव पर क्या है', template: the-stakes, slot: note.the-stakes }

@@ -1,0 +1,8 @@
+cast:
+  - { name: 'मुख्य पात्र', template: lead, role: lead, slot: cast.lead }
+  - { name: 'एक वास्तविक व्यक्ति', template: real-person, slot: cast.real-1 }
+  - { name: 'क़स्बा', template: place, slot: cast.place }
+notes:
+  - { title: 'मूल विचार', template: premise, slot: note.premise }
+  - { title: 'कालखंड', template: period, slot: note.period }
+  - { title: 'शोध लॉग', template: research-log, slot: note.research-log }

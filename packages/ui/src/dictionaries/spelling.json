@@ -1,0 +1,218 @@
+{
+  "en-US": {
+    "kind": "spelling",
+    "package": "dictionary-en",
+    "version": "4.0.0",
+    "license": "(MIT AND BSD)",
+    "mirror": true,
+    "npm": true,
+    "files": {
+      "index.aff": {
+        "size": 3086,
+        "sha256": "8ae1f19d4840d957728ad90555d5a8dff6cc5c046279c95ff0c00fc0a0136c7b"
+      },
+      "index.dic": {
+        "size": 551762,
+        "sha256": "f0b1a234bd178bdd01875b2a392a9647f888b8fe879f79c52aae62c2759b3647"
+      }
+    }
+  },
+  "en-GB": {
+    "kind": "spelling",
+    "package": "dictionary-en-gb",
+    "version": "3.0.0",
+    "license": "(MIT AND BSD)",
+    "mirror": true,
+    "npm": true,
+    "files": {
+      "index.aff": {
+        "size": 3086,
+        "sha256": "8ae1f19d4840d957728ad90555d5a8dff6cc5c046279c95ff0c00fc0a0136c7b"
+      },
+      "index.dic": {
+        "size": 552106,
+        "sha256": "869fe17ba4ee4b5401c60a666ee2d6a3dcc237f460b7294435df1cc6a799aa57"
+      }
+    }
+  },
+  "en-CA": {
+    "kind": "spelling",
+    "package": "dictionary-en-ca",
+    "version": "3.0.0",
+    "license": "(MIT AND BSD)",
+    "mirror": true,
+    "npm": true,
+    "files": {
+      "index.aff": {
+        "size": 3086,
+        "sha256": "8ae1f19d4840d957728ad90555d5a8dff6cc5c046279c95ff0c00fc0a0136c7b"
+      },
+      "index.dic": {
+        "size": 551583,
+        "sha256": "53096689870246a78fa408b1e7a8c49bc140bd466a84a384cfb509445fff7173"
+      }
+    }
+  },
+  "en-AU": {
+    "kind": "spelling",
+    "package": "dictionary-en-au",
+    "version": "3.0.0",
+    "license": "(MIT AND BSD)",
+    "mirror": true,
+    "npm": true,
+    "files": {
+      "index.aff": {
+        "size": 3086,
+        "sha256": "8ae1f19d4840d957728ad90555d5a8dff6cc5c046279c95ff0c00fc0a0136c7b"
+      },
+      "index.dic": {
+        "size": 554336,
+        "sha256": "aa07c46571f306b79fc1bc534357ed357af15687381b26f891ba66e8a2caed89"
+      }
+    }
+  },
+  "fr": {
+    "kind": "spelling",
+    "package": "dictionary-fr",
+    "version": "3.0.0",
+    "license": "MPL-2.0",
+    "mirror": true,
+    "npm": true,
+    "files": {
+      "index.aff": {
+        "size": 199870,
+        "sha256": "05a735d34c912e4e381ff08ee7c747923ccf5cf9dca81d8467982fa1ca51c2b7"
+      },
+      "index.dic": {
+        "size": 1229133,
+        "sha256": "984e933237bc1224a48f42828233be9b03228260ef67aa8e2bdddcd03a26230d"
+      }
+    }
+  },
+  "de-DE": {
+    "kind": "spelling",
+    "package": "dictionary-de",
+    "version": "3.0.0",
+    "license": "(GPL-2.0 OR GPL-3.0)",
+    "mirror": true,
+    "npm": true,
+    "files": {
+      "index.aff": {
+        "size": 19199,
+        "sha256": "57fdd1b16aac2131003c91e0cf2a488becb970382a402a9ce089307301cb3ef0"
+      },
+      "index.dic": {
+        "size": 1118194,
+        "sha256": "b5c781a0cf6f285fb6b9b8ab02fbea104b987104a1efdda8a835837e89e3ec77"
+      }
+    }
+  },
+  "de-AT": {
+    "kind": "spelling",
+    "package": "dictionary-de-at",
+    "version": "3.0.0",
+    "license": "(GPL-2.0 OR GPL-3.0)",
+    "mirror": true,
+    "npm": true,
+    "files": {
+      "index.aff": {
+        "size": 19199,
+        "sha256": "04ebc966a0b1130d8fc62886bb801e77bf7d6a11accf205954c364d3c0c68864"
+      },
+      "index.dic": {
+        "size": 1121822,
+        "sha256": "02cbbeb74af85497b861b5782413b6c8c8ffab5c9423ef2e92265599b9359870"
+      }
+    }
+  },
+  "de-CH": {
+    "kind": "spelling",
+    "package": "dictionary-de-ch",
+    "version": "3.0.0",
+    "license": "(GPL-2.0 OR GPL-3.0)",
+    "mirror": true,
+    "npm": true,
+    "files": {
+      "index.aff": {
+        "size": 19199,
+        "sha256": "11d773a903ece02c71b5094d71dcf3afe27cad0383cfe063fddbde26b8443785"
+      },
+      "index.dic": {
+        "size": 1119710,
+        "sha256": "abb1abcc1951abba255d4e6289e5d44293338ae29d1331dea16c75bd89a43e1c"
+      }
+    }
+  },
+  "es-ES": {
+    "kind": "spelling",
+    "package": "dictionary-es",
+    "version": "4.0.0",
+    "license": "(GPL-3.0 OR LGPL-3.0 OR MPL-1.1)",
+    "mirror": false,
+    "npm": true,
+    "files": {
+      "index.aff": {
+        "size": 167135,
+        "sha256": "892039d59db11d747061b81c3a92a52d48ba0e055b5835af1943cbd3c2fba85b"
+      },
+      "index.dic": {
+        "size": 706202,
+        "sha256": "907f786a8ceb3456722b20ad91dd4dbe99c5c16e45015ea63155e36f26b06d2c"
+      }
+    }
+  },
+  "es-MX": {
+    "kind": "spelling",
+    "package": "dictionary-es-mx",
+    "version": "2.0.0",
+    "license": "(GPL-3.0 OR LGPL-3.0 OR MPL-1.1)",
+    "mirror": false,
+    "npm": true,
+    "files": {
+      "index.aff": {
+        "size": 158014,
+        "sha256": "4dc9ddafc140e0fc27a40fe808ff3d77138e12bf3db5748832f03d780aadecfa"
+      },
+      "index.dic": {
+        "size": 714044,
+        "sha256": "bfb17f2e285505fbe7a2d8c1785906e7ed2cd7f6fd6182afb9d8ac0e7e16d202"
+      }
+    }
+  },
+  "es-AR": {
+    "kind": "spelling",
+    "package": "dictionary-es-ar",
+    "version": "2.0.0",
+    "license": "(GPL-3.0 OR LGPL-3.0 OR MPL-1.1)",
+    "mirror": false,
+    "npm": true,
+    "files": {
+      "index.aff": {
+        "size": 169460,
+        "sha256": "9d210c1a32da44bf8a0baa992c2bf3e9ae4730beb392c5e7e948948b48ff5474"
+      },
+      "index.dic": {
+        "size": 698035,
+        "sha256": "f4c9cd45bd56ad670200798f271a33360692ab29bdbc15661ac98fedc03ef714"
+      }
+    }
+  },
+  "hi": {
+    "kind": "spelling",
+    "package": "@ashukr321/typefix-dictionary-hi",
+    "version": "0.1.2",
+    "license": "GPL-2.0-or-later",
+    "mirror": false,
+    "npm": true,
+    "files": {
+      "index.aff": {
+        "size": 13330,
+        "sha256": "f5988279374382e2b6f6e53d6e0d1069b61967df60dfc5ca7e0f3c07171b0062"
+      },
+      "index.dic": {
+        "size": 5212530,
+        "sha256": "f5f17bbe6a014cdc6f0f245ea62be888a044236713a2868d3d20c94a68298d03"
+      }
+    }
+  }
+}

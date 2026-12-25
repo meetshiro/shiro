@@ -1,0 +1,82 @@
+[package]
+name = "shiro-desktop"
+version = "1.0.1"
+description = "Shiro desktop app"
+license = "AGPL-3.0-only"
+edition = "2021"
+rust-version = "1.80"
+
+[lib]
+name = "shiro_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+# Named like the app: `tauri dev` runs this binary unbundled, and macOS shows its name in the Dock.
+[[bin]]
+name = "Shiro"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# The tray (menu-bar) item of the writing desk (src/desk.rs).
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri-plugin-dialog = "2"
+# Updates: finds, checks the signature of and installs a newer release (src/update.rs).
+tauri-plugin-updater = "2"
+# Tells the writer a long task needs them while the app is not in front (src/presence.rs).
+tauri-plugin-notification = "2"
+# The writing desk (src/desk.rs, docs/desk): one copy of the app, which a second launch
+# (`shiro capture`, a shiro://capture link) reaches; the capture hotkey; launch at login; the
+# clipboard, read only when the writer turned "Start with the clipboard" on.
+tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-deep-link = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-clipboard-manager = "2"
+notify = "8"
+keyring = { version = "3.6", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
+sysinfo = { version = "0.36", default-features = false, features = ["system", "disk"] }
+reqwest = "0.13"
+sha2 = "0.10"
+zip = { version = "4.6.1", default-features = false, features = ["deflate-flate2"] }
+# zip deflates through flate2; this picks its pure-Rust backend.
+flate2 = "1.1.10"
+chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
+# Dictation: the microphone, and whisper.cpp on what it hears (src/dictation.rs).
+cpal = "0.18"
+whisper-rs = "0.16"
+
+# Whisper on the GPU of Apple silicon.
+[target.'cfg(target_os = "macos")'.dependencies]
+whisper-rs = { version = "0.16", features = ["metal"] }
+# Secrets in one keychain item, read without a dialog unless the writer agreed (src/secrets.rs).
+security-framework = { version = "3", features = ["OSX_10_15"] }
+
+# The capture window as a panel that takes the keys without bringing Shiro's windows forward, over
+# full-screen apps too (docs/desk, section 8).
+tauri-nspanel = "2.1"
+
+# The desk on Wayland: the GlobalShortcuts portal, where the desktop has one (KDE, GNOME 48+,
+# Hyprland). And the tray's library, looked for before the tray is built: without it the tray
+# would stop the app.
+[target.'cfg(target_os = "linux")'.dependencies]
+ashpd = { version = "0.12", default-features = false, features = ["async-std"] }
+futures-util = "0.3"
+libloading = "0.8"
+
+# The window that had the keys before the capture window took them, to give them back.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

@@ -1,0 +1,17 @@
+chapters:
+  - title: Introduction
+    scenes:
+      - { title: Research question, synopsis: 'What does the thesis ask, and why does it matter?' }
+      - { title: Outline, synopsis: 'How do the chapters answer it?' }
+  - title: Literature review
+    scenes: [State of the field, The gap]
+  - title: Method
+    scenes: [Approach, Corpus and sources]
+  - title: Findings
+    scenes: [First findings]
+  - title: Discussion
+    scenes: [What the findings mean, Limits]
+  - title: Conclusion
+    scenes: [Answer to the question, Further research]
+notes:
+  - { title: Supervision log, template: research-log }

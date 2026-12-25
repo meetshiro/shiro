@@ -1,0 +1,3 @@
+labels:
+  - { name: 'Set-up', color: sky }
+  - { name: 'Payoff', color: moss }

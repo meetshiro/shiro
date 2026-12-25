@@ -1,0 +1,8 @@
+cast:
+  - { name: 'Lead', template: lead, role: lead, slot: cast.lead }
+  - { name: 'A real person', template: real-person, slot: cast.real-1 }
+  - { name: 'The town', template: place, slot: cast.place }
+notes:
+  - { title: 'Premise', template: premise, slot: note.premise }
+  - { title: 'The period', template: period, slot: note.period }
+  - { title: 'Research log', template: research-log, slot: note.research-log }

@@ -1,0 +1,273 @@
+# Los carriles y las tarjetas del esquema (docs/templates, “Beat cards”), y los campos de escena que
+# añade.
+lanes:
+  - { id: quest, name: 'La búsqueda' }
+  - { id: inner, name: 'El arco interior' }
+beats:
+  # La búsqueda: el viaje del héroe, con lo que espera el lector, la trampa y lo que puedes probar.
+  - id: home
+    beat: 'El mundo ordinario'
+    name: 'El hogar'
+    at: 0
+    lane: inner
+    pov: cast.lead
+    text: 'El mundo ordinario, y lo que ya va mal en él.'
+    expect: 'Un hogar que merezca echarse de menos, y una grieta en él que la historia abrirá.'
+    trap: 'Un recorrido por el mundo antes de que pase nada. El lector aprende el mapa a medida que el héroe lo recorre.'
+    pivot: 'Empieza con el héroe haciendo lo único que se le da bien, y pagando por ello.'
+    after:
+      - {
+          name: 'Lo que quiere {{cast.lead}}',
+          text: 'El deseo que {{cast.lead}} puede decir en voz alta, y la necesidad que nadie ha nombrado aún.',
+        }
+  - id: the-call
+    beat: 'La llamada a la aventura'
+    name: 'La llamada'
+    at: 8
+    lane: quest
+    pov: cast.lead
+    template: the-call
+    promise: true
+    text: 'Llega algo que le pide a {{cast.lead}} que se marche.'
+    expect: 'Un suceso que lo cambia todo, pronto, y la pregunta que responderá la búsqueda.'
+    trap: 'Una llamada que sale de la nada. Haz que llegue por la grieta que mostró el primer capítulo.'
+    pivot: 'Haz que la llamada le quite algo al hogar antes de pedir nada.'
+  - id: not-me
+    beat: 'El rechazo de la llamada'
+    name: 'Yo no'
+    at: 12
+    lane: inner
+    pov: cast.lead
+    text: '{{cast.lead}} dice que no, por una razón que es el arco interior en pequeño.'
+    expect: 'Una razón real para quedarse, para que irse cueste algo.'
+    trap: 'Un rechazo por pura forma, resuelto en una página.'
+    pivot: 'Haz que quedarse sea la decisión correcta, hasta que algo lo vuelva imposible.'
+    after:
+      - {
+          name: 'Lo que cuesta quedarse',
+          text: 'Llega el precio de decir que no, y el camino de salida es el único que queda abierto.',
+        }
+  - id: the-mentor
+    beat: 'El encuentro con el mentor'
+    name: 'El encuentro con {{cast.mentor}}'
+    at: 17
+    lane: quest
+    pov: cast.lead
+    text: '{{cast.mentor}} le da a {{cast.lead}} lo que necesita para partir: una habilidad, un regalo, una advertencia.'
+    expect: 'Un maestro con pasado, que sabe más de lo que dice.'
+    trap: 'Un mentor que explica toda la magia. Enseña una regla, y su precio.'
+    pivot: 'Haz que el mentor se niegue primero, y que el héroe se gane la lección.'
+    after:
+      - {
+          name: 'La primera lección',
+          text: 'Una regla de la magia, aprendida por las malas, y lo que cuesta.',
+        }
+  - id: the-threshold
+    beat: 'El cruce del umbral'
+    name: 'El umbral'
+    at: 25
+    lane: quest
+    pov: cast.lead
+    template: the-threshold
+    promise: true
+    text: '{{cast.lead}} se compromete y cruza al mundo de la búsqueda.'
+    expect: 'Un punto sin retorno que el lector siente: una frontera, una puerta, un portón que se cierra detrás.'
+    trap: 'Un umbral cruzado por accidente. El héroe tiene que elegirlo.'
+    pivot: 'Haz que cruzar cueste lo primero que trajo de casa.'
+    after:
+      - {
+          name: 'El otro lado',
+          text: 'Las primeras horas en el mundo de la búsqueda, donde nada funciona como en casa.',
+        }
+  - id: new-rules
+    beat: 'Pruebas, aliados y enemigos'
+    name: 'Reglas nuevas'
+    at: 30
+    lane: quest
+    pov: cast.lead
+    text: 'El nuevo mundo pone a prueba a {{cast.lead}}, y muestra quién es amigo y quién no.'
+    expect: 'Compañeros encontrados, un rival ganado, las reglas del mundo aprendidas al romperlas.'
+    trap: 'Una ristra de combates que no enseñan nada. Cada prueba enseña una regla.'
+    pivot: 'Haz aliado a alguien a quien primero se tomó por enemigo.'
+    after:
+      - {
+          name: 'Compañeros',
+          text: 'Quién se une a la búsqueda, y qué quiere cada uno de ella que no sea el objetivo.',
+        }
+  - id: the-approach
+    beat: 'La aproximación'
+    name: 'La aproximación'
+    at: 44
+    lane: quest
+    pov: cast.lead
+    text: 'La búsqueda se acerca a su objetivo, y la compañía se prepara para lo que la espera allí.'
+    expect: 'Planes hechos, miedos dichos en voz alta, una calma antes de lo peor.'
+    trap: 'Un plan contado entero. Un plan que el lector conoce es un plan que tiene que fallar.'
+    pivot: 'Haz que la compañía discuta, y que alguien se marche.'
+    before:
+      - {
+          name: 'El último campamento',
+          text: 'La noche anterior: lo que dice cada uno, y lo que ninguno dirá.',
+        }
+  - id: the-ordeal
+    beat: 'La odisea'
+    name: 'La odisea'
+    at: 50
+    lane: quest
+    pov: cast.lead
+    promise: true
+    text: '{{cast.lead}} se enfrenta a su peor miedo, y casi no sobrevive.'
+    expect: 'Una muerte, real o casi, y un héroe que sale de ella cambiado.'
+    trap: 'Una odisea ganada por la fuerza. Se gana por quien el héroe ha llegado a ser, o está llegando a ser.'
+    pivot: 'Haz que el precio de la magia sea lo que lo salva, o casi no lo hace.'
+    after:
+      - {
+          name: 'Después de la odisea',
+          text: 'Lo que la odisea cambió en {{cast.lead}}, y quién lo ve primero.',
+        }
+  - id: the-reward
+    beat: 'La recompensa'
+    name: 'La recompensa'
+    at: 60
+    lane: quest
+    pov: cast.lead
+    text: 'El héroe toma aquello por lo que vino: la espada, el secreto, el camino a través.'
+    expect: 'Un premio ganado, y una nueva comprensión de para qué sirve.'
+    trap: 'Una recompensa sin trampa. Todo premio en la fantasía tiene letra pequeña.'
+    pivot: 'Haz que el premio sea otro distinto del que el héroe vino a buscar.'
+    after:
+      - {
+          name: 'Para qué sirve',
+          text: 'El premio, girado en la mano, y la primera señal de lo que costará.',
+        }
+  - id: the-road-back
+    beat: 'El camino de regreso'
+    name: 'El camino de regreso'
+    at: 75
+    lane: quest
+    pov: cast.lead
+    text: 'De vuelta a casa, con el enemigo detrás y el precio de la recompensa a punto de cobrarse.'
+    expect: 'El peligro se cierra, la compañía dispersa o rota.'
+    trap: 'Un viaje de vuelta que repite el camino de ida.'
+    pivot: 'Corta el camino de vuelta: el héroe tiene que atravesar al enemigo, no rodearlo.'
+    after:
+      - {
+          name: 'Acorralados',
+          text: 'Ningún sitio adonde huir, y la última batalla elegida en vez de sufrida.',
+        }
+  - id: the-last-battle
+    beat: 'La resurrección'
+    name: 'La última batalla'
+    at: 88
+    lane: quest
+    pov: cast.lead
+    template: the-battle
+    promise: true
+    text: 'La última prueba: {{cast.lead}} demuestra el cambio, cara a cara con {{cast.antagonist}}.'
+    expect: 'La búsqueda decidida por la elección del héroe, y las reglas de la magia respetadas al pie de la letra.'
+    trap: 'Un poder nuevo encontrado en el último momento. Los lectores lo llaman trampa.'
+    pivot: 'Haz que el héroe gane renunciando a lo que quería al principio.'
+    before:
+      - {
+          name: 'Antes de la batalla',
+          text: 'El terreno elegido, la compañía reunida, y lo que cada uno está dispuesto a perder.',
+        }
+    after:
+      - { name: 'El campo después', text: 'Quién sigue en pie, y lo que costó la victoria.' }
+  - id: the-return
+    beat: 'El regreso con el elixir'
+    name: 'El regreso'
+    at: 97
+    lane: inner
+    pov: cast.lead
+    template: the-return
+    promise: true
+    text: '{{cast.lead}} vuelve a casa con algo que sana el mundo ordinario, y ya no es el mismo.'
+    expect: 'Un hogar cambiado por la búsqueda, y un héroe que ya no encaja del todo en él.'
+    trap: 'Terminar con la batalla. El lector quiere volver a ver el hogar.'
+    pivot: 'Muestra el hogar a través de los ojos de alguien que se quedó.'
+  # La magia: su precio pagado donde el lector lo vea, para que cada uso posterior pese.
+  - id: the-price-of-magic
+    name: 'El precio de la magia'
+    at: 36
+    lane: inner
+    pov: cast.lead
+    template: the-price-of-magic
+    promise: true
+    text: 'Se usa la magia, y el lector ve su precio pagado por completo.'
+    expect: 'El coste hecho real en la página, una vez, para que cada hechizo posterior tenga su peso.'
+    trap: 'Un precio nombrado en las reglas y nunca pagado.'
+    pivot: 'Haz que el precio caiga donde nadie lo esperaba.'
+    after:
+      - {
+          name: 'Hacer cuentas',
+          text: 'Lo que dejó el precio, y quién mira ahora a {{cast.lead}} de otra manera.',
+        }
+  # La otra cara de la búsqueda: lo que el enemigo es capaz de hacer, antes de que el héroe se lo
+  # encuentre.
+  - id: the-enemys-reach
+    name: 'El alcance del enemigo'
+    at: 33
+    lane: quest
+    pov: cast.lead
+    text: 'El lector ve lo que {{cast.antagonist}} es capaz de hacer, y lo que costará si la búsqueda fracasa.'
+    expect: 'Lo que está en juego, en la página: una aldea quemada, un amigo que cambia de bando, una luz que se apaga.'
+    trap: 'Un enemigo conocido solo de oídas. Deja que el lector vea el daño causado.'
+  - id: a-companions-secret
+    name: 'El secreto de un compañero'
+    at: 68
+    lane: quest
+    pov: cast.lead
+    text: 'Alguien de la compañía se ha guardado algo, y sale a la luz en el peor momento.'
+    expect: 'Un compañero que se juega algo propio en cómo termine la búsqueda.'
+    trap: 'Un secreto que no cambia nada. Tiene que dividir a la compañía, o el camino.'
+  # El arco interior: el defecto pagado, y luego abandonado.
+  - id: the-old-flaw
+    name: 'El viejo defecto'
+    at: 40
+    lane: inner
+    pov: cast.lead
+    text: 'El deseo que empezó el viaje le cuesta algo a la compañía, y {{cast.lead}} lo sabe.'
+    trap: 'Una duda contada en un monólogo. Muéstrala en una decisión que sale mal.'
+  - id: what-is-given-up
+    name: 'A qué renuncia {{cast.lead}}'
+    at: 82
+    lane: inner
+    pov: cast.lead
+    text: 'Antes de la última batalla, {{cast.lead}} elige la necesidad por encima del deseo.'
+    expect: 'El arco interior decidido antes que la búsqueda, para que la batalla lo demuestre.'
+    trap: 'Un cambio de corazón sin precio. Hay que soltar algo para siempre.'
+fields:
+  - { key: tension, name: 'Tensión', type: rating, card: true, help: 'Cuánta tensión tiene la escena, de 1 (calma) a 5 (sin aliento).' }
+
+# La tensión a lo largo del libro, como la sienten los lectores del género: un hogar tranquilo, la
+# llamada y el umbral, la larga subida de las pruebas hasta la odisea, un respiro en la recompensa,
+# luego el camino de regreso y la última batalla, y otra vez la calma del hogar.
+curve:
+  [
+    [0, 15],
+    [8, 35],
+    [17, 28],
+    [25, 48],
+    [36, 52],
+    [44, 66],
+    [50, 86],
+    [60, 50],
+    [75, 72],
+    [88, 96],
+    [97, 30],
+    [100, 20],
+  ]
+# El precio pagado hasta ahora: sube cada vez que se paga por la magia en la página, hasta donde lo
+# fije la respuesta de la configuración sobre lo cara que es.
+line:
+  {
+    question: cost,
+    label: 'Precio',
+    title: 'Lo que ha costado la magia hasta ahora',
+    rises: [someone-who-paid, the-price-of-magic, the-full-price],
+  }
+# Dónde gira el viaje: tú colocas el primer precio pagado y la pérdida o la traición del mentor,
+# todo después del umbral, para que los tiradores mantengan su orden. Un mentor que se queda en el
+# umbral se queda ahí.
+drag: [the-price-of-magic, mentor-lost, mentor-betrays]

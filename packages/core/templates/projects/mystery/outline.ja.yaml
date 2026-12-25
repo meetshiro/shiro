@@ -1,0 +1,179 @@
+# アウトラインのレーンとカード（docs/templates、「Beat cards」）と、それが追加するシーンのフィールド。
+lanes:
+  - { id: investigation, name: '捜査' }
+  - { id: culprit, name: '犯人の計画' }
+beats:
+  # 捜査：27章構成の9つのブロックを、フェアプレイのミステリーがたどる順に。
+  - id: the-body
+    beat: '第1幕：設定'
+    name: '遺体'
+    at: 0
+    template: the-body
+    promise: true
+    text: '事件は早い段階でページに現れ、作品全体が答えることになる問いを連れてくる。'
+    expect: '最初の数章のうちに起きる死、またはそれに匹敵する重大な事件。'
+    trap: '何も起きないまま、探偵の日常が何ページも続くこと。'
+    pivot: '探偵ではなく、遺体を見つける人物から始めます。'
+    after:
+      - {
+          name: '事件現場',
+          text: 'そこにあるもの、あるはずなのにないもの、そして最初に駆けつけるのは誰か。',
+        }
+  - id: taking-the-case
+    beat: '第1幕：対立'
+    name: '事件を引き受ける'
+    at: 11
+    pov: cast.detective
+    text: '{{cast.detective}}は事件を引き受ける。あるいは、放っておけなくなる。'
+    expect: '仕事という以上に、この探偵がこの事件にこだわる理由。'
+    trap: '好奇心のほかに何も懸かっていない探偵。'
+    pivot: '被害者を、探偵自身の過去の何かと結びつけます。'
+  - id: the-suspects
+    beat: '第1幕：解決'
+    name: '容疑者の輪'
+    at: 22
+    promise: true
+    text: '犯行が可能だった全員がページに登場し、それぞれに動機がある。'
+    expect: '容疑者は全員、早い段階で顔を見せる。犯人もその中に。そうすれば解決はフェアになります。'
+    trap: '後から遅れて登場する犯人。読者はそれを反則と呼びます。'
+    pivot: '翌朝、全員を1つの部屋に集めます。'
+  - id: the-victims-life
+    beat: '第2幕：設定'
+    name: '被害者は何者だったのか'
+    at: 33
+    text: '被害者は皆が語るような人物ではなかった。命を奪う原因となった秘密が、少しずつ見えてくる。'
+    expect: '読者の思いもよらない敵を持つ、1人の人間として立ち上がってくる被害者。'
+    trap: 'ただの遺体でしかない被害者。'
+    pivot: '被害者に語らせます。日記、留守番電話のメッセージ、出されなかった手紙。'
+  - id: the-case-turns
+    beat: '第2幕：対立'
+    name: '事件が反転する'
+    at: 44
+    text: '探偵の最初の推理が崩れる。アリバイは成立し、証拠は嘘をつき、容疑者の1人が潔白になる。'
+    expect: '読者にここまでのすべてを読み返させる反転。'
+    trap: 'すでにわかっていることを確かめるだけの、さらなる事情聴取。'
+    pivot: '読者が最も確信していた容疑者を潔白にします。'
+  - id: the-accusation
+    beat: '第2幕：解決'
+    name: '間違った答え'
+    at: 56
+    template: the-accusation
+    text: '誰かが告発され、事件はこれで終わりのように見える。'
+    expect: 'ほぼ全員を、読者までも納得させる解決。'
+    trap: 'あまりに弱く、読者が一度も信じない偽の解決。'
+    pivot: '探偵自身に告発させ、そして間違えさせます。'
+  - id: the-last-clue
+    beat: '第3幕：設定'
+    name: '噛み合わない細部'
+    at: 67
+    template: the-clue
+    promise: true
+    text: 'ずっと前に目にしていた小さなことが、突然まったく別の意味を帯びる。'
+    expect: 'ずっと目の前にあった手がかりが、ようやく正しく読まれる。'
+    trap: '最後になって見つかる新しい手がかり。読者には勝ち目がありませんでした。'
+    pivot: '第1幕で脇役が口にしたことにします。'
+  - id: cornered
+    beat: '第3幕：対立'
+    name: '追い詰められて'
+    at: 78
+    lane: culprit
+    text: '探偵が迫ってくるのに気づいた犯人が動く。脅迫、罠、そして危険にさらされる新たな命。'
+    expect: '終盤の危険。探偵本人か、探偵の大切な人に。'
+    trap: '解決とは何の関係もない危険。'
+    pivot: '犯人のその一手を、犯人を追い詰める証拠にします。'
+  - id: the-reveal
+    beat: '第3幕：解決'
+    name: '真相の解明'
+    at: 89
+    template: the-reveal
+    promise: true
+    text: '{{cast.detective}}が{{cast.culprit}}を名指しし、読者がすでに目にしたものでそれを証明する。'
+    expect: '驚きがあり、振り返ればそれ以外にありえない解決。'
+    trap: '探偵の仕事を肩代わりしてしまう自白。'
+    pivot: '犯人に、その場をあと一歩で丸め込ませます。'
+    after:
+      - {
+          name: '真相のあとで',
+          text: '真相が残していくもの。潔白が証明された人々、払われた代償、説明のついたすべてのミスリード。',
+        }
+  # フェアプレイ：手がかりとミスリードはどれも約束であり、真相の解明より前にページに置かれる。
+  - id: clue-1
+    name: '最初の手がかり'
+    at: 15
+    lane: investigation
+    template: the-clue
+    promise: true
+    text: '読者が目にしながら読み流してしまう細部。解決に欠かせないもの。'
+    expect: 'ページにフェアに置かれ、読者が気づくことも見逃すこともできる手がかり。'
+    trap: '探偵にしか見えない手がかり。フェアプレイとは、読者にも見えるということです。'
+    pivot: 'ほかのものと一緒に並べた中に紛れ込ませます。'
+  - id: red-herring
+    name: 'ミスリード'
+    at: 30
+    lane: investigation
+    template: the-red-herring
+    promise: true
+    text: '無実の誰かを、もっともらしく指し示す手がかり。'
+    expect: '読者が信じられる疑いと、最後に示される説明。'
+    trap: '作品が説明し忘れる偽の手がかり。'
+    pivot: '無実の人物を、別の何かについては有罪にします。'
+  - id: clue-2
+    name: '目の前の手がかり'
+    at: 48
+    lane: investigation
+    template: the-clue
+    promise: true
+    text: '2つ目の本物の手がかり。周りにあるものに隠されている。'
+    expect: '読み返したとき、まさにその場所に見つけられる手がかり。'
+    trap: 'そこに長くとどまること。シーンはすぐに先へ進みます。'
+    pivot: 'ミスリードの中に隠します。'
+  # 容疑者たちは順に事情聴取を受ける。犯人もその中にいて、ほかの者と同じように嘘をつく。
+  - id: questioning-suspect-1
+    name: '{{cast.suspect-1}}の事情聴取'
+    at: 25
+    lane: investigation
+    template: questioning
+    answers: { who: suspect-1 }
+    text: '{{cast.suspect-1}}が隠していること、そしてそれが罪の証のように見える理由。'
+  - id: questioning-culprit
+    name: '{{cast.culprit}}の事情聴取'
+    at: 28
+    lane: investigation
+    template: questioning
+    answers: { who: culprit }
+    text: '{{cast.culprit}}はほかの者と同じように事情聴取を受け、巧みに嘘をつく。'
+    trap: 'シーンの書き方で読者に見抜かれてしまう犯人。ほかの容疑者と同じ重みで扱いましょう。'
+  - id: questioning-suspect-2
+    name: '{{cast.suspect-2}}の事情聴取'
+    at: 37
+    lane: investigation
+    template: questioning
+    answers: { who: suspect-2 }
+    text: '{{cast.suspect-2}}が隠していること、そしてそれが罪の証のように見える理由。'
+  # 舞台裏で進む犯人の計画：読者に見えるのはその結果であって、誰の仕業かではない。
+  - id: covering-tracks
+    name: '痕跡を消す'
+    at: 19
+    lane: culprit
+    text: '犯人は真実を隠そうと動く。つかれた嘘、動かされた物、言いくるめられた証人。'
+    trap: '誰の仕業かを見せてしまうこと。読者に見えるのは結果だけで、犯人の姿は決して見えません。'
+fields:
+  - { key: tension, name: '緊張感', type: rating, card: true, help: 'シーンの張り詰め具合。1（穏やか）から5（息もできない）まで。' }
+
+# ミステリーの読者が感じる、作品全体の緊張感：遺体の衝撃、事情聴取の地道な積み重ね、中盤の反転、
+# 間違った答えによる緩み、そして追い詰められた犯人と真相の解明への上昇、その後の静けさ。
+curve:
+  [
+    [0, 50],
+    [6, 55],
+    [18, 38],
+    [33, 45],
+    [44, 64],
+    [56, 52],
+    [67, 70],
+    [78, 92],
+    [89, 86],
+    [100, 30],
+  ]
+# 事件が反転する場所：2つ目の遺体と間違った答えを、作品のどこに置くかを書き手が決める。
+drag: [second-body, the-accusation]

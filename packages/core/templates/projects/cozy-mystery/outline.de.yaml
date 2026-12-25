@@ -1,0 +1,143 @@
+# Die Spuren und Karten der Gliederung (docs/templates, „Beat cards“) und die Szenenfelder, die sie
+# hinzufügt.
+lanes:
+  - { id: investigation, name: 'Die Ermittlung' }
+  - { id: town, name: 'Das Leben im Städtchen' }
+beats:
+  # Drei Akte, wie ein Cozy sie erzählt: zuerst das Städtchen, ein Tod abseits der Seite, eine
+  # Amateurin, die es nicht der Polizei überlassen will, und am Ende das wieder heile Städtchen.
+  - id: an-ordinary-day
+    beat: 'Aufhänger'
+    name: 'Ein gewöhnlicher Tag'
+    at: 1
+    lane: town
+    pov: cast.detective
+    promise: true
+    text: '{{cast.detective}} bei der Arbeit unter den Stammgästen, am Tag, bevor sich alles ändert.'
+    expect: 'Das Städtchen, der Laden, die Menschen, wegen derer die Leser wiederkommen.'
+    trap: 'Ein Rundgang durchs Städtchen, bei dem nichts im Argen liegt. Leg auf den ersten Seiten einen Streit an.'
+    pivot: 'Beginne mit einem öffentlichen Streit mit der Person, die sterben wird.'
+  - id: the-body
+    beat: 'Auslösendes Ereignis'
+    name: 'Die Leiche'
+    at: 12
+    template: the-body
+    promise: true
+    text: 'Jemand, den das Städtchen kennt, wird tot aufgefunden, und der Tod bleibt abseits der Seite.'
+    expect: 'Ein Tod, der das Städtchen erschüttert, ohne Blut auf der Seite.'
+    trap: 'Bei der Wunde verweilen. Ein Cozy zeigt den Schock, nicht die Leiche.'
+    pivot: 'Lass die Spürnase sie an einem Ort finden, der ihr gehört.'
+  - id: why-meddle
+    beat: 'Erster Wendepunkt'
+    name: 'Warum sich die Spürnase einmischt'
+    at: 25
+    pov: cast.detective
+    text: 'Die Polizei verdächtigt {{cast.suspect-1}}, und {{cast.detective}} ist sicher, dass sie sich irrt.'
+    expect: 'Ein Grund, warum eine Amateurin es nicht der Polizei überlassen kann.'
+    trap: 'Eine Spürnase, die nur aus Neugier ermittelt.'
+    pivot: 'Lass die Polizei die Spürnase verdächtigen, oder ihre beste Freundin.'
+  - id: asking-around
+    beat: 'Steigende Handlung'
+    name: 'Herumfragen'
+    at: 30
+    template: questioning
+    answers: { who: culprit }
+    text: 'Klatsch, Gefälligkeiten und etwas frisch aus dem Ofen: So bringt eine Amateurin die Leute zum Reden.'
+    expect: 'Fragen, die nur jemand aus dem Städtchen stellen kann, und Antworten, die nur sie bekommt.'
+    trap: 'Fragen, die nur eine Polizistin stellen könnte.'
+    pivot: 'Lass die beste Freundin die Fragen stellen.'
+  - id: too-close
+    beat: 'Mittelpunkt'
+    name: 'Zu nah am eigenen Zuhause'
+    at: 50
+    text: 'Eine Warnung an der Tür der Spürnase, ein Einbruch im Laden, ein zweiter Tod: Jetzt ist der Fall persönlich.'
+    expect: 'Gefahr, die näher rückt, noch immer abseits der Seite.'
+    trap: 'Gefahr, die nur lauter wird. Sie muss den Kreis der Verdächtigen verkleinern.'
+    pivot: 'Lass die Warnung von jemandem kommen, dem die Spürnase vertraut.'
+  - id: the-accusation
+    beat: 'Krise'
+    name: 'Die falsche Festnahme'
+    at: 62
+    template: the-accusation
+    text: 'Die Polizei nimmt jemanden fest, von dessen Unschuld die Spürnase überzeugt ist, und das Städtchen bezieht Stellung.'
+    expect: 'Das Städtchen gespalten, und die Spürnase auf sich allein gestellt.'
+    trap: 'Ein Polizist, der nur ein Trottel ist. Lass die Festnahme Sinn ergeben.'
+    pivot: 'Nimm die beste Freundin fest.'
+  - id: the-last-clue
+    beat: 'Zweiter Wendepunkt'
+    name: 'Das Detail, das nicht passt'
+    at: 75
+    template: the-clue
+    promise: true
+    text: 'Etwas Kleines aus dem Leben des Städtchens, längst gesehen, bedeutet jetzt etwas anderes.'
+    expect: 'Der Hinweis, der vor aller Augen lag, endlich richtig gelesen.'
+    trap: 'Ein neuer Hinweis, am Ende gefunden. Der Leser hatte nie eine Chance.'
+    pivot: 'Versteck ihn in einem Rezept, einem Dienstplan, einem Aushang im Gemeindehaus.'
+  - id: the-reveal
+    beat: 'Höhepunkt'
+    name: 'Die Auflösung'
+    at: 90
+    template: the-reveal
+    promise: true
+    text: '{{cast.detective}} stellt {{cast.culprit}}, oft allein und in Gefahr, und die Wahrheit kommt ans Licht.'
+    expect: 'Eine Lösung, die der Leser hätte finden können, und eine Spürnase, die klug ist, nicht bloß glücklich.'
+    trap: 'Die Polizei, die eintrifft und die Arbeit erledigt.'
+    pivot: 'Lass den Brotberuf der Spürnase den Ausweg geben.'
+  - id: back-to-normal
+    beat: 'Auflösung'
+    name: 'Zurück zum Alltag'
+    at: 97
+    lane: town
+    promise: true
+    text: 'Das Städtchen wieder im Lot, die Stammgäste wieder vereint, und ein Hinweis auf das nächste Buch.'
+    expect: 'Geborgenheit: die Welt geflickt, und ein Grund wiederzukommen.'
+    trap: 'Mit der Festnahme enden. Die Leser kommen wegen des Städtchens.'
+    pivot: 'Ende, wo das Buch begann, am selben Ort, verändert.'
+  # Fair Play, mit Hinweisen und einer falschen Fährte auf der Seite vor der Auflösung.
+  - id: clue-1
+    name: 'Der erste Hinweis'
+    at: 20
+    lane: investigation
+    template: the-clue
+    promise: true
+    text: 'Ein Detail, das der Leser sieht und übergeht, eines, das die Lösung brauchen wird.'
+    expect: 'Der Hinweis auf der Seite, fair, damit der Leser ihn bemerkt oder übersieht.'
+    trap: 'Ein Hinweis, den nur die Spürnase sieht. Fair Play heißt, dass der Leser ihn auch sieht.'
+    pivot: 'Leg ihn mitten in den Klatsch des Städtchens.'
+  - id: red-herring
+    name: 'Die falsche Fährte'
+    at: 40
+    lane: investigation
+    template: the-red-herring
+    promise: true
+    answers: { framed: suspect-1 }
+    text: 'Eine Spur, die überzeugend auf jemand Unschuldigen zeigt.'
+    expect: 'Ein Verdacht, den der Leser glauben kann, und eine Erklärung am Ende.'
+    trap: 'Eine falsche Spur, die das Buch zu erklären vergisst.'
+    pivot: 'Mach die unschuldige Person einer kleinen, sehr örtlichen Sache schuldig.'
+  # Das Leben im Städtchen, das unter dem Fall weiterläuft.
+  - id: town-life
+    name: 'Das Leben geht weiter'
+    at: 45
+    lane: town
+    text: 'Der Laden, das Fest, die Probe: das Leben im Städtchen, und darunter läuft der Fall.'
+    trap: 'Ein Nebenstrang, der das Rätsel anhält. Lass einen Hinweis darin auftauchen.'
+fields:
+  - { key: tension, name: 'Spannung', type: rating, card: true, help: 'Wie angespannt sich die Szene anfühlt, von 1 (ruhig) bis 5 (zum Luftanhalten).' }
+
+# Spannung über das ganze Buch, wie Cozy-Leser sie spüren: sanft, ein Schock bei der Leiche, ein
+# Anstieg, wenn der Fall näher rückt, das Tief der falschen Festnahme, der Aufstieg zur Auflösung,
+# dann die Wärme des Endes.
+curve:
+  [
+    [0, 15],
+    [12, 50],
+    [25, 38],
+    [40, 42],
+    [50, 60],
+    [62, 55],
+    [75, 66],
+    [90, 85],
+    [97, 25],
+    [100, 15],
+  ]

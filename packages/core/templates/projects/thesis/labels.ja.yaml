@@ -1,0 +1,6 @@
+statuses: [未着手, 下書き, 指導教員が確認中, 改稿済み, 最終稿]
+labels:
+  - { name: '先行研究', color: indigo }
+  - { name: '研究方法', color: slate }
+  - { name: '結果', color: moss }
+  - { name: '考察', color: plum }

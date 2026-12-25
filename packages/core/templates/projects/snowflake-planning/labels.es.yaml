@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Trama principal', color: moss }
+  - { name: 'Subtrama', color: slate }
+  - { name: 'Desastre', color: vermilion }

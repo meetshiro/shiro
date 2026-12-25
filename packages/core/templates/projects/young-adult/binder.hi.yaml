@@ -1,0 +1,6 @@
+cast:
+  - { name: 'मुख्य पात्र', template: young-lead, role: lead, slot: cast.lead }
+notes:
+  - { title: 'मूल विचार', template: premise, slot: note.premise }
+  - { title: 'बड़ों की दुनिया', template: adult-world, slot: note.adult-world }
+  - { title: 'पहला फ़ैसला', template: first-choice, slot: note.first-choice }

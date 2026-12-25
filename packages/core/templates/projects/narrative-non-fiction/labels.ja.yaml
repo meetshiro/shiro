@@ -1,0 +1,4 @@
+labels:
+  - { name: 'シーン', color: moss }
+  - { name: '背景', color: slate }
+  - { name: '要確認', color: vermilion }

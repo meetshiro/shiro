@@ -1,0 +1,3 @@
+labels:
+  - { name: 'Siembra', color: sky }
+  - { name: 'Cosecha', color: moss }

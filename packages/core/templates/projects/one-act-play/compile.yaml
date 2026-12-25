@@ -1,0 +1,11 @@
+# The manuscript sent to theatres, on script pages set for the stage (docs/script), and the play
+# as it is printed to be read, in its own style (styles/play-text.json).
+editions:
+  - id: submission-script
+    from: script-pdf
+    name: 'Submission script'
+    settings: { front: { title: true } }
+  - id: reading-edition
+    from: print-5.5x8.5
+    name: 'Reading edition'
+    settings: { style: play-text, numbering: none, index: false, bibliography: false }

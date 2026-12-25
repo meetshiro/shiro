@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- What the signed Mac app may do under the hardened runtime, which notarization requires.
+     Without the microphone here, a released copy never asks for it and dictation hears nothing.
+     Apple events are for one thing, off unless the writer turns it on: asking the browser in front
+     for its page's address when a thought is captured (docs/desk, section 12). -->
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.device.audio-input</key>
+  <true/>
+  <key>com.apple.security.automation.apple-events</key>
+  <true/>
+</dict>
+</plist>

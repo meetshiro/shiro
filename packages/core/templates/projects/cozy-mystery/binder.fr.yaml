@@ -1,0 +1,10 @@
+cast:
+  - { name: 'Détective amateur', template: detective, role: lead, slot: cast.detective }
+  - { name: 'Victime', template: victim, slot: cast.victim }
+  - { name: 'Coupable', template: suspect, slot: cast.culprit }
+  - { name: 'Suspect', template: suspect, slot: cast.suspect-1 }
+  - { name: 'Proche', template: best-friend, slot: cast.best-friend }
+notes:
+  - { title: 'Le village', template: the-town, slot: note.the-town }
+  - { title: 'Le crime tel qu’il s’est passé', template: the-crime, slot: note.the-crime }
+  - { title: 'Chronologie du crime', template: crime-timeline, slot: note.crime-timeline }

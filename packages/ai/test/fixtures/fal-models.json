@@ -1,0 +1,1133 @@
+{
+  "alibaba/wan-3.0/image-to-video": {
+    "endpoint_id": "alibaba/wan-3.0/image-to-video",
+    "metadata": {
+      "display_name": "Wan 3.0",
+      "category": "image-to-video",
+      "description": "Wan 3.0 is the latest generation AI video model, delivering enhanced motion smoothness, superior scene fidelity, and greater visual coherence."
+    },
+    "openapi": {
+      "paths": {
+        "/fal-ai/wan-3/image-to-video": {
+          "post": {
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Wan3ImageToVideoInput"
+                  }
+                }
+              }
+            },
+            "responses": {
+              "200": {
+                "description": "The request status.",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/QueueStatus"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "components": {
+        "schemas": {
+          "Wan3ImageToVideoInput": {
+            "x-fal-order-properties": [
+              "prompt",
+              "resolution",
+              "aspect_ratio",
+              "duration",
+              "audio",
+              "enable_prompt_expansion",
+              "enable_thinking",
+              "seed",
+              "enable_safety_checker",
+              "start_image_url",
+              "end_image_url"
+            ],
+            "title": "Wan30ImageToVideoInput",
+            "type": "object",
+            "required": ["start_image_url"],
+            "properties": {
+              "prompt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Prompt",
+                "description": "Text prompt describing the motion to generate."
+              },
+              "start_image_url": {
+                "title": "Start Image Url",
+                "type": "string",
+                "description": "First frame of the generated video."
+              },
+              "enable_prompt_expansion": {
+                "description": "Enable intelligent prompt rewriting. Disabling it can save roughly 20-60 seconds of latency but is likely to degrade generation quality.",
+                "title": "Enable Prompt Expansion",
+                "type": "boolean",
+                "default": true
+              },
+              "duration": {
+                "description": "Output duration in seconds. Set to null for smart duration, which lets the model pick a length from the prompt and reference media.",
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "maximum": 30,
+                    "minimum": 2
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Duration",
+                "default": 5
+              },
+              "aspect_ratio": {
+                "description": "Output aspect ratio, or adaptive selection.",
+                "enum": ["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16"],
+                "type": "string",
+                "title": "Aspect Ratio",
+                "default": "adaptive"
+              },
+              "resolution": {
+                "description": "Output video resolution tier.",
+                "enum": ["480p", "720p", "1080p"],
+                "type": "string",
+                "title": "Resolution",
+                "default": "1080p"
+              },
+              "enable_thinking": {
+                "description": "Enable enhanced reasoning before generation.",
+                "title": "Enable Thinking",
+                "type": "boolean",
+                "default": false
+              },
+              "seed": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "maximum": 2147483647,
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Seed"
+              },
+              "enable_safety_checker": {
+                "description": "Enable content moderation for input and output. Disabling it requires account authorization; unauthorized requests are always checked.",
+                "title": "Enable Safety Checker",
+                "type": "boolean",
+                "default": true
+              },
+              "end_image_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "End Image Url",
+                "description": "Last frame of the generated video. Requires start_image_url."
+              },
+              "audio": {
+                "description": "Include generated audio.",
+                "title": "Audio",
+                "type": "boolean",
+                "default": true
+              }
+            }
+          },
+          "Wan3ImageToVideoOutput": {
+            "x-fal-order-properties": ["video", "seed", "duration", "actual_prompt"],
+            "title": "Wan30Output",
+            "type": "object",
+            "required": ["video", "seed", "duration"],
+            "properties": {
+              "video": {
+                "$ref": "#/components/schemas/VideoFile",
+                "description": "The generated video file."
+              },
+              "seed": {
+                "title": "Seed",
+                "type": "integer",
+                "description": "The seed used for generation."
+              },
+              "duration": {
+                "title": "Duration",
+                "type": "number",
+                "description": "Generated video duration in seconds."
+              },
+              "actual_prompt": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Actual Prompt"
+              }
+            }
+          },
+          "VideoFile": {
+            "x-fal-order-properties": [
+              "url",
+              "content_type",
+              "file_name",
+              "file_size",
+              "width",
+              "height",
+              "fps",
+              "duration",
+              "num_frames"
+            ],
+            "title": "VideoFile",
+            "type": "object",
+            "required": ["url"],
+            "properties": {
+              "file_size": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "File Size",
+                "examples": [4404019],
+                "description": "The size of the file in bytes."
+              },
+              "duration": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Duration",
+                "description": "The duration of the video"
+              },
+              "content_type": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Content Type",
+                "examples": ["image/png"],
+                "description": "The mime type of the file."
+              },
+              "height": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Height",
+                "description": "The height of the video"
+              },
+              "file_name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "File Name",
+                "examples": ["z9RV14K95DvU.png"],
+                "description": "The name of the file. It will be auto-generated if not provided."
+              },
+              "url": {
+                "title": "Url",
+                "type": "string",
+                "description": "The URL where the file can be downloaded from."
+              },
+              "width": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Width",
+                "description": "The width of the video"
+              },
+              "num_frames": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Num Frames",
+                "description": "The number of frames in the video"
+              },
+              "fps": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Fps",
+                "description": "The FPS of the video"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "bytedance/seedance-2.5/us/image-to-video": {
+    "endpoint_id": "bytedance/seedance-2.5/us/image-to-video",
+    "metadata": {
+      "display_name": "Seedance 2.5 US Image to Video",
+      "category": "image-to-video",
+      "description": "US-hosted ByteDance Seedance 2.5 animates still images with synchronized audio and optional end-frame control. Generate videos up to 30 seconds at 480p, 720p or 1080p."
+    },
+    "openapi": {
+      "paths": {
+        "/fal-ai/seedance-2.5/us/image-to-video": {
+          "post": {
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Seedance25UsImageToVideoInput"
+                  }
+                }
+              }
+            },
+            "responses": {
+              "200": {
+                "description": "The request status.",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/QueueStatus"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "components": {
+        "schemas": {
+          "Seedance25UsImageToVideoInput": {
+            "required": ["image_url"],
+            "type": "object",
+            "title": "Seedance2I2VUSInput",
+            "x-fal-order-properties": [
+              "prompt",
+              "image_url",
+              "end_image_url",
+              "resolution",
+              "draft",
+              "duration",
+              "aspect_ratio",
+              "generate_audio",
+              "bitrate_mode",
+              "codec",
+              "end_user_id"
+            ],
+            "properties": {
+              "end_user_id": {
+                "description": "The unique user ID of the end user.",
+                "title": "End User Id",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "prompt": {
+                "examples": [
+                  "An octopus finds a football in the ocean and excitedly calls its octopus friends to come and play. Cut scene to an octopus football game under the sea."
+                ],
+                "description": "The text prompt describing the desired motion and action for the video.",
+                "title": "Prompt",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "aspect_ratio": {
+                "const": "auto",
+                "default": "auto",
+                "title": "Aspect Ratio",
+                "type": "string",
+                "description": "The aspect ratio of the generated video. Always \"auto\" for image-to-video"
+              },
+              "end_image_url": {
+                "description": "The URL of the image to use as the last frame of the video. When provided, the generated video will transition from the starting image to this ending image. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB.",
+                "title": "End Image Url",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "duration": {
+                "type": "string",
+                "default": "auto",
+                "title": "Duration",
+                "enum": [
+                  "auto",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "8",
+                  "9",
+                  "10",
+                  "11",
+                  "12",
+                  "13",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "19",
+                  "20",
+                  "21",
+                  "22",
+                  "23",
+                  "24",
+                  "25",
+                  "26",
+                  "27",
+                  "28",
+                  "29",
+                  "30"
+                ],
+                "description": "Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt."
+              },
+              "generate_audio": {
+                "default": true,
+                "title": "Generate Audio",
+                "type": "boolean",
+                "description": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
+              },
+              "resolution": {
+                "type": "string",
+                "default": "720p",
+                "title": "Resolution",
+                "enum": ["480p", "720p", "1080p"],
+                "description": "Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality."
+              },
+              "codec": {
+                "examples": ["auto", "H264", "H265"],
+                "type": "string",
+                "default": "auto",
+                "title": "Codec",
+                "enum": ["auto", "H264", "H265"],
+                "description": "'auto' retains default video codec behaviour; 'H264' uses H.264; 'H265' uses H.265."
+              },
+              "bitrate_mode": {
+                "examples": ["standard"],
+                "type": "string",
+                "default": "standard",
+                "title": "Bitrate Mode",
+                "enum": ["standard", "high"],
+                "description": "Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate."
+              },
+              "image_url": {
+                "examples": [
+                  "https://v3b.fal.media/files/b/0a8eba37/Cqg-4Uwzyz4DELfceT1CF_a17e588773ec45b1a9e6f100a787b80b.jpg"
+                ],
+                "type": "string",
+                "title": "Image Url",
+                "description": "The URL of the starting frame image to animate. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB."
+              },
+              "draft": {
+                "default": false,
+                "title": "Draft",
+                "type": "boolean",
+                "description": "Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p within 7 days."
+              }
+            }
+          },
+          "Seedance25UsImageToVideoOutput": {
+            "required": ["video", "seed"],
+            "type": "object",
+            "title": "Seedance2VideoOutput",
+            "x-fal-order-properties": ["video", "seed", "draft_id"],
+            "properties": {
+              "video": {
+                "examples": [
+                  {
+                    "url": "https://storage.googleapis.com/falserverless/example_outputs/bytedance/seedance_2/output.mp4"
+                  }
+                ],
+                "$ref": "#/components/schemas/File",
+                "description": "The generated video file."
+              },
+              "draft_id": {
+                "description": "The draft ID, or null when draft mode is disabled. Complete this draft within 14 days (7 days for US drafts) using the same account.",
+                "title": "Draft Id",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "seed": {
+                "examples": [42],
+                "type": "integer",
+                "title": "Seed",
+                "description": "The seed used for generation."
+              }
+            }
+          },
+          "File": {
+            "required": ["url"],
+            "type": "object",
+            "title": "File",
+            "x-fal-order-properties": ["url", "content_type", "file_name", "file_size"],
+            "properties": {
+              "file_name": {
+                "examples": ["z9RV14K95DvU.png"],
+                "description": "The name of the file. It will be auto-generated if not provided.",
+                "title": "File Name",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "url": {
+                "type": "string",
+                "title": "Url",
+                "description": "The URL where the file can be downloaded from."
+              },
+              "file_size": {
+                "examples": [4404019],
+                "description": "The size of the file in bytes.",
+                "title": "File Size",
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "content_type": {
+                "examples": ["image/png"],
+                "description": "The mime type of the file.",
+                "title": "Content Type",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "bytedance/seedream/v5/pro/edit": {
+    "endpoint_id": "bytedance/seedream/v5/pro/edit",
+    "metadata": {
+      "display_name": "Seedream 5.0 Pro Image Editing",
+      "category": "image-to-image",
+      "description": "Seedream 5.0 Pro is grounded, region-precise image editing model that changes one element while keeping the rest of the frame intact with layer separation, sketch completion, and up to 10 reference images."
+    },
+    "openapi": {
+      "paths": {
+        "/fal-ai/seedream-5-pro/edit": {
+          "post": {
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Seedream5ProEditInput"
+                  }
+                }
+              }
+            },
+            "responses": {
+              "200": {
+                "description": "The request status.",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/QueueStatus"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "components": {
+        "schemas": {
+          "Seedream5ProEditInput": {
+            "title": "SeedDream50ProEditInput",
+            "properties": {
+              "enable_safety_checker": {
+                "description": "If set to true, the safety checker will be enabled. Disabling it requires account authorization; unauthorized requests are always checked.",
+                "title": "Enable Safety Checker",
+                "default": true,
+                "examples": [true],
+                "type": "boolean"
+              },
+              "output_format": {
+                "description": "The file format of the generated image.",
+                "title": "Output Format",
+                "default": "jpeg",
+                "examples": ["jpeg"],
+                "enum": ["jpeg", "png"],
+                "type": "string"
+              },
+              "image_size": {
+                "description": "The size of the generated image. Total pixels must be between 921600 and 4624220, with aspect ratio between 1/16 and 16.",
+                "title": "Image Size",
+                "default": "auto_2K",
+                "examples": ["auto_2K"],
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ImageSize"
+                  },
+                  {
+                    "enum": [
+                      "square_hd",
+                      "square",
+                      "portrait_4_3",
+                      "portrait_16_9",
+                      "landscape_4_3",
+                      "landscape_16_9",
+                      "auto_1K",
+                      "auto_1.5K",
+                      "auto_2K"
+                    ],
+                    "type": "string"
+                  }
+                ],
+                "x-fal": {
+                  "max_area": 4624220,
+                  "min_aspect_ratio": 0.0625,
+                  "min_area": 921600,
+                  "max_aspect_ratio": 16
+                }
+              },
+              "image_urls": {
+                "description": "List of URLs of input reference images. Up to 10 images are supported; if more are sent, only the last 10 are used.",
+                "examples": [
+                  [
+                    "https://storage.googleapis.com/falserverless/example_inputs/seedreamv45/seedream_v45_edit_input_1.png",
+                    "https://storage.googleapis.com/falserverless/example_inputs/seedreamv45/seedream_v45_edit_input_2.png",
+                    "https://storage.googleapis.com/falserverless/example_inputs/seedreamv45/seedream_v45_edit_input_3.png"
+                  ]
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "title": "Image URLs",
+                "type": "array"
+              },
+              "watermark": {
+                "description": "Whether to add the provider's visible watermark.",
+                "title": "Watermark",
+                "default": false,
+                "type": "boolean"
+              },
+              "sync_mode": {
+                "description": "If `True`, the media will be returned as a data URI and the output data won't be available in the request history.",
+                "title": "Sync Mode",
+                "default": false,
+                "type": "boolean"
+              },
+              "prompt": {
+                "description": "The text prompt used to edit the image.",
+                "title": "Prompt",
+                "examples": [
+                  "Replace the product in Figure 1 with that in Figure 2. Seamlessly render the logo in Figure 3 into the product design, in a frosted glass texture."
+                ],
+                "type": "string"
+              },
+              "background": {
+                "description": "Use `transparent` with exactly one alpha-channel reference and PNG output to preserve transparency.",
+                "title": "Background",
+                "default": "opaque",
+                "enum": ["opaque", "transparent"],
+                "type": "string"
+              },
+              "enhance_prompt_mode": {
+                "description": "Prompt optimization mode. `standard` prioritizes image quality; `fast` reduces generation time.",
+                "title": "Enhance Prompt Mode",
+                "default": "standard",
+                "enum": ["standard", "fast"],
+                "type": "string"
+              },
+              "num_images": {
+                "description": "Number of separate model generations to run with the prompt.",
+                "title": "Num Images",
+                "maximum": 6,
+                "minimum": 1,
+                "default": 1,
+                "type": "integer"
+              }
+            },
+            "required": ["prompt", "image_urls"],
+            "x-fal-order-properties": [
+              "prompt",
+              "image_size",
+              "num_images",
+              "output_format",
+              "watermark",
+              "sync_mode",
+              "enable_safety_checker",
+              "background",
+              "enhance_prompt_mode",
+              "image_urls"
+            ],
+            "type": "object"
+          },
+          "Seedream5ProEditOutput": {
+            "title": "SeedDream50ProEditOutput",
+            "properties": {
+              "images": {
+                "description": "Generated images.",
+                "examples": [
+                  [
+                    {
+                      "url": "https://v3b.fal.media/files/b/0aa16df4/L8veDBOTxHhmpO5wQnioS_14c2d9c1736b4803a43796669c6d4fca.png"
+                    }
+                  ]
+                ],
+                "items": {
+                  "$ref": "#/components/schemas/Image"
+                },
+                "title": "Images",
+                "type": "array"
+              }
+            },
+            "required": ["images"],
+            "x-fal-order-properties": ["images"],
+            "type": "object"
+          },
+          "ImageSize": {
+            "title": "ImageSize",
+            "properties": {
+              "width": {
+                "description": "The width of the generated image.",
+                "title": "Width",
+                "maximum": 14142,
+                "exclusiveMinimum": 0,
+                "default": 512,
+                "type": "integer"
+              },
+              "height": {
+                "description": "The height of the generated image.",
+                "title": "Height",
+                "maximum": 14142,
+                "exclusiveMinimum": 0,
+                "default": 512,
+                "type": "integer"
+              }
+            },
+            "x-fal-order-properties": ["width", "height"],
+            "type": "object"
+          },
+          "Image": {
+            "description": "Represents an image file.",
+            "title": "Image",
+            "properties": {
+              "content_type": {
+                "description": "The mime type of the file.",
+                "title": "Content Type",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "examples": ["image/png"]
+              },
+              "file_name": {
+                "description": "The name of the file. It will be auto-generated if not provided.",
+                "title": "File Name",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "examples": ["z9RV14K95DvU.png"]
+              },
+              "file_size": {
+                "description": "The size of the file in bytes.",
+                "title": "File Size",
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "examples": [4404019]
+              },
+              "width": {
+                "description": "The width of the image in pixels.",
+                "title": "Width",
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "examples": [1024]
+              },
+              "url": {
+                "description": "The URL where the file can be downloaded from.",
+                "title": "Url",
+                "type": "string"
+              },
+              "height": {
+                "description": "The height of the image in pixels.",
+                "title": "Height",
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "examples": [1024]
+              }
+            },
+            "required": ["url"],
+            "x-fal-order-properties": [
+              "url",
+              "content_type",
+              "file_name",
+              "file_size",
+              "width",
+              "height"
+            ],
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "fal-ai/flux/dev": {
+    "endpoint_id": "fal-ai/flux/dev",
+    "metadata": {
+      "display_name": "FLUX.1 [dev]",
+      "category": "text-to-image",
+      "description": "FLUX.1 [dev] is a 12 billion parameter flow transformer that generates high-quality images from text. It is suitable for personal and commercial use."
+    },
+    "openapi": {
+      "paths": {
+        "/fal-ai/flux/dev": {
+          "post": {
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/FluxDevInput"
+                  }
+                }
+              }
+            },
+            "responses": {
+              "200": {
+                "description": "The request status.",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/QueueStatus"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "components": {
+        "schemas": {
+          "FluxDevInput": {
+            "properties": {
+              "output_format": {
+                "enum": ["jpeg", "png"],
+                "default": "jpeg",
+                "title": "Output Format",
+                "type": "string",
+                "description": "The format of the generated image."
+              },
+              "guidance_scale": {
+                "description": "\n        The CFG (Classifier Free Guidance) scale is a measure of how close you want\n        the model to stick to your prompt when looking for a related image to show you.\n    ",
+                "default": 3.5,
+                "title": "Guidance scale (CFG)",
+                "minimum": 1,
+                "type": "number",
+                "maximum": 20
+              },
+              "acceleration": {
+                "enum": ["none", "regular", "high"],
+                "default": "none",
+                "title": "Acceleration",
+                "type": "string",
+                "description": "The speed of the generation. The higher the speed, the faster the generation."
+              },
+              "sync_mode": {
+                "default": false,
+                "title": "Sync Mode",
+                "type": "boolean",
+                "description": "If `True`, the media will be returned as a data URI and the output data won't be available in the request history."
+              },
+              "num_inference_steps": {
+                "description": "The number of inference steps to perform.",
+                "default": 28,
+                "title": "Num Inference Steps",
+                "minimum": 1,
+                "type": "integer",
+                "maximum": 50
+              },
+              "seed": {
+                "description": "\n        The same seed and the same prompt given to the same version of the model\n        will output the same image every time.\n    ",
+                "title": "Seed",
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "num_images": {
+                "description": "The number of images to generate.",
+                "default": 1,
+                "title": "Num Images",
+                "minimum": 1,
+                "type": "integer",
+                "maximum": 4
+              },
+              "prompt": {
+                "title": "Prompt",
+                "type": "string",
+                "examples": [
+                  "Extreme close-up of a single tiger eye, direct frontal view. Detailed iris and pupil. Sharp focus on eye texture and color. Natural lighting to capture authentic eye shine and depth. The word \"FLUX\" is painted over it in big, white brush strokes with visible texture."
+                ],
+                "description": "The prompt to generate an image from."
+              },
+              "enable_safety_checker": {
+                "default": true,
+                "title": "Enable Safety Checker",
+                "type": "boolean",
+                "description": "If set to true, the safety checker will be enabled. Disabling it requires account authorization; unauthorized requests are always checked, and images flagged as unsafe are returned as black images."
+              },
+              "image_size": {
+                "description": "The size of the generated image.",
+                "default": "landscape_4_3",
+                "title": "Image Size",
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ImageSize"
+                  },
+                  {
+                    "enum": [
+                      "square_hd",
+                      "square",
+                      "portrait_4_3",
+                      "portrait_16_9",
+                      "landscape_4_3",
+                      "landscape_16_9"
+                    ],
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "title": "BaseInput",
+            "x-fal-order-properties": [
+              "prompt",
+              "image_size",
+              "num_inference_steps",
+              "seed",
+              "guidance_scale",
+              "sync_mode",
+              "num_images",
+              "enable_safety_checker",
+              "output_format",
+              "acceleration"
+            ],
+            "type": "object",
+            "required": ["prompt"]
+          },
+          "FluxDevOutput": {
+            "properties": {
+              "has_nsfw_concepts": {
+                "title": "Has Nsfw Concepts",
+                "type": "array",
+                "items": {
+                  "type": "boolean"
+                },
+                "description": "Whether the generated images contain NSFW concepts."
+              },
+              "seed": {
+                "title": "Seed",
+                "type": "integer",
+                "description": "\n            Seed of the generated Image. It will be the same value of the one passed in the\n            input or the randomly generated that was used in case none was passed.\n        "
+              },
+              "prompt": {
+                "title": "Prompt",
+                "type": "string",
+                "description": "The prompt used for generating the image."
+              },
+              "timings": {
+                "title": "Timings",
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "images": {
+                "title": "Images",
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Image"
+                },
+                "description": "The generated image files info."
+              }
+            },
+            "title": "Output",
+            "x-fal-order-properties": ["images", "timings", "seed", "has_nsfw_concepts", "prompt"],
+            "type": "object",
+            "required": ["images", "timings", "seed", "has_nsfw_concepts", "prompt"]
+          },
+          "ImageSize": {
+            "properties": {
+              "height": {
+                "description": "The height of the generated image.",
+                "default": 512,
+                "title": "Height",
+                "exclusiveMinimum": 0,
+                "type": "integer",
+                "maximum": 14142
+              },
+              "width": {
+                "description": "The width of the generated image.",
+                "default": 512,
+                "title": "Width",
+                "exclusiveMinimum": 0,
+                "type": "integer",
+                "maximum": 14142
+              }
+            },
+            "title": "ImageSize",
+            "x-fal-order-properties": ["width", "height"],
+            "type": "object"
+          },
+          "Image": {
+            "properties": {
+              "url": {
+                "title": "Url",
+                "type": "string"
+              },
+              "content_type": {
+                "default": "image/jpeg",
+                "title": "Content Type",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "height": {
+                "title": "Height",
+                "type": "integer"
+              },
+              "width": {
+                "title": "Width",
+                "type": "integer"
+              }
+            },
+            "title": "Image",
+            "x-fal-order-properties": ["url", "width", "height", "content_type"],
+            "type": "object",
+            "required": ["url", "width", "height"]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "comment": "Shared by packages/core/test/backups.test.ts and apps/desktop/src-tauri/src/backup.rs, so the CLI and the desktop app rotate, name and skip alike.",
+  "rotation": [
+    {
+      "stamps": [
+        "2026-10-30 12.00.00",
+        "2026-10-30 11.00.00",
+        "2026-10-30 10.00.00",
+        "2026-10-29 18.00.00",
+        "2026-10-29 09.00.00",
+        "2026-10-28 18.00.00",
+        "2026-10-27 18.00.00"
+      ],
+      "cases": [
+        { "keep": 2, "daily": 2, "remove": [2, 4, 6] },
+        { "keep": 10, "daily": 30, "remove": [] },
+        { "keep": 0, "daily": 0, "remove": [1, 2, 3, 4, 5, 6] },
+        { "keep": 1, "daily": 30, "remove": [1, 2, 4] },
+        { "keep": 3, "daily": 1, "remove": [4, 5, 6] }
+      ]
+    }
+  ],
+  "stamps": [
+    { "name": "The Tide 2026-10-30 14.05.12.zip", "stamp": "2026-10-30 14.05.12" },
+    { "name": "The Tide 2026-10-30 14.05.12 2.zip", "stamp": null },
+    { "name": "2026-10-30 14.05.12.zip", "stamp": "2026-10-30 14.05.12" },
+    { "name": "notes.zip", "stamp": null },
+    { "name": "The Tide 2026-10-30 14:05:12.zip", "stamp": null },
+    { "name": "The Tide 2026-10-30 14.05.12.txt", "stamp": null }
+  ],
+  "folderNames": [
+    { "title": "Act 1: The tide", "folder": "Act 1  The tide" },
+    { "title": " .hidden", "folder": "hidden" },
+    { "title": "///", "folder": "Untitled" },
+    { "title": "La Marée", "folder": "La Marée" }
+  ],
+  "skipped": [
+    { "path": ".shiro/cache", "skip": true },
+    { "path": ".shiro/cache/summary.json", "skip": true },
+    { "path": ".shiro/index", "skip": true },
+    { "path": ".shiro/index/qwen3-embedding-0.6b/abc.bin", "skip": true },
+    { "path": ".shiro/indexes.json", "skip": false },
+    { "path": "Manuscript/.01 A.md.shiro-tmp", "skip": true },
+    { "path": "Media/.DS_Store", "skip": true },
+    { "path": "Thumbs.db", "skip": true },
+    { "path": ".shiro/project.json", "skip": false },
+    { "path": "Manuscript/01 A.md", "skip": false },
+    { "path": ".shiro/cachet.json", "skip": false }
+  ]
+}

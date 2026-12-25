@@ -1,0 +1,6 @@
+cast:
+  - { name: 'Tú, entonces', kind: character, role: lead, slot: cast.self }
+  - { name: 'La persona que lo cambió todo', kind: character, slot: cast.other }
+  - { name: 'El lugar', kind: place, slot: cast.place }
+notes:
+  - { title: 'Antes y después', template: before-after, slot: note.before-after }

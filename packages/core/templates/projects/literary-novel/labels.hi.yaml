@@ -1,0 +1,4 @@
+labels:
+  - { name: 'मोड़', color: vermilion }
+  - { name: 'चिंतन', color: plum }
+  - { name: 'मोटिफ़', color: moss }

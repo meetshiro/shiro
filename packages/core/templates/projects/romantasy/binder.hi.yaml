@@ -1,0 +1,21 @@
+cast:
+  - {
+      name: 'मुख्य पात्र 1',
+      template: romance-lead,
+      role: lead,
+      slot: cast.lead-1,
+      relations: [{ to: cast.lead-2, kind: 'का प्रेम' }],
+    }
+  - { name: 'मुख्य पात्र 2', template: romance-lead, role: lead, slot: cast.lead-2 }
+  - {
+      name: '{{cast.lead-1}} और {{cast.lead-2}}',
+      template: couple,
+      slot: cast.couple,
+      links: { members: [cast.lead-1, cast.lead-2] },
+      spark: why,
+    }
+  - { name: 'जादू', template: magic, slot: cast.magic }
+  - { name: 'दरबार', template: faction, slot: cast.faction-1 }
+notes:
+  - { title: 'ट्रोप', template: tropes, slot: note.tropes }
+  - { title: 'खोज-यात्रा', template: quest, slot: note.quest }

@@ -1,0 +1,131 @@
+# The outline's lanes and cards (docs/templates, "Beat cards"): three acts as horror tells them,
+# the lead's lane, the threat's escalation, and what came before. The first wrong thing, the
+# reveal and the ending come from the answers (template.md).
+lanes:
+  - { id: lead, name: '{{cast.lead}}' }
+  - { id: threat, name: '{{cast.threat}}' }
+  - { id: past, name: 'What came before' }
+beats:
+  - id: ordinary
+    beat: 'Hook'
+    at: 1
+    name: 'The ordinary, cracked'
+    lane: lead
+    pov: cast.lead
+    expect: 'A life worth losing, and a reason they are here, in this place.'
+    trap: 'A scare on the first page, before we care who is scared.'
+    pivot: 'Open on something they love, just before it goes wrong.'
+  - id: it-happens
+    beat: 'Inciting incident'
+    at: 12
+    name: 'It happens to them'
+    lane: threat
+    text: 'Something undeniable, though it can still be explained.'
+    expect: 'The first time the threat touches them, not just the place.'
+    trap: 'Going too big. Leave room to doubt.'
+    pivot: 'Let it happen with someone else in the room, who sees nothing.'
+  - id: the-warning
+    name: 'The warning'
+    at: 20
+    lane: past
+    template: the-warning
+    text: '{{cast.witness}} tries to tell them what this is, and is not believed.'
+    expect: 'Someone who knew, half mad or half kind, and a warning that will come true.'
+    trap: 'A warning that explains everything. Give them one true thing in a lot of noise.'
+    pivot: 'Let the warning come too late for someone else.'
+  - id: no-way-out
+    beat: 'Plot point one'
+    at: 25
+    name: 'No way out'
+    lane: lead
+    text: 'The moment leaving stops being possible.'
+    expect: 'An answer to “why don’t they just leave?”'
+    trap: 'Staying for no reason. Money, love, a child, a promise, or a door that will not open.'
+    pivot: 'Let them try to leave, and fail.'
+  - id: rising-dread
+    beat: 'Rising action'
+    at: 30
+    name: 'The dread'
+    lane: threat
+    template: the-dread
+    text: 'It comes closer, and still they see almost nothing.'
+    expect: 'Escalation in small steps, each worse than the last.'
+    trap: 'The same scare twice. Each one should break something new.'
+    pivot: 'Take away a light, a phone, a person.'
+  - id: rules-learned
+    beat: 'Midpoint'
+    at: 50
+    name: 'The rules, learned'
+    lane: past
+    text: 'They find out what it is and what it wants, or think they do.'
+    expect: 'A turn from running to fighting back.'
+    trap: 'Learning the rules from a book in one sitting. Make them pay for each one.'
+    pivot: 'Let them test a rule, and be right, once.'
+  - id: rules-break
+    beat: 'Crisis'
+    at: 62
+    name: 'The rules break'
+    lane: threat
+    text: 'What kept them safe stops working.'
+    expect: 'The floor gives way: the rule they trusted was wrong, or it has changed.'
+    trap: 'Breaking a rule the reader was never shown. It has to be one we knew.'
+    pivot: 'Let it break because of something they did.'
+  - id: monster-seen
+    name: 'The monster seen'
+    at: 72
+    lane: threat
+    template: the-monster-seen
+    promise: true
+    text: 'It is seen in full for the first time, as late as the book can bear.'
+    expect: 'The payoff of every scene it hid in, and still not all of it.'
+    trap: 'Showing it too early, or too well. What is seen is always smaller than what was feared.'
+    pivot: 'Show it in a reflection, a photograph, or someone else’s face.'
+  - id: face-to-face
+    beat: 'Climax'
+    at: 90
+    name: 'Face to face'
+    lane: lead
+    pov: cast.lead
+    promise: true
+    text: 'They turn the rules against it, at a price.'
+    expect: 'Everything learned, used at once, and a cost no one walks away from.'
+    trap: 'A win by luck, or by someone else.'
+    pivot: 'Make the way to beat it the thing they fear most.'
+    before:
+      - {
+          name: 'Going back in',
+          text: 'They go back to where it is strongest, by choice this time.',
+        }
+fields:
+  - { key: dread, name: 'Dread', type: rating, card: true, help: 'How much fear the scene builds, from 1 (unease) to 5 (terror).' }
+
+# Tension across the book, as horror readers feel it: low and uneasy, a ratchet with short
+# releases, the drop when the rules break, the peak at the monster and the climax, then the
+# quiet of the end.
+curve:
+  [
+    [0, 8],
+    [5, 16],
+    [12, 30],
+    [20, 26],
+    [25, 40],
+    [30, 46],
+    [40, 40],
+    [50, 58],
+    [62, 72],
+    [72, 88],
+    [78, 70],
+    [90, 96],
+    [97, 35],
+    [100, 45],
+  ]
+# The dread beside the tension: the dread question's answer sets how high it climbs, a step at
+# each wrong thing, the warning, the first death, the rules breaking and the monster seen.
+line:
+  {
+    question: dread,
+    label: 'Dread',
+    title: 'How the dread builds',
+    rises: [first-wrong-thing, the-warning, rising-dread, first-death, rules-break, monster-seen],
+  }
+drag: [first-wrong-thing, monster-seen]

@@ -1,0 +1,11 @@
+# Das Manuskript, das an Theater geht, auf Skriptseiten für die Bühne (docs/script), und das Stück,
+# wie es zum Lesen gedruckt wird, in seinem eigenen Stil (styles/play-text.de.json).
+editions:
+  - id: submission-script
+    from: script-pdf
+    name: 'Bühnenmanuskript'
+    settings: { front: { title: true } }
+  - id: reading-edition
+    from: print-5.5x8.5
+    name: 'Leseausgabe'
+    settings: { style: play-text, numbering: none, index: false, bibliography: false }

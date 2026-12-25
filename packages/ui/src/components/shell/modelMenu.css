@@ -1,0 +1,35 @@
+/* Shared by the model menus: Ask Shiro's (ModelFamilyList) and each step's in Settings (ModelList). */
+.sealed-off {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 6px 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  font: var(--type-ui-meta);
+  color: var(--ink-muted);
+}
+.sealed-off b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--type-ui-body-strong);
+  color: var(--ink);
+}
+.sealed-off .shiro-button {
+  margin-top: 4px;
+}
+.model-none {
+  margin: 0;
+  padding: 8px 10px;
+  font: var(--type-ui-body);
+  color: var(--ink-muted);
+}
+.model-check {
+  flex: none;
+}
+.model-check.off {
+  visibility: hidden;
+}

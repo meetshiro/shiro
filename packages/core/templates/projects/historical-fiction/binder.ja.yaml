@@ -1,0 +1,8 @@
+cast:
+  - { name: '主人公', template: lead, role: lead, slot: cast.lead }
+  - { name: '実在の人物', template: real-person, slot: cast.real-1 }
+  - { name: '町', template: place, slot: cast.place }
+notes:
+  - { title: '前提', template: premise, slot: note.premise }
+  - { title: '時代', template: period, slot: note.period }
+  - { title: 'リサーチ記録', template: research-log, slot: note.research-log }

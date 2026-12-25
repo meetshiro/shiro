@@ -1,0 +1,10 @@
+cast:
+  - { name: 'Spürnase', template: detective, role: lead, slot: cast.detective }
+  - { name: 'Opfer', template: victim, slot: cast.victim }
+  - { name: 'Täter', template: suspect, slot: cast.culprit }
+  - { name: 'Verdächtiger', template: suspect, slot: cast.suspect-1 }
+  - { name: 'Bester Freund', template: best-friend, slot: cast.best-friend }
+notes:
+  - { title: 'Das Städtchen', template: the-town, slot: note.the-town }
+  - { title: 'Das Verbrechen, wie es geschah', template: the-crime, slot: note.the-crime }
+  - { title: 'Zeitleiste des Verbrechens', template: crime-timeline, slot: note.crime-timeline }

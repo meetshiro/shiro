@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Indice posé', color: moss }
+  - { name: 'Indice résolu', color: indigo }
+  - { name: 'Fausse piste', color: vermilion }

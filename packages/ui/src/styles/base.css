@@ -1,0 +1,1901 @@
+/* Base rules shared by every screen. Colours come only from tokens.css. */
+:root {
+  /* A hundredth of the window in the interface's own pixels. The interface size is a zoom on
+     <html> (App.vue), and a plain viewport unit is not divided by it: at 125 %, the window's
+     height in those is a quarter taller than the window. Every viewport length is written with
+     these instead (test/zoom.test.ts). */
+  --vw: calc(1vw / var(--ui-zoom, 1));
+  --vh: calc(1vh / var(--ui-zoom, 1));
+  --dvw: calc(1dvw / var(--ui-zoom, 1));
+  --dvh: calc(1dvh / var(--ui-zoom, 1));
+  /* The corners where cards show (docs/design, "Corner cards"). Fixed to the window, never to
+     what is in it: a card is always in the same place, whatever is open beside the page. Top
+     right: the notices, then the card about the month's AI under the header. Bottom right: the
+     tips, the plugins' messages, and the tooltip for an AI request stopped away from the chat. Bottom left: the cards that wait (update, what's new, confirm
+     email, crash), clear of the rail. */
+  --corner-top: calc(var(--desk-gap) + 8px);
+  --corner-top-card: calc(var(--desk-gap) + 72px);
+  --corner-right: calc(var(--desk-gap) + 16px);
+  --corner-bottom: calc(var(--desk-gap) + 16px);
+  --corner-left: calc(6px + var(--rail-width) + 16px);
+  --hover: color-mix(in srgb, var(--ink) 8%, transparent);
+  /* The edge of every field (text box, text area, select in a form): soft, as the selects are. */
+  --field-edge: var(--edge);
+  --field-edge-hover: var(--line-strong);
+  --nav-hover: var(--sheet-sunken);
+  --nav-selected: var(--hover);
+  /* Ask Shiro's text: the writer's chat font, size and spacing (Aa card, manuscript.ts chatVars). */
+  --type-chat: normal 400 var(--chat-size, 14px) / var(--chat-leading, 1.45)
+    var(--chat-font, var(--font-sans));
+  /* Motion (docs/design, "Motion"). One curve for things that move in place, one for things that
+     arrive, one for things that leave; durations by the size of what moves. */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  /* A small overshoot, for a choice answering back: a picked icon, a flag turning. */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-press: 120ms;
+  --dur-fast: var(--dur-press);
+  --dur-exit: 120ms;
+  --dur-outline: 150ms;
+  --dur-slide: 180ms;
+  --dur-page: 220ms;
+  --dur-drawer: 280ms;
+  --dur-slow: 600ms;
+  /* A choice answering back: an icon's spring, a flag turning, a label rolling to the next. */
+  --dur-pop: 320ms;
+  /* The wait between one row of a popover settling in and the next. */
+  --stagger-row: 24ms;
+  /* Brand moments only (the first run): a line soaking in, the app going out of focus and coming
+     back, and the wait between one line and the next. */
+  --dur-soak: 700ms;
+  --dur-moment: 900ms;
+  --stagger: 70ms;
+  /* What arrives travels this far, and grows from this scale. */
+  --rise: 4px;
+  --grow-from: 0.97;
+  /* How soft a line is as it starts to soak in. */
+  --soak-blur: 8px;
+}
+/* The rail on the right: the corners on its side keep clear of it, the other side comes in. */
+:root[data-rail='right'] {
+  --corner-left: calc(var(--desk-gap) + 16px);
+  --corner-right: calc(6px + var(--rail-width) + 16px);
+}
+[data-contrast='high'] {
+  --field-edge: var(--line-control);
+  --field-edge-hover: var(--ink-muted);
+}
+
+/* Reduced motion: nothing travels or grows, and what fades fades quickly. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-press: 80ms;
+    --dur-exit: 80ms;
+    --dur-outline: 100ms;
+    --dur-slide: 100ms;
+    --dur-page: 100ms;
+    --dur-drawer: 100ms;
+    --dur-slow: 100ms;
+    --dur-soak: 100ms;
+    --dur-moment: 100ms;
+    --dur-pop: 0ms;
+    --stagger: 0ms;
+    --stagger-row: 0ms;
+    --rise: 0px;
+    --grow-from: 1;
+    --soak-blur: 0px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  /* Nothing in the app scrolls the page sideways: a row too wide for a phone is that row's to
+     fix, and is cut here rather than letting the whole page pan. */
+  overflow-x: clip;
+  background: var(--desk);
+  color: var(--ink);
+  font: var(--type-ui-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--ink);
+}
+
+:where(button, a, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* A scrolling list whose rows fade out at an edge with more past it, instead of being cut there
+   (useScrollEdges sets .more-above and .more-below). Eased stops, like the Write editor's own fade,
+   so there is no line where the fade begins; each edge eases in and out as the list scrolls.
+   --fade-inset keeps a row stuck to the top (the tree's New) whole, the fade starting under it. */
+@property --edge-above {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --edge-below {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+.edge-fade {
+  --fade-top: 40px;
+  --fade-bottom: 56px;
+  --fade-inset: 0px;
+  /* A row brought into view (the current scene, a keyboard step) lands clear of the fades. */
+  scroll-padding-block: calc(var(--fade-inset) + var(--fade-top)) var(--fade-bottom);
+  -webkit-mask-image: var(--edge-mask);
+  mask-image: var(--edge-mask);
+  --edge-mask: linear-gradient(
+    to bottom,
+    black var(--fade-inset),
+    rgb(0 0 0 / calc(1 - var(--edge-above))) var(--fade-inset),
+    rgb(0 0 0 / calc(1 - var(--edge-above) * 0.82)) calc(var(--fade-inset) + var(--fade-top) * 0.3),
+    rgb(0 0 0 / calc(1 - var(--edge-above) * 0.45)) calc(var(--fade-inset) + var(--fade-top) * 0.6),
+    black calc(var(--fade-inset) + var(--fade-top)),
+    black calc(100% - var(--fade-bottom)),
+    rgb(0 0 0 / calc(1 - var(--edge-below) * 0.4)) calc(100% - var(--fade-bottom) * 0.55),
+    rgb(0 0 0 / calc(1 - var(--edge-below) * 0.78)) calc(100% - var(--fade-bottom) * 0.25),
+    rgb(0 0 0 / calc(1 - var(--edge-below))) 100%
+  );
+  transition:
+    --edge-above var(--dur-outline, 200ms) var(--ease, ease),
+    --edge-below var(--dur-outline, 200ms) var(--ease, ease);
+}
+.edge-fade.more-above {
+  --edge-above: 1;
+}
+.edge-fade.more-below {
+  --edge-below: 1;
+}
+
+/* Side lists: You and Publish list pages, World and Write's outline list the writer's material
+   (.nav-dense). Both share these rows, so a row looks selected or hovered the same way everywhere,
+   and selected always reads stronger than hovered. The group title is the only strong thing. */
+.nav-row {
+  --nav-h: var(--nav-row);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc((var(--nav-h) - 20px) / 2) 10px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font: var(--type-ui-body);
+  color: var(--ink-muted);
+  text-align: left;
+  text-decoration: none;
+}
+.nav-dense .nav-row {
+  --nav-h: var(--nav-row-dense);
+}
+.nav-row:hover,
+.nav-row[data-menu-open],
+[data-menu-open] > .nav-row {
+  background: var(--nav-hover);
+  color: var(--ink);
+}
+.nav-row.on {
+  background: var(--nav-selected);
+  color: var(--ink);
+}
+/* By touch, every row is a full target. */
+@media (max-width: 699px) {
+  :root {
+    --nav-row: var(--touch-target);
+    --nav-row-dense: var(--touch-target);
+  }
+}
+/* Where a list does not fit beside its page: one button, in one place, that shows it over the page. */
+.nav-fold {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  left: 12px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-muted);
+  display: grid;
+  place-items: center;
+}
+.nav-fold:hover,
+.nav-fold[aria-expanded='true'] {
+  background: var(--nav-hover);
+  color: var(--ink);
+}
+/* Panes side by side (left list, sheet, drawer) are told apart by one hairline on the side that faces
+   the sheet, stopped short of the top and bottom so it never meets a corner or a header. It is a
+   background, so it stays put while the pane scrolls; set the pane's colour with background-color.
+   Lines run between columns, never across them: see docs/design/README.md, "Lines". */
+.pane-edge-end,
+.pane-edge-start {
+  background-image: linear-gradient(var(--line), var(--line));
+  background-repeat: no-repeat;
+  background-size: 1px calc(100% - 2 * var(--pane-edge-inset));
+}
+.pane-edge-end {
+  background-position: right center;
+}
+.pane-edge-start {
+  background-position: left center;
+}
+.nav-floating {
+  position: absolute;
+  z-index: 5;
+  top: 48px;
+  left: 12px;
+  bottom: 12px;
+  width: var(--nav-width);
+  padding: 10px 8px;
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  background: var(--sheet);
+  box-shadow: var(--shadow-float);
+}
+/* On a phone a list and its page take turns; this goes back from the page to the list. */
+.nav-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: var(--type-ui-body);
+  color: var(--ink-muted);
+}
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 28px 10px 8px;
+}
+.nav-group.first {
+  padding-top: 0;
+}
+.nav-group .t-section-title {
+  margin: 0;
+  color: var(--ink);
+  /* One line: a long project title in Publish ends in an ellipsis (the full title shows on hover). */
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.nav-group-head {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.nav-group-hint {
+  font: var(--type-ui-meta);
+  color: var(--ink-faint);
+}
+
+/* A shortcut hint beside a row or a command: the interface face, faint, at the size of the text
+   beside it (a smaller legend sets its own font), keys spaced ("⌘ N", "Ctrl Shift J"). Never mono. */
+.keys-hint {
+  flex: none;
+  font: var(--type-ui-body);
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+/* The legend under a menu at the caret (slash, links, the Shiro bar): each key a small cap, as in
+   the command palette's foot, then what it does. Escape is never listed: it always closes. */
+.key-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 0;
+  font: var(--type-ui-caption);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--ink-faint);
+}
+.key-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.key-legend kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  color: var(--ink-muted);
+  font: var(--type-ui-caption);
+  line-height: 1;
+}
+.key-legend kbd + kbd {
+  margin-left: -3px;
+}
+.mono-count,
+.t-mono {
+  font: var(--type-mono-count);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dialogs and quiet buttons shared by every screen (reka-ui portals render outside components). */
+
+/*
+ * Every modal (You, the command palette, every dialog and modal sheet) sits on the same backdrop:
+ * the screen behind is blurred under a light veil, never greyed out. Where the browser cannot blur,
+ * it falls back to the scrim.
+ */
+.shiro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--veil);
+  -webkit-backdrop-filter: var(--modal-blur);
+  backdrop-filter: var(--modal-blur);
+  animation: shiro-veil-in var(--dur-drawer) var(--ease);
+}
+/* A dialog opened from another (a confirm over You and Settings) blurs that one too: its veil comes
+   later in the page at the same height, so it paints over the window beneath. */
+body > :is([role='dialog'], [role='alertdialog']) ~ .shiro-overlay {
+  z-index: 41;
+}
+/* With AI's sheet before the book is made stands at the dialogs' height, over its own veil: what
+   answers the writer while it is up (the credit card and its folded pill, the notices) is drawn
+   above it, never under it, and the shell behind is inert, not these (SH1, SH4). */
+body:has(.shiro-dialog.ai-setup:not(.outlining)) .over-sheet {
+  z-index: 42;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .shiro-overlay {
+    background: var(--scrim);
+  }
+}
+/*
+ * The modal surface: whatever dialog follows the overlay floats on a hairline ring and a deep, soft
+ * shadow, and settles in as the backdrop blurs. Components keep their own size and layout; this
+ * only sets how the surface sits above the blur.
+ */
+.shiro-dialog,
+body > .shiro-overlay + :is([role='dialog'], [role='alertdialog']) {
+  box-shadow:
+    0 0 0 1px var(--edge),
+    var(--shadow-modal);
+  animation: shiro-modal-in var(--dur-drawer) var(--ease-out);
+}
+/* A dialog leaves at once. It stacks over others, hides them from screen readers and holds the
+   focus; kept in the page for a close animation, a dialog opened again as it faded would come
+   back behind the one opened meanwhile, and hidden (docs/design, "Motion"). */
+:root {
+  --modal-blur: blur(16px) saturate(1.15);
+  /* The first run sets its lines straight on the app, so it frosts it further than a dialog does. */
+  --stage-blur: blur(36px) saturate(1.25);
+}
+@keyframes shiro-veil-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes shiro-modal-in {
+  from {
+    opacity: 0;
+    scale: var(--grow-from);
+    translate: 0 var(--rise);
+  }
+}
+
+.shiro-dialog {
+  position: fixed;
+  z-index: 41;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(480px, calc(100 * var(--vw) - 32px));
+  max-height: calc(100 * var(--vh) - 64px);
+  overflow-y: auto;
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--sheet);
+  color: var(--ink);
+}
+.shiro-dialog-title {
+  margin: 0 0 var(--space-4);
+  font: var(--type-ui-heading);
+}
+.shiro-dialog-text {
+  margin: 0;
+  font: var(--type-ui-body);
+  color: var(--ink-muted);
+}
+.shiro-dialog-empty {
+  margin: 0;
+  color: var(--ink-muted);
+}
+.shiro-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+.shiro-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--space-4);
+  font: var(--type-ui-label);
+}
+.shiro-field small {
+  font: var(--type-ui-meta);
+  color: var(--ink-muted);
+}
+.shiro-input {
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--field-edge);
+  border-radius: var(--radius-md);
+  background: var(--lift);
+  color: var(--ink);
+  font: var(--type-ui-body);
+}
+textarea.shiro-input {
+  height: auto;
+  min-height: 72px;
+  padding: 8px 12px;
+  resize: vertical;
+}
+/* Every field (text box, text area, select in a form) has the same hairline: darker under the
+   pointer, the focus ring when focused. Local field styles set only size and spacing. */
+:where(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']),
+    textarea
+  ):hover:not(:disabled, [readonly]) {
+  border-color: var(--field-edge-hover);
+}
+:where(input, textarea)[readonly] {
+  background: transparent;
+}
+.shiro-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--sheet-sunken);
+  color: var(--ink);
+  font: var(--type-ui-body-strong);
+  white-space: nowrap;
+}
+.shiro-button:hover,
+.shiro-button[data-state='open'] {
+  background: var(--hover);
+}
+/* Beside an icon the padding is tighter, so the label sits optically centred. */
+.shiro-button:has(> svg:first-child) {
+  padding-left: 10px;
+}
+.shiro-button:has(> svg:last-child) {
+  padding-right: 10px;
+}
+/* Quiet: no fill until pointed at. For secondary actions in headers and toolbars. */
+.shiro-button.quiet {
+  background: transparent;
+  color: var(--ink-muted);
+}
+.shiro-button.quiet:hover,
+.shiro-button.quiet[data-state='open'] {
+  background: var(--hover);
+  color: var(--ink);
+}
+.shiro-button.small {
+  height: 28px;
+  padding-inline: 10px;
+  gap: 4px;
+}
+.shiro-button.primary {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.shiro-button.primary:hover,
+.shiro-button.primary[data-state='open'] {
+  background: color-mix(in srgb, var(--ink) 86%, var(--sheet));
+}
+/* Danger: the action of a dialog that deletes (Remove key, Delete edition). Filled, so it reads as
+   the answer, in the danger colour, so it never passes for the safe one. */
+.shiro-button.danger {
+  background: var(--danger);
+  color: var(--sheet);
+}
+.shiro-button.danger:hover {
+  background: color-mix(in srgb, var(--danger) 86%, var(--ink));
+}
+.shiro-button:disabled,
+/* Waiting for an answer, Enter still reaching it (the setup screen's Next). */
+.shiro-button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The small action beside a settings row. */
+:is(button, a, label).action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--sheet-sunken);
+  color: var(--ink);
+  font: var(--type-ui-body-strong);
+  line-height: 32px;
+  white-space: nowrap;
+}
+:is(button, a, label).action:hover {
+  background: var(--hover);
+}
+/* Remove, Delete, Disconnect: the same small action, its label in --danger. */
+:is(button, a, label).action.danger {
+  color: var(--danger);
+}
+
+/*
+ * Controls answer the pointer: fills and ink fade in (never slower than the pointer moves), and a
+ * button gives a little under a press. Menu rows stay instant, as native menus are, so moving
+ * through them from the keyboard never trails.
+ */
+.shiro-button,
+:is(button, a, label).action,
+.shiro-segmented button,
+.nav-row,
+.shiro-select {
+  transition:
+    background-color var(--dur-press) var(--ease),
+    color var(--dur-press) var(--ease),
+    box-shadow var(--dur-press) var(--ease),
+    scale var(--dur-press) var(--ease);
+}
+:where(button.link, a.link) {
+  transition: text-decoration-color var(--dur-press) var(--ease);
+}
+.shiro-button:active:not(:disabled),
+:is(button, a, label).action:active {
+  scale: 0.97;
+  transition-duration: 60ms;
+}
+
+/* A page that takes the place of another in the same frame (a Settings section, a Publish
+   section): what arrives fades up a few pixels. Put .page-in on the frame; only its new children
+   move, so what stays (the title, Back) does not. */
+.page-in > * {
+  animation: shiro-page-in var(--dur-page) var(--ease-out);
+}
+@keyframes shiro-page-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--rise);
+  }
+}
+
+/* The theme changing (composables/viewTransition.ts): the old colours fade into the new ones,
+   slowly enough to feel like the light changing. */
+:root[data-view-change='theme']::view-transition-old(root),
+:root[data-view-change='theme']::view-transition-new(root) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease);
+}
+
+/* A scene turning to another on a phone (turnPage): only the scene's sheet moves, a few pixels
+   toward the arrow tapped as it fades, the next coming in from the other side. The rest of the
+   screen swaps in place. With reduced motion nothing travels: the pages only fade. */
+:root[data-view-change='scene-turn'] {
+  --turn: 1;
+  --turn-by: 24px;
+}
+:root[data-view-change='scene-turn'][data-turn='prev'] {
+  --turn: -1;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-view-change='scene-turn'] {
+    --turn-by: 0px;
+  }
+}
+:root[data-view-change='scene-turn'] .ms-wrap > .ms {
+  view-transition-name: scene-page;
+}
+:root[data-view-change='scene-turn']::view-transition-old(root),
+:root[data-view-change='scene-turn']::view-transition-new(root) {
+  animation: none;
+}
+:root[data-view-change='scene-turn']::view-transition-group(scene-page) {
+  animation: none;
+}
+:root[data-view-change='scene-turn']::view-transition-old(scene-page) {
+  /* Leaving is quicker than arriving: the two pages barely overlap. */
+  animation: shiro-turn-out var(--dur-exit) var(--ease-in) both;
+}
+:root[data-view-change='scene-turn']::view-transition-new(scene-page) {
+  animation: shiro-turn-in var(--dur-page) var(--ease-out) both;
+}
+@keyframes shiro-turn-out {
+  to {
+    opacity: 0;
+    translate: calc(var(--turn) * var(--turn-by) * -1) 0;
+  }
+}
+@keyframes shiro-turn-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--turn) * var(--turn-by)) 0;
+  }
+}
+
+/* Reduce motion, chosen in Settings › Appearance (App.vue): nothing slides, fades or loops. */
+:root[data-motion='reduce'] *,
+:root[data-motion='reduce'] *::before,
+:root[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+:root[data-motion='reduce'] {
+  --stagger: 0ms;
+  --stagger-row: 0ms;
+  --dur-pop: 0ms;
+}
+
+/* True black Ink (Settings › Appearance): the grounds go to black for OLED screens and dark
+   rooms; raised surfaces stay a step above so menus and cards still read. A tint keeps its own. */
+:root[data-depth='black'][data-theme='ink']:not([data-tint]) {
+  --desk: black;
+  --rail: color-mix(in srgb, white 4%, black);
+  --sheet: black;
+  --sheet-sunken: color-mix(in srgb, white 5.5%, black);
+  --panel: color-mix(in srgb, white 2%, black);
+  --lift: color-mix(in srgb, white 11%, black);
+  --card: color-mix(in srgb, white 5.5%, black);
+  --card-edge: color-mix(in srgb, white 5.5%, black);
+  --card-inset: color-mix(in srgb, white 11%, black);
+  --line: color-mix(in srgb, white 11%, black);
+  --paper: color-mix(in srgb, white 2%, black);
+  --paper-raised: black;
+  --paper-sunken: color-mix(in srgb, white 5.5%, black);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-depth='black'][data-theme='system']:not([data-tint]) {
+    --desk: black;
+    --rail: color-mix(in srgb, white 4%, black);
+    --sheet: black;
+    --sheet-sunken: color-mix(in srgb, white 5.5%, black);
+    --panel: color-mix(in srgb, white 2%, black);
+    --lift: color-mix(in srgb, white 11%, black);
+    --card: color-mix(in srgb, white 5.5%, black);
+    --card-edge: color-mix(in srgb, white 5.5%, black);
+    --card-inset: color-mix(in srgb, white 11%, black);
+    --line: color-mix(in srgb, white 11%, black);
+    --paper: color-mix(in srgb, white 2%, black);
+    --paper-raised: black;
+    --paper-sunken: color-mix(in srgb, white 5.5%, black);
+  }
+}
+
+/* The switch. */
+.switch {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--line-strong);
+  flex: none;
+  transition: background-color var(--dur-slide) var(--ease);
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--sheet);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 18%, transparent);
+  transition:
+    transform var(--dur-slide) var(--ease-out),
+    width var(--dur-press) var(--ease);
+}
+/* Held down, the knob stretches toward where it will go, as a finger would push it. */
+.switch:active:not(:disabled)::after {
+  width: 22px;
+}
+.switch[aria-checked='true']:active:not(:disabled)::after {
+  transform: translateX(12px);
+}
+.switch[aria-checked='true'] {
+  background: var(--ink);
+}
+.switch[aria-checked='true']::after {
+  transform: translateX(16px);
+}
+.switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The select (ShiroSelect), a soft fill that opens a lifted list. */
+.shiro-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 32px;
+  min-width: 0;
+  max-width: 300px;
+  padding: 0 8px 0 12px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--sheet-sunken);
+  color: var(--ink);
+  font: var(--type-ui-body);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.shiro-select:hover {
+  background: var(--hover);
+}
+/* A quiet select: a filter in a panel's header, text until pointed at. */
+.shiro-select.quiet {
+  background: transparent;
+  color: var(--ink-muted);
+}
+.shiro-select.quiet:hover,
+.shiro-select.quiet[data-state='open'] {
+  background: var(--hover);
+  color: var(--ink);
+}
+.shiro-select[data-disabled],
+.shiro-select:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.shiro-select-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.shiro-select-value:has(.shiro-select-lead) {
+  align-items: center;
+}
+/* A mark before an option's name: a flag, a setup's icon. */
+.shiro-select-lead {
+  display: inline-flex;
+  flex: none;
+  color: var(--ink-muted);
+}
+.shiro-select-item:has(.shiro-select-lead) {
+  justify-content: flex-start;
+  gap: 10px;
+}
+.shiro-select-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shiro-select-meta {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+.shiro-select-chevron {
+  flex: none;
+  color: var(--ink-muted);
+}
+.shiro-select-menu {
+  min-width: var(--reka-select-trigger-width);
+  max-width: min(420px, calc(100 * var(--vw) - 32px));
+  max-height: var(--reka-select-content-available-height, calc(80 * var(--vh)));
+}
+/* The list scrolls in its viewport, so the padding goes inside it: items then scroll right up to
+   the menu's edge rather than vanishing at a line drawn 6px inside it. Doubled to win over
+   .shiro-menu, which comes later. */
+.shiro-menu.shiro-select-menu {
+  padding: 0;
+  overflow: hidden;
+}
+.shiro-select-viewport {
+  padding: 6px;
+}
+.shiro-select-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 32px;
+  padding: 5px 10px 5px 30px;
+  border-radius: var(--radius-sm);
+  font: var(--type-ui-body);
+  color: var(--ink);
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+}
+.shiro-select-item[data-highlighted] {
+  background: var(--hover);
+}
+.shiro-select-item[data-state='checked'] {
+  font-weight: 500;
+}
+.shiro-select-item[data-disabled] {
+  color: var(--ink-faint);
+  cursor: default;
+}
+.shiro-select-label {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+.shiro-select-check {
+  position: absolute;
+  left: 9px;
+  display: inline-flex;
+}
+
+/* An island: a section on its own soft surface, with its title inside. Islands sit in .shiro-islands. */
+.shiro-islands {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.shiro-island {
+  min-width: 0;
+  padding: 18px 18px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--sheet-sunken);
+}
+/* In a narrow panel or a small dialog. */
+.shiro-island.compact {
+  padding: 12px 12px 8px;
+}
+/* A section title, on an island or, where an island would add nothing, on its own. */
+.t-section-title {
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+.t-section-title:has(+ .shiro-island-hint) {
+  margin-bottom: 3px;
+}
+/* An image with its placeholder (the Publish cover, a pen name's photo, an entry's portrait): a
+   card lifted off the surface, the image filling it. Empty, the card itself is the button: a faint
+   dashed edge inset from its rim says "drop here", around an image mark, what is missing and how
+   to add it, all in muted ink that darkens with the edge under the pointer. ImageSlot.vue draws
+   one with its picker and drop; a button or a menu trigger can wear the classes on its own.
+   The parent sets the size; `--image-slot-inset` brings the edge in closer on a small one. */
+.shiro-image-slot {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--image-slot-surface, var(--sheet-sunken));
+  box-shadow: var(--shadow-card);
+}
+.shiro-island .shiro-image-slot {
+  --image-slot-surface: var(--lift);
+}
+.shiro-image-slot.round {
+  border-radius: 50%;
+}
+.shiro-image-slot > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.shiro-image-empty {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 16px;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  text-align: center;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+.shiro-image-empty::after {
+  content: '';
+  position: absolute;
+  inset: var(--image-slot-inset, 8px);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: max(calc(var(--radius-md) - 4px), 2px);
+  opacity: 0.55;
+  pointer-events: none;
+  transition:
+    opacity 160ms ease,
+    border-color 160ms ease;
+}
+.shiro-image-empty.round::after {
+  border-radius: 50%;
+}
+.shiro-image-empty:hover,
+.shiro-image-empty:focus-visible,
+.shiro-image-empty[data-state='open'] {
+  color: var(--ink);
+}
+.shiro-image-empty:hover::after,
+.shiro-image-empty:focus-visible::after,
+.shiro-image-empty[data-state='open']::after {
+  opacity: 1;
+}
+.shiro-image-empty:focus-visible {
+  outline: none;
+}
+.shiro-image-empty:focus-visible::after {
+  border-color: var(--focus);
+}
+.shiro-image-empty .mark {
+  flex: none;
+  margin-bottom: 4px;
+  opacity: 0.8;
+}
+.shiro-image-empty .none {
+  font: var(--type-ui-body);
+}
+.shiro-image-empty .hint {
+  max-width: 180px;
+  font: var(--type-ui-meta);
+  color: var(--ink-faint);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shiro-image-empty,
+  .shiro-image-empty::after {
+    transition: none;
+  }
+}
+/* A small group of fields inside a section: legends and the like. */
+.shiro-group-label {
+  margin: 0 0 6px;
+  padding: 0;
+  font: var(--type-ui-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+.shiro-island-hint {
+  margin: 0 0 14px;
+  font: var(--type-ui-meta);
+  color: var(--ink-muted);
+}
+/* Controls lift off the surface. Their second label stays in the list, for when it is opened. */
+.shiro-island .shiro-button:not(.primary, .quiet),
+.shiro-island :is(button, a, label).action {
+  background: var(--lift);
+  box-shadow: 0 0 0 1px var(--edge);
+}
+/* A select in a form is a field: it wears the field's edge. */
+.shiro-island .shiro-select,
+.shiro-field .shiro-select,
+.field .shiro-select {
+  background: var(--lift);
+  box-shadow: inset 0 0 0 1px var(--field-edge);
+}
+.shiro-island .shiro-select:hover,
+.shiro-field .shiro-select:hover,
+.field .shiro-select:hover {
+  background: var(--lift);
+  box-shadow: inset 0 0 0 1px var(--field-edge-hover);
+}
+.shiro-island .shiro-button:not(.primary, .quiet):hover,
+.shiro-island :is(button, a, label).action:hover {
+  background: color-mix(in srgb, var(--ink) 5%, var(--lift));
+}
+/* A primary action keeps its dark fill under the pointer, or its light label has nothing behind it. */
+.shiro-island :is(button, a, label).action.primary:hover {
+  background: color-mix(in srgb, var(--ink) 86%, var(--sheet));
+  color: var(--on-ink);
+}
+.shiro-island .shiro-select {
+  height: 34px;
+  font-weight: 400;
+}
+.shiro-island .shiro-select .sr-only,
+.shiro-island .shiro-select .shiro-select-meta {
+  display: none;
+}
+/* A choice shown as its value (Publish › Details): text at rest, the fill and chevron on hover. */
+.shiro-select.value,
+.shiro-island .shiro-select.value {
+  max-width: 100%;
+  height: 32px;
+  margin: 0 -8px;
+  padding: 0 6px 0 8px;
+  justify-content: flex-start;
+  background: transparent;
+  box-shadow: none;
+  font-weight: 400;
+}
+.shiro-select.value:hover,
+.shiro-select.value[data-state='open'],
+.shiro-island .shiro-select.value:hover,
+.shiro-island .shiro-select.value[data-state='open'] {
+  background: var(--hover);
+  box-shadow: none;
+}
+.shiro-select.value .shiro-select-chevron {
+  color: var(--ink-faint);
+  opacity: 0;
+}
+.shiro-select.value:is(:hover, :focus-visible, [data-state='open']) .shiro-select-chevron {
+  opacity: 1;
+}
+[data-contrast='high'] .shiro-select.value .shiro-select-chevron {
+  opacity: 1;
+}
+/* One strong thing in each island: the title. Row labels stay in ink, at regular weight. */
+:where(.settings-page) .shiro-island .row {
+  border-bottom: 0;
+}
+:where(.settings-page) .shiro-island .row > div:first-child > b {
+  font: var(--type-ui-body);
+}
+:where(.settings-page) .shiro-island .row > div:first-child > b::after {
+  border-bottom-color: var(--line-strong);
+}
+/* A control that follows another reads as quiet text until it is pointed at. */
+.shiro-island .shiro-select.follows {
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-muted);
+}
+.shiro-island .shiro-select.follows:hover {
+  background: var(--hover);
+}
+.shiro-select.follows .shiro-select-chevron {
+  opacity: 0;
+}
+.shiro-select.follows:hover .shiro-select-chevron,
+.shiro-select.follows:focus-visible .shiro-select-chevron,
+.shiro-select.follows[data-state='open'] .shiro-select-chevron {
+  opacity: 1;
+}
+
+/* Settings set like a contents page: label, dotted leader, then the control. */
+:where(.settings-page) .row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+}
+:where(.settings-page) .row > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+:where(.settings-page) .row > div:first-child > b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  font: var(--type-ui-body-strong);
+}
+:where(.settings-page) .row > div:first-child > b::after {
+  content: '';
+  flex: 1;
+  min-width: 16px;
+  border-bottom: 1.5px dotted var(--line-control);
+  transform: translateY(5px);
+}
+/* A row with nothing to lead to has no leader. */
+:where(.settings-page) .row > div:first-child:only-child > b::after {
+  content: none;
+}
+:where(.settings-page) .row small {
+  display: block;
+  max-width: 62ch;
+  font: var(--type-ui-meta);
+  color: var(--ink-muted);
+}
+:where(.settings-page) .row > .switch {
+  margin-block: 5px;
+}
+@media (max-width: 699px) {
+  :where(.settings-page) .row {
+    flex-wrap: wrap;
+  }
+}
+
+/* Menus (reka-ui dropdowns and the spelling menu). */
+.shiro-menu {
+  min-width: 180px;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: var(--lift);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    var(--shadow-float);
+  /* Above dialogs and sheets, You and Write's outline on a phone among them (61), so a menu opened
+     inside one shows over it rather than behind it. */
+  z-index: 62;
+  /* A long menu (Write's scene options) scrolls inside the window rather than running off it. */
+  max-height: var(
+    --reka-dropdown-menu-content-available-height,
+    var(--reka-popper-available-height, calc(80 * var(--vh)))
+  );
+  overflow-y: auto;
+}
+/*
+ * Everything reka floats next to the thing that opened it (menus, submenus, selects, popovers)
+ * grows out of that thing: from its side, a few pixels away, and back the same way when it closes,
+ * a little faster. A component's own animation (.rail-pop) wins over this one.
+ */
+:where([data-reka-popper-content-wrapper]) > [data-state] {
+  --float-x: 0px;
+  --float-y: calc(var(--rise) * -1);
+  transform-origin: var(--reka-popper-transform-origin);
+}
+:where([data-reka-popper-content-wrapper]) > [data-side='top'] {
+  --float-y: var(--rise);
+}
+:where([data-reka-popper-content-wrapper]) > [data-side='left'] {
+  --float-x: var(--rise);
+  --float-y: 0px;
+}
+:where([data-reka-popper-content-wrapper]) > [data-side='right'] {
+  --float-x: calc(var(--rise) * -1);
+  --float-y: 0px;
+}
+:where([data-reka-popper-content-wrapper]) > [data-state='open'] {
+  animation: shiro-float-in var(--dur-slide) var(--ease-out);
+}
+:where([data-reka-popper-content-wrapper]) > [data-state='closed'] {
+  animation: shiro-float-out var(--dur-exit) var(--ease-in) forwards;
+}
+@keyframes shiro-float-in {
+  from {
+    opacity: 0;
+    scale: var(--grow-from);
+    translate: var(--float-x) var(--float-y);
+  }
+}
+@keyframes shiro-float-out {
+  to {
+    opacity: 0;
+    scale: calc(1 - (1 - var(--grow-from)) / 2);
+  }
+}
+/* A card opened from a button at the foot of the rail (Starred, Inbox). It sits right of the rail,
+   its bottom level with the button, with a small pointer at the button, and grows upward with what
+   it holds, up to the top of the window. It grows out of the button as it opens. */
+.rail-pop {
+  --rail-pop-bg: var(--lift);
+  /* From the card's bottom edge to the pointer's centre: half the 32px button. */
+  --rail-pop-arrow: 16px;
+  border-radius: var(--radius-card);
+  background: var(--rail-pop-bg);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    var(--shadow-float);
+  color: var(--ink);
+  transform-origin: left bottom;
+}
+.rail-pop::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  bottom: calc(var(--rail-pop-arrow) - 6px);
+  width: 12px;
+  height: 12px;
+  border-radius: 0 0 0 2px;
+  background: var(--rail-pop-bg);
+  box-shadow: -1px 1px 0 0 var(--edge);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+/* With the rail on the right (App.vue sets data-rail), the card opens on its left, pointer mirrored. */
+:root[data-rail='right'] .rail-pop {
+  transform-origin: right bottom;
+}
+:root[data-rail='right'] .rail-pop::before {
+  left: auto;
+  right: -6px;
+  border-radius: 0 2px 0 0;
+  box-shadow: 1px -1px 0 0 var(--edge);
+}
+.rail-pop[data-state='open'] {
+  animation: shiro-rail-pop-in var(--dur-slide) var(--ease);
+}
+.rail-pop[data-state='closed'] {
+  animation: shiro-rail-pop-out var(--dur-press) var(--ease);
+}
+@keyframes shiro-rail-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes shiro-rail-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes shiro-rail-pop-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes shiro-rail-pop-out {
+    to {
+      opacity: 0;
+    }
+  }
+}
+.shiro-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: var(--type-ui-body);
+  color: var(--ink);
+  outline: none;
+  cursor: pointer;
+}
+.shiro-menu-item[data-highlighted],
+.shiro-menu-item:hover,
+.shiro-menu-item:focus-visible {
+  background: var(--hover);
+}
+.shiro-menu-label {
+  padding: 6px 10px 2px;
+  font: var(--type-ui-body);
+  color: var(--ink-muted);
+}
+/* An item led by an icon (New, Import…): icon then label, packed left. */
+.shiro-menu-item.with-icon {
+  justify-content: flex-start;
+  gap: 10px;
+}
+.shiro-menu-item.with-icon > svg {
+  flex: none;
+  color: var(--ink-muted);
+}
+/* A thing's menu (MenuRow): every row has its icon; the label grows so a hint (a shortcut, a
+   gesture such as ⌘ click) sits at the right end, and Move to trash takes the danger colour. */
+.shiro-menu-item.with-icon > .shiro-menu-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shiro-menu-hint {
+  flex: none;
+  padding-left: 16px;
+  font: var(--type-ui-meta);
+  color: var(--ink-faint);
+}
+/* A touch screen has no keys to press: a menu's shortcuts are not shown there
+   (docs/templates/README.md, “Template menus”). */
+@media (hover: none) and (pointer: coarse) {
+  .shiro-menu-hint {
+    display: none;
+  }
+}
+.shiro-menu-item.danger,
+.shiro-menu-item.danger > svg {
+  color: var(--danger);
+}
+.shiro-menu-item[data-disabled] {
+  color: var(--ink-faint);
+  cursor: default;
+}
+/* A shortcut or a current value still ends the row. */
+.shiro-menu-item.with-icon > .mono-count,
+.shiro-menu-item.with-icon > .keys-hint,
+.shiro-menu-item.with-icon > .current {
+  margin-left: auto;
+}
+@media (hover: none) and (pointer: coarse) {
+  .shiro-menu-item > .keys-hint {
+    display: none;
+  }
+}
+/*
+ * On a phone a menu is a sheet from the bottom of the screen, as wide as it, over a dimmed page:
+ * the thumb is there, every row is a touch target tall, and a long menu (Write's scene options)
+ * scrolls in the sheet instead of hanging off the button that opened it, over the text and cut at
+ * the screen's foot (2026-11-20). Reka still places the menu; on a phone the sheet takes
+ * the place over. Submenus open in place on a phone (MenuSubRow), so a sheet never opens another.
+ */
+@media (max-width: 699px) {
+  [data-reka-popper-content-wrapper]:has(> .shiro-menu[role='menu']) {
+    position: fixed !important;
+    inset: auto 0 0 !important;
+    transform: none !important;
+    min-width: 0 !important;
+  }
+  .shiro-menu[role='menu'] {
+    --sheet-room: calc(
+      var(--viewport-height, calc(100 * var(--dvh))) - env(safe-area-inset-top, 0px) - 48px
+    );
+    width: 100%;
+    max-height: min(75 * var(--dvh), var(--sheet-room));
+    padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    overscroll-behavior: contain;
+    /* The page under the sheet steps back: one wide shadow, no element of its own to place. */
+    box-shadow:
+      0 0 0 1px var(--edge),
+      0 0 0 100vmax var(--scrim);
+    transform-origin: bottom center;
+  }
+  .shiro-menu[role='menu'] .shiro-menu-item {
+    min-height: var(--touch-target);
+    padding: 0 var(--space-3);
+  }
+  .shiro-menu[role='menu'] .shiro-menu-label {
+    padding: var(--space-3) var(--space-3) var(--space-1);
+  }
+  .shiro-menu[role='menu'] .shiro-menu-sep {
+    margin: var(--space-1) var(--space-3);
+  }
+  :where([data-reka-popper-content-wrapper]) > .shiro-menu[role='menu'][data-state='open'] {
+    animation: shiro-sheet-in var(--dur-drawer) var(--ease-out);
+  }
+  :where([data-reka-popper-content-wrapper]) > .shiro-menu[role='menu'][data-state='closed'] {
+    animation: shiro-sheet-out var(--dur-exit) var(--ease-in) forwards;
+  }
+}
+@keyframes shiro-sheet-in {
+  from {
+    translate: 0 100%;
+    box-shadow:
+      0 0 0 1px var(--edge),
+      0 0 0 100vmax transparent;
+  }
+}
+@keyframes shiro-sheet-out {
+  to {
+    translate: 0 100%;
+    box-shadow:
+      0 0 0 1px var(--edge),
+      0 0 0 100vmax transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes shiro-sheet-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes shiro-sheet-out {
+    to {
+      opacity: 0;
+    }
+  }
+}
+.shiro-menu-sep {
+  height: 1px;
+  margin: 4px 10px;
+  background: var(--edge);
+}
+.shiro-menu-item[data-state='checked']::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+/* Soft controls lean on their fill; high contrast gives them back a clear edge. */
+[data-contrast='high'] .shiro-select,
+[data-contrast='high'] .shiro-button:not(.primary),
+[data-contrast='high'] :is(button, a, label).action {
+  box-shadow: inset 0 0 0 1px var(--line-control);
+}
+
+/* The segmented control: a pill track holding two to five choices, one lit. Pills are for things
+   that toggle or count. The track tints whatever it sits on, so it reads on a sheet or an island.
+   The lit choice is `.on`, or aria-pressed / aria-checked / aria-selected. */
+.shiro-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.shiro-segmented button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-muted);
+  font: var(--type-ui-body);
+  white-space: nowrap;
+}
+.shiro-segmented button:hover {
+  color: var(--ink);
+}
+.shiro-segmented
+  button:is(.on, [aria-pressed='true'], [aria-checked='true'], [aria-selected='true']) {
+  background: var(--lift);
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: var(--shadow-card);
+}
+.shiro-segmented button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.shiro-segmented.small button {
+  height: 24px;
+  padding: 0 10px;
+}
+[data-contrast='high'] .shiro-segmented {
+  box-shadow: inset 0 0 0 1px var(--line-control);
+}
+
+/* A link inside a sentence, as a button or an anchor ("Edit in Settings", "Use it instead"). Takes
+   the sentence's font; local styles may only change its colour where the sentence is coloured. */
+:where(button.link, a.link) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line-control);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+:where(button.link, a.link):hover {
+  text-decoration-color: currentColor;
+}
+:where(button.link):disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Diagrams (docs/world/README.md): a ```mermaid block draws in place; its code opens under the
+   drawing while the caret is in it (option D2 B). The drawing is set off by fill, never a line. */
+.diagram-block {
+  margin: 0 0 16px;
+}
+.diagram-drawing {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  overflow-x: auto;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-faint);
+}
+.diagram-drawing:hover,
+.diagram-block.editing .diagram-drawing {
+  background: var(--sheet-sunken);
+}
+.diagram-drawing:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.diagram-drawing svg {
+  max-width: 100%;
+  height: auto;
+}
+/* Shiro's ink (option D3 A): filled shapes with small corners, no outlines and no shadows. */
+.diagram-drawing svg .node rect,
+.diagram-drawing svg .cluster rect {
+  rx: 4px;
+  ry: 4px;
+  filter: none;
+}
+.diagram-drawing svg .node :is(rect, polygon, circle, path.outer-path) {
+  filter: none;
+}
+.diagram-drawing[data-empty] {
+  min-height: 64px;
+  align-items: center;
+  background: var(--sheet-sunken);
+}
+.diagram-code {
+  /* Mermaid's arrows read as typed: -->, not a joined glyph. */
+  font-variant-ligatures: none;
+  font-feature-settings:
+    'calt' 0,
+    'liga' 0;
+}
+.diagram-block .diagram-code,
+.diagram-block .diagram-status {
+  display: none;
+}
+.diagram-block.editing .diagram-code,
+.diagram-block.editing .diagram-status {
+  display: block;
+}
+.diagram-block .diagram-code {
+  margin: 8px 0 0;
+}
+.diagram-status {
+  margin: 4px 0 0;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-faint);
+}
+.diagram-block.broken .diagram-status {
+  color: var(--danger);
+}
+/* While a panel's edge is dragged (ResizeGrip): the resize cursor everywhere, no text selected, and
+   panels follow the pointer without easing. */
+html.panel-resizing,
+html.panel-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+html.panel-resizing .outline-ticks,
+html.panel-resizing .scene-drawer {
+  transition: none !important;
+}
+
+/* The sheet's own colour, before any wash: what a tinted sheet mixes into. */
+:root {
+  --sheet-paper: var(--sheet);
+  --sheet-sunken-paper: var(--sheet-sunken);
+  --take-wash: 7%;
+}
+/* On a take's ground, the greys on it (cards, banners, chips) take the tint too, a shade deeper,
+   so nothing reads as a patch of the book's paper. */
+section.sheet:has(.write[data-take]),
+section.sheet .scene-section.alt-take,
+.beside[data-kind='alternative'] {
+  --sheet-sunken: color-mix(
+    in srgb,
+    var(--take) calc(var(--take-wash) * 1.4),
+    var(--sheet-sunken-paper)
+  );
+}
+/* An alternative open, not the one in the book (docs/alternatives): the whole sheet takes a light
+   sea-glass tint, mixed into the writer's own paper. Everything on the sheet painted in its colour
+   follows. A mode's wash goes over it; high contrast keeps the paper and the banner says it. */
+section.sheet:has(.write[data-take]) {
+  --sheet: color-mix(in srgb, var(--take) var(--take-wash), var(--sheet-paper));
+  background: var(--sheet);
+  transition: background-color var(--dur-press) var(--ease);
+}
+/* High contrast: no tint anywhere (sheet, whole book stretch, Compare, the pane beside). */
+:root[data-contrast='high'] {
+  --take-wash: 0%;
+}
+
+/* Write while not just writing (Suggest, Revise, Read): the sheet takes a faint wash of the way's
+   colour, the same as the pill in the line under the text, so the mode is felt without reading. */
+section.sheet:has(.write[data-rv]) {
+  --way-wash: 5%;
+  transition: background-color var(--dur-press) var(--ease);
+}
+section.sheet:has(.write[data-rv='moss']) {
+  background: color-mix(in srgb, var(--label-moss) var(--way-wash), var(--sheet));
+}
+section.sheet:has(.write[data-rv='slate']) {
+  background: color-mix(in srgb, var(--label-slate) var(--way-wash), var(--sheet));
+}
+section.sheet:has(.write[data-rv='ochre']) {
+  background: color-mix(in srgb, var(--label-ochre) var(--way-wash), var(--sheet));
+}
+section.sheet:has(.write[data-rv='vermilion']) {
+  background: color-mix(in srgb, var(--label-vermilion) var(--way-wash), var(--sheet));
+}
+section.sheet:has(.write[data-rv='indigo']) {
+  background: color-mix(in srgb, var(--label-indigo) var(--way-wash), var(--sheet));
+}
+section.sheet:has(.write[data-rv='plum']) {
+  background: color-mix(in srgb, var(--label-plum) var(--way-wash), var(--sheet));
+}
+
+/* Opening a book from Home (useBookOpen.ts): the open page flying from the shelf into Write's
+   sheet, with a few lines of text on it. */
+.book-open-page {
+  position: fixed;
+  z-index: 901;
+  overflow: hidden;
+  background: var(--sheet);
+  box-shadow: var(--shadow-float);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.book-open-page i {
+  position: absolute;
+  left: 50%;
+  width: min(520px, 70%);
+  height: 9px;
+  border-radius: 5px;
+  background: var(--line);
+  transform: translateX(-50%);
+}
+.book-open-page i:nth-child(1) {
+  top: 72px;
+  width: min(160px, 24%);
+}
+.book-open-page i:nth-child(2) {
+  top: 100px;
+}
+.book-open-page i:nth-child(3) {
+  top: 122px;
+}
+.book-open-page i:nth-child(4) {
+  top: 144px;
+  width: min(360px, 48%);
+}
+
+/* A phone or a tablet without a keyboard: no shortcut hints in menus, the palette or tooltips.
+   Settings › Shortcuts keeps its own (.keep), for the keyboard a tablet may have. */
+@media (hover: none) and (pointer: coarse) {
+  kbd:not(.keep) {
+    display: none !important;
+  }
+}
+
+/* A letter typed with nothing focused landed here (useStrayTyping): one soft glow, then gone. */
+.stray-landed {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  border-radius: 6px;
+  animation: stray-landed 0.6s ease-out forwards;
+}
+@keyframes stray-landed {
+  from {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 32%, transparent);
+    background-color: color-mix(in srgb, var(--focus) 8%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 4px transparent;
+    background-color: transparent;
+  }
+}
+
+/* A reply being read aloud in the chat (ShiroTurn): the sentence, and in it the word, as read
+   aloud marks them in Write. Drawn with the browser's highlights, over the text as it stands. */
+::highlight(shiro-read-sentence) {
+  background-color: var(--sheet-sunken);
+}
+::highlight(shiro-read-word) {
+  background-color: color-mix(in srgb, var(--focus) 28%, transparent);
+}
+
+/*
+ * The Practice Deck's night (docs/onboarding/checklist.md): the colours of the deck's box, for what
+ * presents the gift, the checklist's header and the gift's notice. They are the box picture's own,
+ * not the theme's, so they are the same in Paper and Ink, as the box is. A warm glow sits behind
+ * the box where `--glow-at` puts it.
+ */
+.gift-night {
+  --night-hi: var(--gift-night-hi);
+  --night-mid: var(--gift-night-mid);
+  --night-lo: var(--gift-night-lo);
+  --on-night: var(--on-gift-night);
+  --on-night-muted: color-mix(in srgb, var(--on-gift-night) 68%, transparent);
+  --on-night-faint: color-mix(in srgb, var(--on-gift-night) 40%, transparent);
+  --glow: color-mix(in srgb, var(--gift-spark) 20%, transparent);
+  --glow-at: 72px 124px;
+  --glow-size: 120px;
+  --star: rgb(255 255 255 / 0.6);
+  --cream: var(--gift-cream);
+  --cream-ink: var(--on-gift-cream);
+  /* As a variable too, for a component whose own background would otherwise win. */
+  --gift-night:
+    radial-gradient(
+      var(--glow-size) var(--glow-size) at var(--glow-at),
+      var(--glow),
+      transparent 70%
+    ),
+    radial-gradient(1px 1px at 82% 24%, var(--star), transparent),
+    radial-gradient(1px 1px at 64% 14%, var(--star), transparent),
+    radial-gradient(1px 1px at 92% 52%, var(--star), transparent),
+    linear-gradient(172deg, var(--night-hi) 0%, var(--night-mid) 60%, var(--night-lo) 100%);
+  color: var(--on-night);
+  background: var(--gift-night);
+}
+/* Its button: cream on the night. */
+.gift-night .gift-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--cream);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
+  color: var(--cream-ink);
+  font: var(--type-ui-body-strong);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.gift-night .gift-button:hover {
+  background: color-mix(in srgb, var(--gift-cream) 55%, white);
+}
+.gift-night .gift-button:focus-visible {
+  outline: 2px solid var(--on-night);
+  outline-offset: 2px;
+}
+
+/* A phone: no rail, and the cards a little in from the screen's edges. */
+@media (max-width: 699px) {
+  :root {
+    --corner-top: calc(env(safe-area-inset-top, 0px) + 8px);
+    --corner-top-card: calc(env(safe-area-inset-top, 0px) + 8px);
+    --corner-right: calc(12px + env(safe-area-inset-right, 0px));
+    --corner-left: calc(12px + env(safe-area-inset-left, 0px));
+  }
+}
+
+/*
+ * A one-line title longer than its line (a scene's, @shiro/editor title-fade.ts): its words fade
+ * out at the edge instead of a letter cut in half, eased as the sheet's own edges are. A long
+ * fade at rest, where the title just reads; a short one while it's edited, so the caret near
+ * the edge stays seen.
+ */
+.title-fade {
+  --title-fade-start: 0px;
+  --title-fade-end: 0px;
+  --title-fade: 2em;
+  text-overflow: clip;
+}
+.title-fade:is([data-fade-start], [data-fade-end]) {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    rgb(0 0 0 / 0.22) calc(var(--title-fade-start) * 0.25),
+    rgb(0 0 0 / 0.6) calc(var(--title-fade-start) * 0.55),
+    black var(--title-fade-start),
+    black calc(100% - var(--title-fade-end)),
+    rgb(0 0 0 / 0.6) calc(100% - var(--title-fade-end) * 0.55),
+    rgb(0 0 0 / 0.22) calc(100% - var(--title-fade-end) * 0.25),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    rgb(0 0 0 / 0.22) calc(var(--title-fade-start) * 0.25),
+    rgb(0 0 0 / 0.6) calc(var(--title-fade-start) * 0.55),
+    black var(--title-fade-start),
+    black calc(100% - var(--title-fade-end)),
+    rgb(0 0 0 / 0.6) calc(100% - var(--title-fade-end) * 0.55),
+    rgb(0 0 0 / 0.22) calc(100% - var(--title-fade-end) * 0.25),
+    transparent
+  );
+}
+.title-fade:focus {
+  --title-fade: 0.9em;
+}
+.title-fade[data-fade-start] {
+  --title-fade-start: var(--title-fade);
+}
+.title-fade[data-fade-end] {
+  --title-fade-end: var(--title-fade);
+}
+
+/* Hindi typed in Latin letters: the letters on their way to a word, and the words under them. */
+.hindi-typed {
+  text-decoration: underline 1px var(--ink-faint);
+  text-underline-offset: 4px;
+}
+.hindi-words {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: calc(100 * var(--vw) - 16px);
+  padding: 4px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-md);
+  background: var(--lift);
+  box-shadow: var(--shadow-float);
+}
+.hindi-words button {
+  display: flex;
+  gap: 5px;
+  align-items: baseline;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: var(--type-ui-body);
+  line-height: 1.6;
+  cursor: pointer;
+}
+.hindi-words button:hover {
+  background: var(--sheet-sunken);
+}
+.hindi-words button[aria-selected='true'] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.hindi-words .latin {
+  color: var(--ink-muted);
+}
+.hindi-words .n {
+  font: var(--type-ui-caption);
+  opacity: 0.7;
+}
+@media (pointer: coarse) {
+  .hindi-words button {
+    min-height: 44px;
+    align-items: center;
+  }
+  .hindi-words .n {
+    display: none;
+  }
+}

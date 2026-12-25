@@ -1,0 +1,3 @@
+# The pages a spec script is sent on: Script PDF is the industry screenplay page (docs/script).
+editions:
+  - { id: spec-script, from: script-pdf, name: 'Spec script', settings: { front: { title: true } } }

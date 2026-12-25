@@ -1,0 +1,92 @@
+{
+  "name": "@meetshiro/cli",
+  "version": "0.1.4",
+  "description": "The shiro command-line tool: compile, export, stats and validate Shiro projects, and an MCP server for any Markdown folder.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "bin": {
+    "shiro": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "homepage": "https://meetshiro.com/agents/",
+  "bugs": "https://meetshiro.com/support/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meetshiro/shiro.git",
+    "directory": "apps/cli"
+  },
+  "author": "Shiro <tech@meetshiro.com>",
+  "keywords": [
+    "shiro",
+    "writing",
+    "novel",
+    "book",
+    "manuscript",
+    "markdown",
+    "mcp",
+    "mcp-server",
+    "cli"
+  ],
+  "mcpName": "io.github.meetshiro/shiro",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "@expo-google-fonts/alegreya": "0.4.2",
+    "@expo-google-fonts/cardo": "0.4.1",
+    "@expo-google-fonts/cinzel": "0.4.2",
+    "@expo-google-fonts/cormorant-garamond": "0.4.1",
+    "@expo-google-fonts/courier-prime": "0.4.1",
+    "@expo-google-fonts/crimson-pro": "0.4.2",
+    "@expo-google-fonts/eb-garamond": "0.4.3",
+    "@expo-google-fonts/eczar": "0.4.1",
+    "@expo-google-fonts/im-fell-english": "0.4.0",
+    "@expo-google-fonts/josefin-sans": "0.4.2",
+    "@expo-google-fonts/kalam": "0.4.1",
+    "@expo-google-fonts/lato": "0.4.1",
+    "@expo-google-fonts/libre-baskerville": "0.4.3",
+    "@expo-google-fonts/libre-caslon-text": "0.4.0",
+    "@expo-google-fonts/literata": "0.4.3",
+    "@expo-google-fonts/lora": "0.4.2",
+    "@expo-google-fonts/martel": "0.4.1",
+    "@expo-google-fonts/merriweather": "0.4.2",
+    "@expo-google-fonts/montserrat": "0.4.2",
+    "@expo-google-fonts/mukta": "0.4.1",
+    "@expo-google-fonts/noto-serif-devanagari": "0.4.1",
+    "@expo-google-fonts/oswald": "0.4.2",
+    "@expo-google-fonts/playfair-display": "0.4.2",
+    "@expo-google-fonts/raleway": "0.4.2",
+    "@expo-google-fonts/rozha-one": "0.4.1",
+    "@expo-google-fonts/shippori-mincho": "0.4.1",
+    "@expo-google-fonts/source-sans-3": "0.4.2",
+    "@expo-google-fonts/source-serif-4": "0.4.2",
+    "@expo-google-fonts/spectral": "0.4.1",
+    "@expo-google-fonts/tiro-devanagari-hindi": "0.4.1",
+    "@expo-google-fonts/yatra-one": "0.4.1",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@myriaddreamin/typst-ts-web-compiler": "0.7.0",
+    "@myriaddreamin/typst.ts": "0.7.0",
+    "@shiro/ai": "workspace:*",
+    "@shiro/core": "workspace:*",
+    "@shiro/sdk": "workspace:*",
+    "@types/node": "^22.0.0",
+    "esbuild": "0.28.2",
+    "fflate": "^0.8.3",
+    "typescript": "~6.0.0",
+    "vitest": "^5.0.5"
+  }
+}

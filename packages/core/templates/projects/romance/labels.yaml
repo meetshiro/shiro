@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Together', color: ochre }
+  - { name: 'Apart', color: slate }
+  - { name: 'Turning point', color: vermilion }

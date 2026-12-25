@@ -1,0 +1,361 @@
+{
+  "id": "com.meetshiro.grammar",
+  "name": "Grammar and style",
+  "nameFr": "Grammaire et style",
+  "version": "1.2.0",
+  "description": "Underlines grammar, typography and style as you write, in English and French. Offline, no AI: every rule says why, and each one can be turned off.",
+  "descriptionFr": "Souligne la grammaire, la typographie et le style pendant l’écriture, en anglais et en français. Hors ligne, sans IA : chaque règle dit pourquoi, et chacune peut être désactivée.",
+  "author": "Shiro",
+  "repository": "https://github.com/meetshiro/shiro/tree/main/examples/plugins/grammar",
+  "license": "MIT",
+  "languages": ["en", "fr"],
+  "ai": false,
+  "main": "main.js",
+  "permissions": ["read"],
+  "contributes": {
+    "checkers": [
+      {
+        "id": "grammar",
+        "title": "Grammar and style",
+        "titleFr": "Grammaire et style",
+        "languages": ["en", "fr"],
+        "rules": [
+          {
+            "id": "repeated-word",
+            "title": "Repeated word",
+            "titleFr": "Mot répété",
+            "description": "The same word twice in a row is usually a slip of the keyboard.",
+            "descriptionFr": "Le même mot deux fois de suite est le plus souvent une faute de frappe.",
+            "category": "grammar"
+          },
+          {
+            "id": "sentence-capital",
+            "title": "Capital at the start of a sentence",
+            "titleFr": "Majuscule en début de phrase",
+            "description": "A sentence that follows a full stop starts with a capital letter. Abbreviations such as “etc.” and “Mr.” are left alone.",
+            "descriptionFr": "Une phrase qui suit un point commence par une majuscule. Les abréviations comme « etc. » ou « M. » sont laissées telles quelles.",
+            "category": "grammar"
+          },
+          {
+            "id": "space-before-punctuation",
+            "title": "Space before punctuation",
+            "titleFr": "Espace avant la ponctuation",
+            "description": "English puts no space before , . ; : ! and ?. French puts none before the comma and the full stop.",
+            "descriptionFr": "L’anglais ne met pas d’espace avant , . ; : ! et ?. Le français n’en met pas avant la virgule et le point.",
+            "category": "typography"
+          },
+          {
+            "id": "missing-space",
+            "title": "Missing space after punctuation",
+            "titleFr": "Espace manquante après la ponctuation",
+            "description": "A comma, a semicolon or the end of a sentence is followed by a space.",
+            "descriptionFr": "Une virgule, un point-virgule ou une fin de phrase est suivi d’une espace.",
+            "category": "typography"
+          },
+          {
+            "id": "double-space",
+            "title": "Double space",
+            "titleFr": "Double espace",
+            "description": "Two spaces between words show in print as a gap.",
+            "descriptionFr": "Deux espaces entre deux mots se voient à l’impression comme un trou.",
+            "category": "typography"
+          },
+          {
+            "id": "ellipsis",
+            "title": "Three dots",
+            "titleFr": "Trois points",
+            "description": "Typesetters use the single ellipsis character (…), which keeps its spacing and never breaks across lines.",
+            "descriptionFr": "Les typographes emploient le caractère unique des points de suspension (…), qui garde son espacement et ne se coupe pas en fin de ligne.",
+            "category": "typography",
+            "off": true
+          },
+          {
+            "id": "long-sentence",
+            "title": "Long sentence",
+            "titleFr": "Phrase longue",
+            "description": "Sentences over 40 words are hard to follow aloud. Long sentences can be a choice; this rule only points them out.",
+            "descriptionFr": "Au-delà de 40 mots, une phrase se suit mal à voix haute. Une phrase longue peut être un choix ; cette règle se contente de la signaler.",
+            "category": "style",
+            "off": true
+          },
+          {
+            "id": "repeated-start",
+            "title": "Same start three times",
+            "titleFr": "Même début trois fois",
+            "description": "Three sentences in a row that start with the same word make a rhythm the reader notices.",
+            "descriptionFr": "Trois phrases de suite qui commencent par le même mot créent un rythme que le lecteur remarque.",
+            "category": "style",
+            "off": true
+          },
+          {
+            "id": "a-an",
+            "title": "A or an",
+            "titleFr": "A ou an",
+            "description": "“An” goes before a vowel sound (an hour, an apple), “a” before a consonant sound (a unicorn, a one-off). Acronyms are left to you.",
+            "descriptionFr": "En anglais, « an » précède un son voyelle (an hour, an apple) et « a » un son consonne (a unicorn, a one-off). Les sigles vous sont laissés.",
+            "category": "grammar",
+            "languages": ["en"]
+          },
+          {
+            "id": "could-of",
+            "title": "Could of",
+            "titleFr": "Could of",
+            "description": "“Could of”, “should of” and “would of” are how “could’ve” sounds; the written form is “could have”.",
+            "descriptionFr": "« Could of », « should of » et « would of » transcrivent la prononciation de « could’ve » ; on écrit « could have ».",
+            "category": "grammar",
+            "languages": ["en"]
+          },
+          {
+            "id": "its-it-s",
+            "title": "Its or it’s",
+            "titleFr": "Its ou it’s",
+            "description": "“It’s” is “it is” or “it has”; “its” means “of it”, with no apostrophe.",
+            "descriptionFr": "« It’s » vaut « it is » ou « it has » ; « its » est le possessif, sans apostrophe.",
+            "category": "grammar",
+            "languages": ["en"]
+          },
+          {
+            "id": "your-you-re",
+            "title": "Your or you’re",
+            "titleFr": "Your ou you’re",
+            "description": "“You’re” is “you are”; “your” means “belonging to you”.",
+            "descriptionFr": "« You’re » vaut « you are » ; « your » est le possessif.",
+            "category": "grammar",
+            "languages": ["en"]
+          },
+          {
+            "id": "then-than",
+            "title": "Then or than",
+            "titleFr": "Then ou than",
+            "description": "Comparisons take “than” (taller than, rather than); “then” is about time.",
+            "descriptionFr": "Les comparaisons prennent « than » (taller than, rather than) ; « then » marque le temps.",
+            "category": "grammar",
+            "languages": ["en"]
+          },
+          {
+            "id": "agreement",
+            "title": "Subject and verb",
+            "titleFr": "Accord sujet-verbe",
+            "description": "The verb agrees with its subject: he doesn’t, they were, she has. Dialect in dialogue can be kept with the dialogue setting.",
+            "descriptionFr": "Le verbe s’accorde avec son sujet : he doesn’t, they were, she has. Le parler d’un personnage peut être préservé par le réglage des dialogues.",
+            "category": "grammar",
+            "languages": ["en"]
+          },
+          {
+            "id": "affect-effect",
+            "title": "Affect or effect",
+            "titleFr": "Affect ou effect",
+            "description": "“Effect” is the noun (the effect of the storm); “affect” is the verb (the storm affected them).",
+            "descriptionFr": "« Effect » est le nom (the effect of the storm) ; « affect » est le verbe (the storm affected them).",
+            "category": "grammar",
+            "languages": ["en"]
+          },
+          {
+            "id": "lose-loose",
+            "title": "Lose or loose",
+            "titleFr": "Lose ou loose",
+            "description": "“Lose” is the verb (to lose a key); “loose” means not tight.",
+            "descriptionFr": "« Lose » est le verbe (perdre) ; « loose » veut dire lâche, desserré.",
+            "category": "grammar",
+            "languages": ["en"]
+          },
+          {
+            "id": "confused-phrases",
+            "title": "Misheard phrases",
+            "titleFr": "Expressions déformées",
+            "description": "Set phrases that are often written as they sound: for all intents and purposes, free rein, toe the line, sneak peek.",
+            "descriptionFr": "Expressions figées souvent écrites comme on les entend : for all intents and purposes, free rein, toe the line, sneak peek.",
+            "category": "grammar",
+            "languages": ["en"]
+          },
+          {
+            "id": "capital-i",
+            "title": "Capital I",
+            "titleFr": "I majuscule",
+            "description": "The pronoun “I” is always a capital, in contractions too (I’m, I’d).",
+            "descriptionFr": "Le pronom « I » prend toujours une majuscule, contractions comprises (I’m, I’d).",
+            "category": "grammar",
+            "languages": ["en"]
+          },
+          {
+            "id": "wordy",
+            "title": "Wordy phrase",
+            "titleFr": "Tournure lourde",
+            "description": "Phrases that say in several words what one says: “in order to” is “to”, “due to the fact that” is “because”.",
+            "descriptionFr": "Tournures qui disent en plusieurs mots ce qu’un seul dit : « in order to » vaut « to », « due to the fact that » vaut « because ».",
+            "category": "style",
+            "languages": ["en"],
+            "off": true
+          },
+          {
+            "id": "redundancy",
+            "title": "Redundancy",
+            "titleFr": "Redondance",
+            "description": "One word already carries the meaning: an end result is a result, to nod the head is to nod.",
+            "descriptionFr": "Un mot porte déjà le sens : « end result » est un résultat, « nod his head » c’est hocher la tête.",
+            "category": "style",
+            "languages": ["en"]
+          },
+          {
+            "id": "cliche",
+            "title": "Cliché",
+            "titleFr": "Cliché",
+            "description": "Phrases worn smooth by use. In dialogue a character may well say them; the dialogue setting can leave them alone there.",
+            "descriptionFr": "Expressions usées à force d’être employées. Un personnage peut très bien les dire ; le réglage des dialogues peut les y laisser.",
+            "category": "style",
+            "languages": ["en"],
+            "off": true
+          },
+          {
+            "id": "tag-adverb",
+            "title": "Adverb on a dialogue tag",
+            "titleFr": "Adverbe sur une incise",
+            "description": "“She said softly” tells what the line could show. Many editors prefer a plain “said” and a line that carries its own tone.",
+            "descriptionFr": "« She said softly » dit ce que la réplique pourrait montrer. Beaucoup d’éditeurs préfèrent un simple « said » et une réplique qui porte son ton.",
+            "category": "style",
+            "languages": ["en"],
+            "off": true
+          },
+          {
+            "id": "passive",
+            "title": "Passive voice",
+            "titleFr": "Voix passive",
+            "description": "“The door was opened by Mara” hides the actor at the end. The active voice is often more direct; the passive is sometimes the right choice.",
+            "descriptionFr": "« The door was opened by Mara » rejette l’acteur à la fin. La voix active est souvent plus directe ; la passive est parfois le bon choix.",
+            "category": "style",
+            "languages": ["en"],
+            "off": true
+          },
+          {
+            "id": "intensifiers",
+            "title": "Intensifiers",
+            "titleFr": "Intensifs",
+            "description": "“Very”, “really” and “extremely” rarely strengthen a sentence; a more precise word usually does.",
+            "descriptionFr": "« Very », « really » et « extremely » renforcent rarement une phrase ; un mot plus juste le fait d’ordinaire.",
+            "category": "style",
+            "languages": ["en"],
+            "off": true
+          },
+          {
+            "id": "fr-punctuation-space",
+            "title": "French spacing",
+            "titleFr": "Espaces de la ponctuation",
+            "description": "French puts a narrow no-break space before ; ! and ?, a no-break space before : and inside « », so the sign never starts a line. Quebec French puts no space before ; ! and ?.",
+            "descriptionFr": "Le français met une espace fine insécable avant ; ! et ?, une espace insécable avant : et à l’intérieur des « », pour que le signe ne commence jamais une ligne. Le français du Québec ne met pas d’espace avant ; ! et ?.",
+            "category": "typography",
+            "languages": ["fr"]
+          },
+          {
+            "id": "fr-elision",
+            "title": "Elision",
+            "titleFr": "Élision",
+            "description": "Le, la, de, je, me, te, se, ne and que lose their vowel before a vowel or a mute h: l’arbre, j’ai, qu’il; si becomes s’ before il and ils.",
+            "descriptionFr": "Le, la, de, je, me, te, se, ne et que perdent leur voyelle devant une voyelle ou un h muet : l’arbre, j’ai, qu’il ; si devient s’ devant il et ils.",
+            "category": "grammar",
+            "languages": ["fr"]
+          },
+          {
+            "id": "fr-a-accent",
+            "title": "A or à",
+            "titleFr": "A ou à",
+            "description": "“A” is the verb avoir (il a), “à” the preposition (à partir de, grâce à, à peine).",
+            "descriptionFr": "« A » est le verbe avoir (il a), « à » la préposition (à partir de, grâce à, à peine).",
+            "category": "grammar",
+            "languages": ["fr"]
+          },
+          {
+            "id": "fr-accents",
+            "title": "Missing accent",
+            "titleFr": "Accent manquant",
+            "description": "Ça takes a cedilla; où (of place) takes a grave accent: d’où.",
+            "descriptionFr": "Ça prend une cédille ; où (de lieu) prend un accent grave : d’où.",
+            "category": "grammar",
+            "languages": ["fr"]
+          },
+          {
+            "id": "fr-plural",
+            "title": "Plural after a determiner",
+            "titleFr": "Pluriel après un déterminant",
+            "description": "After des, ces, mes, plusieurs or quelques, the noun and its adjectives are plural.",
+            "descriptionFr": "Après des, ces, mes, plusieurs ou quelques, le nom et ses adjectifs sont au pluriel.",
+            "category": "grammar",
+            "languages": ["fr"]
+          },
+          {
+            "id": "fr-conjugation",
+            "title": "Verb ending",
+            "titleFr": "Terminaison du verbe",
+            "description": "The ending follows the subject: tu manges, ils mangent, je mange.",
+            "descriptionFr": "La terminaison suit le sujet : tu manges, ils mangent, je mange.",
+            "category": "grammar",
+            "languages": ["fr"]
+          },
+          {
+            "id": "fr-quel-que",
+            "title": "Quel que soit",
+            "titleFr": "Quel que soit",
+            "description": "Before être, “quel que” is two words agreeing with the subject: quelle que soit la raison. “Quelque” in one word goes before a noun.",
+            "descriptionFr": "Devant être, « quel que » s’écrit en deux mots accordés au sujet : quelle que soit la raison. « Quelque » en un mot précède un nom.",
+            "category": "grammar",
+            "languages": ["fr"]
+          },
+          {
+            "id": "fr-apres-que",
+            "title": "Après que",
+            "titleFr": "Après que",
+            "description": "“Après que” states a fact that happened, so it takes the indicative: après qu’il est parti.",
+            "descriptionFr": "« Après que » pose un fait accompli et prend donc l’indicatif : après qu’il est parti.",
+            "category": "grammar",
+            "languages": ["fr"]
+          },
+          {
+            "id": "fr-si-conditional",
+            "title": "Si and the conditional",
+            "titleFr": "Si et le conditionnel",
+            "description": "After “si” of condition, French uses the imperfect: si j’avais su, not si j’aurais su.",
+            "descriptionFr": "Après le « si » de condition, on emploie l’imparfait : si j’avais su, et non si j’aurais su.",
+            "category": "grammar",
+            "languages": ["fr"]
+          },
+          {
+            "id": "fr-malgre-que",
+            "title": "Malgré que",
+            "titleFr": "Malgré que",
+            "description": "“Malgré que” is common in speech; written French prefers “bien que”.",
+            "descriptionFr": "« Malgré que » est courant à l’oral ; l’écrit soutenu préfère « bien que ».",
+            "category": "style",
+            "languages": ["fr"]
+          },
+          {
+            "id": "fr-pleonasm",
+            "title": "Pleonasm",
+            "titleFr": "Pléonasme",
+            "description": "Words that repeat what the verb already says: monter en haut, sortir dehors, prévoir à l’avance.",
+            "descriptionFr": "Mots qui répètent ce que le verbe dit déjà : monter en haut, sortir dehors, prévoir à l’avance.",
+            "category": "style",
+            "languages": ["fr"]
+          },
+          {
+            "id": "fr-anglicism",
+            "title": "Anglicism",
+            "titleFr": "Anglicisme",
+            "description": "Turns borrowed from English: faire du sens is avoir du sens, réaliser que is se rendre compte que.",
+            "descriptionFr": "Tournures calquées sur l’anglais : faire du sens se dit avoir du sens, réaliser que se dit se rendre compte que.",
+            "category": "style",
+            "languages": ["fr"]
+          },
+          {
+            "id": "fr-cliche",
+            "title": "Cliché",
+            "titleFr": "Cliché",
+            "description": "Phrases worn smooth by use. In dialogue a character may well say them; the dialogue setting can leave them alone there.",
+            "descriptionFr": "Expressions usées à force d’être employées. Un personnage peut très bien les dire ; le réglage des dialogues peut les y laisser.",
+            "category": "style",
+            "languages": ["fr"],
+            "off": true
+          }
+        ]
+      }
+    ]
+  }
+}

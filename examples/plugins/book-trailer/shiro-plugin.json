@@ -1,0 +1,61 @@
+{
+  "id": "com.meetshiro.book-trailer",
+  "name": "Book trailer",
+  "version": "0.1.0",
+  "description": "From your outline to a shot list, images, clips and a short trailer, in a view of its own.",
+  "descriptionFr": "De votre plan à une liste de plans, des images, des clips et une courte bande-annonce, dans une vue à part.",
+  "author": "Shiro",
+  "repository": "https://github.com/meetshiro/shiro/tree/main/examples/plugins/book-trailer",
+  "license": "MIT",
+  "languages": ["en", "fr"],
+  "ai": true,
+  "main": "main.js",
+  "permissions": ["read", "ai", "media", "storage", "ui"],
+  "contributes": {
+    "commands": [
+      { "id": "open", "title": "Make a book trailer", "titleFr": "Faire une bande-annonce" }
+    ],
+    "panels": [
+      {
+        "id": "trailer",
+        "title": "Book trailer",
+        "titleFr": "Bande-annonce",
+        "location": "view",
+        "html": "panel/trailer.html"
+      }
+    ],
+    "tools": [
+      {
+        "id": "state",
+        "title": "Trailer so far",
+        "description": "The trailer's shot list so far, with the images and clips made for each shot.",
+        "readOnly": true
+      },
+      {
+        "id": "shots",
+        "title": "Write the shot list",
+        "description": "Writes a shot list of five shots for the book's trailer from its outline."
+      },
+      {
+        "id": "frame",
+        "title": "Make a shot's image",
+        "description": "Makes the image for one shot of the trailer.",
+        "input": {
+          "type": "object",
+          "properties": { "shot": { "type": "number" } },
+          "required": ["shot"]
+        }
+      },
+      {
+        "id": "clip",
+        "title": "Make a shot's clip",
+        "description": "Turns one shot's image into a five-second clip.",
+        "input": {
+          "type": "object",
+          "properties": { "shot": { "type": "number" } },
+          "required": ["shot"]
+        }
+      }
+    ]
+  }
+}

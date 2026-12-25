@@ -1,0 +1,3 @@
+labels:
+  - { name: 'Auftritt', color: sky }
+  - { name: 'Wendung', color: vermilion }

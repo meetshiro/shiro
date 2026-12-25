@@ -1,0 +1,397 @@
+# Die Spuren und Karten der Gliederung (docs/templates, „Beat cards“): die Romanze nach Romancing
+# the Beat, das Herz jeder Hauptfigur und die Quest in der Spur, die eine Romance ihrer äußeren
+# Handlung gibt, damit die äußeren Karten eines Tropes auf der Quest landen.
+lanes:
+  - { id: romance, name: 'Die Liebesgeschichte' }
+  - { id: lead-1, name: '{{cast.lead-1}}' }
+  - { id: lead-2, name: '{{cast.lead-2}}' }
+  - { id: outside, name: 'Die Quest' }
+beats:
+  - id: introduce-lead-1
+    beat: 'Erste Hauptfigur vorstellen'
+    name: '{{cast.lead-1}} stellt sich vor'
+    at: 0
+    lane: lead-1
+    pov: cast.lead-1
+    expect: 'Ihr Platz in der Welt, was die Welt von ihnen verlangt, und die Wunde, die sie hinterlassen hat.'
+    trap: 'Mit der Landkarte beginnen. Beginne mit dem Menschen, und lass die Welt durch das durchscheinen, was er will.'
+    pivot: 'Beginne damit, dass sie eine kleine Regel ihrer Welt brechen.'
+    after:
+      - {
+          name: 'Was {{cast.lead-1}} will',
+          text: 'Das Ziel, das ihre Welt ihnen gesetzt hat, und warum sie es nicht ablehnen können.',
+        }
+  - id: introduce-lead-2
+    beat: 'Zweite Hauptfigur vorstellen'
+    name: '{{cast.lead-2}} stellt sich vor'
+    at: 5
+    lane: lead-2
+    pov: cast.lead-2
+    expect: 'Die andere Seite der Welt: ein anderer Ort, eine andere Loyalität, eine eigene Wunde.'
+    trap: 'Ein Love Interest, der nur dunkel und geheimnisvoll ist. Gib ihm einen Wunsch, dem die Leser folgen können.'
+    pivot: 'Zeig, wie sie ihre Pflicht gut erfüllen und einen Teil davon hassen.'
+  - id: price-of-magic
+    name: 'Der Preis der Magie'
+    at: 15
+    lane: outside
+    text: 'Die Leser sehen, was Magie kostet, bezahlt von jemandem, der noch keine Rolle spielt.'
+    expect: 'Eine Regel, ein Preis, und der erste Hinweis, dass jemand ihn aus Liebe bezahlen wird.'
+    trap: 'Die Magie erklären. Zeig einen Einsatz und einen Preis.'
+    pivot: 'Lass eine Hauptfigur vor den Augen der anderen einen kleinen Preis bezahlen.'
+  - id: meet-cute
+    beat: 'Meet Cute'
+    name: 'Meet Cute'
+    at: 10
+    template: meet-cute
+    promise: true
+    expect: 'Gefahr und Anziehung zugleich: Sie begegnen sich als das, was die Welt in ihnen sieht.'
+    trap: 'Eine Begegnung, die in jeder Welt passieren könnte. Mach die Magie oder den Krieg zu einem Teil davon.'
+    pivot: 'Lass einen von beiden das erste Kräftemessen gewinnen, unfair.'
+    after:
+      - {
+          name: 'Noch einmal durchspielen',
+          text: 'Allein entscheidet jeder, was der andere ist, und liegt falsch.',
+        }
+  - id: no-way
+    beat: 'Auf keinen Fall'
+    name: 'Auf keinen Fall'
+    at: 18
+    expect: 'Die Gründe der Welt, laut ausgesprochen: Seiten, Gesetze, Blut, ein Eid.'
+    trap: 'Gründe, die nur Gefühle sind. In einer Romantasy sagt die Welt selbst Nein.'
+    pivot: 'Lass jemanden, dem sie vertrauen, es verbieten, bevor einer von beiden ein Wort gesagt hat.'
+  - id: adhesion
+    beat: 'Bindung'
+    name: 'Bindung'
+    at: 25
+    expect: 'Die Quest bindet sie aneinander: ein Befehl, ein Handel, ein Band, das keiner ablehnen kann.'
+    trap: 'Grundlos zusammen reisen. Die Quest braucht beide, und beide wissen es.'
+    pivot: 'Mach einen von beiden zum Preis für die Quest des anderen.'
+    after:
+      - {
+          name: 'Regeln für unterwegs',
+          text: 'Aneinander gebunden, stellen sie Regeln auf, um einander zu überleben. Eine Regel ist schon eine Lüge.',
+        }
+  - id: no-way-2
+    beat: 'Immer noch nein'
+    name: 'Immer noch nein'
+    at: 28
+    expect: 'Das Nein, noch einmal, jetzt, wo die Quest das Weggehen unmöglich gemacht hat.'
+    trap: 'Dasselbe Nein, Wort für Wort. Es kostet jetzt mehr, wo sie einander etwas schulden.'
+    pivot: 'Lass einen dem anderen das Leben retten, und beide nehmen es übel.'
+  - id: inkling-of-desire
+    beat: 'Erstes Verlangen'
+    name: 'Erstes Verlangen'
+    at: 33
+    expect: 'Den Feind begehren, den Fremden, den Falschen, und es hassen.'
+    trap: 'Verlangen ohne Gefahr. Sie zu begehren, sollte etwas aufs Spiel setzen.'
+    pivot: 'Lass die Magie es vor ihnen bemerken.'
+  - id: deepening-desire
+    beat: 'Wachsendes Verlangen'
+    name: 'Wachsendes Verlangen'
+    at: 37
+    expect: 'Sie sehen, wer der andere unter der Rolle ist, die die Welt ihm gegeben hat.'
+    trap: 'Ein Rundgang durch die Welt statt eines Blicks auf den Menschen.'
+    pivot: 'Lass einen zusehen, wie der andere allein einen kleinen Preis der Magie bezahlt.'
+  - id: first-kiss
+    name: 'Der erste Kuss'
+    at: 40
+    lane: romance
+    template: first-kiss
+    promise: true
+    text: 'Der erste Kuss, oder die erste Berührung, die verändert, was sie füreinander sind.'
+    expect: 'Spannung, gelöst, und eine Grenze überschritten, die ihre Seiten nicht verzeihen werden.'
+    trap: 'Ein Kuss, auf den die Welt nicht reagiert.'
+    pivot: 'Setz ihn mitten in die Gefahr, oder direkt dahinter.'
+    after:
+      - {
+          name: 'Was der Kuss gekostet hat',
+          text: 'Was der Kuss verändert, und was jeder jetzt vor der eigenen Seite verbergen muss.',
+        }
+  - id: maybe-this-could-work
+    beat: 'Vielleicht könnte es klappen'
+    name: 'Vielleicht könnte es klappen'
+    at: 44
+    expect: 'Eine Nacht, ein Ort, eine Stunde, in der die Welt sie in Ruhe lässt, und sie sehen, was sie sein könnten.'
+    trap: 'Eine Pause ohne Uhr. Lass die Leser die Quest warten hören.'
+    pivot: 'Lass sie ihre Magie für etwas einsetzen, das nur für den anderen ist.'
+  - id: midpoint-of-love
+    beat: 'Mittelpunkt der Liebe'
+    name: 'Mittelpunkt der Liebe'
+    at: 50
+    promise: true
+    expect: 'Echte Nähe, und eine Wahrheit über die Welt, die verändert, was sie füreinander sind.'
+    trap: 'Ein Mittelpunkt nur für die Romanze. Auch die Quest sollte hier kippen.'
+    pivot: 'Verknüpfe die Nähe mit einem Geheimnis der Magie.'
+  - id: inkling-of-doubt
+    beat: 'Erster Zweifel'
+    name: 'Erster Zweifel'
+    at: 60
+    expect: 'Die Welt kehrt zurück: eine Loyalität, ein Befehl, eine Prophezeiung, die sie sich zu vergessen erlaubt hatten.'
+    trap: 'Zweifel ohne Ursache in der Welt. Verknüpfe ihn mit einer Seite oder einem Geheimnis.'
+    pivot: 'Schick jemanden von einer ihrer Seiten.'
+  - id: deepening-doubt
+    beat: 'Wachsender Zweifel'
+    name: 'Wachsender Zweifel'
+    at: 63
+    expect: 'Ein Beweis, oder etwas, das wie einer aussieht: ein Brief, ein Mal, ein Zauber, der nicht lügen kann.'
+    trap: 'Ein Beweis, den eine ehrliche Frage ausräumen würde. Mach das Fragen gefährlich.'
+    pivot: 'Lass die Magie selbst einen von beiden zu beschuldigen scheinen.'
+  - id: retreat
+    beat: 'Rückzug'
+    name: 'Rückzug'
+    at: 65
+    expect: 'Einer tritt zurück, um den anderen oder die eigene Seite zu schützen, und sagt nichts.'
+    trap: 'Ein Rückzug ohne einen Grund, den die Leser kennen.'
+    pivot: 'Mach den Rückzug zu einem Opfer, das der andere als Verrat liest.'
+  - id: shields-up
+    beat: 'Schilde hoch'
+    name: 'Schilde hoch'
+    at: 68
+    expect: 'Jeder kehrt zu seiner Seite zurück, und die Seite nimmt ihn ein wenig zu bereitwillig wieder auf.'
+    trap: 'Ein Bösewicht, der die Arbeit erledigt, die die Wunden tun sollten.'
+    pivot: 'Lass einen von beiden die Quest der Liebe vorziehen, laut ausgesprochen.'
+  - id: break-up
+    beat: 'Trennung'
+    name: 'Trennung'
+    at: 75
+    template: the-betrayal
+    promise: true
+    expect: 'Der Bruch, aus Gründen, die die Leser auf beiden Seiten verstehen, während die Quest am schlimmsten steht.'
+    trap: 'Ein Verrat, den die Leser später nicht verzeihen können. Lass es eine Entscheidung sein, die sie verstehen.'
+    pivot: 'Lass beide recht haben, und beide jemand anderem dienen.'
+    before:
+      - {
+          name: 'Der Riss',
+          text: 'Die Kleinigkeit in der Quest, die keine Rolle spielen sollte, und es doch tut.',
+        }
+    after:
+      - {
+          name: 'Allein unterwegs',
+          text: 'Jeder setzt die Quest allein fort, und ist schlechter darin.',
+        }
+  - id: dark-night
+    beat: 'Dunkle Nacht'
+    name: 'Dunkle Nacht'
+    at: 80
+    expect: 'Jeder allein mit der Wahrheit über sich selbst, und über die eigene Seite.'
+    trap: 'Selbstmitleid, während die Welt wartet. Die Quest sollte auf ihnen lasten.'
+    pivot: 'Lass den Preis der Magie bei einem von beiden fällig werden.'
+  - id: wake-up
+    beat: 'Erwachen'
+    name: 'Erwachen'
+    at: 84
+    expect: 'Jeder sieht seinen eigenen Anteil am Bruch, und was die eigene Seite ihn glauben ließ.'
+    trap: 'Eine Veränderung, die von außen kommt. Es muss eine Entscheidung sein.'
+    pivot: 'Lass sie wegen etwas erwachen, das der andere getan hat, während sie getrennt waren.'
+  - id: confession
+    name: 'Geständnis'
+    at: 86
+    lane: romance
+    template: confession
+    promise: true
+    text: 'Einer von beiden spricht es aus, laut, wo die eigene Seite es hören kann.'
+    expect: 'Die Worte, auf die das ganze Buch gewartet hat, und die Welt hört zu.'
+    trap: 'Ein Geständnis, das in der Welt nichts riskiert.'
+    pivot: 'Lass es mitten im letzten Kampf gesagt werden.'
+  - id: price-paid
+    name: 'Der bezahlte Preis'
+    at: 88
+    lane: outside
+    template: the-price-paid
+    promise: true
+    text: 'Einer von beiden bezahlt den Preis der Magie, für den anderen oder für die Welt.'
+    expect: 'Der Preis, im ersten Akt angelegt, voll bezahlt.'
+    trap: 'Ein Preis, der in letzter Minute erlassen wird. Die Leser fühlen sich betrogen, und zu Recht.'
+    pivot: 'Lass den bezahlen, der geschworen hat, es nie zu tun.'
+  - id: grand-gesture
+    beat: 'Große Geste'
+    name: 'Große Geste'
+    at: 90
+    template: grand-gesture
+    promise: true
+    expect: 'Einer von beiden riskiert für den anderen die eigene Seite, die eigene Magie oder das eigene Leben, auf eine Weise, die nur er kann.'
+    trap: 'Eine Geste, die nur groß ist. Lass sie kosten, was die Welt angekündigt hat.'
+    pivot: 'Mach die Geste zur Antwort auf das „Auf keinen Fall“: die Regel der Welt, aus Liebe gebrochen.'
+    after:
+      - {
+          name: 'Die Antwort',
+          text: 'Der andere antwortet auf die Geste, auf seine eigene Weise, und die Welt sieht es.',
+        }
+  - id: whole-hearted
+    beat: 'Mit ganzem Herzen'
+    name: 'Mit ganzem Herzen'
+    at: 97
+    promise: true
+    expect: 'Zusammen und verändert, und die Welt ein wenig verändert durch sie.'
+    trap: 'Mit dem Kuss enden. Zeig, wie die Welt aussieht, mit den beiden darin, zusammen.'
+    pivot: 'Lass das Meet Cute anklingen, diesmal auf derselben Seite.'
+  # Das Herz jeder Hauptfigur: die Lüge, die ihre Welt sie gelehrt hat, auf die Probe gestellt, dann
+  # die Wahrheit, die sie wählen.
+  - id: lie-tested-1
+    name: 'Die Lüge von {{cast.lead-1}}, auf die Probe gestellt'
+    at: 30
+    lane: lead-1
+    pov: cast.lead-1
+    text: 'Etwas, das {{cast.lead-2}} tut, bringt die Lüge ins Wanken, nach der {{cast.lead-1}} lebt.'
+    trap: 'Die Lüge laut aussprechen. Lass sie sich in einer Entscheidung zeigen.'
+  - id: lie-tested-2
+    name: 'Die Lüge von {{cast.lead-2}}, auf die Probe gestellt'
+    at: 33
+    lane: lead-2
+    pov: cast.lead-2
+    text: 'Etwas, das {{cast.lead-1}} tut, bringt die Lüge ins Wanken, nach der {{cast.lead-2}} lebt.'
+    trap: 'Die Lüge laut aussprechen. Lass sie sich in einer Entscheidung zeigen.'
+  - id: truth-1
+    name: '{{cast.lead-1}} wählt die Wahrheit'
+    at: 83
+    lane: lead-1
+    pov: cast.lead-1
+    text: '{{cast.lead-1}} wählt die Wahrheit statt der Lüge, und gegen das, was die eigene Seite erwartet.'
+    pivot: 'Lass die Wahrheit aus der Quest kommen, nicht aus einer Rede.'
+  - id: truth-2
+    name: '{{cast.lead-2}} wählt die Wahrheit'
+    at: 84
+    lane: lead-2
+    pov: cast.lead-2
+    text: '{{cast.lead-2}} wählt die Wahrheit statt der Lüge, und gegen das, was die eigene Seite erwartet.'
+    pivot: 'Lass die Wahrheit aus der Quest kommen, nicht aus einer Rede.'
+fields:
+  - { key: tension, name: 'Spannung', type: rating, card: true, help: 'Wie angespannt sich die Szene anfühlt, von 1 (ruhig) bis 5 (zum Luftanhalten).' }
+  - { key: heat, name: 'Spice', type: rating, help: 'Wie sinnlich die Szene ist, von 1 (ein Blick) bis 5 (alles auf der Seite).' }
+
+# Der Einrichtungsbildschirm: die zwei Hauptfiguren und ihre Archetypen, jeder mit Wunden, die die
+# Welt ihnen zugefügt hat, und der Lüge, die jede lehrt, ein Satz dazu, warum ein Paar Funken
+# schlägt, die Spannung über das Buch und die Karten, die du entlang der Kurve verschieben kannst.
+leads: [lead-1, lead-2]
+archetypes:
+  grumpy:
+    spark: 'traut niemandem von der anderen Seite und macht, ohne es zu wollen, eine Ausnahme'
+    wounds:
+      - {
+          wound: 'Hat einen Schwurbruder an die Magie der anderen Seite verloren.',
+          lie: 'Jeder von dort wird sich am Ende gegen dich wenden.',
+        }
+      - {
+          wound: 'Wurde jung zur Waffe gemacht und abseits gehalten, um scharf zu bleiben.',
+          lie: 'Ich bin nützlich, nicht liebenswert.',
+        }
+  sunshine:
+    spark: 'hält in einer Welt im Krieg die Hoffnung am Leben und verbirgt, was es kostet'
+    wounds:
+      - {
+          wound: 'Als Einzige aus ihrem Dorf aus dem Krieg zurückgekehrt.',
+          lie: 'Ich muss die Toten wert sein.',
+        }
+      - {
+          wound: 'Ihre Gabe heilt alle außer sie selbst.',
+          lie: 'Mein Schmerz ist der Preis dafür, gebraucht zu werden.',
+        }
+  rogue:
+    spark: 'gehört zu keiner Seite, bis ein Mensch eine Wahl erzwingt'
+    wounds:
+      - {
+          wound: 'Hat die erste Loyalität verkauft und gesehen, was es gekostet hat.',
+          lie: 'Loyalität ist eine Schuld, die immer fällig wird.',
+        }
+      - {
+          wound: 'Verbannt von einem Hof, der ihn einst Familie nannte.',
+          lie: 'Jedes Zuhause ist ein Ort, aus dem man dich hinauswerfen wird.',
+        }
+  wallflower:
+    spark: 'wird von einem Hof übersehen, der nur Macht sieht, und sieht alles'
+    wounds:
+      - {
+          wound: 'Ohne die Magie geboren, die der Rest der Familie hat.',
+          lie: 'Ohne Macht zähle ich nicht.',
+        }
+      - {
+          wound: 'Versteckt wegen dem, was ihr Blut wecken könnte.',
+          lie: 'Wenn sie wüssten, was ich bin, hätten sie Angst vor mir.',
+        }
+  golden-retriever:
+    spark: 'schenkt das ganze Herz einer Sache und einem Menschen und fürchtet, nicht beides halten zu können'
+    wounds:
+      - {
+          wound: 'Hat mit fünfzehn einen Eid geschworen und jedes Wort davon gehalten.',
+          lie: 'Etwas für mich selbst zu wollen ist Verrat.',
+        }
+      - { wound: 'Hat jemanden geliebt, den der Krieg genommen hat.', lie: 'Wer liebt, verliert.' }
+  ice-cold:
+    spark: 'beherrscht die eigene Magie durch Kontrolle und verliert sie in der Nähe eines Menschen'
+    wounds:
+      - {
+          wound: 'Hat einmal die Kontrolle über die eigene Kraft verloren, und jemand ist gestorben.',
+          lie: 'Wenn ich zu viel fühle, brennen Menschen.',
+        }
+      - {
+          wound: 'Erzogen, einen Thron zu erben, nie ein Herz.',
+          lie: 'Wer herrscht, kann sich Liebe nicht leisten.',
+        }
+  protector:
+    spark: 'steht zwischen dem eigenen Volk und der Dunkelheit und hat nie jemanden an der eigenen Seite stehen lassen'
+    wounds:
+      - {
+          wound: 'Konnte die eine nicht retten, die die Prophezeiung genannt hatte.',
+          lie: 'Wenn ich aufhöre zu wachen, fallen alle.',
+        }
+      - {
+          wound: 'Hat einen Fluch auf sich genommen, der den Geschwistern galt.',
+          lie: 'Mein Leben ist der Preis, den die anderen wert sind.',
+        }
+  overachiever:
+    spark: 'hat einen Plan, um die Prüfung, den Krieg oder den Thron zu gewinnen, und die Liebe kommt darin nicht vor'
+    wounds:
+      - {
+          wound: 'Hat sich an einem Hof alten Blutes aus dem Nichts hochgekämpft.',
+          lie: 'Ein Fehler, und sie werfen mich zurück.',
+        }
+      - {
+          wound: 'Wurde immer nur für das gelobt, was die eigene Kraft vermochte.',
+          lie: 'Ich bin so viel wert wie meine Magie, und nicht mehr.',
+        }
+sparks:
+  - {
+      pair: [grumpy, sunshine],
+      line: 'Einer hat die andere Seite aufgegeben, der andere gibt niemanden auf, und genau das dringt durch.',
+    }
+  - {
+      pair: [ice-cold, golden-retriever],
+      line: 'Kontrolle trifft auf ein offenes Herz, und die Magie zwischen ihnen antwortet dem Herzen.',
+    }
+  - {
+      pair: [rogue, protector],
+      line: 'Wer nirgends hingehört, trifft auf den, der alle beschützt, und beide lernen, was es heißt, gewählt zu werden.',
+    }
+  - {
+      pair: [wallflower, overachiever],
+      line: 'Wen der Hof übersieht, durchschaut den, den der Hof beobachtet.',
+    }
+  - {
+      pair: [rogue, wallflower],
+      line: 'Wer zu keiner Seite gehört, findet den, den keine Seite bemerkt hat, und bemerkt ihn.',
+    }
+  - {
+      pair: [protector, sunshine],
+      line: 'Beide tragen ihr Volk, gemeinsam lernen sie, die Last abzulegen.',
+    }
+# Die Spannung über das Buch: aufwärts bis zum ersten Kuss, ein Gipfel, wo Quest und Romanze am
+# Mittelpunkt gemeinsam kippen, der höchste Punkt bei der Trennung, das Tief der dunklen Nacht, dann
+# der letzte Kampf und der bezahlte Preis, höher als in einer Romance, vor der Lösung.
+curve:
+  [
+    [0, 15],
+    [10, 35],
+    [25, 45],
+    [40, 62],
+    [50, 66],
+    [62, 74],
+    [75, 92],
+    [81, 35],
+    [88, 88],
+    [93, 95],
+    [100, 50],
+  ]
+# Spice neben der Spannung: Die Antwort auf die Spice-Frage legt fest, wie hoch es geht, und es
+# steigt beim ersten Kuss und noch einmal bei der ersten Nacht.
+line: { question: heat, label: 'Spice', title: 'Wo es heiß wird', rises: [first-kiss, first-night] }
+drag: [first-kiss, first-night]

@@ -1,0 +1,51 @@
+# Held-out English sentences: written after the rules were tuned on prose-en.txt, and never used
+# to tune them. Same marks and definitions as prose-en.txt. Its floors show how the checks do on
+# text they were not shaped around.
+
+The lighthouse keeper climbed the stairs [adverb|stiffly], one hand on the cold rail.
+Rain fell [adverb|steadily] on the tin roof of the boathouse.
+Her lonely evenings [passive|were spent] mending nets by a smoky stove.
+The fishermen spoke [adverb|roughly] but [adverb|kindly] of the drowned boy.
+A ghastly smell rose from the hold, and the friendly cook gagged.
+He [adverb|rarely] went inland, and never [adverb|willingly].
+She answered the letter [adverb|promptly], then regretted it.
+The tide came in fast and covered the causeway.
+The weekly market filled the square with gulls and shouting.
+Molly pulled her shawl [adverb|tightly] around her shoulders.
+The nets [passive|were mended] by the women every winter.
+The church bell [passive|was cast] in Bristol and [passive|shipped] north.
+His boots [passive|had been left] by the fire to dry.
+The child [passive|was carried] home on her father's shoulders.
+The road [passive|is closed] to carts by the council after dark.
+The old woman was delighted with the blue cloth.
+The boat [passive|was swamped] by a freak wave off the point.
+By then the storm was over and the sky was clear.
+He was ashamed of his temper and said nothing.
+The keeper's log [passive|was kept] in a tin box under the bed.
+The harbour was crowded with herring boats.
+It was [filler|really] too late to turn back.
+She had just finished the bread when he knocked.
+There was just one lamp left in the shed.
+The wind dropped [filler|a little] after midnight.
+A lot of the boats stayed in harbour that week.
+He [filler|seemed to] know every rock on the coast.
+The water was [filler|incredibly] cold for May.
+She [filler|started to] sing, then stopped.
+It was [filler|a bit] much to ask of anyone.
+The house was [filler|rather] bare, but warm.
+He [simpler|purchased] two barrels of tar.
+She hoped to [simpler|obtain] a berth on the mail boat.
+They reached the island [simpler|prior to] nightfall.
+He needed a permit to fish the river.
+Her first attempt at bread was a disaster.
+They spent [simpler,adverb|approximately] an hour on the rocks.
+She stood [cliche|rooted to the spot] as the wave came in.
+The answer was [cliche|crystal clear] to everyone but him.
+His [cliche|heart was in his mouth] as the boat rolled.
+“Hold the rope,” he [tag|growled].
+“I am holding it,” she [tag|retorted].
+“Where is the lantern?” Ewan asked.
+“Behind you.” She pointed at the shelf.
+“Then light it,” he [tag|grumbled], “before we lose the path.”
+“It will not catch,” she said, striking another match.
+“Try again,” he [tag|urged].

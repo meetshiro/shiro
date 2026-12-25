@@ -1,0 +1,18 @@
+{
+  "id": "play-text",
+  "name": "नाटक का पाठ",
+  "fonts": {
+    "heading": "Libre Baskerville",
+    "body": "Libre Baskerville"
+  },
+  "opening": "title",
+  "sceneBreak": "",
+  "dropCaps": false,
+  "smallCaps": false,
+  "elements": {
+    "title": {
+      "case": "upper",
+      "tracking": 0.08
+    }
+  }
+}

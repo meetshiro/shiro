@@ -1,0 +1,4 @@
+labels:
+  - { name: 'A story', color: indigo }
+  - { name: 'B story', color: ochre }
+  - { name: 'Act out', color: vermilion }

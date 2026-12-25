@@ -1,0 +1,4 @@
+labels:
+  - { name: 'メインプロット', color: moss }
+  - { name: 'サブプロット', color: slate }
+  - { name: '転換点', color: vermilion }

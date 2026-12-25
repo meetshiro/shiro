@@ -1,0 +1,401 @@
+# Les lignes et les cartes du plan (docs/templates, « Beat cards ») : la romance sur Romancing the
+# Beat, le cœur de chaque personnage, et la quête sur la ligne que la romance donne à son intrigue
+# extérieure, pour que les cartes extérieures d’un code tombent sur la quête.
+lanes:
+  - { id: romance, name: 'L’histoire d’amour' }
+  - { id: lead-1, name: '{{cast.lead-1}}' }
+  - { id: lead-2, name: '{{cast.lead-2}}' }
+  - { id: outside, name: 'La quête' }
+beats:
+  - id: introduce-lead-1
+    beat: 'Présentation du premier héros'
+    name: 'Voici {{cast.lead-1}}'
+    at: 0
+    lane: lead-1
+    pov: cast.lead-1
+    expect: 'Sa place dans le monde, ce que le monde lui demande, et la blessure qu’il y a laissée.'
+    trap: 'Ouvrir sur la carte du royaume. Ouvrez sur la personne, et laissez le monde paraître à travers ce qu’elle veut.'
+    pivot: 'Ouvrez sur une petite règle de son monde que ce personnage enfreint.'
+    after:
+      - {
+          name: 'Ce que veut {{cast.lead-1}}',
+          text: 'Le but que son monde lui a fixé, et pourquoi ce personnage ne peut pas le refuser.',
+        }
+  - id: introduce-lead-2
+    beat: 'Présentation du second héros'
+    name: 'Voici {{cast.lead-2}}'
+    at: 5
+    lane: lead-2
+    pov: cast.lead-2
+    expect: 'L’autre côté du monde : un autre lieu, une autre loyauté, une blessure qui lui est propre.'
+    trap: 'Un être aimé seulement sombre et mystérieux. Donnez-lui un désir que le lecteur peut suivre.'
+    pivot: 'Montrez ce personnage faire son devoir à la perfection, et en détester une part.'
+  - id: price-of-magic
+    name: 'Le prix de la magie'
+    at: 15
+    lane: outside
+    text: 'Le lecteur voit ce que coûte la magie, payé par quelqu’un qui ne compte pas encore.'
+    expect: 'Une règle, un prix, et le premier signe que quelqu’un le paiera par amour.'
+    trap: 'Expliquer la magie. Montrez un usage et un prix.'
+    pivot: 'Que l’un des deux paie un petit prix devant l’autre.'
+  - id: meet-cute
+    beat: 'Rencontre'
+    name: 'La rencontre'
+    at: 10
+    template: meet-cute
+    promise: true
+    expect: 'Le danger et l’attirance à la fois : ils se rencontrent tels que le monde dit qu’ils sont.'
+    trap: 'Une rencontre qui pourrait avoir lieu dans n’importe quel monde. Faites-y entrer la magie ou la guerre.'
+    pivot: 'Que l’un gagne le premier affrontement, de façon déloyale.'
+    after:
+      - { name: 'Après coup', text: 'Seul, chacun décide de ce qu’est l’autre, et se trompe.' }
+  - id: no-way
+    beat: 'Jamais de la vie'
+    name: 'Jamais de la vie'
+    at: 18
+    expect: 'Les raisons du monde, dites à voix haute : des camps, des lois, le sang, un serment.'
+    trap: 'Des raisons qui ne sont que des sentiments. Dans une romantasy, c’est le monde lui-même qui dit non.'
+    pivot: 'Qu’une personne de confiance l’interdise avant même qu’ils aient dit un mot.'
+  - id: adhesion
+    beat: 'Attache'
+    name: 'Attache'
+    at: 25
+    expect: 'La quête les lie : un ordre, un pacte, un lien qu’aucun ne peut refuser.'
+    trap: 'Voyager ensemble sans raison. La quête a besoin des deux, et ils le savent.'
+    pivot: 'Faites de l’un le prix de la quête de l’autre.'
+    after:
+      - {
+          name: 'Les règles du voyage',
+          text: 'Coincés ensemble, ils fixent des conditions pour se supporter. L’une est déjà un mensonge.',
+        }
+  - id: no-way-2
+    beat: 'Toujours non'
+    name: 'Toujours non'
+    at: 28
+    expect: 'Le non, encore, maintenant que la quête rend impossible de partir.'
+    trap: 'Le même non, mot pour mot. Il coûte plus cher maintenant qu’ils se doivent quelque chose.'
+    pivot: 'Que l’un sauve la vie de l’autre, et que tous deux lui en veuillent.'
+  - id: inkling-of-desire
+    beat: 'Première envie'
+    name: 'Première envie'
+    at: 33
+    expect: 'Désirer l’ennemi, l’étranger, la mauvaise personne, et le détester.'
+    trap: 'Un désir sans danger. Le vouloir doit mettre quelque chose en jeu.'
+    pivot: 'Que la magie le remarque avant eux.'
+  - id: deepening-desire
+    beat: 'Désir grandissant'
+    name: 'Désir grandissant'
+    at: 37
+    expect: 'Ils voient qui est l’autre sous le rôle que le monde lui a donné.'
+    trap: 'Une visite du monde au lieu d’un regard sur la personne.'
+    pivot: 'Que l’un voie l’autre payer, sans personne, un petit prix de la magie.'
+  - id: first-kiss
+    name: 'Premier baiser'
+    at: 40
+    lane: romance
+    template: first-kiss
+    promise: true
+    text: 'Le premier baiser, ou le premier geste qui change ce qu’ils sont l’un pour l’autre.'
+    expect: 'La tension qui cède, et une ligne franchie que leurs camps ne pardonneront pas.'
+    trap: 'Un baiser auquel le monde ne réagit pas.'
+    pivot: 'Placez-le au cœur du danger, ou juste après.'
+    after:
+      - {
+          name: 'Ce que coûte le baiser',
+          text: 'Ce que change le baiser, et ce que chacun doit maintenant cacher à son propre camp.',
+        }
+  - id: maybe-this-could-work
+    beat: 'Et si ça marchait'
+    name: 'Et si ça marchait'
+    at: 44
+    expect: 'Une nuit, un lieu, une heure où le monde les laisse en paix, et ils voient ce qu’ils pourraient être.'
+    trap: 'Une pause sans horloge. Que le lecteur entende la quête qui attend.'
+    pivot: 'Qu’ils se servent de leur magie pour quelque chose qui n’est qu’à eux.'
+  - id: midpoint-of-love
+    beat: 'Point médian amoureux'
+    name: 'Point médian amoureux'
+    at: 50
+    promise: true
+    expect: 'Une vraie intimité, et une vérité sur le monde qui change ce qu’ils sont l’un pour l’autre.'
+    trap: 'Un point médian pour la romance seule. La quête doit tourner ici aussi.'
+    pivot: 'Liez l’intimité à un secret de la magie.'
+  - id: inkling-of-doubt
+    beat: 'Premier doute'
+    name: 'Premier doute'
+    at: 60
+    expect: 'Le monde revient : une loyauté, un ordre, une prophétie qu’ils s’étaient permis d’oublier.'
+    trap: 'Un doute sans cause dans le monde. Liez-le à un camp ou à un secret.'
+    pivot: 'Envoyez quelqu’un de l’un de leurs camps.'
+  - id: deepening-doubt
+    beat: 'Le doute grandit'
+    name: 'Le doute grandit'
+    at: 63
+    expect: 'Une preuve, ou ce qui y ressemble : une lettre, une marque, un sort qui ne peut pas mentir.'
+    trap: 'Une preuve qu’une seule question honnête dissiperait. Rendez la question dangereuse.'
+    pivot: 'Que la magie elle-même semble accuser l’un des deux.'
+  - id: retreat
+    beat: 'Le recul'
+    name: 'Le recul'
+    at: 65
+    expect: 'L’un recule pour protéger l’autre, ou son propre camp, et ne dit rien.'
+    trap: 'Un recul sans raison connue du lecteur.'
+    pivot: 'Faites du recul un sacrifice que l’autre prend pour une trahison.'
+  - id: shields-up
+    beat: 'Boucliers levés'
+    name: 'Boucliers levés'
+    at: 68
+    expect: 'Chacun retourne dans son camp, et son camp le reprend un peu trop facilement.'
+    trap: 'Un méchant qui fait le travail que les blessures devraient faire.'
+    pivot: 'Que l’un choisisse la quête plutôt que l’amour, à voix haute.'
+  - id: break-up
+    beat: 'Rupture'
+    name: 'Rupture'
+    at: 75
+    template: the-betrayal
+    promise: true
+    expect: 'La rupture, pour des raisons que le lecteur comprend des deux côtés, avec la quête au plus mal.'
+    trap: 'Une trahison que le lecteur ne pourra pas pardonner ensuite. Faites-en un choix qu’il comprend.'
+    pivot: 'Qu’ils aient raison tous les deux, et servent tous les deux quelqu’un d’autre.'
+    before:
+      - {
+          name: 'La fêlure',
+          text: 'Le petit détail de la quête qui ne devrait pas compter, et qui compte.',
+        }
+    after:
+      - {
+          name: 'Seuls sur la route',
+          text: 'Chacun poursuit la quête de son côté, et s’en sort moins bien.',
+        }
+  - id: dark-night
+    beat: 'Nuit noire'
+    name: 'Nuit noire'
+    at: 80
+    expect: 'Chacun dans sa solitude, face à la vérité sur soi et sur son camp.'
+    trap: 'S’apitoyer pendant que le monde attend. La quête doit peser sur eux.'
+    pivot: 'Que le prix de la magie tombe sur l’un d’eux.'
+  - id: wake-up
+    beat: 'Le réveil'
+    name: 'Le réveil'
+    at: 84
+    expect: 'Chacun voit sa part dans la rupture, et ce que son camp lui a fait croire.'
+    trap: 'Un changement qui vient de l’extérieur. Ce doit être un choix.'
+    pivot: 'Qu’ils se réveillent à cause de ce que l’autre a fait pendant qu’ils étaient séparés.'
+  - id: confession
+    name: 'L’aveu'
+    at: 86
+    lane: romance
+    template: confession
+    promise: true
+    text: 'L’un des deux le dit, à voix haute, là où son camp peut l’entendre.'
+    expect: 'Les mots que tout le livre attendait, devant le monde.'
+    trap: 'Un aveu qui ne risque rien dans le monde.'
+    pivot: 'Qu’il soit dit au milieu du dernier combat.'
+  - id: price-paid
+    name: 'Le prix payé'
+    at: 88
+    lane: outside
+    template: the-price-paid
+    promise: true
+    text: 'L’un des deux paie le prix de la magie, pour l’autre ou pour le monde.'
+    expect: 'Le prix posé au premier acte, payé en entier.'
+    trap: 'Un prix effacé à la dernière minute. Les lecteurs se sentent floués, et ils ont raison.'
+    pivot: 'Que celui qui paie soit celui qui avait juré de ne jamais le faire.'
+  - id: grand-gesture
+    beat: 'Grand geste'
+    name: 'Le grand geste'
+    at: 90
+    template: grand-gesture
+    promise: true
+    expect: 'L’un risque son camp, sa magie ou sa vie pour l’autre, d’une façon que personne d’autre n’aurait trouvée.'
+    trap: 'Un geste seulement spectaculaire. Qu’il coûte ce que le monde avait annoncé.'
+    pivot: 'Faites du geste la réponse au « jamais de la vie » : la règle du monde, brisée par amour.'
+    after:
+      - { name: 'La réponse', text: 'L’autre répond au geste à sa manière, et le monde le voit.' }
+  - id: whole-hearted
+    beat: 'Cœur ouvert'
+    name: 'Cœur ouvert'
+    at: 97
+    promise: true
+    expect: 'Ensemble et changés, et le monde un peu changé par eux.'
+    trap: 'Finir sur le baiser. Montrez le monde avec eux deux dedans, ensemble.'
+    pivot: 'Faites écho à la rencontre, du même côté cette fois.'
+  # Le cœur de chaque personnage : le mensonge que son monde lui a appris, mis à l’épreuve, puis la
+  # vérité choisie.
+  - id: lie-tested-1
+    name: '{{cast.lead-1}} : le mensonge mis à l’épreuve'
+    at: 30
+    lane: lead-1
+    pov: cast.lead-1
+    text: 'Un geste de {{cast.lead-2}} fait vaciller le mensonge dont vit {{cast.lead-1}}.'
+    trap: 'Dire le mensonge à voix haute. Qu’il se voie dans un choix.'
+  - id: lie-tested-2
+    name: '{{cast.lead-2}} : le mensonge mis à l’épreuve'
+    at: 33
+    lane: lead-2
+    pov: cast.lead-2
+    text: 'Un geste de {{cast.lead-1}} fait vaciller le mensonge dont vit {{cast.lead-2}}.'
+    trap: 'Dire le mensonge à voix haute. Qu’il se voie dans un choix.'
+  - id: truth-1
+    name: '{{cast.lead-1}} choisit la vérité'
+    at: 83
+    lane: lead-1
+    pov: cast.lead-1
+    text: '{{cast.lead-1}} choisit la vérité plutôt que le mensonge, et plutôt que ce que son camp attend.'
+    pivot: 'Que la vérité vienne de la quête, pas d’un discours.'
+  - id: truth-2
+    name: '{{cast.lead-2}} choisit la vérité'
+    at: 84
+    lane: lead-2
+    pov: cast.lead-2
+    text: '{{cast.lead-2}} choisit la vérité plutôt que le mensonge, et plutôt que ce que son camp attend.'
+    pivot: 'Que la vérité vienne de la quête, pas d’un discours.'
+fields:
+  - { key: tension, name: 'Tension', type: rating, card: true, help: 'À quel point la scène est tendue, de 1 (calme) à 5 (on retient son souffle).' }
+  - { key: heat, name: 'Sensualité', type: rating, help: 'À quel point la scène est sensuelle, de 1 (un regard) à 5 (tout est sur la page).' }
+
+# L’écran de mise en place : les deux personnages et leurs archétypes, chacun avec des blessures que
+# le monde leur a faites et le mensonge que chacune apprend, une ligne sur ce qui fait étinceler un
+# duo, la tension au fil du livre, et les cartes à faire glisser le long de la courbe.
+leads: [lead-1, lead-2]
+archetypes:
+  grumpy:
+    spark: 'ne fait confiance à personne de l’autre camp, et fait une exception sans le vouloir'
+    wounds:
+      - {
+          wound: 'A perdu un frère d’armes par la magie de l’autre camp.',
+          lie: 'Tous ceux de là-bas finissent par vous trahir.',
+        }
+      - {
+          wound: 'Une arme dès l’enfance, qu’on a tenue à l’écart pour qu’elle reste tranchante.',
+          lie: 'Je suis utile, pas aimable.',
+        }
+  sunshine:
+    spark: 'garde l’espoir vivant dans un monde en guerre, et cache ce qu’il en coûte'
+    wounds:
+      - {
+          wound: 'Personne d’autre de son village n’est revenu de la guerre.',
+          lie: 'Je dois valoir ceux qui sont morts.',
+        }
+      - {
+          wound: 'Un don qui guérit tout le monde, sauf la personne qui le porte.',
+          lie: 'Ma douleur est le prix pour qu’on ait besoin de moi.',
+        }
+  rogue:
+    spark: 'n’appartient à aucun camp, jusqu’à ce qu’une personne l’oblige à choisir'
+    wounds:
+      - {
+          wound: 'A vendu sa première loyauté, et vu ce qu’elle a coûté.',
+          lie: 'La loyauté est une dette qu’on finit toujours par payer.',
+        }
+      - {
+          wound: 'L’exil, loin d’une cour qui l’appelait autrefois sa famille.',
+          lie: 'Toute maison finit par vous mettre à la porte.',
+        }
+  wallflower:
+    spark: 'échappe aux regards d’une cour qui ne voit que le pouvoir, et voit tout'
+    wounds:
+      - {
+          wound: 'Une naissance sans la magie que tout le reste de sa famille possède.',
+          lie: 'Sans pouvoir, je ne compte pas.',
+        }
+      - {
+          wound: 'Une vie cachée, à cause de ce que son sang pourrait réveiller.',
+          lie: 'S’ils savaient ce que je suis, ils auraient peur de moi.',
+        }
+  golden-retriever:
+    spark: 'donne tout son cœur à une cause et à une personne, et craint de ne pas pouvoir garder les deux'
+    wounds:
+      - {
+          wound: 'A prêté serment à quinze ans, et en a tenu chaque mot.',
+          lie: 'Vouloir quelque chose pour moi, c’est trahir.',
+        }
+      - {
+          wound: 'A aimé quelqu’un que la guerre a pris.',
+          lie: 'Aimer quelqu’un, c’est le perdre.',
+        }
+  ice-cold:
+    spark: 'tient sa magie par le contrôle, et le perd auprès d’une seule personne'
+    wounds:
+      - {
+          wound: 'A perdu un jour le contrôle de son pouvoir, et quelqu’un en est mort.',
+          lie: 'Si je ressens trop, les gens brûlent.',
+        }
+      - {
+          wound: 'Une éducation pour hériter d’un trône, jamais d’un cœur.',
+          lie: 'Un souverain ne peut pas se permettre d’aimer.',
+        }
+  protector:
+    spark: 'se tient entre son peuple et les ténèbres, et n’a jamais laissé personne se tenir à ses côtés'
+    wounds:
+      - {
+          wound: 'N’a pas su sauver la personne que désignait la prophétie.',
+          lie: 'Si je cesse de veiller, tout le monde tombe.',
+        }
+      - {
+          wound: 'A endossé une malédiction destinée à un frère ou une sœur.',
+          lie: 'Ma vie est le prix que valent les autres.',
+        }
+  overachiever:
+    spark: 'a un plan pour gagner l’épreuve, la guerre ou le trône, et l’amour n’y figure pas'
+    wounds:
+      - {
+          wound: 'Une ascension partie de rien, dans une cour de sang ancien.',
+          lie: 'Une seule erreur et ils me renverront d’où je viens.',
+        }
+      - {
+          wound: 'Des éloges pour ce que son pouvoir pouvait faire, et pour rien d’autre.',
+          lie: 'Je vaux ma magie, et rien de plus.',
+        }
+sparks:
+  - {
+      pair: [grumpy, sunshine],
+      line: 'L’un a renoncé à l’autre camp ; l’autre ne renonce à personne, et c’est ce qui passe les murs.',
+    }
+  - {
+      pair: [ice-cold, golden-retriever],
+      line: 'Le contrôle face à un cœur ouvert, et la magie entre eux répond au cœur.',
+    }
+  - {
+      pair: [rogue, protector],
+      line: 'La personne qui n’appartient à rien rencontre celle qui protège tout le monde, et chacune découvre ce que cela fait qu’on la choisisse.',
+    }
+  - {
+      pair: [wallflower, overachiever],
+      line: 'La personne que la cour ignore perce à jour celle que la cour surveille.',
+    }
+  - {
+      pair: [rogue, wallflower],
+      line: 'La personne sans camp trouve celle qu’aucun camp n’a remarquée, et la remarque.',
+    }
+  - {
+      pair: [protector, sunshine],
+      line: 'Tous deux portent leur peuple ; ensemble, ils apprennent à poser le fardeau.',
+    }
+# La tension au fil du livre : elle monte jusqu’au premier baiser, culmine quand la quête et la
+# romance tournent ensemble au point médian, au plus haut à la rupture, au plus bas dans la nuit
+# noire, puis le dernier combat et le prix payé, plus haut que dans une romance, avant le
+# dénouement.
+curve:
+  [
+    [0, 15],
+    [10, 35],
+    [25, 45],
+    [40, 62],
+    [50, 66],
+    [62, 74],
+    [75, 92],
+    [81, 35],
+    [88, 88],
+    [93, 95],
+    [100, 50],
+  ]
+# La sensualité à côté de la tension : la réponse à la question de l’intensité dit jusqu’où elle
+# monte, au premier baiser puis à la première nuit.
+line:
+  {
+    question: heat,
+    label: 'Sensualité',
+    title: 'Où monte la sensualité',
+    rises: [first-kiss, first-night],
+  }
+drag: [first-kiss, first-night]

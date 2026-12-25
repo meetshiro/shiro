@@ -1,0 +1,5 @@
+labels:
+  - { name: 'En casa', color: ochre }
+  - { name: 'Amigos', color: moss }
+  - { name: 'En el mundo', color: indigo }
+  - { name: 'Punto de giro', color: vermilion }

@@ -1,0 +1,22 @@
+{
+  "id": "com.meetshiro.structure-board",
+  "name": "Structure board",
+  "nameFr": "Tableau de structure",
+  "version": "1.0.0",
+  "description": "The book laid out by its structure on the Board, and a check of any draft against any structure.",
+  "descriptionFr": "Le livre disposé selon sa structure sur le Tableau, et la vérification de n’importe quel brouillon par rapport à n’importe quelle structure.",
+  "author": "Shiro",
+  "repository": "https://github.com/meetshiro/shiro/tree/main/packages/ui/plugins/structure-board",
+  "license": "AGPL-3.0",
+  "languages": ["en", "fr"],
+  "ai": false,
+  "main": "main.js",
+  "actions": ["actions/structure-check.md"],
+  "permissions": ["read", "ui", "fields"],
+  "fields": ["structure_beat"],
+  "contributes": {
+    "panels": [
+      { "id": "structure", "title": "Structure", "titleFr": "Structure", "location": "board" }
+    ]
+  }
+}

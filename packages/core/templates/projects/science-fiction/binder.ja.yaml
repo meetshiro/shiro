@@ -1,0 +1,8 @@
+cast:
+  - { name: '主人公', template: lead, role: lead, slot: cast.lead }
+  - { name: '敵対者', template: antagonist, slot: cast.antagonist }
+  - { name: 'テクノロジー', template: technology, slot: cast.technology }
+  - { name: '社会', template: faction, slot: cast.society }
+notes:
+  - { title: '前提', template: premise, slot: note.premise }
+  - { title: 'もしも', template: what-if, slot: note.what-if }

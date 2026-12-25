@@ -1,0 +1,14 @@
+{
+  "id": "com.example.story-probe",
+  "name": "Story probe",
+  "version": "0.1.0",
+  "description": "A test plugin: it shows the story events it hears and what its check was told changed.",
+  "author": "Shiro",
+  "repository": "https://github.com/meetshiro/shiro",
+  "main": "main.js",
+  "permissions": ["read"],
+  "contributes": {
+    "storyChecks": [{ "id": "probe", "title": "Probe" }],
+    "views": [{ "id": "probe", "title": "Probe" }]
+  }
+}

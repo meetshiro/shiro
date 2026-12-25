@@ -1,0 +1,11 @@
+cast:
+  - { name: '探偵', template: detective, role: lead, slot: cast.detective }
+  - { name: '被害者', template: victim, slot: cast.victim }
+  - { name: '犯人', template: suspect, slot: cast.culprit }
+  - { name: '容疑者1', template: suspect, slot: cast.suspect-1 }
+  - { name: '容疑者2', template: suspect, slot: cast.suspect-2 }
+  - { name: '最初の手がかり', template: clue, slot: cast.clue-1 }
+notes:
+  - { title: '前提', template: premise, slot: note.premise }
+  - { title: '事件の真相', template: the-crime, slot: note.the-crime }
+  - { title: '事件のタイムライン', template: crime-timeline, slot: note.crime-timeline }

@@ -1,0 +1,6 @@
+cast:
+  - { name: 'Personnage principal', template: young-lead, role: lead, slot: cast.lead }
+notes:
+  - { title: 'Prémisse', template: premise, slot: note.premise }
+  - { title: 'Le monde des adultes', template: adult-world, slot: note.adult-world }
+  - { title: 'Le premier choix', template: first-choice, slot: note.first-choice }

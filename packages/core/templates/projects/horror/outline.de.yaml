@@ -1,0 +1,132 @@
+# Die Spuren und Karten der Gliederung (docs/templates, „Beat cards“): drei Akte, wie Horror sie
+# erzählt, die Spur der Hauptfigur, die Eskalation der Bedrohung und was vorher geschah. Das erste
+# falsche Ding, die Enthüllung und das Ende kommen aus den Antworten (template.md).
+lanes:
+  - { id: lead, name: '{{cast.lead}}' }
+  - { id: threat, name: '{{cast.threat}}' }
+  - { id: past, name: 'Was vorher geschah' }
+beats:
+  - id: ordinary
+    beat: 'Aufhänger'
+    at: 1
+    name: 'Das Gewöhnliche, mit Riss'
+    lane: lead
+    pov: cast.lead
+    expect: 'Ein Leben, das man verlieren kann, und ein Grund, warum sie hier sind, an diesem Ort.'
+    trap: 'Ein Schreckmoment auf der ersten Seite, bevor uns kümmert, wer sich erschreckt.'
+    pivot: 'Beginne mit etwas, das sie lieben, kurz bevor es schiefgeht.'
+  - id: it-happens
+    beat: 'Auslösendes Ereignis'
+    at: 12
+    name: 'Es trifft sie selbst'
+    lane: threat
+    text: 'Etwas Unbestreitbares, das sich aber noch erklären lässt.'
+    expect: 'Das erste Mal, dass die Bedrohung sie berührt und nicht nur den Ort.'
+    trap: 'Zu dick auftragen. Lass Raum für Zweifel.'
+    pivot: 'Lass es geschehen, während jemand anderes im Raum ist, der nichts sieht.'
+  - id: the-warning
+    name: 'Die Warnung'
+    at: 20
+    lane: past
+    template: the-warning
+    text: '{{cast.witness}} versucht, ihnen zu sagen, was das ist, und niemand glaubt es.'
+    expect: 'Jemand, der es wusste, halb verrückt oder halb gütig, und eine Warnung, die sich erfüllen wird.'
+    trap: 'Eine Warnung, die alles erklärt. Gib ihnen eine einzige Wahrheit in viel Rauschen.'
+    pivot: 'Lass die Warnung für jemand anderen zu spät kommen.'
+  - id: no-way-out
+    beat: 'Erster Wendepunkt'
+    at: 25
+    name: 'Kein Ausweg'
+    lane: lead
+    text: 'Der Moment, in dem Gehen nicht mehr möglich ist.'
+    expect: 'Eine Antwort auf „Warum gehen sie nicht einfach?“'
+    trap: 'Ohne Grund bleiben. Geld, Liebe, ein Kind, ein Versprechen oder eine Tür, die sich nicht öffnet.'
+    pivot: 'Lass sie versuchen zu gehen, und scheitern.'
+  - id: rising-dread
+    beat: 'Steigende Handlung'
+    at: 30
+    name: 'Das Grauen'
+    lane: threat
+    template: the-dread
+    text: 'Es kommt näher, und noch immer sehen sie fast nichts.'
+    expect: 'Eine Steigerung in kleinen Schritten, jeder schlimmer als der davor.'
+    trap: 'Derselbe Schreckmoment zweimal. Jeder sollte etwas Neues zerbrechen.'
+    pivot: 'Nimm ihnen ein Licht, ein Telefon, einen Menschen.'
+  - id: rules-learned
+    beat: 'Mittelpunkt'
+    at: 50
+    name: 'Die Regeln, gelernt'
+    lane: past
+    text: 'Sie finden heraus, was es ist und was es will, oder glauben es.'
+    expect: 'Eine Wende von der Flucht zur Gegenwehr.'
+    trap: 'Die Regeln in einem Rutsch aus einem Buch lernen. Lass sie für jede einzelne bezahlen.'
+    pivot: 'Lass sie eine Regel prüfen und recht behalten, ein einziges Mal.'
+  - id: rules-break
+    beat: 'Krise'
+    at: 62
+    name: 'Die Regeln brechen'
+    lane: threat
+    text: 'Was sie geschützt hat, wirkt nicht mehr.'
+    expect: 'Der Boden gibt nach: Die Regel, der sie vertraut haben, war falsch, oder sie hat sich geändert.'
+    trap: 'Eine Regel brechen, die den Lesern nie gezeigt wurde. Es muss eine sein, die wir kannten.'
+    pivot: 'Lass sie wegen etwas brechen, das sie getan haben.'
+  - id: monster-seen
+    name: 'Das Monster, gesehen'
+    at: 72
+    lane: threat
+    template: the-monster-seen
+    promise: true
+    text: 'Zum ersten Mal ist es ganz zu sehen, so spät, wie das Buch es aushält.'
+    expect: 'Die Einlösung jeder Szene, in der es sich versteckt hat, und trotzdem nicht alles.'
+    trap: 'Es zu früh oder zu deutlich zeigen. Was man sieht, ist immer kleiner als das, was man gefürchtet hat.'
+    pivot: 'Zeig es in einer Spiegelung, auf einem Foto oder im Gesicht eines anderen.'
+  - id: face-to-face
+    beat: 'Höhepunkt'
+    at: 90
+    name: 'Auge in Auge'
+    lane: lead
+    pov: cast.lead
+    promise: true
+    text: 'Sie wenden die Regeln gegen es, zu einem Preis.'
+    expect: 'Alles Gelernte, auf einmal eingesetzt, und ein Preis, dem niemand entkommt.'
+    trap: 'Ein Sieg durch Glück oder durch jemand anderen.'
+    pivot: 'Mach den Weg, es zu besiegen, zu dem, was sie am meisten fürchten.'
+    before:
+      - {
+          name: 'Zurück hinein',
+          text: 'Sie gehen zurück dorthin, wo es am stärksten ist, diesmal aus freien Stücken.',
+        }
+fields:
+  - { key: dread, name: 'Grauen', type: rating, card: true, help: 'Wie viel Angst die Szene aufbaut, von 1 (Unbehagen) bis 5 (Grauen).' }
+
+# Die Spannung über das Buch, wie Horrorleser sie spüren: niedrig und unbehaglich, eine Ratsche mit
+# kurzen Atempausen, der Absturz, wenn die Regeln brechen, der Gipfel beim Monster und beim
+# Höhepunkt, dann die Stille am Ende.
+curve:
+  [
+    [0, 8],
+    [5, 16],
+    [12, 30],
+    [20, 26],
+    [25, 40],
+    [30, 46],
+    [40, 40],
+    [50, 58],
+    [62, 72],
+    [72, 88],
+    [78, 70],
+    [90, 96],
+    [97, 35],
+    [100, 45],
+  ]
+# Das Grauen neben der Spannung: Die Antwort auf die Grauen-Frage legt fest, wie hoch es steigt,
+# eine Stufe bei jedem falschen Ding, bei der Warnung, beim ersten Tod, beim Bruch der Regeln und
+# beim gesehenen Monster.
+line:
+  {
+    question: dread,
+    label: 'Grauen',
+    title: 'Wie das Grauen wächst',
+    rises: [first-wrong-thing, the-warning, rising-dread, first-death, rules-break, monster-seen],
+  }
+drag: [first-wrong-thing, monster-seen]

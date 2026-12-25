@@ -1,0 +1,5 @@
+cast:
+  - { name: 'The subject', template: subject, role: lead, slot: cast.subject }
+  - { name: 'A source', template: source, slot: cast.source-1 }
+notes:
+  - { title: 'Research log', template: research-log, slot: note.research-log }

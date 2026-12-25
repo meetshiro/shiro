@@ -1,0 +1,4 @@
+labels:
+  - { name: 'メインプロット', color: indigo }
+  - { name: 'サブプロット', color: ochre }
+  - { name: '世界観構築', color: slate }

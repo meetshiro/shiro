@@ -1,0 +1,26 @@
+cast:
+  - {
+      name: 'Hauptfigur 1',
+      template: romance-lead,
+      role: lead,
+      slot: cast.lead-1,
+      relations: [{ to: cast.lead-2, kind: 'große Liebe von' }],
+    }
+  - { name: 'Hauptfigur 2', template: romance-lead, role: lead, slot: cast.lead-2 }
+  - {
+      name: '{{cast.lead-1}} und {{cast.lead-2}}',
+      template: couple,
+      slot: cast.couple,
+      links: { members: [cast.lead-1, cast.lead-2] },
+      spark: why,
+    }
+  - {
+      name: 'Bester Freund von {{cast.lead-1}}',
+      template: best-friend,
+      slot: cast.best-friend,
+      relations: [{ to: cast.lead-1, kind: 'befreundet mit' }],
+    }
+notes:
+  - { title: 'Prämisse', template: premise, slot: note.premise }
+  - { title: 'Die äußere Handlung', template: outside-plot, slot: note.outside-plot }
+  - { title: 'Tropes', template: tropes, slot: note.tropes }

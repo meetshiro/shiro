@@ -1,0 +1,141 @@
+# The outline's lanes and cards (docs/templates, "Beat cards"), and the scene fields it adds.
+lanes:
+  - { id: investigation, name: 'The investigation' }
+  - { id: town, name: 'Life in town' }
+beats:
+  # Three acts, as a cozy runs them: the town first, a death off the page, an amateur who will not
+  # leave it to the police, and the town put right at the end.
+  - id: an-ordinary-day
+    beat: 'Hook'
+    name: 'An ordinary day'
+    at: 1
+    lane: town
+    pov: cast.detective
+    promise: true
+    text: '{{cast.detective}} at work among the regulars, on the day before everything changes.'
+    expect: 'The town, the shop, the people readers will come back for.'
+    trap: 'A tour of the town with nothing amiss. Plant a quarrel in the first pages.'
+    pivot: 'Open on a public row with the person who will die.'
+  - id: the-body
+    beat: 'Inciting incident'
+    name: 'The body'
+    at: 12
+    template: the-body
+    promise: true
+    text: 'Someone the town knows is found dead, and the death stays off the page.'
+    expect: 'A death that shocks the town, with no gore on the page.'
+    trap: 'Lingering on the wound. A cozy shows the shock, not the body.'
+    pivot: 'Let the sleuth find it in a place that is theirs.'
+  - id: why-meddle
+    beat: 'Plot point one'
+    name: 'Why the sleuth gets involved'
+    at: 25
+    pov: cast.detective
+    text: 'The police suspect {{cast.suspect-1}}, and {{cast.detective}} is sure they are wrong.'
+    expect: 'A reason an amateur cannot leave it to the police.'
+    trap: 'A sleuth who investigates out of curiosity alone.'
+    pivot: 'Make the police suspect the sleuth, or their best friend.'
+  - id: asking-around
+    beat: 'Rising action'
+    name: 'Asking around'
+    at: 30
+    template: questioning
+    answers: { who: culprit }
+    text: 'Gossip, favours and something fresh from the oven: how an amateur gets people to talk.'
+    expect: 'Questions only someone from the town could ask, and answers only they would get.'
+    trap: 'Questions only a police officer could ask.'
+    pivot: 'Let the best friend do the asking.'
+  - id: too-close
+    beat: 'Midpoint'
+    name: 'Too close to home'
+    at: 50
+    text: 'A warning on the sleuth’s door, a break-in at the shop, a second death: the case is now personal.'
+    expect: 'Danger closer to home, still off the page.'
+    trap: 'Danger that only raises the volume. It must narrow the suspects.'
+    pivot: 'Let the warning come from someone the sleuth trusts.'
+  - id: the-accusation
+    beat: 'Crisis'
+    name: 'The wrong arrest'
+    at: 62
+    template: the-accusation
+    text: 'The police arrest someone the sleuth is sure is innocent, and the town takes sides.'
+    expect: 'The town divided, and the sleuth on their own.'
+    trap: 'A police officer who is only a fool. Let the arrest make sense.'
+    pivot: 'Arrest the best friend.'
+  - id: the-last-clue
+    beat: 'Plot point two'
+    name: 'The detail that does not fit'
+    at: 75
+    template: the-clue
+    promise: true
+    text: 'Something small from the life of the town, seen long ago, now means something else.'
+    expect: 'The clue that was in plain sight, read right at last.'
+    trap: 'A new clue found at the end. The reader never had a chance.'
+    pivot: 'Hide it in a recipe, a rota, a church notice.'
+  - id: the-reveal
+    beat: 'Climax'
+    name: 'The reveal'
+    at: 90
+    template: the-reveal
+    promise: true
+    text: '{{cast.detective}} faces {{cast.culprit}}, often alone and in danger, and the truth comes out.'
+    expect: 'A solution the reader could have found, and a sleuth who is clever, not lucky.'
+    trap: 'The police arriving to do the work.'
+    pivot: 'Let the day job give the sleuth the way out.'
+  - id: back-to-normal
+    beat: 'Resolution'
+    name: 'Back to normal'
+    at: 97
+    lane: town
+    promise: true
+    text: 'The town put right, the regulars together again, and a hint of the next book.'
+    expect: 'Comfort: the world mended, and a reason to come back.'
+    trap: 'Ending on the arrest. Readers come for the town.'
+    pivot: 'End where the book began, the same place, changed.'
+  # Fair play, with clues and a false trail on the page before the reveal.
+  - id: clue-1
+    name: 'The first clue'
+    at: 20
+    lane: investigation
+    template: the-clue
+    promise: true
+    text: 'A detail the reader sees and passes over, one the solution will need.'
+    expect: 'The clue on the page, fairly, for the reader to notice or miss.'
+    trap: 'A clue only the sleuth sees. Fair play means the reader sees it too.'
+    pivot: 'Put it in the middle of town gossip.'
+  - id: red-herring
+    name: 'The red herring'
+    at: 40
+    lane: investigation
+    template: the-red-herring
+    promise: true
+    answers: { framed: suspect-1 }
+    text: 'A trail that points, convincingly, at someone innocent.'
+    expect: 'A suspicion the reader can believe, and an explanation at the end.'
+    trap: 'A false trail the book forgets to explain.'
+    pivot: 'Make the innocent one guilty of something small and very local.'
+  # Life in town, running under the case.
+  - id: town-life
+    name: 'Life goes on'
+    at: 45
+    lane: town
+    text: 'The shop, the festival, the rehearsal: the town’s life, with the case running underneath.'
+    trap: 'A subplot that stops the mystery. Let a clue turn up in it.'
+fields:
+  - { key: tension, name: 'Tension', type: rating, card: true, help: 'How tight the scene feels, from 1 (calm) to 5 (can’t breathe).' }
+
+# Tension across the book, as cozy readers feel it: gentle, a shock at the body, a rise as the case
+# comes home, the low of the wrong arrest, the climb to the reveal, then the warmth of the end.
+curve:
+  [
+    [0, 15],
+    [12, 50],
+    [25, 38],
+    [40, 42],
+    [50, 60],
+    [62, 55],
+    [75, 66],
+    [90, 85],
+    [97, 25],
+    [100, 15],
+  ]

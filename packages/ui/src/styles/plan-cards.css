@@ -1,0 +1,444 @@
+/* The Shiro Cloud plan cards and the strip of what every plan has, shared by the app (Settings ›
+   Plan and billing, AccountPlan.vue) and the website's pricing page (Pricing.astro), so the two
+   look the same. Their drawings are plans/scene.ts, their numbers plans/cards.ts. Built on the
+   design tokens only (tokens.css), which both load. The cards sit in a size container, for two
+   columns when it is narrow. */
+.plan-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  scroll-margin-top: var(--space-4);
+}
+/* The card's own small type, whatever the page around it sets for <small>. */
+.pcard small {
+  display: block;
+  font: var(--type-ui-meta);
+  color: var(--ink-muted);
+}
+/* The cards share their rows, so names, prices, lines and buttons sit level across all four. */
+.pcard {
+  display: grid;
+  grid-row: span 7;
+  grid-template-rows: subgrid;
+  row-gap: 4px;
+  align-content: start;
+  min-width: 0;
+  margin: 0;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--lift);
+  color: var(--ink);
+  font: var(--type-ui-body);
+  text-align: start;
+}
+/* The card's edge, drawn over its contents so the scene never covers it. */
+.pcard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--edge);
+  pointer-events: none;
+}
+/* The recommended plan: inked round, and lifted off the page. */
+.pcard.rec {
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.pcard.rec::after {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+/* The plan's ink-wash scene: it fills up from Core to Max. */
+.pcard .pc-scene {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 92px;
+  color: var(--ink);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 4%, var(--lift)), var(--lift));
+}
+.pcard .pc-stamp {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 6px 3px;
+  border: 1.5px solid var(--vermilion-text);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--lift) 70%, transparent);
+  color: var(--vermilion-text);
+  font: 600 9.5px/1 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+}
+.pcard .pc-body {
+  display: contents;
+}
+.pcard .pc-body > * {
+  margin-inline: 14px;
+}
+.pcard .pc-name {
+  margin-top: 2px;
+}
+.pcard .pc-lines {
+  margin-bottom: 6px;
+}
+.pcard .pc-name {
+  align-self: end;
+  font: 500 22px/1.1 var(--font-serif);
+}
+.pcard .pc-who {
+  font: italic 400 14px/1.3 var(--font-serif);
+  color: var(--ink-faint);
+}
+.pcard .pc-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 5px;
+  padding-top: 6px;
+}
+.pcard .pc-price small,
+.pcard .pc-year {
+  color: var(--ink-faint);
+}
+.pcard .pc-price .pc-tax {
+  margin-inline-start: 1px;
+  font: var(--type-ui-caption);
+  color: var(--ink-faint);
+  cursor: help;
+}
+.pcard .pc-n {
+  font: 400 36px/1 var(--font-serif);
+  font-variant-numeric: tabular-nums;
+}
+.pcard .pc-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-self: start;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.pcard .pc-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font: var(--type-ui-meta);
+  color: var(--ink-muted);
+}
+.pcard .pc-line svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ink-faint);
+}
+/* A brush stroke under the AI line, as long as the plan's credits. */
+.pcard .pc-stroke {
+  width: calc(100% - 21px);
+  height: 5px;
+  margin: 0 0 3px 21px;
+  overflow: visible;
+}
+.pcard .pc-stroke path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.pcard .pc-stroke .track {
+  stroke: var(--line);
+  stroke-width: 1.2;
+}
+.pcard .pc-stroke .ink {
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+.pcard.rec .pc-stroke .ink {
+  stroke-width: 3.2;
+}
+/* Each card's own button, at the foot of the card: inked on the recommended plan, quiet on the
+   others. */
+.pcard .pc-cta {
+  align-self: end;
+  height: 36px;
+  margin-bottom: 14px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+  font: var(--type-ui-body-strong);
+  text-align: center;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    transform 0.15s;
+}
+.pcard .pc-cta:hover {
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+}
+.pcard .pc-cta.primary {
+  background: var(--ink);
+  color: var(--lift);
+}
+.pcard .pc-cta.primary:hover {
+  background: color-mix(in srgb, var(--ink) 86%, var(--lift));
+}
+.pcard .pc-cta:active {
+  transform: translateY(1px);
+}
+.pcard .pc-cta:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.pcard .pc-cta:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pcard .pc-cta {
+    transition: none;
+  }
+}
+/* Two by two in a narrow container (a phone, a thin window); the container is the page's. */
+@container (max-width: 560px) {
+  .plan-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* A plan card's line under its AI credits: the words they rewrite, or the writer's own key. */
+.pcard .pc-sub {
+  margin: -3px 0 2px 21px;
+  font: var(--type-ui-caption);
+  color: var(--ink-muted);
+}
+/* What every Cloud plan has, once, under the cards. */
+.plan-every-title {
+  font: var(--type-ui-meta);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.plan-every {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: calc(-1 * var(--space-2));
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--sheet-sunken);
+}
+.plan-every ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-every li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--lift);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  font: var(--type-ui-meta);
+  color: var(--ink);
+}
+.plan-every li svg {
+  color: var(--ink-muted);
+}
+
+/* Monthly or yearly: a pill track, the lit choice raised; Yearly carries its saving as a badge,
+   inside the choice it belongs to. */
+.plan-interval {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: fit-content;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.plan-interval button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: var(--type-ui-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.plan-interval button:hover {
+  color: var(--ink);
+}
+.plan-interval button:is([aria-checked='true'], [aria-pressed='true']) {
+  background: var(--lift);
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: var(--shadow-card);
+}
+.plan-interval button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.plan-save {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--success) 14%, transparent);
+  color: var(--success);
+  font: var(--type-ui-caption);
+  font-weight: 600;
+}
+/* Under the cards, centred and quiet like a footnote to them: one sentence on what a writer worries
+   about before paying. */
+.plan-terms {
+  margin: 0;
+  font: var(--type-ui-meta);
+  color: var(--ink-muted);
+  text-align: center;
+  text-wrap: balance;
+}
+/* Monthly or yearly: a pill track, the lit choice raised; Yearly carries its saving as a badge,
+   inside the choice it belongs to. */
+.plan-interval {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: fit-content;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.plan-interval button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: var(--type-ui-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.plan-interval button:hover {
+  color: var(--ink);
+}
+.plan-interval button:is([aria-checked='true'], [aria-pressed='true']) {
+  background: var(--lift);
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: var(--shadow-card);
+}
+.plan-interval button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.plan-save {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--success) 14%, transparent);
+  color: var(--success);
+  font: var(--type-ui-caption);
+  font-weight: 600;
+}
+/* Under the cards, centred and quiet like a footnote to them: what a writer worries about before
+   paying, in one line, the phrases parted by dots. */
+.plan-terms {
+  margin: 0;
+}
+.plan-terms ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-terms li {
+  font: var(--type-ui-meta);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.plan-terms li + li::before {
+  content: '·';
+  margin-inline: 6px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+/* Narrow: one phrase a line, still centred, so no line ever starts on a dot. */
+@container (max-width: 560px) {
+  .plan-terms ul {
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .plan-terms li + li::before {
+    content: none;
+  }
+}
+/* Monthly or yearly: a pill track, the lit choice raised; Yearly carries its saving as a badge,
+   inside the choice it belongs to. */
+.plan-interval {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: fit-content;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.plan-interval button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: var(--type-ui-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.plan-interval button:hover {
+  color: var(--ink);
+}
+.plan-interval button:is([aria-checked='true'], [aria-pressed='true']) {
+  background: var(--lift);
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: var(--shadow-card);
+}
+.plan-interval button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.plan-save {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--success) 14%, transparent);
+  color: var(--success);
+  font: var(--type-ui-caption);
+  font-weight: 600;
+}

@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Juntos', color: ochre }
+  - { name: 'Separados', color: slate }
+  - { name: 'Punto de giro', color: vermilion }

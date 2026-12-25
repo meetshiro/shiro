@@ -1,0 +1,10 @@
+cast:
+  - { name: 'Hauptfigur', template: lead, role: lead, slot: cast.lead }
+  - { name: 'Mentor', template: mentor, slot: cast.mentor }
+  - { name: 'Dunkler Herrscher', template: antagonist, role: lead, slot: cast.antagonist }
+  - { name: 'Magie', template: magic, slot: cast.magic }
+  - { name: 'Heimat', template: place, slot: cast.home }
+  - { name: 'Die erste Fraktion', template: faction, slot: cast.faction-1 }
+notes:
+  - { title: 'Prämisse', template: premise, slot: note.premise }
+  - { title: 'Die Quest', template: quest, slot: note.quest }

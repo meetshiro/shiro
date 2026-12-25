@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Quest', color: indigo }
+  - { name: 'Magic', color: plum }
+  - { name: 'Politics', color: slate }

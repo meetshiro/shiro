@@ -1,0 +1,4 @@
+labels:
+  - { name: '記憶', color: plum }
+  - { name: '内省', color: slate }
+  - { name: '要確認', color: vermilion }

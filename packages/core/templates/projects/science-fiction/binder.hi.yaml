@@ -1,0 +1,8 @@
+cast:
+  - { name: 'मुख्य पात्र', template: lead, role: lead, slot: cast.lead }
+  - { name: 'प्रतिपक्षी', template: antagonist, slot: cast.antagonist }
+  - { name: 'तकनीक', template: technology, slot: cast.technology }
+  - { name: 'समाज', template: faction, slot: cast.society }
+notes:
+  - { title: 'मूल विचार', template: premise, slot: note.premise }
+  - { title: 'क्या हो अगर', template: what-if, slot: note.what-if }

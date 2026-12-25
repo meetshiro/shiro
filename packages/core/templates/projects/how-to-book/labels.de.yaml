@@ -1,0 +1,4 @@
+labels:
+  - { name: 'Idee', color: indigo }
+  - { name: 'Beispiel', color: moss }
+  - { name: 'Übung', color: ochre }
