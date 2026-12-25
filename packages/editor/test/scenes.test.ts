@@ -54,6 +54,20 @@ describe('continuous view', () => {
     e.destroy()
   })
 
+  it('takes the keys into the text at once from a scene’s title', () => {
+    const element = document.createElement('div')
+    document.body.append(element)
+    const e = createSceneEditor({ element, markdown: '', scenes: SCENES, lang: 'en', sections: {} })
+    const title = e.view.dom.querySelectorAll<HTMLInputElement>('.scene-heading')[1]!
+    title.focus()
+    title.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }))
+    // No frame later: the next letter would still go into the title.
+    expect(document.activeElement).toBe(e.view.dom)
+    expect(e.state.selection.$from.parent.textContent).toContain('Rain.')
+    e.destroy()
+    element.remove()
+  })
+
   it('brings a caret left beside a scene’s text back into it', () => {
     const element = document.createElement('div')
     document.body.append(element)

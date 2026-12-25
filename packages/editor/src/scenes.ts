@@ -362,7 +362,10 @@ export const SceneSection = Node.create<SceneSectionOptions>({
         commit()
         // Down into the scene's text, at its start.
         const at = typeof getPos === 'function' ? getPos() : undefined
-        if (typeof at === 'number') editor.commands.focus(at + 2)
+        if (typeof at !== 'number') return
+        editor.commands.focus(at + 2)
+        // The command moves the keys a frame later: a letter typed sooner went into the title.
+        editor.view.focus()
       })
       head.append(input)
       const fade = titleFade(input)

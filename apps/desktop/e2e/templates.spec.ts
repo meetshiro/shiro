@@ -361,7 +361,8 @@ test('a romance is set up on its own screen, then set up again from Settings ›
   const premise = setup.getByTestId('setup-premise')
   await premise.fill('A wedding baker fakes a romance with her rival.')
   // A text of several lines: Enter breaks the line, Cmd+Enter (Ctrl+Enter) goes on, as the hint says.
-  await expect(titlePage.locator('.actions .or')).toHaveText(/^or press (⌘|Ctrl) Enter$/)
+  // (The hint before it fades out in its place.)
+  await expect(titlePage.getByText(/^or press (⌘|Ctrl) Enter$/)).toBeVisible()
   await premise.press('Enter')
   await expect(premise).toHaveValue(/rival\.\n$/)
   await premise.press('Backspace')

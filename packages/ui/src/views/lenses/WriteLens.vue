@@ -1655,6 +1655,8 @@ function titleKey(e: KeyboardEvent) {
     e.preventDefault()
     void commitTitle()
     editor.value?.focus('start')
+    // At once, not a frame later: the next letter would go into the title.
+    editor.value?.editor?.view.focus()
   }
 }
 

@@ -328,7 +328,7 @@ export async function spark(page: Page, title: string, keys = false) {
   await expect(titlePage.getByTestId('create-go')).toHaveText('Start')
   if (keys) {
     // Enter is a new paragraph in the notes; Cmd+Enter (Ctrl+Enter) reads them, as the hint says.
-    await expect(titlePage.locator('.actions .or')).toHaveText(/^or press (⌘|Ctrl) Enter$/)
+    await expect(titlePage.getByText(/^or press (⌘|Ctrl) Enter$/)).toBeVisible()
     await titlePage.getByTestId('start-spark-text').press('End')
     await page.keyboard.press('Enter')
     await page.keyboard.type('Told in winter.')
