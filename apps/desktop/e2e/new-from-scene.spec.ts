@@ -73,6 +73,8 @@ test('*** on its own line and Enter starts a new scene; Undo keeps it as text', 
       document.getSelection()!.removeAllRanges()
       document.getSelection()!.addRange(r)
     })
+  // The editor reads the caret a frame after it moved.
+  await page.waitForTimeout(200)
   await page.keyboard.press('Enter')
   await page.keyboard.type('***')
   await page.keyboard.press('Enter')
