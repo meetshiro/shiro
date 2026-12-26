@@ -42,7 +42,17 @@ export function mirrorDir(args = process.argv.slice(2)) {
  * The catalogue entry of a dictionary whose files sit in `root` (an npm package, or a folder laid
  * out like one), and, with a mirror folder, a copy of them and their licence for the bucket.
  */
-export async function entry({ kind, root, name, version, license, npm, files, mirror }) {
+export async function entry({
+  kind,
+  root,
+  name,
+  version,
+  license,
+  npm,
+  files,
+  mirror,
+  licenceFiles = ['license'],
+}) {
   const entry = {
     kind,
     package: name,
@@ -56,7 +66,7 @@ export async function entry({ kind, root, name, version, license, npm, files, mi
   if (mirror && entry.mirror) {
     const to = join(mirror, `${name}@${version}`)
     await mkdir(to, { recursive: true })
-    for (const f of [...files, 'license']) await copyFile(join(root, f), join(to, f))
+    for (const f of [...files, ...licenceFiles]) await copyFile(join(root, f), join(to, f))
   }
   return entry
 }

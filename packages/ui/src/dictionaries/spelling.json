@@ -202,7 +202,7 @@
     "package": "@ashukr321/typefix-dictionary-hi",
     "version": "0.1.2",
     "license": "GPL-2.0-or-later",
-    "mirror": false,
+    "mirror": true,
     "npm": true,
     "files": {
       "index.aff": {
