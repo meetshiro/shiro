@@ -29,7 +29,7 @@
     "lib0": "0.2.119",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.0",
-    "vite": "^8.3.5",
+    "vite": "^8.3.7",
     "vue-tsc": "^3.3.13",
     "y-protocols": "1.0.7"
   }
