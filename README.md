@@ -84,7 +84,8 @@ The desktop app makes no call to a Shiro server. Fonts are bundled, telemetry is
 projects and local AI never touch the network. A browser test fails on any request that leaves the
 app.
 
-## Contributing
+## Forks, requests and bugs
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions need a signed contributor licence agreement,
-because the shared packages also ship inside the closed web and phone apps.
+Fork Shiro and make it yours. Pull requests from outside are not taken: to ask for something, write
+to hello@meetshiro.com, and to report a bug, open an issue. [CONTRIBUTING.md](CONTRIBUTING.md) says
+more.
