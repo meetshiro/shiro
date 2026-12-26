@@ -101,6 +101,17 @@ describe('local chat', () => {
     },
   )
 
+  it.each(['agent', 'guided'] as const)(
+    'alternates the roles in %s chat, as chat templates such as Gemma’s require',
+    async (mode) => {
+      const { ask } = await chat(mode)
+      for (const text of ['Where was she?', 'And then?', 'Why?']) {
+        const roles = (JSON.parse(await ask(text)) as { role: string }[]).map((m) => m.role)
+        expect(roles).toEqual(roles.map((_, i) => (i % 2 ? 'assistant' : 'user')))
+      }
+    },
+  )
+
   it('drops the old view after switching from a hosted transcript', async () => {
     const { input, scene, ask } = await chat()
     input.model.route = 'key'

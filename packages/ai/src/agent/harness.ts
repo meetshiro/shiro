@@ -1176,7 +1176,7 @@ async function guidedChat(
   update: () => void,
 ) {
   const user = input.conversation.turns.findLast((t) => t.type === 'user')
-  const messages: ChatMessage[] = [
+  const messages: ChatMessage[] = mergeRoles([
     ...history(input.conversation, 'guided', input.fileParts),
     {
       role: 'user',
@@ -1188,7 +1188,7 @@ async function guidedChat(
         },
       ],
     },
-  ]
+  ])
   const r = await structured<{ answer: string; action?: string; instruction?: string }>(
     input.model,
     {
