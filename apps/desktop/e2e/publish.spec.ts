@@ -297,8 +297,12 @@ test('past its first step, a click outside the import dialog does not close it',
   await page.getByTestId('import').click()
   const dialog = page.getByTestId('import-dialog')
   // On the first step there is nothing to lose: a click outside closes it.
-  await page.mouse.click(4, 4)
-  await expect(dialog).toBeHidden()
+  await expect(dialog).toBeVisible()
+  // The dialog listens for clicks outside a moment after it shows.
+  await expect(async () => {
+    await page.mouse.click(4, 4)
+    await expect(dialog).toBeHidden({ timeout: 500 })
+  }).toPass()
 
   await page.getByTestId('new').click()
   await page.getByTestId('import').click()

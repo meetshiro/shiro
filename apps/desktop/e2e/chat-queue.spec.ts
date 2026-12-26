@@ -214,6 +214,7 @@ test('Stop ends the reply and hands what waited back to the box', async ({ page 
   await expect(box(page)).toHaveValue('And the lighthouse?')
   await expect(queued(page)).toHaveText(['And Marta?'])
   await box(page).fill('')
+  await expect.poll(() => model.calls.length).toBe(1)
 
   await box(page).press('Escape')
   await expect(panel(page).getByTestId('turn-interrupted')).toBeVisible()

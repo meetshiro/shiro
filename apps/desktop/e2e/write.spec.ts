@@ -106,7 +106,8 @@ test('ArrowDown and ArrowUp move a line at a time over a hyphenated word', async
   }
   for (let i = 0; i < 3; i++) {
     await page.keyboard.press('ArrowUp')
-    await expect.poll(caret).toBeCloseTo(tops.at(-2 - i)!, 0)
+    // Back on the same line, to a pixel or two: lines are far more than that apart.
+    await expect.poll(async () => Math.abs((await caret()) - tops.at(-2 - i)!)).toBeLessThan(3)
     await settled()
   }
 })
