@@ -92,6 +92,10 @@ describe('dictionary catalogue', () => {
     ])
   })
 
+  it('has every dictionary on Shiro’s mirror, so none depends on another host', () => {
+    expect(DICTIONARIES.filter((d) => !d.mirror).map((d) => d.id)).toEqual([])
+  })
+
   it('serves the thesauri from Shiro’s mirror only: they are not npm packages', () => {
     expect(sources(en, 'index.thesaurus')).toEqual([
       `${MIRROR}/shiro-thesaurus-en@${en.version}/index.thesaurus`,

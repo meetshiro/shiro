@@ -120,6 +120,8 @@ export function unitWord(b: Book): { one: string; many: string } {
     return section ? { one: 'Abschnitt', many: 'Abschnitte' } : { one: 'Szene', many: 'Szenen' }
   if (lang === 'es')
     return section ? { one: 'sección', many: 'secciones' } : { one: 'escena', many: 'escenas' }
+  if (lang === 'hi') return section ? { one: 'खंड', many: 'खंड' } : { one: 'दृश्य', many: 'दृश्य' }
+  if (lang === 'ja') return section ? { one: '節', many: '節' } : { one: 'シーン', many: 'シーン' }
   if (section) return { one: 'section', many: 'sections' }
   return lang === 'fr' ? { one: 'scène', many: 'scènes' } : { one: 'scene', many: 'scenes' }
 }

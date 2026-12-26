@@ -56,6 +56,8 @@ export function scriptProjectTitle(
     fr: ['scénario', 'pièce'],
     de: ['Drehbuch', 'Theaterstück'],
     es: ['guion', 'obra de teatro'],
+    hi: ['पटकथा', 'नाटक'],
+    ja: ['脚本', '戯曲'],
   }
   const [film, play] = words[lang] ?? ['screenplay', 'stage play']
   const what = format === 'screenplay' ? film : play
@@ -156,7 +158,11 @@ export function adaptBrief(o: {
         ? 'The book is in German: write the script in German (headings INNEN/AUSSEN and TAG/NACHT).'
         : o.lang === 'es'
           ? 'The book is in Spanish: write the script in Spanish (headings INT./EXT. and DÍA/NOCHE).'
-          : '',
+          : o.lang === 'hi'
+            ? 'The book is in Hindi: write the script in Hindi (headings keep INT./EXT., with the place in Hindi and दिन/रात).'
+            : o.lang === 'ja'
+              ? 'The book is in Japanese: write the script in Japanese (headings keep INT./EXT., with the place in Japanese and 昼/夜).'
+              : '',
     steps,
   ]
     .filter(Boolean)

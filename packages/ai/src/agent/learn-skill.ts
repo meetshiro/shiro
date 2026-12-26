@@ -291,6 +291,8 @@ async function voiceOf(
     ...(lang === 'fr' ? { titleFr: title } : {}),
     ...(lang === 'de' ? { titleDe: title } : {}),
     ...(lang === 'es' ? { titleEs: title } : {}),
+    ...(lang === 'hi' ? { titleHi: title } : {}),
+    ...(lang === 'ja' ? { titleJa: title } : {}),
   }
   if (i.own)
     return {
@@ -310,6 +312,8 @@ async function voiceOf(
   delete rest.descriptionFr
   delete rest.descriptionDe
   delete rest.descriptionEs
+  delete rest.descriptionHi
+  delete rest.descriptionJa
   return {
     skill: {
       ...rest,
@@ -320,6 +324,8 @@ async function voiceOf(
       ...(lang === 'fr' ? { descriptionFr: description } : {}),
       ...(lang === 'de' ? { descriptionDe: description } : {}),
       ...(lang === 'es' ? { descriptionEs: description } : {}),
+      ...(lang === 'hi' ? { descriptionHi: description } : {}),
+      ...(lang === 'ja' ? { descriptionJa: description } : {}),
       kind: 'style',
     },
     usage: r.usage,
@@ -617,6 +623,8 @@ async function rulesOf(i: LearnSkillInput, notes: string[]): Promise<LearnedSkil
       ...(lang === 'fr' ? { titleFr: title, descriptionFr: description } : {}),
       ...(lang === 'de' ? { titleDe: title, descriptionDe: description } : {}),
       ...(lang === 'es' ? { titleEs: title, descriptionEs: description } : {}),
+      ...(lang === 'hi' ? { titleHi: title, descriptionHi: description } : {}),
+      ...(lang === 'ja' ? { titleJa: title, descriptionJa: description } : {}),
       kind,
       languages: [lang],
       short: shortOf(

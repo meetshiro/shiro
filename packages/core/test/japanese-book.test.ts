@@ -12,6 +12,7 @@ import {
   toPlainText,
   toTypst,
   Vault,
+  type Book,
   type PresetId,
 } from '../src'
 import { verticalColumns } from '../src/compile/typst-vertical'
@@ -22,6 +23,8 @@ const NOW = new Date('2027-03-01T10:00:00Z')
 const DUMP = process.env.JA_DUMP
 const dump = (name: string, data: Uint8Array | string) =>
   DUMP && writeFileSync(`${DUMP}/${name}`, data)
+
+const buildIndex = (b: Book) => b.sections.find((x) => x.kind === 'index')?.index ?? []
 
 const LONG =
   '　どこで生れたかとんと見当がつかぬ。何でも薄暗いじめじめした所でニャーニャー泣いていた事だけは記憶している。吾輩はここで始めて人間というものを見た。'
@@ -37,7 +40,10 @@ async function book(preset: PresetId, scene?: string) {
   const c2 = await v.createFolder(v.manuscript.id, '港')
   const b = await v.createScene(c2.id, '朝')
   await v.saveScene(b.id, scene ?? `${LONG.repeat(20)}`)
-  const s = presetSettings(preset, 'ja')
+  const s = {
+    ...presetSettings(preset, 'ja'),
+    ...(scene?.includes('%%index:') ? { index: true } : {}),
+  }
   return {
     s,
     b: buildBook({ vault: v, settings: s, publish: { penName: penOf('夏目 薫') }, now: NOW }),
@@ -127,5 +133,23 @@ describe('vertical print', () => {
     expect(cut('あいうえお……か', 6)).toEqual(['あいうえお', '……か'])
     expect(cut('あいうえおかっき', 6)).toEqual(['あいうえお', 'かっき'])
     expect(cut('、'.repeat(9), 4).join('')).toBe('、'.repeat(9))
+  })
+
+  it('prints the index with the pages its terms fall on, filed by reading', async () => {
+    const filler = LONG.repeat(40)
+    const { s, b } = await book(
+      'kdp-paperback',
+      `\u3000進化の話。%%index: ｜進化《しんか》; ダーウィン; 猫 -> ダーウィン; 海%%続く。\n\n${filler}\n\n\u3000また進化。%%index: ｜進化《しんか》 > 自然選択%%`,
+    )
+    const index = buildIndex(b)
+    // Two chapters hold the same scene: a term is on a page of each.
+    expect(index.map((g) => g.letter)).toEqual(['さ', 'た', '漢字'])
+    const t = toTypst(b, { ...s, index: true }, 40)
+    dump('ja-index.typ', t)
+    const last = t.slice(t.lastIndexOf('#mark[索引]'))
+    expect(last).toContain('自\\\n然\\\n選\\\n択')
+    // Page numbers stand upright after the term; none is left empty.
+    expect(last.match(/#upright\[\d+\]/g)?.length).toBeGreaterThanOrEqual(5)
+    expect(last).toContain('→')
   })
 })

@@ -40,10 +40,10 @@ const setupComments = useSetupCommentsStore()
 interface Row {
   name: string
   line: string
-  /** Between them, as written: French puts a space before the colon. */
+  /** Between them, as written: French puts a space before the colon, Japanese has its own. */
   sep: string
 }
-const sepOf = () => (props.language === 'fr' ? '\u00a0: ' : ': ')
+const sepOf = () => (props.language === 'fr' ? '\u00a0: ' : props.language === 'ja' ? '：' : ': ')
 /**
  * "Name: what it does" split; a row with no name is all line when long (`asLine`), else all name.
  * A whole list is split with one choice (`splitAll`), so plain rows never alternate between the

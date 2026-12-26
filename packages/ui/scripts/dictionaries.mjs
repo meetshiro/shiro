@@ -28,8 +28,13 @@ const PACKAGES = {
 }
 
 const mirror = mirrorDir()
-/** Not on Shiro's mirror: its two licence files name different versions of the GPL. */
-const NPM_ONLY = new Set(['hi'])
+/**
+ * A package whose licence is not in a file called `license`. Hindi's is the GPL, version 2 or later:
+ * `Copyright` says so, and `COPYING` is the text of version 2.
+ */
+const LICENCE_FILES = { hi: ['Copyright', 'COPYING'] }
+/** German and Spanish are taken under the GPL 3, which goes along in full: they only name it. */
+const LICENCE_TEXTS = { de: ['GPL-3.0.txt'], es: ['GPL-3.0.txt'] }
 
 const catalogue = {}
 for (const [id, name] of Object.entries(PACKAGES)) {
@@ -43,8 +48,9 @@ for (const [id, name] of Object.entries(PACKAGES)) {
     license: pkg.license,
     npm: true,
     files: ['index.aff', 'index.dic'],
-    mirror: NPM_ONLY.has(id) ? null : mirror,
+    mirror,
+    licenceFiles: LICENCE_FILES[id],
+    licenceTexts: LICENCE_TEXTS[id.split('-')[0]],
   })
-  if (NPM_ONLY.has(id)) catalogue[id].mirror = false
 }
 await writeCatalogue('spelling.json', catalogue, mirror)

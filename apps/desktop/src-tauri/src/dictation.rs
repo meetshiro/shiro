@@ -127,12 +127,7 @@ pub async fn dictation_start(
     let id = state.next.fetch_add(1, Ordering::SeqCst) + 1;
     let stop = Arc::new(AtomicBool::new(false));
     let (ready_tx, ready_rx) = std::sync::mpsc::channel::<Result<(), String>>();
-    let lang = match lang.as_str() {
-        "fr" => "fr",
-        "de" => "de",
-        "es" => "es",
-        _ => "en",
-    };
+    let lang = spoken_language(&lang);
     let flag = stop.clone();
     let emitter = app.clone();
     let worker = std::thread::spawn(move || {
@@ -208,12 +203,7 @@ pub async fn dictation_transcribe(
             .map(|v| v.unwrap_or_default())
     };
     let model = header("x-model")?;
-    let lang = match header("x-lang")?.as_str() {
-        "fr" => "fr",
-        "de" => "de",
-        "es" => "es",
-        _ => "en",
-    };
+    let lang = spoken_language(&header("x-lang")?);
     let prompt = header("x-prompt")?;
     let tauri::ipc::InvokeBody::Raw(data) = request.body() else {
         return Err("failed: expected raw samples".into());
@@ -398,6 +388,18 @@ fn context(prompt: &str, heard: &str) -> String {
         .collect();
     let tail = tail.split_once(' ').map(|(_, t)| t).unwrap_or(&tail);
     format!("{head} {tail}")
+}
+
+/// The language Whisper is told it hears: one Shiro is written in, English for any other.
+fn spoken_language(lang: &str) -> &'static str {
+    match lang {
+        "fr" => "fr",
+        "de" => "de",
+        "es" => "es",
+        "hi" => "hi",
+        "ja" => "ja",
+        _ => "en",
+    }
 }
 
 fn transcribe(
@@ -616,6 +618,14 @@ mod tests {
         (0..(RATE as f32 * seconds) as usize)
             .map(|i| amplitude * (i as f32 * 0.07).sin())
             .collect()
+    }
+
+    #[test]
+    fn hears_every_language_shiro_is_written_in() {
+        for lang in ["en", "fr", "de", "es", "hi", "ja"] {
+            assert_eq!(spoken_language(lang), lang);
+        }
+        assert_eq!(spoken_language("it"), "en");
     }
 
     #[test]

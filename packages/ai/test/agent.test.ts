@@ -71,6 +71,11 @@ describe('quote matching', () => {
   })
   it('keeps the writer’s typography in replacements', () => {
     expect(matchTypography('"Go," she said.', '“Stay,” he said.', 'en')).toBe('“Go,” she said.')
+    expect(matchTypography('"来て"と言った。', '「待って」と言った。', 'ja')).toBe(
+      '「来て」と言った。',
+    )
+    expect(matchTypography('"来て"と言った。', '黙っていた。', 'ja')).toBe('「来て」と言った。')
+    expect(matchTypography('"आओ," उसने कहा।', '“रुको,” उसने कहा।', 'hi')).toBe('“आओ,” उसने कहा।')
     expect(matchTypography('"Viens"', '« Reste »', 'fr')).toBe('« Viens »')
   })
 })

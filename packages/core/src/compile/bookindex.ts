@@ -61,6 +61,13 @@ const plainTerm = (s: string) =>
     .join('')
     .trim()
 
+/** How a term is read, for its place in the index: a Japanese one by its reading, when it has one. */
+const reading = (s: string) =>
+  inlineMarkdown(s)
+    .map((r) => r.ruby ?? r.text)
+    .join('')
+    .trim()
+
 /** Two spellings of a term are the same term whatever their case, accents kept. */
 const norm = (s: string) => plainTerm(s).normalize('NFC').toLocaleLowerCase().replace(/\s+/g, ' ')
 
@@ -193,11 +200,11 @@ export class BookIndex {
     }
     if (!heads.size) return []
     const collator = new Intl.Collator(tag, { sensitivity: 'base', numeric: true })
-    const cmp = (a: string, b: string) => collator.compare(plainTerm(a), plainTerm(b))
+    const cmp = (a: string, b: string) => collator.compare(reading(a), reading(b))
     const entries = [...heads.values()].sort((a, b) => cmp(a.term, b.term))
     const groups: IndexGroup[] = []
     for (const h of entries) {
-      const letter = initial(plainTerm(h.term))
+      const letter = initial(reading(h.term), tag)
       let g = groups[groups.length - 1]
       if (!g || g.letter !== letter) {
         g = { letter, entries: [] }
@@ -224,8 +231,34 @@ export class BookIndex {
   }
 }
 
-/** The letter a term files under: its first letter without accents, or none. */
-function initial(s: string): string {
+/** The rows of the kana table, as a Japanese index is divided. */
+const ROWS = 'あかさたなはまやらわ'
+const KANA = [
+  'あいうえおぁぃぅぇぉ',
+  'かきくけこゕゖ',
+  'さしすせそ',
+  'たちつてとっ',
+  'なにぬねの',
+  'はひふへほ',
+  'まみむめも',
+  'やゆよゃゅょ',
+  'らりるれろ',
+  'わゐゑをんゎ',
+]
+
+/**
+ * The letter a term files under: its first letter without accents, or none. In a Japanese book,
+ * the row of its first kana; a term in kanji with no reading given goes under 漢字, at the end.
+ */
+function initial(s: string, tag: string): string {
+  if (tag.startsWith('ja')) {
+    const c = [...s.normalize('NFD')][0] ?? ''
+    if (/\p{sc=Han}/u.test(c)) return '漢字'
+    const code = c.charCodeAt(0)
+    const kana = code >= 0x30a1 && code <= 0x30f6 ? String.fromCharCode(code - 0x60) : c
+    const row = KANA.findIndex((r) => r.includes(kana))
+    if (kana && row >= 0) return ROWS[row]!
+  }
   const c =
     s
       .normalize('NFD')

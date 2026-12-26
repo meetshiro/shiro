@@ -47,7 +47,7 @@ function dialogue() {
   }
   // Spanish opens dialogue with a raya too, and quotes inside a line.
   if (props.lang === 'es' && $from.parentOffset === 0) return insert('—')()
-  insert(props.lang === 'de' ? '„“' : '“”', 1)()
+  insert(props.lang === 'de' ? '„“' : props.lang === 'ja' ? '「」' : '“”', 1)()
 }
 const keep = (ev: MouseEvent) => ev.preventDefault()
 </script>

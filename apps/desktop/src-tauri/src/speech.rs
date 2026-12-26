@@ -10,6 +10,9 @@ use std::sync::Mutex;
 use std::time::Duration;
 use tauri::{Manager, State};
 
+/// The languages a book is written and read in, each with a voice of the synthesizer.
+const LANGS: [&str; 6] = ["en", "fr", "de", "es", "hi", "ja"];
+
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Engine {
     SpeechDispatcher,
@@ -79,7 +82,7 @@ pub fn speech_voices() -> Vec<Voice> {
         Engine::SpeechDispatcher => "Speech Dispatcher",
         Engine::Espeak => "eSpeak NG",
     };
-    ["en", "fr", "de", "es"]
+    LANGS
         .iter()
         .map(|lang| Voice {
             id: (*lang).into(),
@@ -114,12 +117,7 @@ pub async fn speech_speak(
 
 fn speak(speech: &Speech, text: &str, voice: &str, rate: f64) -> Result<(), String> {
     let engine = engine().ok_or("No voice on this computer")?;
-    let lang = match voice {
-        "fr" => "fr",
-        "de" => "de",
-        "es" => "es",
-        _ => "en",
-    };
+    let lang = LANGS.into_iter().find(|l| *l == voice).unwrap_or("en");
     stop(speech, engine);
     let (program, args) = args(engine, lang, rate, text);
     let child = Command::new(program)
