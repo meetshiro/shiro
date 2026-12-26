@@ -743,6 +743,8 @@ export interface Hardware {
   machine: string
   /** Gigabytes. */
   memory: number
+  /** Currently available system memory, in bytes. */
+  availableBytes?: number
   gpu?: string
   /** Gigabytes of dedicated video memory; Apple Silicon shares memory. */
   vram?: number

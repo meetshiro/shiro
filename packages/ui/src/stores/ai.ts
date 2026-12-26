@@ -1,5 +1,9 @@
 import {
   adapterFor,
+  localWindow,
+  requestWindow,
+  measureLocal,
+  type Profile,
   AiError,
   isCloudStop,
   cloudMedia,
@@ -104,6 +108,8 @@ import { computed, markRaw, ref, shallowRef, watch } from 'vue'
 import { keepConsents, readConsents, type AiConsent } from '../ai-consent'
 import { useBackend, type SecretsStatus } from '../backend/types'
 import { isSecretLocked, onSecretsUnlocked } from '../secrets/gate'
+import { localDownloads } from './localDownloads'
+import { localServer } from './localServer'
 import { useAiHistoryStore, type CallOrigin } from './aiHistory'
 import { useInspectorStore, type RunKind } from './inspector'
 import { useEncryptionStore } from './encryption'
@@ -781,16 +787,6 @@ export const useAiStore = defineStore('ai', () => {
     resume()
   }
 
-  /** Starts the bundled server with the model before the first token is asked for. */
-  function serveFirst(a: Adapter, file: string): Adapter {
-    return {
-      async *stream(req, signal) {
-        await serve(file)
-        yield* a.stream(req, signal)
-      },
-    }
-  }
-
   const isStop = isCloudStop
 
   /** Billing read again after Cloud calls, at most once every two minutes. */
@@ -897,6 +893,23 @@ export const useAiStore = defineStore('ai', () => {
   const installed = ref<string[]>([])
   /** Search models downloaded in Settings, Local models (docs/search). */
   const installedSearch = ref<string[]>([])
+  const localFiles = ref<{ file: string; size: number }[]>([])
+  let scan = 0
+  let lastScan = 0
+  async function refreshLocal() {
+    if (!backend.local) return
+    const id = ++scan
+    const files = await backend.local.installed()
+    if (id < lastScan) return
+    lastScan = id
+    localFiles.value = files
+    const names = files.map((f) => f.file)
+    const removed = installed.value.filter((f) => !names.includes(f))
+    if (removed.length && found.value.llamacpp)
+      found.value.llamacpp = found.value.llamacpp.filter((m) => !removed.includes(m.id))
+    installed.value = names.filter((file) => catalogued(file)?.tier !== 'embeddings')
+    installedSearch.value = names.filter((file) => catalogued(file)?.tier === 'embeddings')
+  }
   const checking = ref(false)
   async function discover(ids?: ProviderId[]) {
     if (!ids) {
@@ -906,11 +919,7 @@ export const useAiStore = defineStore('ai', () => {
     checking.value = true
     await Promise.all(
       ids.map(async (id) => {
-        if (id === 'llamacpp' && backend.local) {
-          const files = (await backend.local.installed().catch(() => [])).map((f) => f.file)
-          installed.value = files.filter((file) => catalogued(file)?.tier !== 'embeddings')
-          installedSearch.value = files.filter((file) => catalogued(file)?.tier === 'embeddings')
-        }
+        if (id === 'llamacpp' && backend.local) await refreshLocal().catch(() => {})
         if (!PROVIDERS[id].listsModels || id === 'shiro') return
         // The browser build has no local models: localhost there is the writer's own server.
         try {
@@ -1072,6 +1081,7 @@ export const useAiStore = defineStore('ai', () => {
       for (const m of listed) {
         if (on && !on.has(m.id)) continue
         if (!on && !localShown(id, m.id)) continue
+        if ((id === 'ollama' || id === 'lmstudio') && looksLikeEmbedding(m.id)) continue
         out.push({
           ref: { route: PROVIDERS[id].route, provider: id, modelId: m.id },
           name: displayName(id, m.name || m.id),
@@ -1094,28 +1104,154 @@ export const useAiStore = defineStore('ai', () => {
     return CLOUD_SETUPS[s.kind]
   }
 
-  /**
-   * Starts the bundled llama.cpp server with a downloaded model unless it already runs it. Starts
-   * queue, so a second call waits until the server answers. A file that is not downloaded is left
-   * alone: the writer may run their own server on that port.
-   */
-  let starting: Promise<void> = Promise.resolve()
-  function serve(file: string): Promise<void> {
-    const local = backend.local
-    if (!local) return Promise.resolve()
-    const next = starting
-      .catch(() => {})
-      .then(async () => {
-        const files = await local.installed()
-        if (!files.some((f) => f.file === file)) return
-        try {
-          await local.start(file, catalogued(file)?.profile.context ?? 32768)
-        } catch (e) {
-          throw new AiError(String(e instanceof Error ? e.message : e), 'model')
-        }
+  // Only the bundled server accepts Shiro's cache and thinking options. An external
+  // llama.cpp server on the same port still uses ordinary Chat Completions.
+  function bundledEndpoint(r: ModelRef, url = baseURL(r.provider)) {
+    return r.provider === 'llamacpp' && !!backend.local && url === PROVIDERS.llamacpp.baseURL
+  }
+  let machine: ReturnType<NonNullable<typeof backend.hardware>> | undefined
+  let inventory: Promise<void> | undefined
+  async function ensureInventory() {
+    if (!lastScan) {
+      inventory ??= refreshLocal().finally(() => {
+        inventory = undefined
       })
-    starting = next
-    return next
+      await inventory
+    }
+  }
+  async function managedProfile(file: string, profile: Profile) {
+    await ensureInventory()
+    const model = localFiles.value.find((f) => f.file === file)
+    if (!model || !installed.value.includes(file)) return null
+    machine ??= backend.hardware?.()
+    const hw = await machine?.catch(() => {
+      machine = undefined
+    })
+    return { ...profile, context: localWindow(profile, model.size, hw || null) }
+  }
+
+  const runningLocal = ref<string | null>(null)
+  const runningContext = ref(0)
+  const loadingLocal = ref<string | null>(null)
+  type Load = { file: string; context: number; generation: number }
+  let generation = 0
+  const chatServer = localServer<Load | null>(
+    async (load) => {
+      const local = backend.local!
+      if (!load) {
+        await local.stop()
+        runningLocal.value = null
+        runningContext.value = 0
+        return
+      }
+      const { file, context } = load
+      if (runningLocal.value !== file || context > runningContext.value) loadingLocal.value = file
+      try {
+        const capacity = await local.start(file, context)
+        runningLocal.value = file
+        runningContext.value = capacity ?? context
+      } catch (e) {
+        runningLocal.value = null
+        runningContext.value = 0
+        throw new AiError(String(e instanceof Error ? e.message : e), 'model')
+      } finally {
+        loadingLocal.value = null
+      }
+    },
+    (active, next) =>
+      active === next ||
+      !!(
+        active &&
+        next &&
+        active.file === next.file &&
+        active.generation === next.generation &&
+        active.context >= next.context
+      ),
+  )
+
+  /** Retry a dead process once, before any text or tool event has escaped. A new
+   * generation waits for every reader of the dead one to release its reservation. */
+  function serveFirst(a: Adapter, file: string, ceiling: number, fast: boolean): Adapter {
+    return {
+      async *stream(req, signal) {
+        let context = requestWindow(req, ceiling, fast)
+        for (let attempt = 0; ; attempt++) {
+          const load = { file, context, generation }
+          const release = await chatServer.acquire(load, signal)
+          let emitted = false
+          try {
+            for await (const event of a.stream(req, signal)) {
+              emitted = true
+              yield event
+            }
+            return
+          } catch (e) {
+            if (signal?.aborted || !(e instanceof AiError)) throw e
+            // Estimation can miss unusual tokenizers. Give the exact same prompt one
+            // chance at the model's full budget when llama.cpp rejects its length.
+            if (
+              !attempt &&
+              !emitted &&
+              e.kind === 'other' &&
+              runningContext.value < ceiling &&
+              /exceeds? (?:the )?(?:available |maximum )?context|context_length_exceeded|prompt is too long/i.test(
+                e.message,
+              )
+            ) {
+              context = ceiling
+              continue
+            }
+            if (e.kind !== 'network') throw e
+            const dead = await backend.local!.running().then(
+              (f) => f === null,
+              () => false,
+            )
+            if (!dead) throw e
+            if (generation === load.generation) generation++
+            runningLocal.value = null
+            runningContext.value = 0
+            if (attempt || emitted || signal?.aborted) throw e
+          } finally {
+            release()
+          }
+        }
+      },
+    }
+  }
+  const searchServer = localServer((file) => backend.local!.startSearch(file))
+  /** Settings uses the same queue as writing. The first longer request grows the window. */
+  async function loadLocal(file: string | null) {
+    if (!backend.local) return
+    const release = await chatServer.acquire(
+      file === null ? null : { file, context: 8192, generation },
+    )
+    release()
+  }
+
+  async function benchmarkLocal(file: string, signal: AbortSignal) {
+    if (!backend.local || !installed.value.includes(file))
+      throw new AiError('Model unavailable', 'model')
+    const adapter = adapterFor({
+      provider: 'llamacpp',
+      baseURL: PROVIDERS.llamacpp.baseURL,
+      bundled: 'fast',
+      fetch: backend.fetch,
+    })
+    const release = await chatServer.acquire({ file, context: 4096, generation }, signal)
+    try {
+      return await measureLocal(adapter, file, signal)
+    } finally {
+      release()
+    }
+  }
+  async function refreshRunning() {
+    if (!backend.local) return
+    const before = runningLocal.value
+    const current = await backend.local.running()
+    if (!chatServer.busy.value && runningLocal.value === before && current !== before) {
+      runningLocal.value = current
+      runningContext.value = 0
+    }
   }
 
   /** Project settings for the open project. */
@@ -1348,6 +1484,7 @@ export const useAiStore = defineStore('ai', () => {
   function ready(r: ModelRef): boolean {
     if (r.provider === 'shiro')
       return (hostedAi.value || lockedHosted.value) && !needsPlan(r, undefined)
+    if (bundledEndpoint(r) && installed.value.includes(r.modelId)) return true
     return connected(r.provider)
   }
 
@@ -1532,6 +1669,14 @@ export const useAiStore = defineStore('ai', () => {
       }
       // A source that is not there, or Shiro past the allowance, hands over to the next model
       // before anything is sent (docs/ai/payers.md).
+      if (more && bundledEndpoint(r)) {
+        try {
+          await ensureInventory()
+        } catch {
+          from ??= { ref: r, why: 'unready' }
+          continue
+        }
+      }
       if (more && !ready(r)) {
         from ??= { ref: r, why: 'unready' }
         continue
@@ -1605,7 +1750,11 @@ export const useAiStore = defineStore('ai', () => {
     }
     // Local means local: never let a "local" model reach the network.
     if (r.route === 'local' && !isLocalUrl(c.baseURL)) return null
-    const profile = profileOf(r.provider, r.modelId)
+    const base = profileOf(r.provider, r.modelId)
+    const local = bundledEndpoint(r, c.baseURL) ? await managedProfile(r.modelId, base) : null
+    const profile = local ?? base
+    const fast = u.size === 'fast'
+    if (local) c.bundled = fast ? 'fast' : 'standard'
     // Each call is sent the effort its model takes, or none: `low` is asked for by every small
     // job, and a model that knows no effort answers 400.
     const adapter = withFitEffort(adapterFor({ ...c, model: r.modelId }), profile)
@@ -1616,8 +1765,8 @@ export const useAiStore = defineStore('ai', () => {
         // for the other calls made without a press (UNPRESSED).
         r.provider === 'shiro' && !UNPRESSED.has(u.key)
           ? watchStops(adapter, more)
-          : r.provider === 'llamacpp'
-            ? serveFirst(adapter, r.modelId)
+          : local
+            ? serveFirst(adapter, r.modelId, profile.context, fast)
             : adapter,
       id: r.modelId,
       name: displayName(r.provider, r.modelId),
@@ -1826,8 +1975,13 @@ export const useAiStore = defineStore('ai', () => {
       return {
         ...e,
         async embed(texts, as, signal) {
-          await local?.startSearch(r.modelId)
-          return e.embed(texts, as, signal)
+          if (!local) return e.embed(texts, as, signal)
+          const release = await searchServer.acquire(r.modelId, signal)
+          try {
+            return await e.embed(texts, as, signal)
+          } finally {
+            release()
+          }
         },
       }
     }
@@ -2136,6 +2290,17 @@ export const useAiStore = defineStore('ai', () => {
     found,
     installed,
     installedSearch,
+    ...localDownloads(backend.local, refreshLocal),
+    localFiles,
+    refreshLocal,
+    refreshRunning,
+    runningLocal,
+    runningContext,
+    benchmarkLocal,
+    loadingLocal,
+    localBusy: chatServer.busy,
+    searchBusy: searchServer.busy,
+    loadLocal,
     checking,
     choices,
     menuLineup,

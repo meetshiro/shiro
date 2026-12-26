@@ -147,18 +147,14 @@ function desktop(files = [E2B]) {
   const fetch = (async (url: string) => {
     const path = new URL(url).pathname
     calls.push(`${path} ${running ?? 'down'}`)
-    return new Response('{}', { status: 500 })
+    if (path.endsWith('/models')) return Response.json({ data: [] })
+    const chunk = { choices: [{ index: 0, delta: { content: 'Hello' }, finish_reason: 'stop' }] }
+    return new Response(`data: ${JSON.stringify(chunk)}\n\ndata: [DONE]\n\n`, {
+      headers: { 'content-type': 'text/event-stream' },
+    })
   }) as typeof globalThis.fetch
   const backend = Object.assign(new MemoryBackend({}), { local, fetch })
-  return { ai: openAi(backend), calls }
-}
-
-async function drain(stream: AsyncIterable<unknown>) {
-  try {
-    for await (const _ of stream) void _
-  } catch {
-    // The fake server answers 500; only the order of calls matters here.
-  }
+  return { ai: openAi(backend), calls, local, backend }
 }
 
 describe('downloaded local models', () => {
@@ -176,8 +172,9 @@ describe('downloaded local models', () => {
     )
   })
 
-  it('start the server before any request reaches it', async () => {
-    const { ai, calls } = desktop()
+  it('shares one cold start and inventory scan for concurrent requests', async () => {
+    const { ai, calls, local } = desktop()
+    const scans = vi.spyOn(local, 'installed')
     ai.setMain({ route: 'local', provider: 'llamacpp', modelId: E2B })
     const h = await ai.handle('chat')
     expect(h).not.toBeNull()
@@ -185,13 +182,149 @@ describe('downloaded local models', () => {
       system: [],
       messages: [{ role: 'user' as const, content: [{ type: 'text' as const, text: 'Hello' }] }],
     }
-    await Promise.all([
-      drain(h!.adapter.stream({ model: h!.id, ...req })),
-      drain(h!.adapter.stream({ model: h!.id, ...req })),
-    ])
+    const replies = await Promise.all(
+      Array.from({ length: 32 }, () => complete(h!.adapter, { model: h!.id, ...req })),
+    )
+    expect(replies.map((r) => r.text)).toEqual(Array(32).fill('Hello'))
     expect(calls[0]).toMatch(new RegExp(`^start ${E2B} \\d+$`))
-    expect(calls.filter((c) => c.startsWith('start'))).toHaveLength(2)
+    expect(calls.filter((c) => c.startsWith('start'))).toHaveLength(1)
+    expect(scans).toHaveBeenCalledTimes(1)
     expect(calls.filter((c) => c.endsWith('down'))).toEqual([])
+    expect(ai.localBusy).toBe(false)
+  })
+
+  const ref = { route: 'local', provider: 'llamacpp', modelId: E2B } as const
+  const short = { model: E2B, messages: [], system: [], maxTokens: 80 }
+
+  it('reserves a small window and disables thinking only for quick bundled jobs', async () => {
+    const { ai, calls, backend } = desktop()
+    const fetch = vi.spyOn(backend, 'fetch')
+    for (const use of ['titles', 'chat'] as const) {
+      const h = (await ai.handle(use, ref))!
+      await complete(h.adapter, short)
+    }
+    const [title, chat] = fetch.mock.calls.map(([, init]) => JSON.parse(String(init?.body)))
+    expect(title).toMatchObject({
+      cache_prompt: true,
+      chat_template_kwargs: { enable_thinking: false },
+      reasoning_budget_tokens: 0,
+    })
+    expect(chat.cache_prompt).toBe(true)
+    expect(chat).not.toHaveProperty('chat_template_kwargs')
+    expect(calls.filter((c) => c.startsWith('start'))).toEqual([
+      `start ${E2B} 4096`,
+      `start ${E2B} 8192`,
+    ])
+  })
+
+  it('leaves external llama.cpp requests alone', async () => {
+    const { ai, calls, backend } = desktop([])
+    const fetch = vi.spyOn(backend, 'fetch')
+    const h = (await ai.handle('titles', ref))!
+    await complete(h.adapter, short)
+    const body = JSON.parse(String(fetch.mock.calls[0]![1]?.body))
+    expect(body).not.toHaveProperty('cache_prompt')
+    expect(body).not.toHaveProperty('chat_template_kwargs')
+    expect(calls.some((c) => c.startsWith('start'))).toBe(false)
+  })
+
+  it('grows the window on a prompt-length rejection without changing the request', async () => {
+    const { ai, calls, backend } = desktop()
+    const fetch = vi.spyOn(backend, 'fetch').mockResolvedValueOnce(
+      Response.json(
+        {
+          error: {
+            message: 'request exceeds the available context size',
+            type: 'exceed_context_size_error',
+          },
+        },
+        { status: 400 },
+      ),
+    )
+    const h = (await ai.handle('chat', ref))!
+    expect((await complete(h.adapter, short)).text).toBe('Hello')
+    expect(fetch.mock.calls[1]![1]?.body).toBe(fetch.mock.calls[0]![1]?.body)
+    expect(calls.slice(0, 2)).toEqual([`start ${E2B} 8192`, `start ${E2B} ${h.profile.context}`])
+  })
+
+  it('restarts only once after a confirmed exit before the first event', async () => {
+    const { ai, local, backend, calls } = desktop()
+    vi.spyOn(local, 'running').mockResolvedValue(null)
+    const fetch = vi.spyOn(backend, 'fetch').mockRejectedValueOnce(new TypeError('connection lost'))
+    const h = (await ai.handle('chat', ref))!
+    expect((await complete(h.adapter, short)).text).toBe('Hello')
+    expect(calls.filter((c) => c.startsWith('start'))).toHaveLength(2)
+    fetch.mockClear().mockRejectedValue(new TypeError('still down'))
+    await expect(complete(h.adapter, short)).rejects.toMatchObject({ kind: 'network' })
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(ai.localBusy).toBe(false)
+    expect(ai.runningLocal).toBeNull()
+  })
+
+  it('coalesces a crash shared by concurrent streams into one fresh load', async () => {
+    const { ai, calls, local, backend } = desktop()
+    vi.spyOn(local, 'running').mockResolvedValue(null)
+    const fetch = vi.spyOn(backend, 'fetch')
+    for (let i = 0; i < 8; i++) fetch.mockRejectedValueOnce(new TypeError('server exited'))
+    const h = (await ai.handle('chat', ref))!
+    const answers = await Promise.all(Array.from({ length: 8 }, () => complete(h.adapter, short)))
+    expect(answers.map((a) => a.text)).toEqual(Array(8).fill('Hello'))
+    expect(calls.filter((c) => c.startsWith('start'))).toHaveLength(2)
+    expect(ai.localBusy).toBe(false)
+  })
+
+  it('does not replay partial replies or restart a live server after a dropped connection', async () => {
+    const { ai, local, backend } = desktop()
+    const fetch = vi.spyOn(backend, 'fetch').mockRejectedValueOnce(new TypeError('connection lost'))
+    const h = (await ai.handle('chat', ref))!
+    await expect(complete(h.adapter, short)).rejects.toMatchObject({ kind: 'network' })
+    expect(fetch).toHaveBeenCalledOnce()
+    vi.spyOn(local, 'running').mockResolvedValue(null)
+    fetch.mockClear().mockResolvedValueOnce(
+      new Response(
+        'data: {"choices":[{"index":0,"delta":{"content":"partial"},"finish_reason":null}]}\n\n',
+        {
+          headers: { 'content-type': 'text/event-stream' },
+        },
+      ),
+    )
+    const stream = h.adapter.stream(short)[Symbol.asyncIterator]()
+    expect(await stream.next()).toMatchObject({ value: { type: 'text', text: 'partial' } })
+    await expect(stream.next()).rejects.toMatchObject({ kind: 'network' })
+    expect(fetch).toHaveBeenCalledOnce()
+    expect(ai.localBusy).toBe(false)
+  })
+
+  it('holds the smaller window until a reply finishes before resizing the same model', async () => {
+    const { ai, calls } = desktop()
+    const h = (await ai.handle('titles', ref))!
+    const stream = h.adapter.stream(short)[Symbol.asyncIterator]()
+    await stream.next()
+    const next = complete(h.adapter, { ...short, maxTokens: 6000 })
+    await nextTick()
+    expect(calls.filter((c) => c.startsWith('start'))).toHaveLength(1)
+    await stream.return?.()
+    await next
+    expect(ai.runningContext).toBe(8192)
+    expect(ai.localBusy).toBe(false)
+  })
+
+  it('waits for a streaming answer before a Settings switch and releases on early return', async () => {
+    const { ai, calls } = desktop([E2B, E4B])
+    ai.setMain({ route: 'local', provider: 'llamacpp', modelId: E2B })
+    const h = (await ai.handle('chat'))!
+    const answer = h.adapter.stream({ model: h.id, messages: [], system: [] })
+    const stream = answer[Symbol.asyncIterator]()
+    expect(await stream.next()).toMatchObject({ done: false, value: { type: 'text' } })
+    const switching = ai.loadLocal(E4B)
+    await nextTick()
+    expect(ai.localBusy).toBe(true)
+    expect(ai.runningLocal).toBe(E2B)
+    await stream.return?.()
+    await switching
+    expect(calls.at(-1)).toBe(`start ${E4B} 8192`)
+    expect(ai.runningLocal).toBe(E4B)
+    expect(ai.localBusy).toBe(false)
   })
 })
 

@@ -413,6 +413,26 @@ describe('running actions', () => {
     })
   })
 
+  it('keeps story facts but omits editing controls for local selection rewrites', async () => {
+    const book = await makeBook()
+    const adapter = new ScriptedAdapter([{ text: 'A storm broke.' }])
+    await runAction({
+      action: builtinAction('tighter'),
+      model: () => ({ ...handle(adapter), route: 'local' }),
+      book,
+      place: {
+        scene: sceneId(book, 'The Harbour'),
+        selection: 'Mara reached the harbour as the storm broke.',
+      },
+      locale: 'en',
+      skills: [],
+      guards: DEFAULT_GUARDS,
+    })
+    const card = adapter.requests[0]!.system.find((block) => block.label === 'project')!.text
+    expect(card).toContain('Mara Vey')
+    expect(card).not.toMatch(/Statuses, in order|labels tool/)
+  })
+
   it('refuses a rewrite with nothing selected', async () => {
     const b = await makeBook()
     await expect(

@@ -448,11 +448,13 @@ export async function runAction(given: RunActionInput): Promise<ActionResult> {
     input.followBeats !== false &&
     !!node &&
     beatsOf(node.meta.beats).length > 1
-  const system = systemFor(input, byBeats)
   const scopeExtra = { scope: scopeText(input, node ? textOf(b, node.id) : '').text }
   const prompt = (s: ActionStep) => render(stepPrompt(s, lang), vars(scopeExtra))
   const last = a.steps[a.steps.length - 1]!
   const lastModel = input.model(last.model ?? a.model)
+  const compact =
+    lastModel.route === 'local' && a.kind === 'rewrite' && a.steps.length === 1 && !input.draft
+  const system = systemFor(input, byBeats, compact)
 
   // Every step but the last feeds the next one through {{step.<id>}}.
   for (const s of a.steps.slice(0, -1)) {
@@ -1207,7 +1209,7 @@ function clampVariants(n: number) {
  * beat, so its context is cached for the beats after the first; one call alone would only pay to
  * write it.
  */
-function systemFor(input: RunActionInput, contextStable = false): SystemBlock[] {
+function systemFor(input: RunActionInput, contextStable = false, compact = false): SystemBlock[] {
   const b = input.book
   const unit =
     typeOf(b.vault.project) === 'non-fiction' || typeOf(b.vault.project) === 'memoir'
@@ -1229,7 +1231,10 @@ function systemFor(input: RunActionInput, contextStable = false): SystemBlock[] 
       label: 'instructions',
     },
     {
-      text: projectCard(b, input.draft || outlined ? { counts: false } : {}),
+      text: projectCard(
+        b,
+        compact ? { counts: false, compact } : input.draft || outlined ? { counts: false } : {},
+      ),
       stable: true,
       label: 'project',
     },

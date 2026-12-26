@@ -573,7 +573,12 @@ export class TauriBackend implements Backend {
   readonly secrets: Secrets = withSecretGate(tauriSecrets())
 
   hardware() {
-    return invoke<{ machine: string; memory: number; appleSilicon: boolean }>('hardware')
+    return invoke<{
+      machine: string
+      memory: number
+      availableBytes: number
+      appleSilicon: boolean
+    }>('hardware')
   }
 
   /** A page for a clip, fetched in Rust: the webview's fetch is stopped by CORS. */
@@ -832,7 +837,7 @@ export class TauriBackend implements Backend {
     remove: (file) => invoke('models_remove', { file }),
     downloads: () => invoke('models_downloads'),
     addFile: () => invoke('models_add_file'),
-    start: (file, context) => invoke('models_start', { file, context }),
+    start: (file, context) => invoke<number>('models_start', { file, context }),
     startSearch: (file) => invoke('models_search_start', { file }),
     stop: () => invoke('models_stop'),
     running: () => invoke('models_running'),

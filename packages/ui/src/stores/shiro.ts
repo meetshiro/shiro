@@ -1244,7 +1244,7 @@ export const useShiroStore = defineStore('shiro', () => {
       ai.waitFor({ what: 'question', turn: id, resume: () => resumeStopped(c, id) })
     }
     void autoTitle(c)
-    if (needsCompaction(c, model.profile)) void compactQuietly(model, c)
+    if (needsCompaction(c, model.profile, model.route === 'local')) void compactQuietly(model, c)
     // What the writer sent meanwhile and no step read is the next turn.
     void runWaiting(c, fs)
   }
