@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: An idea or a request
+    url: mailto:hello@meetshiro.com
+    about: Say what you are trying to do. Code from outside is not taken, so none is needed.
   - name: Account, billing, web and phone apps
     url: mailto:hello@meetshiro.com
-    about: These are not in this repository. Write to us.
+    about: These are not in this repository. Write to hello@meetshiro.com.

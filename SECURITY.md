@@ -2,8 +2,8 @@
 
 ## Reporting a vulnerability
 
-Write to hello@meetshiro.com with "Security" in the subject. Please do not open a public issue or
-pull request for it.
+Write to hello@meetshiro.com with "Security" in the subject. Please do not open a public issue
+for it.
 
 Say what you found, how to reproduce it, and which version of Shiro and which system you used. Use
 a sample book, never someone's own manuscript, and leave API keys out of the report.
