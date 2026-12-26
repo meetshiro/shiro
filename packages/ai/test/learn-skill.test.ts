@@ -118,6 +118,24 @@ describe('learnSkill', () => {
     expect(hasErrors(checkSkill({ 'SKILL.md': serializeSkill(r.skill) }))).toBe(false)
   })
 
+  it.each(['hi', 'ja'] as const)('names a style in the language of the book: %s', async (lang) => {
+    const ad = new ScriptedAdapter([{ text: JSON.stringify(voice) }])
+    const r = (await learnSkill({
+      model: handle(ad),
+      text: text(40),
+      what: 'voice',
+      source: 'Noir',
+      own: false,
+      lang,
+    }))!
+    const [title, description] =
+      lang === 'hi'
+        ? [r.skill.titleHi, r.skill.descriptionHi]
+        : [r.skill.titleJa, r.skill.descriptionJa]
+    expect(title).toBe(r.skill.title)
+    expect(description).toBe(r.skill.description)
+  })
+
   it('learns a book structure the Structure settings can read', async () => {
     const ad = new ScriptedAdapter([
       {

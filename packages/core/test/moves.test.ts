@@ -131,6 +131,18 @@ describe('what a closed app left under temporary names', () => {
     expect(v.scenes().map((s) => s.title)).toEqual(['Retrouvé'])
   })
 
+  it.each([
+    ['hi', 'वापस मिला'],
+    ['ja', '復元'],
+  ])('names them in %s', async (language, name) => {
+    const fs = new MemoryFs({
+      '.shiro/project.json': JSON.stringify({ id: 'p', title: 'T', language, schema: 1 }),
+      'Manuscript/.moving-01M717PQZY54MGN1RCYEZ6DDR8': scene('A', 'Text.'),
+    })
+    const v = await Vault.open(fs)
+    expect(v.scenes().map((s) => s.title)).toEqual([name])
+  })
+
   it('leaves a project that cannot be changed as it is', async () => {
     const fs = new MemoryFs({
       'Manuscript/01 One.md': scene('A', 'One.'),

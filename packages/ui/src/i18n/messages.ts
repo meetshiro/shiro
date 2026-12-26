@@ -1,4 +1,5 @@
 import { createI18n } from 'vue-i18n'
+import { countCharacters } from './characters'
 import type en from './en'
 import { detectLocale, i18nOptions, LOCALES, type Locale } from './locale'
 
@@ -40,17 +41,25 @@ const listeners = new Set<(locale: Locale, m: Messages) => void>()
  * hears "section" everywhere the interface would say "scene", in every language.
  */
 let sceneWord: 'scene' | 'section' = 'scene'
-const withSections = new Map<Locale, Messages>()
+/** What the open book's length is counted in: a Japanese one's is its characters. */
+let countUnit: 'words' | 'characters' = 'words'
+/** The strings made for a book, by language and by what it asks for. */
+const made = new Map<string, Messages>()
 
-/** A language's strings as the interface shows them now: with sections when the book says so. */
+/**
+ * A language's strings as the interface shows them now: with sections when the book says so, and
+ * in Japanese with counts in characters while the book is Japanese (`characters.ts`).
+ */
 function shown(locale: Locale): Messages | undefined {
   const m = messages[locale]
-  const sections = sectionStrings[locale]
-  if (!m || sceneWord === 'scene' || !sections) return m
-  let merged = withSections.get(locale)
+  const sections = sceneWord === 'section' ? sectionStrings[locale] : undefined
+  const characters = locale === 'ja' && countUnit === 'characters'
+  if (!m || (!sections && !characters)) return m
+  const id = `${locale} ${sections ? 'section' : 'scene'} ${characters ? 'characters' : 'words'}`
+  let merged = made.get(id)
   if (!merged) {
     merged = structuredClone(m)
-    for (const [key, text] of Object.entries(sections)) {
+    for (const [key, text] of Object.entries(sections ?? {})) {
       const path = key.split('.')
       let at = merged as unknown as Record<string, unknown>
       for (const step of path.slice(0, -1)) {
@@ -61,7 +70,8 @@ function shown(locale: Locale): Messages | undefined {
       const last = path[path.length - 1]!
       if (typeof at[last] === 'string') at[last] = text
     }
-    withSections.set(locale, merged)
+    if (characters) merged = countCharacters(merged)
+    made.set(id, merged)
   }
   return merged
 }
@@ -70,7 +80,7 @@ function shown(locale: Locale): Messages | undefined {
 export function addMessages(locale: Locale, m: Messages, sections?: SectionStrings) {
   messages[locale] = m
   if (sections) sectionStrings[locale] = sections
-  withSections.delete(locale)
+  for (const id of [...made.keys()]) if (id.startsWith(`${locale} `)) made.delete(id)
   for (const tell of listeners) tell(locale, shown(locale)!)
 }
 
@@ -82,6 +92,14 @@ export function setSceneWord(word: 'scene' | 'section') {
     const m = shown(l)
     if (m) for (const tell of listeners) tell(l, m)
   }
+}
+
+/** Says what the open book's length is counted in; only the Japanese strings tell them apart. */
+export function setCountUnit(unit: 'words' | 'characters') {
+  if (unit === countUnit) return
+  countUnit = unit
+  const m = shown('ja')
+  if (m) for (const tell of listeners) tell('ja', m)
 }
 
 /** What the interface calls scenes right now. */

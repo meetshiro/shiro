@@ -1,5 +1,5 @@
 import { countWords as bookWords, spaceBeforeMarks, type Spelling } from '@shiro/core'
-import { countWords as latinWords, fixProse } from './text'
+import { countWords as latinWords, fixProse, quotesJa } from './text'
 
 /**
  * Guards (AI System section 5): rules written as code that run on every AI edit before it lands,
@@ -414,33 +414,6 @@ function fixMarks(
     t = t.replace(/(^|[\s([{—–\uE000])'/g, '$1‘').replace(/'/g, '’')
   }
   return t.replace(/\.\.\./g, '…').replace(/ -- /g, '—')
-}
-
-/**
- * Straight double quotes in pairs become 「」, or 『』 inside an open 「」. Left alone when they
- * do not pair up: an odd one out cannot be told open from closed.
- */
-function quotesJa(text: string): string {
-  if (!text.includes('"') || (text.match(/"/g) ?? []).length % 2) return text
-  const open: string[] = []
-  let out = ''
-  for (const c of text) {
-    if (c === '"') {
-      if (open[open.length - 1] === '"') {
-        open.pop()
-        out += open.length ? '』' : '」'
-      } else {
-        out += open.length ? '『' : '「'
-        open.push('"')
-      }
-    } else {
-      if (c === '「' || c === '『') open.push(c)
-      else if ((c === '」' || c === '』') && open.length && open[open.length - 1] !== '"')
-        open.pop()
-      out += c
-    }
-  }
-  return out
 }
 
 function distance(a: string, b: string): number {

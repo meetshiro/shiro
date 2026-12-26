@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, ref, watch, watchEffect } from 'vue'
-import { loadMessages, setSceneWord } from './i18n/messages'
-import { useBookNames } from './composables/useBookNames'
+import { loadMessages, setCountUnit, setSceneWord } from './i18n/messages'
+import { useBookNames, useCountUnit } from './composables/useBookNames'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import CreditCard from './components/shell/CreditCard.vue'
@@ -77,6 +77,8 @@ const { locale, t } = useI18n()
 // Names) says "section" wherever the interface would say "scene".
 const bookNames = useBookNames()
 watchEffect(() => setSceneWord(bookNames.value.scene))
+const countUnit = useCountUnit()
+watchEffect(() => setCountUnit(countUnit.value))
 const platform = usePlatform()
 const router = useRouter()
 const route = useRoute()

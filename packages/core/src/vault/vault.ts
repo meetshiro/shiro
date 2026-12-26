@@ -2720,6 +2720,14 @@ function movingName(to: string): string {
     : `${MOVING}${newId()}~${name}`
 }
 
+const RECOVERED: Record<string, string> = {
+  fr: 'Retrouvé',
+  de: 'Wiederhergestellt',
+  es: 'Recuperado',
+  hi: 'वापस मिला',
+  ja: '復元',
+}
+
 /** The name an item under a temporary name gets back: the one it was going to, else "Recovered". */
 function surfacedName(
   path: string,
@@ -2730,13 +2738,7 @@ function surfacedName(
   const tilde = name.indexOf('~')
   const meant = tilde < 0 ? '' : name.slice(tilde + 1)
   if (meant && !meant.startsWith('.')) return meant
-  return makeName(
-    ({ fr: 'Retrouvé', de: 'Wiederhergestellt', es: 'Recuperado' } as Record<string, string>)[
-      project.language
-    ] ?? 'Recovered',
-    null,
-    kind === 'dir' ? '' : '.md',
-  )
+  return makeName(RECOVERED[project.language] ?? 'Recovered', null, kind === 'dir' ? '' : '.md')
 }
 
 /** `path`, or the same name with a number when something is already there. */

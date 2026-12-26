@@ -3,7 +3,7 @@
 // from right to left, readings and dots beside them, figures of two or three standing up in one
 // square, longer Latin words on their side. Typst gets finished pages and draws them.
 import { uprightSpans } from '../japanese/vertical'
-import type { Block, Book, Run, Section } from './ast'
+import type { Block, Book, IndexEntry, Run, Section } from './ast'
 import { bookString } from './book'
 import { libraryFont, PRINT_JAPANESE } from './fonts'
 import type { BookImages } from './images'
@@ -20,6 +20,8 @@ interface Cell {
   ruby?: { text: string }
   dots?: boolean
   strong?: boolean
+  /** Index terms marked at this square: the page it lands on is theirs. */
+  marks?: string[]
 }
 
 interface Column {
@@ -54,7 +56,14 @@ const PAIR = /^[…‥―—]$/u
 /** Runs as cells: each full-width character a square, half-width words together. */
 function cells(runs: Run[]): Cell[] {
   const out: Cell[] = []
+  /** Marks before the first square, for it; any other is on the page of the square it follows. */
+  const first: string[] = []
   for (const r of runs) {
+    if (r.index) {
+      const last = out[out.length - 1]
+      if (last) last.marks = [...(last.marks ?? []), r.index]
+      else first.push(r.index)
+    }
     if (r.br || !r.text) {
       if (r.note) out.push({ text: `（${r.note}）`, n: 1, kind: 'upright' })
       continue
@@ -99,6 +108,7 @@ function cells(runs: Run[]): Cell[] {
       })
     }
   }
+  if (first.length && out[0]) out[0].marks = [...first, ...(out[0].marks ?? [])]
   return out
 }
 
@@ -411,8 +421,35 @@ export function toVerticalTypst(
     ]
   }
 
-  /** The whole book, once to learn where chapters fall and once with the contents' page numbers. */
-  const items = (where: Map<string, number>): Item[] => {
+  /** The index: a letter over each group, each term with the pages its marks fall on. */
+  const indexItems = (sec: Section, pages: Map<string, number[]>): Item[] => {
+    const line = (runs: Run[], key?: string, indent = 0): Item[] => {
+      const on = (key && pages.get(key)) || []
+      const last: Run[] = on.length ? [{ text: `\u3000${on.join('、')}` }] : []
+      return verticalColumns([...runs, ...last], room, { indent, size: 0.88, hanging: 2 }).map(
+        (column) => ({ t: 'column', column }),
+      )
+    }
+    const see = (e: IndexEntry): Run[] =>
+      e.see.length
+        ? [
+            { text: `\u3000${bookString(lang, e.key ? 'seeAlso' : 'see')}\u3000` },
+            ...e.see.flatMap((x, i) => (i ? [{ text: '、' }, ...x] : x)),
+          ]
+        : []
+    return (sec.index ?? []).flatMap((g) => [
+      { t: 'gap' as const, lines: 1 },
+      ...(g.letter ? line([{ text: g.letter, strong: true }]) : []),
+      ...g.entries.flatMap((e) => [
+        ...line(e.term, e.key),
+        ...(e.see.length ? line(see(e), undefined, 1) : []),
+        ...e.subs.flatMap((x) => line(x.term, x.key, 1)),
+      ]),
+    ])
+  }
+
+  /** The whole book, once to learn where chapters and terms fall and once with their pages. */
+  const items = (where: Map<string, number>, marked: Map<string, number[]>): Item[] => {
     const out: Item[] = []
     let started = false
     for (const sec of book.sections) {
@@ -453,8 +490,9 @@ export function toVerticalTypst(
             out.push({ t: 'column', column: { ...column!, full: false } })
           }
           break
-        // Its pages are read from a horizontal layout: not drawn in vertical lines.
         case 'index':
+          out.push({ t: 'break', odd: false }, ...titled(sec, sec.title ?? ''))
+          out.push(...indexItems(sec, marked))
           break
         case 'notes':
           out.push({ t: 'break', odd: false }, ...titled(sec, sec.title ?? ''))
@@ -489,6 +527,8 @@ export function toVerticalTypst(
   const layout = (list: Item[]) => {
     const out: Page[] = []
     const where = new Map<string, number>()
+    /** The pages each index term is marked on, each once, in order. */
+    const marked = new Map<string, number[]>()
     let page: Page | null = null
     let line = 0
     let number: number | null = null
@@ -549,6 +589,10 @@ export function toVerticalTypst(
           const x =
             right() - at * pitch - pt - ((wide - 1) * pitch) / 2 - ((it.column.size - 1) * pt) / 2
           page!.draw.push(drawColumn(it.column, x, top, pt))
+          for (const key of it.column.cells.flatMap((c) => c.marks ?? [])) {
+            const on = marked.get(key) ?? []
+            if (number !== null && !plain && !on.includes(number)) marked.set(key, [...on, number])
+          }
           break
         }
         case 'image': {
@@ -568,11 +612,11 @@ export function toVerticalTypst(
           line = lines
           break
       }
-    return { pages: out, where }
+    return { pages: out, where, marked }
   }
 
-  const once = layout(items(new Map()))
-  const { pages: laid } = layout(items(once.where))
+  const once = layout(items(new Map(), new Map()))
+  const { pages: laid } = layout(items(once.where, once.marked))
   const own = book.design?.fonts.body
   const fonts = [...(own && !libraryFont(own) ? [own] : []), PRINT_JAPANESE]
   const foot = (size.h - bleed - m.bottom / 2) * 72

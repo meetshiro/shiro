@@ -290,6 +290,33 @@ function pairQuotes(s: string, open: string, close: string): string {
   return s.replace(/(^|[\s([{—–\uE000¿¡-])"/g, `$1${open}`).replace(/"/g, close)
 }
 
+/**
+ * Straight double quotes in pairs become 「」, or 『』 inside an open 「」. Left alone when they
+ * do not pair up: an odd one out cannot be told open from closed.
+ */
+export function quotesJa(text: string): string {
+  if (!text.includes('"') || (text.match(/"/g) ?? []).length % 2) return text
+  const open: string[] = []
+  let out = ''
+  for (const c of text) {
+    if (c === '"') {
+      if (open[open.length - 1] === '"') {
+        open.pop()
+        out += open.length ? '』' : '」'
+      } else {
+        out += open.length ? '『' : '「'
+        open.push('"')
+      }
+    } else {
+      if (c === '「' || c === '『') open.push(c)
+      else if ((c === '」' || c === '』') && open.length && open[open.length - 1] !== '"')
+        open.pop()
+      out += c
+    }
+  }
+  return out
+}
+
 function matchQuotes(
   replacement: string,
   original: string,
@@ -311,6 +338,8 @@ function matchQuotes(
       .replace(/(\p{L})'(\p{L})/gu, '$1’$2')
       .replace(/(^|[\s([{—–\uE000«-])'/g, '$1“')
       .replace(/'/g, '”')
+  } else if (lang === 'ja' && (/[「」『』]/.test(original) || (!straight && !curly))) {
+    out = quotesJa(out).replace(/(\p{L})'(\p{L})/gu, '$1’$2')
   } else if (lang === 'fr' && /[«»]/.test(original)) {
     let open = true
     out = out.replace(/"/g, () => {

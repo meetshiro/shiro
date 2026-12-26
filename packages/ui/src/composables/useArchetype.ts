@@ -1,4 +1,10 @@
-import { archetypeSuggestions, retemplate, type Entry, type EntryTemplate } from '@shiro/core'
+import {
+  archetypeSuggestions,
+  langOf,
+  retemplate,
+  type Entry,
+  type EntryTemplate,
+} from '@shiro/core'
 import { useWorld } from './useWorld'
 import { useTemplatesStore } from '../stores/templates'
 import { useWorkspaceStore } from '../stores/workspace'
@@ -16,7 +22,7 @@ export function useArchetype() {
     if (entry.data.template === to.id) return
     const patch = retemplate(entry.data, to, templates.entries)
     const v = workspace.vault
-    const lang = v?.project.language === 'fr' ? 'fr' : 'en'
+    const lang = langOf(v?.project.language)
     const book =
       v && typeof v.project.template === 'string'
         ? (templates.forNewProject(lang).projects.find((x) => x.id === v.project.template) ?? null)

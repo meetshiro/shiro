@@ -27,3 +27,20 @@ export function useFiction() {
     return v ? bookOf(v.project, v.series).fiction : true
   })
 }
+
+/**
+ * What the open book's length is counted in: a Japanese book, written without spaces, has
+ * characters. With no book open (Home), characters when one of the writer's books is Japanese, or
+ * when there is none yet.
+ */
+export function useCountUnit() {
+  const workspace = useWorkspaceStore()
+  return computed<'words' | 'characters'>(() => {
+    void workspace.version
+    const v = workspace.vault
+    const japanese = v
+      ? v.project.language === 'ja'
+      : !workspace.projects.length || workspace.projects.some((p) => p.language === 'ja')
+    return japanese ? 'characters' : 'words'
+  })
+}

@@ -58,7 +58,9 @@ import {
   layUnder,
   type FrameHeading,
   unwritten,
+  langOf as languageOf,
   type Comment,
+  type Language,
 } from '@shiro/core'
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef, watch } from 'vue'
@@ -78,14 +80,22 @@ import { useWorkspaceStore } from './workspace'
  * call of its own that hears this: so it says to begin a part with its heading only as the passage
  * gets there, and never twice (`layUnder` keeps them once all the same).
  */
-const UNDER_HEADINGS: Record<'en' | 'fr', (headings: string[]) => string> = {
+const UNDER_HEADINGS: Record<Language, (headings: string[]) => string> = {
   en: (h) =>
     `The scene is laid out under these headings, in this order: ${h.map((x) => `“${x}”`).join(', ')}. When the passage moves on to the next part, begin it with that heading on a line of its own (## Heading), written exactly as here. Never repeat a heading the text so far already has, and add no other headings.`,
   fr: (h) =>
     `La scène est découpée sous ces titres, dans cet ordre\u00a0: ${h.map((x) => `«\u00a0${x}\u00a0»`).join(', ')}. Quand le passage arrive à la partie suivante, commencez-la par son titre sur une ligne à part (## Titre), écrit exactement comme ici. Ne répétez jamais un titre que le texte a déjà, et n’ajoutez aucun autre titre.`,
+  de: (h) =>
+    `Die Szene ist unter diesen Überschriften angelegt, in dieser Reihenfolge: ${h.map((x) => `„${x}“`).join(', ')}. Wenn der Text zum nächsten Teil übergeht, beginne ihn mit seiner Überschrift in einer eigenen Zeile (## Überschrift), genau so geschrieben wie hier. Wiederhole nie eine Überschrift, die der Text schon hat, und füge keine weiteren hinzu.`,
+  es: (h) =>
+    `La escena está dividida bajo estos títulos, en este orden: ${h.map((x) => `«${x}»`).join(', ')}. Cuando el pasaje llegue a la parte siguiente, empiézala con su título en una línea propia (## Título), escrito exactamente como aquí. No repitas nunca un título que el texto ya tenga ni añadas otros.`,
+  hi: (h) =>
+    `दृश्य इन शीर्षकों के नीचे, इसी क्रम में बँटा है: ${h.map((x) => `“${x}”`).join(', ')}। जब अंश अगले हिस्से पर पहुँचे, तो उसे उसके शीर्षक से शुरू करें, जो अपनी अलग पंक्ति में हो (## शीर्षक) और ठीक वैसे ही लिखा हो जैसे यहाँ है। जो शीर्षक पाठ में पहले से है, उसे कभी न दोहराएँ, और कोई दूसरा शीर्षक न जोड़ें।`,
+  ja: (h) =>
+    `このシーンは、次の見出しでこの順に区切られています：${h.map((x) => `「${x}」`).join('、')}。本文が次の部分に進んだら、その見出しを独立した行に（## 見出し）、ここに書かれているとおりに置いてから始めてください。すでに本文にある見出しは繰り返さず、ほかの見出しも加えないでください。`,
 }
 export const underHeadings = (headings: string[], lang: string) =>
-  UNDER_HEADINGS[lang === 'fr' ? 'fr' : 'en'](headings)
+  UNDER_HEADINGS[languageOf(lang)](headings)
 
 /**
  * A draft put in its scene, as Shiro's own words: in a scene of a template's headings and prompts

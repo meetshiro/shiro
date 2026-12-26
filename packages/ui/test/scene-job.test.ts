@@ -1715,6 +1715,10 @@ describe('drafts under a template’s headings', () => {
   it('tells the model the headings in the book’s language', () => {
     expect(underHeadings(['Étapes'], 'fr')).toContain('«\u00a0Étapes\u00a0»')
     expect(underHeadings(['Steps', 'Then'], 'en')).toContain('“Steps”, “Then”')
+    expect(underHeadings(['Schritte'], 'de')).toContain('„Schritte“')
+    expect(underHeadings(['Pasos'], 'es')).toContain('«Pasos»')
+    expect(underHeadings(['कदम', 'फिर'], 'hi')).toContain('“कदम”, “फिर”')
+    expect(underHeadings(['手順', 'その後'], 'ja')).toContain('「手順」、「その後」')
   })
 })
 

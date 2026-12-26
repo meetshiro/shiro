@@ -15,12 +15,16 @@ import EditTemplateDialog from './EditTemplateDialog.vue'
 // something changed), and the template's name and look in the Edit template dialog. While it shows,
 // the shell hides what makes no sense for a template: Publish, the word goal, switching books.
 const { t, locale } = useI18n()
+const QUOTES: Partial<Record<string, [string, string]>> = {
+  fr: ['«\u00a0', '\u00a0»'],
+  de: ['„', '“'],
+  es: ['«', '»'],
+  ja: ['「', '」'],
+}
 /** Titles quoted as the interface's language quotes them, in a list: “The wall” and “Storm”. */
 const list = (names: string[]) =>
   new Intl.ListFormat(locale.value, { type: 'conjunction' }).format(
-    names.map((x) =>
-      locale.value === 'fr' ? `«\u00a0${x}\u00a0»` : locale.value === 'de' ? `„${x}“` : `“${x}”`,
-    ),
+    names.map((x) => (QUOTES[locale.value] ?? ['“', '”']).join(x)),
   )
 const router = useRouter()
 const route = useRoute()
