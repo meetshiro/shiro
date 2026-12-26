@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { boardView, filterBy, showField } from './board'
 import { newWhiteboard } from './whiteboard'
+import { clearText } from './clearText'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -404,6 +405,7 @@ test('the description sits under the details, and a long one fades out until it 
       `Line ${i + 1}: between the yogurts and the cheese, he leaves the Comté on the shelf.`,
   ).join('\n')
   await view.click()
+  await clearText(box)
   await box.fill(long)
   await box.press('ControlOrMeta+Enter')
   const more = details.getByTestId('synopsis-more')

@@ -55,7 +55,7 @@ package), so build it from this repository:
 
 ```sh
 pnpm install
-pnpm --filter shiro build
+pnpm --filter @meetshiro/cli build
 node apps/cli/dist/cli.js help
 node apps/cli/dist/cli.js mcp ./MyNovel   # an MCP server on stdio, for any agent
 ```

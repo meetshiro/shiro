@@ -148,7 +148,7 @@ test('the arrow always sends: a message sent while Shiro writes waits, then is a
   await ask(page, '/undo')
   await expect(box(page)).toHaveValue('/undo')
   await box(page).fill('')
-  expect(model.calls).toHaveLength(1)
+  await expect.poll(() => model.calls.length).toBe(1)
 
   model.open(0)
   await expect(panel(page)).toContainText('Rousse runs the ferry.')
@@ -174,6 +174,7 @@ test('Send now cuts the reply short and answers what was waiting', async ({ page
   await expect(panel(page).getByTestId('shiro-busy')).toBeVisible()
   await ask(page, 'Never mind. Who is Marta?')
   await expect(queued(page)).toHaveCount(1)
+  await expect.poll(() => model.calls.length).toBe(1)
   await panel(page).getByTestId('shiro-send-now').click()
   // The reply ends where it was, said quietly: not a failure.
   await expect(panel(page).getByTestId('turn-interrupted')).toHaveText('Interrupted.')
@@ -192,6 +193,7 @@ test('Enter on the empty box sends what waits now', async ({ page }) => {
   await ask(page, 'Tell me everything about the ferry.')
   await ask(page, 'Who is Marta?')
   await expect(queued(page)).toHaveCount(1)
+  await expect.poll(() => model.calls.length).toBe(1)
   await box(page).press('Enter')
   await expect(panel(page).getByTestId('turn-interrupted')).toBeVisible()
   await expect.poll(() => model.calls.length).toBe(2)
@@ -212,6 +214,7 @@ test('Stop ends the reply and hands what waited back to the box', async ({ page 
   await expect(box(page)).toHaveValue('And the lighthouse?')
   await expect(queued(page)).toHaveText(['And Marta?'])
   await box(page).fill('')
+  await expect.poll(() => model.calls.length).toBe(1)
 
   await box(page).press('Escape')
   await expect(panel(page).getByTestId('turn-interrupted')).toBeVisible()

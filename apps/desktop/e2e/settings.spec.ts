@@ -335,7 +335,7 @@ test('VoiceOver’s keys are asked about first', async ({ page }) => {
   await page.goto('/#/settings/shortcuts?from=sample')
   await page.getByRole('button', { name: /^Change the keys for Save now/ }).click()
   await page.keyboard.press('Control+Alt+s')
-  await expect(page.locator('.ask')).toContainText('VoiceOver also uses ⌃⌥S')
+  await expect(page.locator('.ask')).toContainText('VoiceOver also uses ⌃ ⌥ S')
   await page.getByRole('button', { name: 'Use anyway' }).click()
   await expect(page.locator('[data-shortcut="save"]')).toContainText(
     'VoiceOver also uses these keys.',

@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { wholeProject } from './whole-project'
 import { openPart } from './drawer'
+import { LINE_START } from './keys'
 
 const mod = process.platform === 'darwin' ? 'Meta' : 'Control'
 
@@ -223,7 +224,7 @@ test.describe('continuous view', () => {
     await page.keyboard.type('Tar and rope.')
     await page.keyboard.press('Enter')
     await page.keyboard.type('Rousse said nothing.')
-    await page.keyboard.press('Home')
+    await page.keyboard.press(LINE_START)
     await page.keyboard.type('/split')
     await page.keyboard.press('Enter')
     await expect

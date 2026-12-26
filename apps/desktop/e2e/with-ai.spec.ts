@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { CORS, REPLIES, mockModel, picture, seed, spark } from './with-ai.helpers'
+import { LINE_END } from './keys'
 
 // With AI (docs/start-with-ai): from New project's door, through the steps Shiro writes on the
 // template's setup screen, to a book on its Board with the outline waiting, and back to the step it
@@ -770,7 +771,7 @@ test('With AI: the idea page reads like a template’s, one box for the notes', 
     'A book about meditation for beginners A',
   )
   // The title keeps its own letters.
-  await titlePage.getByLabel('Title').press('End')
+  await titlePage.getByLabel('Title').press(LINE_END)
   await page.keyboard.type('!')
   await expect(titlePage.getByLabel('Title')).toHaveValue('The Art of Meditation!')
   // Other ways to start: back on the doors.
