@@ -242,7 +242,10 @@ try {
   await invoke('desk_capture_show')
   await call('POST', S('/window'), { handle: capture })
   await sleep(500)
-  const draft = await exec('return document.querySelector("[data-testid=inbox-field]").value')
+  // The field is an editor, not a textarea: its words are its text.
+  const draft = await exec(
+    'return document.querySelector("[data-testid=inbox-field]").textContent.trim()',
+  )
   console.log('capture window hidden:', hidden === false, 'draft kept:', JSON.stringify(draft))
   if (hidden !== false || draft !== 'Half a thought')
     throw new Error('The capture window did not hide, or lost its draft')

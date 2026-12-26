@@ -594,6 +594,7 @@ async function load(id: string | null) {
   const { body: text, recovered } = loaded
   keepScroll()
   const show = () => {
+    if (topOf === id) topFrom = sceneScroller.value?.scrollTop ?? 0
     loadedId.value = id
     editorScene.value = id
     workspace.lastScene = id
@@ -1263,9 +1264,14 @@ let leafAt = 0
  * (2026-12-05).
  */
 let topOf: string | null = null
+/** Where the sheet was when that scene took the place of the one before. */
+let topFrom = 0
 function toTop() {
   const box = sceneScroller.value
   if (!box) return
+  // Between the two texts the sheet is empty for a moment, and the browser may take it to its top
+  // at once: it glides from where the writer was. (A phone turns the page instead.)
+  if (!stillMotion() && !phoneNow() && box.scrollTop < topFrom) box.scrollTop = topFrom
   // Once the text is laid out: the sheet may not have its full height before.
   requestAnimationFrame(() => {
     if (sceneScroller.value !== box || box.scrollTop === 0) return
@@ -1649,6 +1655,8 @@ function titleKey(e: KeyboardEvent) {
     e.preventDefault()
     void commitTitle()
     editor.value?.focus('start')
+    // At once, not a frame later: the next letter would go into the title.
+    editor.value?.editor?.view.focus()
   }
 }
 
@@ -2125,10 +2133,11 @@ function cutFromText() {
   else editor.value?.cutToStash()
 }
 /** Puts Markdown at the caret in the text, as a citation from the pane beside does. */
-function insertAtCaret(markdown: string): boolean {
+/** A citation from the source beside: the caret goes after it, for the writer to type on. */
+function insertCited(markdown: string): boolean {
   return !!(props.scope
-    ? continuous.value?.insertAtCaret(markdown)
-    : editor.value?.insertAtCaret(markdown))
+    ? continuous.value?.insertAtCaret(markdown, true)
+    : editor.value?.insertAtCaret(markdown, true))
 }
 function insertStashed(markdown: string) {
   const ok = props.scope
@@ -3963,7 +3972,7 @@ onBeforeUnmount(() => saveStatus.publish(null))
       @new-alternative="newAlternative"
       @show="setPin"
       @say="say"
-      @insert="(md: string, done: (ok: boolean) => void) => done(insertAtCaret(md))"
+      @insert="(md: string, done: (ok: boolean) => void) => done(insertCited(md))"
     />
     <div
       v-if="dropping"

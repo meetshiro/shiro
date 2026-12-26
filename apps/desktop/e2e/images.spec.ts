@@ -144,19 +144,17 @@ test('a later image keeps the face from the main image', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'Make a picture' }).click()
   const dialog = page.getByRole('dialog', { name: 'Make a picture of Mara Vey' })
   // A model that takes pictures is chosen, since there is a face to keep.
-  await expect(dialog.getByRole('combobox', { name: 'Image model' })).toContainText(
-    'Seedream 5 Pro',
-  )
+  await expect(dialog.getByRole('combobox', { name: 'Image model' })).toContainText('FLUX.2 klein')
   await expect(
     dialog.getByRole('checkbox', { name: 'Keep the face from the main image' }),
   ).toBeChecked()
   await dialog.getByRole('button', { name: 'Make', exact: true }).click()
   await expect(dialog.getByRole('radio')).toHaveCount(1)
   expect(runs[0]!.url).toBe(
-    'https://api.replicate.com/v1/models/bytedance/seedream-5-pro/predictions',
+    'https://api.replicate.com/v1/models/black-forest-labs/flux-2-klein-9b/predictions',
   )
   // The sample's portrait is a drawing: it goes as a PNG.
-  const refs = runs[0]!.body.input.image_input as string[]
+  const refs = runs[0]!.body.input.images as string[]
   expect(refs[0]).toMatch(/^data:image\/png;base64,|\/v1\/files\//)
 })
 

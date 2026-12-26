@@ -52,6 +52,8 @@ test('your other device shows as yours, with its caret named', async ({ browser 
 test('a co-author’s picture, hover card, following, and the paragraph heads-up', async ({
   browser,
 }) => {
+  // Two writers through the whole of it: about 30 seconds.
+  test.setTimeout(60_000)
   const sync = new TestSync()
   const scene = await sync.seed(
     'The keeper climbed the stairs.\n\nThe lamp was lit, and the sea below was the colour of slate.\n',

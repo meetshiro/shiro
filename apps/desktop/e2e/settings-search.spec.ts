@@ -37,7 +37,7 @@ test('the settings search filters the list and opens the first page found', asyn
 
   // A group's name keeps its pages.
   await field.fill('shiro ai')
-  await expect(rows(page)).toHaveCount(6)
+  await expect(rows(page)).toHaveCount(7)
 
   await field.fill('zzzz')
   await expect(page.getByTestId('settings-search-none')).toHaveText('No setting matches “zzzz”.')

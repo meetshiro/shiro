@@ -44,6 +44,8 @@ test('the blank book opens a title page, the shelf, the sentence, and Enter star
   await expect(radio(/With AI/)).toBeDisabled()
   await expect(radio(/With AI/)).toContainText('Coming soon.')
   await page.keyboard.press('ArrowRight')
+  await expect(radio(/A Carnet/)).toBeFocused()
+  await page.keyboard.press('ArrowRight')
   await expect(radio(/From a file or folder/)).toBeFocused()
   await page.keyboard.press('ArrowRight')
   await expect(radio(/Blank book/)).toBeFocused()
@@ -170,6 +172,8 @@ test('the blank book opens a title page, the shelf, the sentence, and Enter star
   await text.click()
   await page.keyboard.type('The tide went out.')
   await expect(text).toContainText('The tide went out.')
+  // In the book, not only on screen: a caret left beside the text kept nothing.
+  await expect(page.getByTestId('word-count')).toContainText('4 words')
   await expect(page.getByText('New conversation')).toBeVisible({ timeout: 8000 })
 })
 

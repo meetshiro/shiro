@@ -991,6 +991,7 @@ function showingTitle(on: boolean) {
   publish()
 }
 function intoText(e: Event) {
+  if (e.type === 'pointerdown') pressedAt = performance.now()
   if (!onTitlePage || titlePage.value?.contains(e.target as Node)) return
   showingTitle(false)
 }
@@ -1023,6 +1024,15 @@ onBeforeUnmount(() => {
   scroller?.removeEventListener('scroll', lookSoon, { capture: true })
   if (viewing) emit('viewing', null)
 })
+/**
+ * After a press in the text, the caret decides, as soon as the editor has read it. Until then the
+ * scenes above may get their real height and move the text: the scene that passes the reading line
+ * is not the one the writer pressed, and a box ticked in the drawer went to it.
+ */
+const PRESS_MS = 200
+let pressedAt = -Infinity
+let pressTimer: ReturnType<typeof setTimeout> | undefined
+onBeforeUnmount(() => clearTimeout(pressTimer))
 function look() {
   const view = editor.value?.editor?.view
   if (!scroller || !view || !root.value) return
@@ -1055,6 +1065,11 @@ function look() {
     }
   }
   if (next === viewing) return
+  if (next && performance.now() - pressedAt < PRESS_MS) {
+    clearTimeout(pressTimer)
+    pressTimer = setTimeout(lookSoon, PRESS_MS)
+    return
+  }
   viewing = next
   publish()
 }
@@ -1368,7 +1383,8 @@ defineExpose({
   /** The scenes the view shows. */
   ids,
   cutToStash: () => editor.value?.cutToStash(),
-  insertAtCaret: (markdown: string) => editor.value?.insertAtCaret(markdown) ?? false,
+  insertAtCaret: (markdown: string, caretAfter = false) =>
+    editor.value?.insertAtCaret(markdown, caretAfter) ?? false,
   selectMarker: (text: string, nth: number, scene: string) =>
     editor.value?.selectMarker(
       text,

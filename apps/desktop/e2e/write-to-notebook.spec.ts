@@ -35,8 +35,10 @@ function seed(
 async function tree(page: Page) {
   await page.getByRole('navigation', { name: 'Outline' }).hover()
   const asTree = page.getByRole('button', { name: 'Show as a tree' })
-  if (await asTree.isVisible()) await asTree.click()
   const t = page.getByTestId('outline-tree')
+  // The outline opens under the pointer, as a tree already or with the button that makes it one.
+  await expect(asTree.or(t).first()).toBeVisible()
+  if (await asTree.isVisible()) await asTree.click()
   await expect(t).toBeVisible()
   return t
 }

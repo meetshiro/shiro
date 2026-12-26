@@ -316,7 +316,7 @@ watch(
           <h1 class="greeting">{{ greeting }}</h1>
         </div>
       </div>
-      <HomeInvites @open="open" />
+      <HomeInvites class="home-invites" @open="open" />
       <div v-if="loading" class="loading" role="status" :aria-label="t('states.loading')">
         <BrandArt name="enso-draw" class="enso" />
       </div>
@@ -591,6 +591,12 @@ main {
 /* Too narrow for Continue writing beside the 420px column (2026-12-01: the book's title
    went one word a line and the button hid under Today): one column, the book first, as on a
    phone, with the rail kept. */
+/* Beside the pond's arch, which rises over the right column and would cover their buttons. */
+@container home-desk (min-width: 940px) {
+  .home-invites {
+    margin-right: 440px;
+  }
+}
 @container home-desk (max-width: 939px) {
   .desk {
     grid-template-columns: minmax(0, 1fr);

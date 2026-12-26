@@ -2373,10 +2373,13 @@ function sceneAtPos(ed: Editor, pos: number): string | null {
   return null
 }
 /** Puts a stashed passage at the caret. */
-function insertAtCaret(markdown: string): boolean {
+function insertAtCaret(markdown: string, caretAfter = false): boolean {
   const ed = editor.value
   if (!ed || !writable.value) return false
-  return insertMarkdown(ed.view, ed.state.selection.to, markdown)
+  if (!insertMarkdown(ed.view, ed.state.selection.to, markdown)) return false
+  // What went in is left selected, unless the writer is to type on after it.
+  if (caretAfter) ed.commands.setTextSelection(ed.state.selection.to)
+  return true
 }
 /**
  * Selects a marker the book's list points at (`bookMarkers`): the `nth` showing `text`, in

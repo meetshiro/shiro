@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 // Rule 0 (docs/templates/README.md, “Rules”): with the AI off and no network.
 import { expect, test } from './no-ai'
+import { clearText } from './clearText'
 
 // Chapter templates (docs/templates/README.md, “Chapter templates”): New chapter from a template in
 // Write and on the Board, the chapter's brief faint where its summary goes, a part's New chapters
@@ -174,7 +175,7 @@ test('the brief shows faint where the summary goes, and goes once a summary is w
     'Mara learns the truth about the ferry.',
   )
   // Emptied, the brief shows again.
-  await page.getByTestId('chapter-summary').fill('')
+  await clearText(page.getByTestId('chapter-summary'))
   await page.getByTestId('chapter-summary').blur()
   await expect(prompt).toHaveAttribute('data-placeholder', BRIEF)
 })

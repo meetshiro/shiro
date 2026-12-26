@@ -1,6 +1,7 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
 import { strToU8, zipSync } from 'fflate'
 import { pickOption } from './select'
+import { selectLine } from './clearText'
 
 // Skills (AI System section 9): a writer makes a skill and uses it in a conversation, imports one
 // from a zip without an account, installs one from the gallery (Shiro Cloud mocked) and submits
@@ -419,7 +420,7 @@ test('the skill page formats as in Write and asks before losing changes', async 
   await page.keyboard.type('Wet stone, salt air.')
   await expect(body.locator('ul li')).toHaveText('Wet stone, salt air.')
   // Selected text gets the format bar.
-  await page.keyboard.press('Shift+Home')
+  await selectLine(page)
   const bar = page.getByTestId('skill-format-bar')
   await expect(bar).toBeVisible()
   await bar.getByRole('button', { name: 'Bold' }).click()

@@ -149,7 +149,8 @@ test('Write keeps its ticks at rest and opens into the rows of the World outline
   const toc = page.getByRole('navigation', { name: 'Outline' })
   const current = toc.locator('a[aria-current="page"]')
   await expect(current).toBeVisible()
-  const other = toc.locator('a:not([aria-current])').first()
+  // A scene's: the title page's double rule stands taller.
+  const other = toc.locator('a.tk:not([aria-current]):not(.title-tk)').first()
   await expect.poll(async () => (await other.boundingBox())!.height).toBe(11)
   await toc.hover()
   await expect.poll(async () => (await other.boundingBox())!.height).toBe(28)

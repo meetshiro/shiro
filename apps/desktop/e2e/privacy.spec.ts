@@ -86,10 +86,15 @@ test('Extras asks Shiro Cloud nothing until the writer asks to see what is onlin
   await page.waitForLoadState('networkidle')
   expect(outside).toEqual([])
 
+  // Once the window has come to rest: a press on the button as it moves lands beside it.
+  await page.waitForTimeout(400)
   await page.getByTestId('extras-see-online').click()
   await expect(page.getByTestId('extras-online-row')).toHaveCount(0)
-  await page.waitForLoadState('networkidle')
   // The public catalogue: listings, and what Shiro sells once with its prices.
   // The gallery is read once per shelf (skills and plugins, nooks, styles).
-  expect([...new Set(outside)].sort()).toEqual(['/v1/public/catalogue', '/v1/public/gallery'])
+  const read = () => [...new Set(outside)].sort()
+  await expect.poll(read).toEqual(['/v1/public/catalogue', '/v1/public/gallery'])
+  // And nothing after them.
+  await page.waitForTimeout(500)
+  expect(read()).toEqual(['/v1/public/catalogue', '/v1/public/gallery'])
 })

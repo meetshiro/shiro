@@ -2,7 +2,7 @@
 import { TextSelection } from '@tiptap/pm/state'
 import { describe, expect, it } from 'vitest'
 import { createSceneEditor } from '../src/editor'
-import { crossesScenes, sceneAt, sceneRange, sectionMarkdown } from '../src/scenes'
+import { caretIntoText, crossesScenes, sceneAt, sceneRange, sectionMarkdown } from '../src/scenes'
 
 const SCENES = [
   { id: 'a', title: 'Arrival', markdown: 'The train was late.\n' },
@@ -52,6 +52,44 @@ describe('continuous view', () => {
     expect(title.value).toBe('The old inn')
     expect(renamed).toHaveLength(1)
     e.destroy()
+  })
+
+  it('takes the keys into the text at once from a scene’s title', () => {
+    const element = document.createElement('div')
+    document.body.append(element)
+    const e = createSceneEditor({ element, markdown: '', scenes: SCENES, lang: 'en', sections: {} })
+    const title = e.view.dom.querySelectorAll<HTMLInputElement>('.scene-heading')[1]!
+    title.focus()
+    title.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }))
+    // No frame later: the next letter would still go into the title.
+    expect(document.activeElement).toBe(e.view.dom)
+    expect(e.state.selection.$from.parent.textContent).toContain('Rain.')
+    e.destroy()
+    element.remove()
+  })
+
+  it('brings a caret left beside a scene’s text back into it', () => {
+    const element = document.createElement('div')
+    document.body.append(element)
+    const e = createSceneEditor({ element, markdown: '', scenes: SCENES, lang: 'en', sections: {} })
+    e.view.dom.focus()
+    const [a, b] = [...e.view.dom.querySelectorAll<HTMLElement>('.scene-section')]
+    const at = () => document.getSelection()!.anchorNode
+    const inB = sceneRange(e.state, 'b')!
+    e.view.dispatch(e.state.tr.setSelection(TextSelection.create(e.state.doc, inB.from + 3)))
+    // In the scene the editor is in: its caret stays where it was.
+    const kept = e.state.selection.head
+    document.getSelection()!.collapse(b!, 0)
+    caretIntoText(e.view)
+    expect(b!.querySelector('.scene-text')!.contains(at())).toBe(true)
+    expect(e.state.selection.head).toBe(kept)
+    // In another scene: the start of that one's text.
+    document.getSelection()!.collapse(a!, 0)
+    caretIntoText(e.view)
+    expect(a!.querySelector('.scene-text')!.contains(at())).toBe(true)
+    expect(sceneAt(e.state)).toBe('a')
+    e.destroy()
+    element.remove()
   })
 
   it('knows which scene the caret is in', () => {

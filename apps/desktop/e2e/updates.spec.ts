@@ -84,10 +84,11 @@ test('a new web build is offered on a card that waits for a pause in the typing'
   await expect(card).toBeVisible({ timeout: 6000 })
   await expect(card).toContainText('A new version of Shiro is ready')
   await expect(card).toContainText('Your writing is saved. Refresh when it suits you.')
-  // In the page's bottom left corner, 16px in, away from the tips and Ask Shiro on the right.
+  // In the window's bottom left corner, 16px clear of the 6px margin and the 68px rail, whatever
+  // the page shows, away from the tips and Ask Shiro on the right.
   const box = (await card.boundingBox())!
   const sheet = (await page.locator('section.sheet').boundingBox())!
-  expect(Math.round(box.x - sheet.x)).toBe(16)
+  expect(Math.round(box.x)).toBe(6 + 68 + 16)
   expect(Math.round(sheet.y + sheet.height - (box.y + box.height))).toBe(16)
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/en-paper-1-web-card.png` })
 

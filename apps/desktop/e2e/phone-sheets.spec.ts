@@ -112,9 +112,11 @@ test('a book opening from Home does not stay frozen when Write is slow to come',
   const b = (await flying.boundingBox())!
   expect(b.width).toBeGreaterThan(400)
   // It gives up waiting, rather than standing over the screen until the book is there.
-  await expect(flying).toHaveCount(0, { timeout: 4500 })
+  // Gone from sight; the desk stays under it until Write is there, so Home never flashes back.
+  await expect(flying).toHaveCSS('opacity', '0', { timeout: 4500 })
   // And the book still opens when Write arrives.
   await expect(page).toHaveURL(/#\/p\//, { timeout: 10_000 })
+  await expect(flying).toHaveCount(0)
 })
 
 test('Safari on an iPhone does not zoom in on a field', async ({ browser }) => {

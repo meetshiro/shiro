@@ -31,9 +31,11 @@ async function ribbonClick(cover: Locator) {
       await cover.hover()
       const after = (await cover.boundingBox())!
       if (before.x !== after.x || before.y !== after.y) return 0
-      return after.y - (await ribbon.boundingBox())!.y
+      // How far it has risen out of its own cover: a folded series' box stands above its front one.
+      return ribbon.evaluate((el) => -new DOMMatrix(getComputedStyle(el).transform).m42)
     })
-    .toBeGreaterThan(6)
+    // Well over the 8px down it that the click lands on, or the click opens the book.
+    .toBeGreaterThan(11)
   await ribbon.click({ position: { x: 12, y: 8 } })
 }
 async function selectLowWater(page: Page) {
@@ -546,15 +548,21 @@ test('Cmd or Ctrl and a click on a cover opens the book in a new tab, and select
   page,
   context,
 }) => {
+  // The tabs as the browser itself lists them, by title: the book's name is there once it is open.
+  // Playwright loses a tab that is already loading when it attaches to it.
+  const cdp = await context.newCDPSession(page)
+  const bookTabs = async () => {
+    const { targetInfos } = await cdp.send('Target.getTargets')
+    return targetInfos
+      .filter((x) => x.type === 'page' && /#\/p\/long-shift\/write/.test(x.url))
+      .filter((x) => x.title.includes('The Long Shift')).length
+  }
   await page.goto('/#/')
   const cover = page.getByRole('button', { name: 'Open The Long Shift' })
   // A link to the book, as far as the browser goes.
   await expect(cover).toHaveAttribute('href', '#/p/long-shift/write')
-  const tab = context.waitForEvent('page')
   await cover.click({ modifiers: ['ControlOrMeta'] })
-  const opened = await tab
-  await expect(opened).toHaveURL(/#\/p\/long-shift\/write$/)
-  await expect(opened.getByRole('navigation', { name: 'Lens' })).toBeVisible()
+  await expect.poll(bookTabs, { timeout: 15_000 }).toBe(1)
   // Home stays as it was: no book opened here, nothing selected.
   await expect(page).not.toHaveURL(/#\/p\//)
   await expect(page.getByTestId('selection-bar')).toHaveCount(0)
@@ -563,11 +571,10 @@ test('Cmd or Ctrl and a click on a cover opens the book in a new tab, and select
   await ribbonClick(cover)
   const bar = page.getByTestId('selection-bar')
   await expect(bar).toContainText('1 selected')
-  const again = context.waitForEvent('page')
   await page
     .getByRole('button', { name: 'Select The Long Shift' })
     .click({ modifiers: ['ControlOrMeta'] })
-  await again
+  await expect.poll(bookTabs, { timeout: 15_000 }).toBe(2)
   await expect(bar).toContainText('1 selected')
 })
 
@@ -645,7 +652,7 @@ test('a cover’s ribbon starts selecting, and a box dragged on the desk selects
   const ribbon = cover.locator('.ribbon')
   const top = (await cover.boundingBox())!.y
   await expect.poll(async () => (await ribbon.boundingBox())!.y).toBeLessThan(top - 6)
-  await ribbon.click({ position: { x: 12, y: 8 } })
+  await ribbonClick(cover)
   const bar = page.getByTestId('selection-bar')
   await expect(bar).toContainText('1 selected')
   await expect(page).not.toHaveURL(/#\/p\//)

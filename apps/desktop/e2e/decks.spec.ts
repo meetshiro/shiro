@@ -504,6 +504,8 @@ test('no deck, no shelf; the code from the box adds one', async ({ page }) => {
 test('the spine is played on a 3D table: the hand, its search, named tables and undo', async ({
   page,
 }) => {
+  // Without a GPU the table takes a while to draw.
+  test.slow()
   // The test browser draws without a graphics card, which gets the flat spine; the table is
   // asked for here.
   await page.addInitScript(() => {

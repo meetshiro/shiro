@@ -69,7 +69,7 @@ test('the drawer shares the header’s row, and one button opens and closes it i
   const box = (await panel(page).boundingBox())!
   expect(box.y).toBe(sheet.y)
   const name = (await page.getByTestId('scope-title').boundingBox())!
-  const focus = (await page.getByRole('button', { name: 'Focus' }).boundingBox())!
+  const focus = (await page.getByRole('button', { name: 'Focus mode' }).boundingBox())!
   expect(Math.abs(name.y + name.height / 2 - (focus.y + focus.height / 2))).toBeLessThanOrEqual(1)
   expect(name.x + name.width).toBeLessThanOrEqual(closed.x)
   // The header stops at the drawer.
@@ -549,9 +549,26 @@ test('during a pass over the whole text, the checklist is the caret’s scene an
 
   await page.goto('/#/p/sample/write?scene=SAMPLE0101&scope=book')
   await expect(page.getByTestId('scene-pass')).toBeVisible()
+  // Every scene the panel turns to once the text is pressed: the one pressed, and no other.
+  await page.getByTestId('scope-title').evaluate((el) => {
+    const w = window as unknown as { about: string[] }
+    w.about = []
+    const turned = new MutationObserver(() => w.about.push(el.textContent!.trim()))
+    addEventListener(
+      'pointerdown',
+      () => turned.observe(el, { subtree: true, childList: true, characterData: true }),
+      { capture: true, once: true },
+    )
+  })
   await text(page).getByText('Mara reached the harbour').first().click()
   await expect(page.getByTestId('scope-title')).toHaveText('The Harbour')
-  await page.getByTestId('scene-pass').getByRole('checkbox').first().check()
+  await page.waitForTimeout(400)
+  const about = await page.evaluate(() => (window as unknown as { about: string[] }).about)
+  expect(about.filter((scene) => scene !== 'The Harbour')).toEqual([])
+  // Ticked once it is kept in the project, a moment after the click.
+  const goal = page.getByTestId('scene-pass').getByRole('checkbox').first()
+  await goal.click()
+  await expect(goal).toBeChecked()
   await expect(page.getByTestId('pass-pill')).toContainText('1 of 5')
 
   await page.getByTestId('step-done').click()

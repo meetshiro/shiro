@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { lastLook } from './setupScreens'
 // Rule 0 (docs/templates/README.md, “Rules”): with the AI off and no network.
 import { expect, test } from './no-ai'
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
@@ -60,6 +61,7 @@ async function romance(page: Page) {
   await titlePage.getByTestId('create-go').click()
   await titlePage.getByTestId('setup-screen').getByTestId('setup-step-shape').click()
   await titlePage.getByTestId('create-go').click()
+  await lastLook(titlePage)
   await expect(titlePage.getByTestId('create-go')).toHaveText('Start writing')
   await titlePage.getByTestId('create-go').click()
   // Making the whole book, its beat cards and templates, can take a while on a busy machine.

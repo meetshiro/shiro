@@ -27,6 +27,9 @@ export async function ask(root: Locator, step: string, testid: string) {
   return reach(root, root.getByTestId(testid))
 }
 
+/** A screen just in leaves Enter alone for a moment (SETTLE in SetupScreen.vue). */
+export const settled = (root: Locator) => root.page().waitForTimeout(350)
+
 /** Skip the rest: the answers given kept, on to the last look. */
 export async function lastLook(root: Locator) {
   const rest = root.getByTestId('setup-skip-rest')

@@ -13,6 +13,8 @@ test.beforeEach(async ({ page }) => {
           editor: { view: 'scene', viewChosen: true },
         }),
       )
+      // The reminder offer would stand over the drawer.
+      localStorage.setItem('shiro.reminders', JSON.stringify({ state: { offered: true } }))
       sessionStorage.setItem('seeded', '1')
     }
   })
@@ -130,6 +132,22 @@ test('the stash keeps cut passages and puts them back', async ({ page }) => {
 
   // Dragged back into the text. With Shiro closed there is room for the drawer beside it.
   await page.getByRole('button', { name: /^Hide Shiro/ }).click()
+  // Once the drawer and the text have slid to their new places.
+  let was = ''
+  await expect
+    .poll(
+      async () => {
+        const now = JSON.stringify([
+          await stash.boundingBox(),
+          await text(page).locator('p').first().boundingBox(),
+        ])
+        const still = now === was
+        was = now
+        return still
+      },
+      { intervals: [300] },
+    )
+    .toBe(true)
   await stash.getByTestId('stash-item').dragTo(text(page).locator('p').first(), {
     targetPosition: { x: 4, y: 6 },
   })

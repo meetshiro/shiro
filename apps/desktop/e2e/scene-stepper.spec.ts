@@ -9,6 +9,8 @@ test.beforeEach(async ({ page }) => {
       'shiro.ui',
       JSON.stringify({ editor: { view: 'scene', viewChosen: true } }),
     )
+    // The reminder offer would stand over the steps on a phone.
+    localStorage.setItem('shiro.reminders', JSON.stringify({ state: { offered: true } }))
     sessionStorage.setItem('seeded', '1')
   })
 })
