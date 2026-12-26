@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LOCAL_MODELS, recommend, sameRef, type Hardware, type ModelRef } from '@shiro/ai'
+import { fits, LOCAL_MODELS, recommend, sameRef, type Hardware, type ModelRef } from '@shiro/ai'
 import { Download } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -24,6 +24,7 @@ const router = useRouter()
 const setupName = useSetupName()
 const hw = ref<Hardware | null>(null)
 const busy = ref(false)
+const error = ref('')
 onMounted(async () => {
   hw.value = (await backend.hardware?.().catch(() => null)) ?? null
 })
@@ -40,7 +41,7 @@ const pickRef = computed<ModelRef>(() => ({
 }))
 /** Shiro's pick for this computer, not here yet, and better than what is. */
 const toDownload = computed(() => {
-  if (!pick.value || here.value) return false
+  if (!pick.value || !hw.value || !fits(pick.value, hw.value) || here.value) return false
   const best = Math.max(0, ...ai.installed.map(prose))
   return pick.value.profile.prose.en > best
 })
@@ -58,11 +59,15 @@ async function download() {
   if (!m || !f || !backend.local) return
   busy.value = true
   try {
-    await backend.local.download(
+    error.value = ''
+    await ai.download(
       `https://huggingface.co/${m.repo}/resolve/main/${f.file}`,
       f.file,
       f.sha256 || undefined,
     )
+  } catch (e) {
+    error.value = String(e instanceof Error ? e.message : e)
+    return
   } finally {
     busy.value = false
   }
@@ -80,6 +85,7 @@ async function download() {
     <button type="button" class="shiro-button" :disabled="busy" @click="download">
       <Download :size="14" :stroke-width="1.8" aria-hidden="true" />{{ t('setups.download') }}
     </button>
+    <span v-if="error" role="alert">{{ error }}</span>
   </p>
   <p v-else-if="toUse" class="offer" data-testid="local-use">
     <span>{{

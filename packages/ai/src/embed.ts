@@ -1,6 +1,6 @@
 import { unit } from '@shiro/core'
 import type { EmbeddingSpace } from './catalogue'
-import type { Connection } from './providers'
+import { providerFetch, type Connection } from './providers'
 import { AiError, paymentError } from './types'
 
 /**
@@ -19,7 +19,7 @@ export const EMBED_BATCH = 32
 
 /** The OpenAI-compatible `POST {baseURL}/embeddings`, which every search route offers. */
 export function embedder(c: Connection, model: string, space: EmbeddingSpace): Embedder {
-  const f = c.fetch ?? globalThis.fetch.bind(globalThis)
+  const f = providerFetch(c)
   async function call(input: string[], signal?: AbortSignal): Promise<Float32Array[]> {
     let res: Response
     try {

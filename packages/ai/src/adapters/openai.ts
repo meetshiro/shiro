@@ -14,6 +14,8 @@ import {
 } from '../types'
 
 export interface OpenAiOptions {
+  /** The app owns retries and knows which template options its server accepts. */
+  bundled?: 'fast' | 'standard'
   baseURL: string
   apiKey?: string
   /** Extra headers, e.g. OpenRouter's app name. */
@@ -81,7 +83,7 @@ export class OpenAiAdapter implements Adapter {
           apiKey: opts.apiKey || 'none',
           defaultHeaders: opts.headers,
           dangerouslyAllowBrowser: true,
-          maxRetries: 1,
+          maxRetries: opts.bundled ? 0 : 1,
           ...(opts.fetch ? { fetch: opts.fetch } : {}),
         }),
     ))
@@ -109,6 +111,10 @@ export class OpenAiAdapter implements Adapter {
             messages,
             stream: true,
             stream_options: { include_usage: true },
+            ...(this.opts.bundled ? { cache_prompt: true } : {}),
+            ...(this.opts.bundled === 'fast'
+              ? { chat_template_kwargs: { enable_thinking: false }, reasoning_budget_tokens: 0 }
+              : {}),
             ...(tools?.length ? { tools } : {}),
             ...(req.schema
               ? {
@@ -185,7 +191,7 @@ export class OpenAiAdapter implements Adapter {
       throw mapError(e)
     }
     // A stream the writer stopped also ends early, and that is not a failure.
-    if (started && !finished && !signal?.aborted)
+    if ((started || this.opts.bundled) && !finished && !signal?.aborted)
       throw new AiError('The answer stopped before its end', 'network')
     for (const [i, c] of [...calls].sort((a, b) => a[0] - b[0])) {
       yield {

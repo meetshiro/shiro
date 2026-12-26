@@ -701,6 +701,23 @@ describe('routing and catalogue', () => {
     expect(isLocalUrl('http://127.0.0.1:11434/v1')).toBe(true)
     expect(isLocalUrl('https://openrouter.ai/api/v1')).toBe(false)
   })
+  it('keeps local discovery and chat on loopback, including redirects', async () => {
+    const seen: RequestInit[] = []
+    const local = {
+      provider: 'ollama' as const,
+      baseURL: 'http://127.0.0.1:11434/v1',
+      fetch: (async (url, init) => {
+        seen.push(init!)
+        return String(url).endsWith('/models') ? Response.json({ data: [] }) : sse([])
+      }) as typeof fetch,
+    }
+    await expect(listModels({ ...local, baseURL: 'https://example.com' })).rejects.toThrow('Local')
+    expect(seen).toHaveLength(0)
+    await listModels(local)
+    await complete(adapterFor(local), req)
+    expect(seen.map((r) => r.redirect)).toEqual(['error', 'error'])
+    expect(seen[0]?.signal).toBeDefined()
+  })
   it('lists models from a provider', async () => {
     const fetch = (async () =>
       new Response(

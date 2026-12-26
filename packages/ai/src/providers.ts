@@ -215,6 +215,8 @@ export interface ProviderConfig {
 }
 
 export interface Connection {
+  /** Only set by the desktop app for its own pinned llama-server build. */
+  bundled?: 'fast' | 'standard'
   provider: ProviderId
   baseURL: string
   apiKey?: string
@@ -275,6 +277,7 @@ export function adapterFor(c: Connection): Adapter {
       // lists no effort (`withFitEffort`). A hosted model writes up to its own limit, its
       // thinking included; a server on the writer's computer keeps the budget it was given.
       effort: HOSTED_THINKERS.includes(c.provider),
+      ...(c.provider === 'llamacpp' && c.bundled ? { bundled: c.bundled } : {}),
       ...(info.route !== 'local' ? { fullOutput: true } : {}),
       ...(c.provider === 'openai' ? { completionBudget: true } : {}),
       ...(c.provider === 'shiro' ? { answerHeader: true } : {}),
@@ -283,7 +286,7 @@ export function adapterFor(c: Connection): Adapter {
         : c.headers
           ? { headers: c.headers }
           : {}),
-      ...(c.fetch ? { fetch: c.fetch } : {}),
+      fetch: providerFetch(c),
     })
   throw new Error(`${info.name} has no chat models`)
 }
@@ -291,10 +294,22 @@ export function adapterFor(c: Connection): Adapter {
 /** True for any address on this computer, so "Local" can be checked before a request leaves. */
 export function isLocalUrl(url: string): boolean {
   try {
-    const h = new URL(url).hostname
+    const { protocol, hostname: h } = new URL(url)
+    if (protocol !== 'http:' && protocol !== 'https:') return false
     return h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1'
   } catch {
     return false
+  }
+}
+
+/** Local discovery, chat and search all stop at the loopback address, even on redirects. */
+export function providerFetch(c: Connection): typeof fetch {
+  const send = c.fetch ?? globalThis.fetch.bind(globalThis)
+  if (PROVIDERS[c.provider].route !== 'local') return send
+  return async (input, init) => {
+    const url = typeof input === 'string' ? input : 'url' in input ? input.url : input.href
+    if (!isLocalUrl(url)) throw new Error('Local models must run on this computer')
+    return send(input, { ...init, redirect: 'error' })
   }
 }
 
@@ -318,7 +333,7 @@ export async function verifyKey(c: Connection): Promise<void> {
 
 async function providerGet(c: Connection, path: string): Promise<Response> {
   const info = PROVIDERS[c.provider]
-  const f = c.fetch ?? fetch
+  const f = providerFetch(c)
   const url = `${c.baseURL.replace(/\/$/, '')}${path}`
   const headers: Record<string, string> =
     info.protocol === 'anthropic'
@@ -330,7 +345,10 @@ async function providerGet(c: Connection, path: string): Promise<Response> {
       : c.apiKey
         ? { Authorization: `Bearer ${c.apiKey}` }
         : {}
-  const res = await f(url, { headers })
+  const res = await f(url, {
+    headers,
+    ...(info.route === 'local' ? { signal: AbortSignal.timeout(4000) } : {}),
+  })
   if (!res.ok) throw new Error(`${info.name}: ${res.status}`)
   return res
 }

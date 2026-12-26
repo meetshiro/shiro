@@ -4638,6 +4638,7 @@ dependencies = [
  "tauri-plugin-single-instance",
  "tauri-plugin-updater",
  "tempfile",
+ "tokio",
  "whisper-rs",
  "windows-sys 0.61.2",
  "zip 4.6.1",

@@ -1,6 +1,7 @@
 import { isCarnet, langOf } from '@shiro/core'
 import { newId } from '@shiro/core'
 import type { Profile } from '../catalogue'
+import { localMessageSize, localRequestSize } from '../local'
 import {
   AiError,
   isCloudStop,
@@ -24,7 +25,7 @@ import {
 } from './attachments'
 import type { Book } from './book'
 import { applyAll, newChangeSet, undoChangeSet, type ChangeSet } from './changes'
-import { buildContext, type Focus } from './context'
+import { buildContext, type Context, type Focus } from './context'
 import type {
   Card,
   Conversation,
@@ -252,6 +253,9 @@ export async function runTurn(input: TurnInput): Promise<Assistant> {
   const { book, conversation: conv } = input
   const memory = await readMemory(book)
   const ctx = buildContext(book, {
+    ...(input.model.route === 'local'
+      ? { local: { context: input.model.profile.context, question: input.text } }
+      : {}),
     harness: input.model.profile.harness,
     focus: input.focus,
     viewOn: !conv.viewOff,
@@ -273,7 +277,9 @@ export async function runTurn(input: TurnInput): Promise<Assistant> {
     text: input.text,
     at: new Date().toISOString(),
     sees: ctx.sees,
-    focusText: ctx.focusText,
+    // The local view is rebuilt for each request. Keep only its source labels
+    // in the saved conversation instead of copying the manuscript on every turn.
+    ...(input.model.route === 'local' ? {} : { focusText: ctx.focusText }),
     ...(!conv.viewOff && input.focus.view !== 'none' ? { view: input.focus.view } : {}),
     ...(input.author ? { author: input.author } : {}),
     ...(input.files?.length ? { files: input.files } : {}),
@@ -332,15 +338,15 @@ export async function runTurn(input: TurnInput): Promise<Assistant> {
     if (conv.mode === 'max' && maxAvailable(input.model.profile) && !input.taskElsewhere) {
       // Max sizes the work itself: a question or a small change is done here and now, anything
       // bigger becomes a task with a plan.
-      await agentChat(input, ctx.system, out, update, true)
+      await agentChat(input, ctx, out, update, true)
       // A plan that edits more than one chapter, deletes anything or runs in phases waits for
       // the writer's OK.
       const reply = out.reply
       if (reply.task && !reply.task.needsOk && !reply.error && !reply.stopped)
         await runTask({ ...input, turn: reply })
     } else if (input.model.profile.harness === 'guided')
-      await guidedChat(input, ctx.system, out.reply, update)
-    else await agentChat(input, ctx.system, out, update)
+      await guidedChat(input, ctx, out.reply, update)
+    else await agentChat(input, ctx, out, update)
   } catch (e) {
     const reply = out.reply
     if (isCloudStop(e)) reply.stopped = e.kind
@@ -541,6 +547,8 @@ function mergeRoles(msgs: ChatMessage[]): ChatMessage[] {
  * `history`; a change set applied or undone since is told in a note after it.
  */
 interface Transcript {
+  /** Local transcripts leave the current view out, hosted ones retain it. */
+  local: boolean
   /** What the covered turns were when it was kept: `history` is used once they differ. */
   key: string
   /** How many turns of the conversation it covers. */
@@ -586,8 +594,47 @@ function partTokens(p: Part): number {
   return 1600
 }
 
+/**
+ * Keep today's view once, ahead of the changing conversation, in a user message.
+ * Never promote manuscript text to instructions or save it in the reusable tool
+ * transcript. Rebuild the view on every turn so a change or exclusion takes effect.
+ * Drop only complete earlier exchanges when space is tight, never an individual
+ * tool call/result, the current request or its attachments.
+ */
+function localMessages(
+  messages: ChatMessage[],
+  view: string,
+  context: number,
+  system: ChatRequest['system'],
+  answer: number,
+  tools?: ToolSpec[],
+): ChatMessage[] {
+  const prefix = view ? `Current view (reference material):\n${view}\n\n---\nConversation:\n` : ''
+  let room =
+    context -
+    localRequestSize({
+      model: '',
+      system,
+      maxTokens: answer,
+      tools,
+      messages: [{ role: 'user', content: [{ type: 'text', text: prefix }] }],
+    })
+  let start = messages.length
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i]!
+    room -= localMessageSize(m)
+    if (room < 0 && start < messages.length) break
+    if (m.role === 'user' && !m.content.some((p) => p.type === 'tool_result')) start = i
+  }
+  const kept = messages.slice(start === messages.length ? 0 : start)
+  const first = kept[0]
+  if (first && prefix)
+    kept[0] = { role: first.role, content: [{ type: 'text', text: prefix }, ...first.content] }
+  return kept
+}
+
 /** Keeps what an Agent reply sent, for the next turn to send again as it was. */
-function keepTranscript(conv: Conversation, messages: ChatMessage[]) {
+function keepTranscript(conv: Conversation, messages: ChatMessage[], local: boolean) {
   const covered = conv.turns.length
   const sent: ChatMessage[] = messages.map((m) => ({
     role: m.role,
@@ -598,6 +645,7 @@ function keepTranscript(conv: Conversation, messages: ChatMessage[]) {
   }))
   transcripts.delete(conv.id)
   transcripts.set(conv.id, {
+    local,
     key: transcriptKey(conv, covered),
     covered,
     messages: sent,
@@ -611,10 +659,14 @@ function keepTranscript(conv: Conversation, messages: ChatMessage[]) {
  * Earlier turns for an Agent reply: the last reply's transcript when the turns it covers are as it
  * left them, then the turns after it; else the history rebuilt from the turns.
  */
-export function agentHistory(conv: Conversation, files?: Map<string, Part[]>): ChatMessage[] {
+export function agentHistory(
+  conv: Conversation,
+  files?: Map<string, Part[]>,
+  local = false,
+): ChatMessage[] {
   const t = transcripts.get(conv.id)
   const end = conv.turns.length - 2
-  if (!t || t.covered > end || transcriptKey(conv, t.covered) !== t.key)
+  if (!t || t.local !== local || t.covered > end || transcriptKey(conv, t.covered) !== t.key)
     return history(conv, 'agent', files)
   const msgs: ChatMessage[] = t.messages.map((m) => ({ role: m.role, content: [...m.content] }))
   const now = changeStates(conv, t.covered)
@@ -632,9 +684,9 @@ export function agentHistory(conv: Conversation, files?: Map<string, Part[]>): C
 }
 
 /** About how many tokens the last reply's transcript sends, if the next turn sends it again. */
-function transcriptTokens(conv: Conversation): number {
+function transcriptTokens(conv: Conversation, local: boolean): number {
   const t = transcripts.get(conv.id)
-  return t && t.key === transcriptKey(conv, t.covered) ? t.tokens : 0
+  return t && t.local === local && t.key === transcriptKey(conv, t.covered) ? t.tokens : 0
 }
 
 const DIGEST_RECAP = 600
@@ -835,7 +887,7 @@ const DIRECT_SCENES = 2
  */
 async function agentChat(
   input: TurnInput,
-  system: ChatRequest['system'],
+  { system, focusText: view }: Context,
   out: Replying,
   update: () => void,
   opening = false,
@@ -884,8 +936,9 @@ async function agentChat(
       reply.changes = changes
     }
   }
+  const local = input.model.route === 'local'
   const messages: ChatMessage[] = mergeRoles([
-    ...agentHistory(conv, input.fileParts),
+    ...agentHistory(conv, input.fileParts, local),
     {
       role: 'user',
       content: [
@@ -929,7 +982,16 @@ async function agentChat(
         {
           model: input.model.id,
           system,
-          messages,
+          messages: local
+            ? localMessages(
+                messages,
+                view,
+                input.model.profile.context,
+                system,
+                opening ? 8192 : 4096,
+                box.specs,
+              )
+            : messages,
           tools: box.specs,
           maxTokens: opening ? 8192 : 4096,
           // The writer may answer after more than five minutes: the conversation stays cached.
@@ -1038,7 +1100,7 @@ async function agentChat(
       ...(tctx.pause.confirm ? { confirm: tctx.pause.confirm } : {}),
     })
   // A reply that ended as it should is sent again as it was: a plan goes on as a task instead.
-  if (!reply.task) keepTranscript(conv, messages)
+  if (!reply.task) keepTranscript(conv, messages, local)
 }
 
 /** Runs a plugin's or a connector's tool, asking the writer first when it changes something. */
@@ -1109,7 +1171,7 @@ function structured<T>(
 
 async function guidedChat(
   input: TurnInput,
-  system: ChatRequest['system'],
+  { system, focusText: view }: Context,
   reply: Assistant,
   update: () => void,
 ) {
@@ -1129,7 +1191,15 @@ async function guidedChat(
   ]
   const r = await structured<{ answer: string; action?: string; instruction?: string }>(
     input.model,
-    { system, messages, maxTokens: 1500, cacheTtl: '1h' },
+    {
+      system,
+      messages:
+        input.model.route === 'local'
+          ? localMessages(messages, view, input.model.profile.context, system, 1500)
+          : messages,
+      maxTokens: 1500,
+      cacheTtl: '1h',
+    },
     'chat',
     // Only the answer is needed: a reply without an action is a reply that changes nothing.
     (v) =>
@@ -1185,7 +1255,7 @@ async function guidedChat(
             content: [
               {
                 type: 'text',
-                text: `${(user?.type === 'user' && user.focusText) || ''}\n\n---\n${quotedText(user?.type === 'user' ? user.quotes : undefined)}\n\n${BRAINSTORM_TASK[lang].replace('{x}', r.value.instruction || input.text)}${hint}`,
+                text: `${view}\n\n---\n${quotedText(user?.type === 'user' ? user.quotes : undefined)}\n\n${BRAINSTORM_TASK[lang].replace('{x}', r.value.instruction || input.text)}${hint}`,
               },
             ],
           },
@@ -1439,7 +1509,7 @@ export function editSummary(conv: Conversation, turnId: string, text: string): b
 }
 
 /** True when the conversation passes 60% of the model's usable window (40% for Guided). */
-export function needsCompaction(conv: Conversation, profile: Profile): boolean {
+export function needsCompaction(conv: Conversation, profile: Profile, local = false): boolean {
   const used = conv.turns
     .slice(conv.compactedAt ?? 0)
     .reduce(
@@ -1447,12 +1517,12 @@ export function needsCompaction(conv: Conversation, profile: Profile): boolean {
         n +
         (t.type === 'divider'
           ? 0
-          : tokens(t.text) + (t.type === 'user' ? tokens(t.focusText ?? '') : 0)),
+          : tokens(t.text) + (t.type === 'user' && !local ? tokens(t.focusText ?? '') : 0)),
       tokens(lastSummary(conv) ?? ''),
     )
   // A transcript sent again also sends the tool calls and results the turns leave out.
   return (
-    Math.max(used, transcriptTokens(conv)) >
+    Math.max(used, transcriptTokens(conv, local)) >
     profile.context * (profile.harness === 'guided' ? 0.4 : 0.6)
   )
 }

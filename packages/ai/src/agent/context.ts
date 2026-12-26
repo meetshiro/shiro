@@ -98,6 +98,8 @@ export interface Pinned {
 }
 
 export interface ContextInput {
+  /** A local chat uses the current question to select excerpts inside its window. */
+  local?: { context: number; question: string }
   harness: Harness
   focus: Focus
   /** False when the writer removed the view from the Sees line. */
@@ -136,7 +138,13 @@ const BUDGET = {
 }
 
 export function buildContext(b: Book, input: ContextInput): Context {
-  const budget = BUDGET[input.harness]
+  const budget = { ...BUDGET[input.harness] }
+  const local = input.local
+  if (local) {
+    budget.focus = Math.min(budget.focus, Math.floor(local.context / 6))
+    budget.always = Math.min(budget.always, Math.floor(local.context / 10))
+    budget.memory = Math.min(budget.memory, Math.floor(local.context / 12))
+  }
   const unit = unitWord(b)
   const system: SystemBlock[] = [
     {
@@ -147,12 +155,17 @@ export function buildContext(b: Book, input: ContextInput): Context {
       label: 'instructions',
     },
     // The counts go with the message (below): the card stays the same as the writer types.
-    { text: projectCard(b, { counts: false }), stable: true, label: 'project' },
+    {
+      text: projectCard(b, { counts: false, compact: !!local && input.harness === 'guided' }),
+      stable: true,
+      label: 'project',
+    },
   ]
   const sk = fitSkills(input.skills, input.harness === 'guided', budget.skills)
   if (sk.text) system.push({ text: `Active skills:\n${sk.text}`, stable: true, label: 'skills' })
   if (input.memory.trim()) {
-    const mem = input.harness === 'guided' ? input.memory.slice(0, budget.memory * 4) : input.memory
+    const mem =
+      input.harness === 'guided' || local ? input.memory.slice(0, budget.memory * 4) : input.memory
     system.push({
       text: `Project memory (the writer's notes for you; advice, not rules):\n${mem.trim()}`,
       label: 'memory',
@@ -216,7 +229,10 @@ export function buildContext(b: Book, input: ContextInput): Context {
         )
           parts.push(`Text with paragraph markers:\n${withMarkers(body)}`)
         else {
-          const around = aroundCursor(body, f.cursorBefore ?? f.selection ?? '', budget.focus * 3)
+          const near = f.cursorBefore ?? f.selection ?? ''
+          const around = local
+            ? localExcerpt(body, near, local.question, budget.focus * 3)
+            : aroundCursor(body, near, budget.focus * 3)
           parts.push(
             `Text around the cursor (the ${unit.one} is longer; use read for the rest):\n${around}`,
           )
@@ -262,7 +278,14 @@ export function buildContext(b: Book, input: ContextInput): Context {
     parts.push(`The writer is in Publish, on ${f.tab}.`)
   }
 
+  const pinCount = input.pinned.filter(
+    (p) => p.kind === 'chapter' || p.kind === 'scene' || p.kind === 'note',
+  ).length
+  const pinChars = local
+    ? Math.min(budget.focus * 4, Math.floor(local.context / Math.max(pinCount, 1)))
+    : budget.focus * 4
   for (const p of input.pinned) {
+    if (input.excluded?.includes(p.id)) continue
     if (p.kind === 'comment') {
       if (p.text) parts.push(`Pinned comment thread:\n${p.text}`)
       continue
@@ -280,18 +303,20 @@ export function buildContext(b: Book, input: ContextInput): Context {
       const n = b.vault.node(p.id)
       if (n) {
         sees.push({ kind: 'chapter', id: n.id, label: n.title })
-        const text = b.vault
-          .scenes(n)
-          .map((s) => `## ${s.title}\n${withMarkers(textOf(b, s.id))}`)
-          .join('\n\n')
-        parts.push(`Pinned chapter "${n.title}" (id ${n.id}):\n${text.slice(0, budget.focus * 4)}`)
+        let text = ''
+        for (const scene of b.vault.scenes(n)) {
+          if (isHidden(b, scene.id) || input.excluded?.includes(scene.id)) continue
+          text += `${text ? '\n\n' : ''}## ${scene.title}\n${withMarkers(textOf(b, scene.id))}`
+          if (text.length >= pinChars) break
+        }
+        parts.push(`Pinned chapter "${n.title}" (id ${n.id}):\n${text.slice(0, pinChars)}`)
       }
     } else {
       const n = b.vault.node(p.id)
-      if (n) {
+      if (n && !isHidden(b, n.id)) {
         sees.push({ kind: p.kind, id: n.id, label: n.title })
         parts.push(
-          `Pinned ${p.kind === 'note' ? 'note' : unit.one} "${n.title}" (id ${n.id}):\n${withMarkers(textOf(b, n.id)).slice(0, budget.focus * 4)}`,
+          `Pinned ${p.kind === 'note' ? 'note' : unit.one} "${n.title}" (id ${n.id}):\n${withMarkers(textOf(b, n.id)).slice(0, pinChars)}`,
         )
       }
     }
@@ -299,7 +324,10 @@ export function buildContext(b: Book, input: ContextInput): Context {
 
   // The World layer: entries named in the view or in this book's cast, as of this book. Scenes
   // set to always come after, so they never crowd out the entries the view names.
-  const world = worldPicks(b, parts.join('\n'), budget.world, { excluded: input.excluded })
+  const evidence = local ? [local.question, ...parts] : parts
+  const world = worldPicks(b, evidence.join('\n'), budget.world, {
+    excluded: input.excluded,
+  }).filter((p) => !local || !sees.some((s) => s.kind === 'entry' && s.id === p.entry.id))
   alwaysShown(b, input, sees, parts, budget.always)
   for (const p of world)
     if (!sees.some((s) => s.id === p.entry.id))
@@ -438,6 +466,49 @@ function previousEnd(b: Book, id: string): string {
   const last = prev[prev.length - 1] ?? ''
   const time = sceneInfo(scenes[i - 1]!).storyTime
   return `${last.slice(-400)}${time ? ` (story time: ${time})` : ''}`
+}
+
+/**
+ * For a long local scene keep the cursor and retrieve relevant paragraphs outside
+ * that slice. Match within this visible scene only. Keep original paragraph numbers
+ * for citations, and keep the excerpt stable when the question has no matches.
+ */
+function localExcerpt(body: string, near: string, question: string, chars: number): string {
+  const key = near.trim().slice(-80)
+  const at = key ? body.indexOf(key) : -1
+  const center = at < 0 ? Math.floor(body.length / 2) : at + key.length
+  const terms = new Set(
+    question
+      .toLowerCase()
+      .match(/[\p{L}\p{N}]{4,}/gu)
+      ?.slice(0, 40),
+  )
+  const extra = terms.size ? Math.min(1800, Math.floor(chars / 4)) : 0
+  const width = chars - extra
+  const from = Math.max(0, Math.min(body.length - width, center - Math.floor(width / 2)))
+  const around = body.slice(from, from + width)
+  if (!extra) return around
+  const hits: { score: number; n: number; text: string }[] = []
+  let n = 0
+  for (const match of body.matchAll(/[^\n]+(?:\n(?!\s*\n)[^\n]+)*/g)) {
+    const text = match[0].trim()
+    if (!text) continue
+    n++
+    if (match.index < from + width && match.index + match[0].length > from) continue
+    const words = text.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) ?? []
+    const score = new Set(words.filter((word) => terms.has(word))).size
+    if (score) hits.push({ score, n, text })
+  }
+  if (!hits.length) return localExcerpt(body, near, '', chars)
+  let remaining = extra
+  const passages: string[] = []
+  for (const hit of hits.sort((a, b) => b.score - a.score).slice(0, 3)) {
+    if (remaining < 80) break
+    const line = `¶${hit.n} ${hit.text}`
+    passages.push(line.length > remaining ? line.slice(0, remaining - 1) + '…' : line)
+    remaining -= line.length + 2
+  }
+  return around + '\n\nOther matching passages from this scene:\n' + passages.join('\n\n')
 }
 
 function aroundCursor(body: string, near: string, chars: number): string {
@@ -685,7 +756,7 @@ export function outlineBlock(b: Book): string {
 }
 
 /** Title, kind of book, book N of a series, language, the cast and locks: always sent. */
-export function projectCard(b: Book, opts: { counts?: boolean } = {}): string {
+export function projectCard(b: Book, opts: { counts?: boolean; compact?: boolean } = {}): string {
   if (isCarnetBook(b)) return carnetCard(b, opts.counts !== false)
   const p = b.vault.project
   const unit = unitWord(b)
@@ -703,17 +774,20 @@ export function projectCard(b: Book, opts: { counts?: boolean } = {}): string {
     lines.push(
       `A collection: separate pieces in one book, each standing alone. Characters, facts and threads of one piece do not carry into another unless the writer links them.`,
     )
-  const rows = outline(b)
   if (opts.counts !== false) lines.push(countsLine(b))
-  const structure = structureCard(b)
-  if (structure) lines.push(structure)
-  const labels = vaultLabels(b.vault)
-  lines.push(
-    labels.length
-      ? `Labels (one per ${unit.one}, the labels tool manages them): ${labels.map((l) => `${l.name} (${l.color})`).join(', ')}.`
-      : `No labels yet (the labels tool can add some).`,
-  )
-  lines.push(`Statuses, in order: ${statusesFor(p).join(', ')}.`)
+  // Guided local models have no structure or label tools. Keep story facts,
+  // locks, spelling and audience, without an inventory of editing controls.
+  if (!opts.compact) {
+    const structure = structureCard(b)
+    if (structure) lines.push(structure)
+    const labels = vaultLabels(b.vault)
+    lines.push(
+      labels.length
+        ? `Labels (one per ${unit.one}, the labels tool manages them): ${labels.map((l) => `${l.name} (${l.color})`).join(', ')}.`
+        : `No labels yet (the labels tool can add some).`,
+    )
+    lines.push(`Statuses, in order: ${statusesFor(p).join(', ')}.`)
+  }
   if (b.cast.length)
     lines.push(`Cast of this book: ${b.cast.map((c) => `${c.entry} (${c.role})`).join(', ')}.`)
   const style = b.world?.style ?? []
@@ -731,7 +805,7 @@ export function projectCard(b: Book, opts: { counts?: boolean } = {}): string {
           ', ',
         )}. To write in one, read it with the language tool and keep to its words and grammar; mark the passage <span lang="code">…</span>. A word you have to invent goes to the writer with language add_words and coined: true.`,
     )
-  const locked = rows.filter((r) => r.locked && !r.hidden)
+  const locked = b.vault.scenes().filter((s) => isLocked(b, s.id) && !isHidden(b, s.id))
   if (locked.length) lines.push(`Locked (read only): ${locked.map((r) => r.title).join(', ')}.`)
   const pass = passCard(b)
   if (pass) lines.push(pass)
@@ -816,9 +890,14 @@ export function countsLine(b: Book): string {
     const n = b.world?.list(undefined, { pages: true }).length ?? 0
     return `${n} ${n === 1 ? 'page' : 'pages'}.`
   }
-  const rows = outline(b)
+  // Counts need only the parent IDs. Avoid building every scene's synopsis,
+  // fields, keywords and lock status on each message.
+  const v = b.vault
+  const rows = v.scenes()
   const unit = unitWord(b)
-  const chapters = new Set(rows.map((r) => r.chapterId)).size
+  const chapters = new Set(
+    rows.map((s) => v.chapterOf(s.id)?.id ?? v.partOf(s.id)?.id ?? v.manuscript.id),
+  ).size
   return `${chapters} ${chapters === 1 ? 'chapter' : 'chapters'}, ${rows.length} ${rows.length === 1 ? unit.one : unit.many}, ${b.vault.words.toLocaleString('en')} ${b.vault.words === 1 ? 'word' : 'words'}.`
 }
 

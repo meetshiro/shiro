@@ -471,6 +471,9 @@ export interface Secrets {
 
 export interface Download {
   file: string
+  /** Original Hugging Face source for resuming a model the writer added. */
+  url?: string
+  sha256?: string | null
   /** Bytes so far and in all. */
   done: number
   total: number
@@ -490,7 +493,7 @@ export interface LocalModels {
   /** Copies a GGUF file the writer picks into the models folder. Null when cancelled. */
   addFile(): Promise<string | null>
   /** Starts the llama.cpp server with a model on port 8737; resolves once it answers. */
-  start(file: string, context: number): Promise<void>
+  start(file: string, context: number): Promise<number | void>
   /**
    * Starts the search server with the search model on port 8738, beside the chat server
    * (docs/search); resolves once it answers.

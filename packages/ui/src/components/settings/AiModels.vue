@@ -4,6 +4,9 @@ import {
   displayName,
   fits,
   LOCAL_MODELS,
+  looksLikeEmbedding,
+  localWindow,
+  type LocalSample,
   PROVIDERS,
   recommend,
   sameRef,
@@ -12,6 +15,7 @@ import {
   type ProviderId,
 } from '@shiro/ai'
 import {
+  Activity,
   Check,
   ChevronDown,
   Cpu,
@@ -19,9 +23,7 @@ import {
   Ellipsis,
   FileInput,
   MemoryStick,
-  Pause,
   PenLine,
-  Play,
   Plus,
   Trash2,
   X,
@@ -34,11 +36,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from 'reka-ui'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useBackend, type Download as Dl } from '../../backend/types'
 import { useAiStore } from '../../stores/ai'
 import ConfirmDialog from '../base/ConfirmDialog.vue'
+import ModelDownload from './ModelDownload.vue'
 import ModelMark, { type ModelFamily } from './ModelMark.vue'
 import ModelModeMenu from './ModelModeMenu.vue'
 import ModelRow, { contextSize } from './ModelRow.vue'
@@ -51,61 +54,91 @@ import SpeechModels from './SpeechModels.vue'
 // Rows read as in Hosted models (ModelRow): a switch offers an installed model in the model
 // menus, "Write with this" and Remove wait in its ⋯ menu, and the model Shiro writes with wears
 // the same tag on both pages.
-const { t, locale } = useI18n()
+const { t, locale, n } = useI18n()
 const ai = useAiStore()
 const backend = useBackend()
 const local = backend.local
 const hw = ref<Hardware | null>(null)
-const installed = ref<{ file: string; size: number }[]>([])
-const downloads = ref<Dl[]>([])
-const running = ref<string | null>(null)
+const installed = computed(() => ai.localFiles)
 const busy = ref<string | null>(null)
 const error = ref<string | null>(null)
-let timer: ReturnType<typeof setInterval> | undefined
-// Download speed per file, smoothed over the polls, for the time left.
-const speed = ref(new Map<string, { done: number; at: number; rate: number }>())
-
-async function refresh() {
-  if (!local) return
-  ;[installed.value, downloads.value, running.value] = await Promise.all([
-    local.installed(),
-    local.downloads(),
-    local.running(),
-  ])
-  const now = Date.now()
-  const next = new Map<string, { done: number; at: number; rate: number }>()
-  for (const d of downloads.value) {
-    if (d.state !== 'running') continue
-    const prev = speed.value.get(d.file)
-    if (!prev || d.done < prev.done) {
-      next.set(d.file, { done: d.done, at: now, rate: 0 })
-      continue
-    }
-    const seconds = (now - prev.at) / 1000
-    const rate = seconds > 0 ? (d.done - prev.done) / seconds : 0
-    next.set(d.file, {
-      done: d.done,
-      at: now,
-      rate: prev.rate ? prev.rate * 0.8 + rate * 0.2 : rate,
-    })
-  }
-  speed.value = next
+const serving = computed(() => ai.loadingLocal || ai.runningLocal)
+const testing = shallowRef<AbortController | null>(null)
+const result = ref<{ first: LocalSample; repeat: LocalSample } | null>(null)
+let read = 0
+async function readMachine() {
+  const id = ++read
+  const info = await backend.hardware?.().catch(() => null)
+  if (id === read) hw.value = info ?? null
 }
-onMounted(async () => {
-  hw.value = (await backend.hardware?.().catch(() => null)) ?? null
-  await refresh()
-  void ai.discover(['llamacpp', 'ollama', 'lmstudio'])
-  timer = setInterval(() => {
-    if (downloads.value.some((d) => d.state === 'running' || d.state === 'checking')) void refresh()
-  }, 1000)
+watch(serving, () => {
+  result.value = null
+  testing.value?.abort()
 })
-onBeforeUnmount(() => clearInterval(timer))
+watch(() => ai.runningLocal, readMachine)
+onBeforeUnmount(() => testing.value?.abort())
+async function testSpeed() {
+  const file = ai.runningLocal
+  if (!file || testing.value || ai.localBusy) return
+  const controller = new AbortController()
+  testing.value = controller
+  result.value = null
+  error.value = null
+  const timer = setTimeout(() => controller.abort('timeout'), 90_000)
+  try {
+    const measured = await ai.benchmarkLocal(file, controller.signal)
+    if (!controller.signal.aborted && file === serving.value) result.value = measured
+  } catch {
+    if (!controller.signal.aborted || controller.signal.reason === 'timeout')
+      error.value = t('settings.ai.models.testFailed')
+  } finally {
+    clearTimeout(timer)
+    testing.value = null
+    void readMachine()
+  }
+}
+const sample = computed(() => {
+  if (!result.value) return ''
+  const { first, repeat } = result.value
+  const ms = (v: number) => n(Math.round(v))
+  const cached = repeat.usage.cachedTokens
+  return [
+    t('settings.ai.models.firstText', {
+      first: ms(first.firstTextMs),
+      repeat: ms(repeat.firstTextMs),
+    }),
+    repeat.usage.outputTokens > 0 &&
+      t('settings.ai.models.replyTime', {
+        tokens: n(repeat.usage.outputTokens),
+        ms: ms(repeat.elapsedMs),
+      }),
+    cached !== undefined && t('settings.ai.models.cached', { tokens: n(cached) }),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+})
+onMounted(async () => {
+  // ProvidersPage already discovers the installed files and other local apps.
+  await act('status', async () => {
+    const before = ai.runningLocal
+    await Promise.all([ai.refreshRunning(), ai.refreshDownloads()])
+    if (before === ai.runningLocal) void readMachine()
+  })
+})
 
-const rec = computed(() => (hw.value ? recommend(hw.value) : null))
+const rec = computed(() => {
+  if (!hw.value) return null
+  const pick = recommend(hw.value)
+  return fits(pick.write, hw.value) ? pick : null
+})
 const gb = (bytes: number) => (bytes / 1024 ** 3).toFixed(1)
 const apps = computed(() =>
   (['ollama', 'lmstudio'] as const)
-    .map((id) => ({ id, name: PROVIDERS[id].name, list: ai.found[id] ?? [] }))
+    .map((id) => ({
+      id,
+      name: PROVIDERS[id].name,
+      list: (ai.found[id] ?? []).filter((m) => !looksLikeEmbedding(m.id)),
+    }))
     .filter((a) => a.list.length > 0),
 )
 function useApp(provider: 'ollama' | 'lmstudio', modelId: string, name: string) {
@@ -116,31 +149,17 @@ function useApp(provider: 'ollama' | 'lmstudio', modelId: string, name: string) 
 function fileOf(m: LocalModel) {
   return m.files[0]!
 }
-const progressLabel = {
-  running: 'settings.ai.models.downloading',
-  checking: 'settings.ai.models.checking',
-  paused: 'settings.ai.models.paused',
-  error: 'settings.ai.models.failed',
-} as const
 function dl(m: LocalModel) {
-  return downloads.value.find((d) => d.file === fileOf(m).file)
+  return ai.downloads.find((d) => d.file === fileOf(m).file)
 }
-/** The server's size once the response starts, the catalogue's until then. */
-function totalOf(m: LocalModel) {
-  return dl(m)?.total || fileOf(m).size
+function control(file: string, action: 'pause' | 'cancel') {
+  return act(file, async () => {
+    await local![action](file)
+    await ai.refreshDownloads()
+  })
 }
-function timeLeft(m: LocalModel) {
-  const d = dl(m)
-  const rate = d && speed.value.get(d.file)?.rate
-  if (!d || d.state !== 'running' || !rate) return null
-  const minutes = (totalOf(m) - d.done) / rate / 60
-  if (minutes < 1) return t('settings.ai.models.leftSoon')
-  if (minutes < 90) {
-    const n = Math.round(minutes)
-    return t('settings.ai.models.leftMinutes', { n }, n)
-  }
-  const n = Math.round(minutes / 60)
-  return t('settings.ai.models.leftHours', { n }, n)
+function resume(d: Dl) {
+  if (d.url) return act(d.file, () => ai.download(d.url!, d.file, d.sha256 ?? undefined))
 }
 function has(m: LocalModel) {
   return installed.value.some((f) => f.file === fileOf(m).file)
@@ -150,7 +169,6 @@ async function act(file: string, fn: () => Promise<void>) {
   error.value = null
   try {
     await fn()
-    await refresh()
   } catch (e) {
     error.value = String(e instanceof Error ? e.message : e)
   } finally {
@@ -160,7 +178,7 @@ async function act(file: string, fn: () => Promise<void>) {
 function download(m: LocalModel) {
   const f = fileOf(m)
   return act(f.file, () =>
-    local!.download(
+    ai.download(
       `https://huggingface.co/${m.repo}/resolve/main/${f.file}`,
       f.file,
       f.sha256 || undefined,
@@ -168,10 +186,9 @@ function download(m: LocalModel) {
   )
 }
 /** Starts the server with this model and makes it the one Shiro writes with. */
-function use(file: string, context = 32768, where = 'own') {
+function use(file: string, where = 'own') {
   return act(file, async () => {
-    await local!.start(file, context)
-    await ai.discover(['llamacpp'])
+    await ai.loadLocal(file)
     ai.setMain({ route: 'local', provider: 'llamacpp', modelId: file })
     say(where, t('settings.ai.models.nowWrites', { name: displayName('llamacpp', file) }))
   })
@@ -199,31 +216,20 @@ function offer(where: string, provider: ProviderId, modelId: string, on: boolean
   say(where, moved && t('settings.ai.models.nowWrites', { name: moved }))
 }
 function facts(m: LocalModel) {
-  const c = contextSize(m.context)
+  const c = contextSize(localWindow(m.profile, actualSize(m), hw.value))
   return [
     (m.note as Partial<Record<string, string>>)[lang.value] ?? m.note.en,
     'm' in c ? t('settings.ai.models.contextM', c) : t('settings.ai.models.context', c),
-    t('settings.ai.models.size', { gb: gb(fileOf(m).size) }),
+    t('settings.ai.models.size', { gb: gb(actualSize(m)) }),
   ].join(' · ')
 }
-function percent(m: LocalModel) {
-  return Math.floor(((dl(m)?.done ?? 0) / totalOf(m)) * 100)
-}
-function progressText(m: LocalModel) {
-  const d = dl(m)!
-  if (d.state === 'error') return t(progressLabel.error)
-  return [
-    t(progressLabel[d.state]),
-    t('settings.ai.models.progress', { done: gb(d.done), total: gb(totalOf(m)) }),
-    timeLeft(m),
-  ]
-    .filter(Boolean)
-    .join(' · ')
+function actualSize(m: LocalModel) {
+  return installed.value.find((f) => f.file === fileOf(m).file)?.size ?? fileOf(m).size
 }
 /** "1 installed · 2.6 GB" on a family's header, like the key on a provider's. */
 function installedOf(list: LocalModel[]) {
   const have = list.filter(has)
-  const bytes = have.reduce((sum, m) => sum + fileOf(m).size, 0)
+  const bytes = have.reduce((sum, m) => sum + actualSize(m), 0)
   return have.length
     ? t('settings.ai.models.installedCount', { n: have.length, gb: gb(bytes) }, have.length)
     : ''
@@ -240,7 +246,15 @@ const removeOpen = computed({
 function confirmRemove() {
   const r = removing.value
   removing.value = null
-  if (r) void act(r.file, () => local!.remove(r.file))
+
+  if (r)
+    void act(r.file, async () => {
+      await local!.remove(r.file)
+      await Promise.all([ai.refreshLocal(), ai.refreshRunning()])
+      const model = refOf('llamacpp', r.file)
+      ai.moveMainOff(model)
+      if (sameRef(ai.models.search, model)) ai.setSearch(null)
+    })
 }
 
 // Add from Hugging Face: "org/repo" or a link; the Q4_K_M file when there is one. The field
@@ -258,29 +272,48 @@ function closeHf() {
   hf.value = ''
 }
 async function addHf() {
-  const m = /(?:huggingface\.co\/)?([\w.-]+\/[\w.-]+)/.exec(hf.value.trim())
-  if (!m || !local) return
+  const input = hf.value.trim()
+  const m =
+    /^(?:https:\/\/huggingface\.co\/)?([\w-][\w.-]*\/[\w-][\w.-]*)(?:\/(?:tree|blob|resolve)\/main(?:\/([^/?#]+))?)?\/?(?:[?#].*)?$/i.exec(
+      input,
+    )
+  if (!m || !local) {
+    error.value = t('settings.ai.models.hfInvalid')
+    return
+  }
   const repo = m[1]!
-  await act(repo, async () => {
+  await act(input, async () => {
     const f = backend.fetch ?? fetch
-    const res = await f(`https://huggingface.co/api/models/${repo}/tree/main`)
-    if (!res.ok) throw new Error(`${res.status}`)
-    const files = ((await res.json()) as { path: string }[])
-      .map((x) => x.path)
-      .filter((p) => p.endsWith('.gguf'))
-    const pick = files.find((p) => /q4_k_m/i.test(p)) ?? files[0]
-    if (!pick) throw new Error('No GGUF file')
-    await local.download(`https://huggingface.co/${repo}/resolve/main/${pick}`, pick)
+    const res = await f(`https://huggingface.co/api/models/${repo}/tree/main`, {
+      signal: AbortSignal.timeout(15000),
+    })
+    if (!res.ok) throw new Error(`Hugging Face (${res.status})`)
+    const files = ((await res.json()) as { path: string; lfs?: { oid?: string } }[]).filter(
+      ({ path }) => /^[^/\\]+\.gguf$/i.test(path) && !/mmproj|-[0-9]+-of-[0-9]+\.gguf$/i.test(path),
+    )
+    const requested = m[2] && decodeURIComponent(m[2])
+    const pick = requested
+      ? files.find((x) => x.path === requested)
+      : (files.find((x) => /q4_k_m/i.test(x.path)) ?? files[0])
+    if (!pick) throw new Error(t('settings.ai.models.hfMissing'))
+    const file = pick.path
+    const hash = pick.lfs?.oid
+    await ai.download(
+      `https://huggingface.co/${repo}/resolve/main/${encodeURIComponent(file)}`,
+      file,
+      hash && /^[a-f0-9]{64}$/i.test(hash) ? hash : undefined,
+    )
     closeHf()
   })
 }
 async function addFile() {
   if (!local) return
   await act('file', async () => {
-    await local.addFile()
+    if (await local.addFile()) await ai.refreshLocal()
   })
 }
 const catalogueFiles = new Set(LOCAL_MODELS.map((m) => fileOf(m).file))
+const pending = computed(() => ai.downloads.filter((d) => !catalogueFiles.has(d.file)))
 const extra = computed(() => installed.value.filter((f) => !catalogueFiles.has(f.file)))
 const lang = computed(() => langOf(locale.value))
 
@@ -313,21 +346,92 @@ const groups = computed(() => {
   <p v-if="!local" class="note">{{ t('settings.ai.models.web') }}</p>
 
   <div class="shiro-islands">
-    <section v-if="hw" class="shiro-island">
-      <div class="machine">
+    <section v-if="hw || serving" class="shiro-island">
+      <div v-if="hw" class="machine">
         <Cpu :size="16" :stroke-width="1.8" aria-hidden="true" />
         <div class="what">
           <b>{{
             t('settings.ai.models.machine', { chip: hw.gpu ?? hw.machine, gb: hw.memory })
           }}</b>
+          <small v-if="hw.availableBytes !== undefined">{{
+            t('settings.ai.models.available', { gb: gb(hw.availableBytes) })
+          }}</small>
           <small v-if="rec">{{
             rec.write.id === rec.quick.id
               ? t('settings.ai.models.recommendOne', { name: rec.write.name })
               : t('settings.ai.models.recommend', { write: rec.write.name, quick: rec.quick.name })
           }}</small>
         </div>
+        <button
+          v-if="local && rec && !has(rec.write) && !dl(rec.write)"
+          type="button"
+          class="action"
+          :disabled="!!busy"
+          @click="download(rec.write)"
+        >
+          <Download :size="14" aria-hidden="true" />
+          {{
+            t('settings.ai.models.installPick', {
+              name: rec.write.name,
+              gb: gb(fileOf(rec.write).size),
+            })
+          }}
+        </button>
+      </div>
+      <div v-if="serving" class="machine" data-testid="local-server">
+        <MemoryStick :size="16" :stroke-width="1.8" aria-hidden="true" />
+        <div class="what" role="status">
+          <b>{{
+            t(ai.loadingLocal ? 'settings.ai.models.loading' : 'settings.ai.models.loaded', {
+              name: displayName('llamacpp', serving),
+            })
+          }}</b>
+          <small v-if="!ai.loadingLocal">
+            <template v-if="ai.runningContext"
+              >{{ t('settings.ai.models.context', { k: ai.runningContext / 1024 }) }} ·
+            </template>
+            {{ t('settings.ai.models.unloadHint') }}
+          </small>
+        </div>
+        <button
+          v-if="!ai.loadingLocal"
+          type="button"
+          class="action"
+          :disabled="ai.localBusy || !!busy"
+          @click="act(serving, () => ai.loadLocal(null))"
+        >
+          {{ t('settings.ai.models.unload') }}
+        </button>
+      </div>
+      <div
+        v-if="
+          ai.runningLocal && ai.installed.includes(ai.runningLocal) && (testing || !ai.loadingLocal)
+        "
+        class="machine"
+        data-testid="local-speed"
+      >
+        <Activity :size="16" :stroke-width="1.8" aria-hidden="true" />
+        <div class="what" role="status">
+          <b>{{ t(testing ? 'settings.ai.models.testingSpeed' : 'settings.ai.models.speed') }}</b>
+          <small>{{ sample || t('settings.ai.models.speedHint') }}</small>
+        </div>
+        <button v-if="testing" class="action" type="button" @click="testing.abort()">
+          {{ t('settings.ai.models.cancel') }}
+        </button>
+        <button
+          v-else
+          class="action"
+          type="button"
+          :disabled="ai.localBusy || !!busy"
+          @click="testSpeed"
+        >
+          {{ t('settings.ai.models.testSpeed') }}
+        </button>
       </div>
     </section>
+    <p v-if="error || ai.downloadError" class="error" role="alert">
+      {{ error || ai.downloadError }}
+    </p>
     <template v-if="local">
       <section v-for="g in groups" :key="g.id" class="shiro-island" :data-family="g.id">
         <div class="source">
@@ -338,147 +442,125 @@ const groups = computed(() => {
           </div>
           <span v-if="installedOf(g.list)" class="chip">{{ installedOf(g.list) }}</span>
         </div>
-        <ModelRow
-          v-for="m in g.list"
-          :key="m.id"
-          :data-model="m.id"
-          :name="m.name"
-          :current="
-            writesWith('llamacpp', fileOf(m).file) ? t('settings.ai.models.writesWith') : undefined
-          "
-          :recommended="!has(m) && (rec?.write.id === m.id || rec?.quick.id === m.id)"
-          :dim="!!hw && !fits(m, hw) && !has(m)"
-          :off="has(m) && m.tier !== 'embeddings' && !ai.localShown('llamacpp', fileOf(m).file)"
-        >
-          <template #meta>{{ facts(m) }}</template>
-          <template v-if="dl(m)" #below>
-            <div
-              class="progress"
-              :class="{ paused: dl(m)!.state === 'paused', failed: dl(m)!.state === 'error' }"
-              role="status"
-              :title="dl(m)!.error"
-            >
-              <span class="bar"><i :style="{ width: `${percent(m)}%` }" /></span>
-              <small>{{ progressText(m) }}</small>
-            </div>
-          </template>
-          <template #end>
-            <template v-if="dl(m)">
-              <button
-                v-if="dl(m)!.state === 'running'"
-                type="button"
-                class="icon"
-                :aria-label="t('settings.ai.models.pause')"
-                @click="act(fileOf(m).file, () => local!.pause(fileOf(m).file))"
-              >
-                <Pause :size="14" :stroke-width="1.8" />
-              </button>
-              <button
-                v-else-if="dl(m)!.state === 'paused' || dl(m)!.state === 'error'"
-                type="button"
-                class="icon"
-                :aria-label="t('settings.ai.models.resume')"
-                @click="download(m)"
-              >
-                <Play :size="14" :stroke-width="1.8" />
-              </button>
-              <button
-                type="button"
-                class="icon"
-                :aria-label="t('settings.ai.models.cancel')"
-                @click="act(fileOf(m).file, () => local!.cancel(fileOf(m).file))"
-              >
-                <X :size="14" :stroke-width="1.8" />
-              </button>
-            </template>
-            <template v-else-if="has(m)">
-              <span v-if="m.tier === 'embeddings'" class="ok"
-                ><Check :size="14" :stroke-width="1.8" aria-hidden="true" />{{
-                  t('settings.ai.models.installed')
+        <template v-for="m in g.list" :key="m.id">
+          <ModelDownload
+            v-if="dl(m)"
+            :name="m.name"
+            :data-model="m.id"
+            :transfer="dl(m)!"
+            :size="fileOf(m).size"
+            @pause="control(fileOf(m).file, 'pause')"
+            @cancel="control(fileOf(m).file, 'cancel')"
+            @resume="dl(m)!.url ? resume(dl(m)!) : download(m)"
+          />
+          <ModelRow
+            v-else
+            :data-model="m.id"
+            :name="m.name"
+            :current="
+              writesWith('llamacpp', fileOf(m).file)
+                ? t('settings.ai.models.writesWith')
+                : undefined
+            "
+            :recommended="!has(m) && (rec?.write.id === m.id || rec?.quick.id === m.id)"
+            :dim="!!hw && !fits(m, hw) && !has(m)"
+            :off="has(m) && m.tier !== 'embeddings' && !ai.localShown('llamacpp', fileOf(m).file)"
+          >
+            <template #meta>{{ facts(m) }}</template>
+            <template #end>
+              <template v-if="has(m)">
+                <span v-if="m.tier === 'embeddings'" class="ok"
+                  ><Check :size="14" :stroke-width="1.8" aria-hidden="true" />{{
+                    t('settings.ai.models.installed')
+                  }}</span
+                >
+                <button
+                  v-else
+                  type="button"
+                  role="switch"
+                  class="switch"
+                  :aria-checked="ai.localShown('llamacpp', fileOf(m).file)"
+                  :aria-label="m.name"
+                  @click="
+                    offer(
+                      g.id,
+                      'llamacpp',
+                      fileOf(m).file,
+                      !ai.localShown('llamacpp', fileOf(m).file),
+                    )
+                  "
+                />
+                <DropdownMenuRoot :modal="false">
+                  <DropdownMenuTrigger
+                    class="icon reveal"
+                    :aria-label="t('settings.ai.models.more', { name: m.name })"
+                  >
+                    <Ellipsis :size="16" :stroke-width="1.8" aria-hidden="true" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuPortal>
+                    <DropdownMenuContent class="shiro-menu" align="end" :side-offset="4">
+                      <template v-if="m.tier !== 'embeddings'">
+                        <DropdownMenuItem
+                          class="shiro-menu-item with-icon"
+                          :disabled="
+                            ai.localBusy ||
+                            busy === fileOf(m).file ||
+                            writesWith('llamacpp', fileOf(m).file) ||
+                            !ai.localShown('llamacpp', fileOf(m).file)
+                          "
+                          @select="use(fileOf(m).file, g.id)"
+                        >
+                          <PenLine :size="16" :stroke-width="1.8" aria-hidden="true" />{{
+                            t('settings.ai.models.writeWith')
+                          }}
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator class="shiro-menu-sep" />
+                      </template>
+                      <DropdownMenuItem
+                        class="shiro-menu-item with-icon danger"
+                        :disabled="
+                          busy === fileOf(m).file ||
+                          (m.tier === 'embeddings' ? ai.searchBusy : ai.localBusy)
+                        "
+                        @select="
+                          removing = {
+                            file: fileOf(m).file,
+                            name: m.name,
+                            size: actualSize(m),
+                            own: false,
+                          }
+                        "
+                      >
+                        <Trash2 :size="16" :stroke-width="1.8" aria-hidden="true" />{{
+                          t('settings.ai.models.remove')
+                        }}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenuPortal>
+                </DropdownMenuRoot>
+              </template>
+              <span
+                v-else-if="hw && !fits(m, hw)"
+                class="need"
+                :title="t('settings.ai.models.memoryHere', { gb: hw.memory })"
+                ><MemoryStick :size="14" :stroke-width="1.8" aria-hidden="true" />{{
+                  t('settings.ai.models.needs', { gb: m.ram })
                 }}</span
               >
               <button
                 v-else
                 type="button"
-                role="switch"
-                class="switch"
-                :aria-checked="ai.localShown('llamacpp', fileOf(m).file)"
-                :aria-label="m.name"
-                @click="
-                  offer(
-                    g.id,
-                    'llamacpp',
-                    fileOf(m).file,
-                    !ai.localShown('llamacpp', fileOf(m).file),
-                  )
-                "
-              />
-              <DropdownMenuRoot :modal="false">
-                <DropdownMenuTrigger
-                  class="icon reveal"
-                  :aria-label="t('settings.ai.models.more', { name: m.name })"
-                >
-                  <Ellipsis :size="16" :stroke-width="1.8" aria-hidden="true" />
-                </DropdownMenuTrigger>
-                <DropdownMenuPortal>
-                  <DropdownMenuContent class="shiro-menu" align="end" :side-offset="4">
-                    <template v-if="m.tier !== 'embeddings'">
-                      <DropdownMenuItem
-                        class="shiro-menu-item with-icon"
-                        :disabled="
-                          busy === fileOf(m).file ||
-                          writesWith('llamacpp', fileOf(m).file) ||
-                          !ai.localShown('llamacpp', fileOf(m).file)
-                        "
-                        @select="use(fileOf(m).file, m.profile.context, g.id)"
-                      >
-                        <PenLine :size="16" :stroke-width="1.8" aria-hidden="true" />{{
-                          t('settings.ai.models.writeWith')
-                        }}
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator class="shiro-menu-sep" />
-                    </template>
-                    <DropdownMenuItem
-                      class="shiro-menu-item with-icon danger"
-                      :disabled="busy === fileOf(m).file"
-                      @select="
-                        removing = {
-                          file: fileOf(m).file,
-                          name: m.name,
-                          size: fileOf(m).size,
-                          own: false,
-                        }
-                      "
-                    >
-                      <Trash2 :size="16" :stroke-width="1.8" aria-hidden="true" />{{
-                        t('settings.ai.models.remove')
-                      }}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenuPortal>
-              </DropdownMenuRoot>
+                class="action"
+                :disabled="busy === fileOf(m).file"
+                @click="download(m)"
+              >
+                <Download :size="14" :stroke-width="1.8" aria-hidden="true" />{{
+                  t('settings.ai.models.download')
+                }}
+              </button>
             </template>
-            <span
-              v-else-if="hw && !fits(m, hw)"
-              class="need"
-              :title="t('settings.ai.models.memoryHere', { gb: hw.memory })"
-              ><MemoryStick :size="14" :stroke-width="1.8" aria-hidden="true" />{{
-                t('settings.ai.models.needs', { gb: m.ram })
-              }}</span
-            >
-            <button
-              v-else
-              type="button"
-              class="action"
-              :disabled="busy === fileOf(m).file"
-              @click="download(m)"
-            >
-              <Download :size="14" :stroke-width="1.8" aria-hidden="true" />{{
-                t('settings.ai.models.download')
-              }}
-            </button>
-          </template>
-        </ModelRow>
+          </ModelRow>
+        </template>
         <p v-if="notice?.where === g.id" class="notice" role="status">{{ notice.text }}</p>
       </section>
       <SpeechModels />
@@ -506,7 +588,19 @@ const groups = computed(() => {
             </DropdownMenuPortal>
           </DropdownMenuRoot>
         </div>
-        <p v-if="!extra.length && !hfOpen" class="empty">{{ t('settings.ai.models.ownEmpty') }}</p>
+        <p v-if="!extra.length && !pending.length && !hfOpen" class="empty">
+          {{ t('settings.ai.models.ownEmpty') }}
+        </p>
+        <ModelDownload
+          v-for="d in pending"
+          :key="d.file"
+          :data-model="d.file"
+          :name="displayName('llamacpp', d.file)"
+          :transfer="d"
+          @pause="control(d.file, 'pause')"
+          @cancel="control(d.file, 'cancel')"
+          @resume="resume(d)"
+        />
         <ModelRow
           v-for="f in extra"
           :key="f.file"
@@ -538,6 +632,7 @@ const groups = computed(() => {
                   <DropdownMenuItem
                     class="shiro-menu-item with-icon"
                     :disabled="
+                      ai.localBusy ||
                       busy === f.file ||
                       writesWith('llamacpp', f.file) ||
                       !ai.localShown('llamacpp', f.file)
@@ -551,7 +646,7 @@ const groups = computed(() => {
                   <DropdownMenuSeparator class="shiro-menu-sep" />
                   <DropdownMenuItem
                     class="shiro-menu-item with-icon danger"
-                    :disabled="busy === f.file"
+                    :disabled="busy === f.file || ai.localBusy"
                     @select="
                       removing = {
                         file: f.file,
@@ -593,7 +688,6 @@ const groups = computed(() => {
         </form>
       </section>
     </template>
-    <p v-if="error" class="error" role="alert">{{ error }}</p>
 
     <section v-for="app in apps" :key="app.id" class="shiro-island" :data-family="app.id">
       <h3 class="t-section-title">{{ t('settings.ai.models.fromApp', { name: app.name }) }}</h3>
@@ -667,6 +761,7 @@ const groups = computed(() => {
         : ''
     "
     :action="t('settings.ai.models.remove')"
+    :busy="removing && ai.installedSearch.includes(removing.file) ? ai.searchBusy : ai.localBusy"
     danger
     @confirm="confirmRemove"
   />
@@ -691,6 +786,12 @@ const groups = computed(() => {
   padding: 10px 0;
   color: var(--ink-muted);
 }
+.machine {
+  flex-wrap: wrap;
+}
+.machine .what {
+  flex-basis: 220px;
+}
 .source {
   padding: 0 0 6px;
 }
@@ -700,6 +801,7 @@ const groups = computed(() => {
 }
 .what b {
   display: block;
+  overflow-wrap: anywhere;
   margin: 0;
   font: var(--type-ui-body);
   color: var(--ink);

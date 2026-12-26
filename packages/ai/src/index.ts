@@ -1,5 +1,6 @@
 export * from './types'
 export * from './providers'
+export * from './local'
 export * from './catalogue'
 export * from './model-check'
 export * from './cloud'
