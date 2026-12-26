@@ -20,12 +20,17 @@ const MIRRORABLE = new Set([
   'WordNet',
   'CC-BY-SA-4.0',
 ])
+/** With OR, Shiro takes the one it can use; with AND, every one has to allow it. */
 export const mirrorable = (license) =>
   license
     .replace(/[()]/g, ' ')
-    .split(/\s+(?:AND|OR)\s+|\s+/)
-    .filter(Boolean)
-    .every((l) => MIRRORABLE.has(l.replace(/-(?:only|or-later)$|\+$/, '')))
+    .split(/\s+OR\s+/)
+    .some((choice) =>
+      choice
+        .trim()
+        .split(/\s+AND\s+/)
+        .every((l) => MIRRORABLE.has(l.replace(/-(?:only|or-later)$|\+$/, ''))),
+    )
 
 /** A file's entry in the catalogue. */
 export const fileEntry = (data) => ({
@@ -41,6 +46,7 @@ export function mirrorDir(args = process.argv.slice(2)) {
 /**
  * The catalogue entry of a dictionary whose files sit in `root` (an npm package, or a folder laid
  * out like one), and, with a mirror folder, a copy of them and their licence for the bucket.
+ * `licenceTexts` are full licences (scripts/licences) a package names without including.
  */
 export async function entry({
   kind,
@@ -52,6 +58,7 @@ export async function entry({
   files,
   mirror,
   licenceFiles = ['license'],
+  licenceTexts = [],
 }) {
   const entry = {
     kind,
@@ -67,6 +74,7 @@ export async function entry({
     const to = join(mirror, `${name}@${version}`)
     await mkdir(to, { recursive: true })
     for (const f of [...files, ...licenceFiles]) await copyFile(join(root, f), join(to, f))
+    for (const f of licenceTexts) await copyFile(join(here, 'licences', f), join(to, f))
   }
   return entry
 }

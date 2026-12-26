@@ -33,6 +33,8 @@ const mirror = mirrorDir()
  * `Copyright` says so, and `COPYING` is the text of version 2.
  */
 const LICENCE_FILES = { hi: ['Copyright', 'COPYING'] }
+/** German and Spanish are taken under the GPL 3, which goes along in full: they only name it. */
+const LICENCE_TEXTS = { de: ['GPL-3.0.txt'], es: ['GPL-3.0.txt'] }
 
 const catalogue = {}
 for (const [id, name] of Object.entries(PACKAGES)) {
@@ -48,6 +50,7 @@ for (const [id, name] of Object.entries(PACKAGES)) {
     files: ['index.aff', 'index.dic'],
     mirror,
     licenceFiles: LICENCE_FILES[id],
+    licenceTexts: LICENCE_TEXTS[id.split('-')[0]],
   })
 }
 await writeCatalogue('spelling.json', catalogue, mirror)
