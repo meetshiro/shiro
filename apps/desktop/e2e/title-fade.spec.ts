@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { LINE_END, LINE_START } from './keys'
 
 const long =
   'Body Scan, Open Awareness, and Walking Meditation Through the Three Doors of the House'
@@ -48,17 +49,17 @@ for (const { view, field, locale, theme } of views)
     await shot('1-rest')
     // Edited at its end: the start fades, the end doesn't.
     await title.click()
-    await title.press('End')
+    await title.press(LINE_END)
     await expect(title).toHaveAttribute('data-fade-start', '')
     await expect(title).not.toHaveAttribute('data-fade-end')
     await expect(title).not.toHaveAttribute('title')
     await shot('2-editing-end')
     // Back to its start while edited: the end fades again.
-    await title.press('Home')
+    await title.press(LINE_START)
     await expect(title).toHaveAttribute('data-fade-end', '')
     await expect(title).not.toHaveAttribute('data-fade-start')
     // Away from it, it reads from its start again.
-    await title.press('End')
+    await title.press(LINE_END)
     await title.evaluate((el) => (el as HTMLInputElement).blur())
     await expect.poll(() => title.evaluate((el) => (el as HTMLInputElement).scrollLeft)).toBe(0)
     await expect(title).toHaveAttribute('data-fade-end', '')

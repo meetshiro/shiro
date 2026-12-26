@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import { TEXT_END, TEXT_START } from './keys'
 
 // A Japanese novelist's way through Shiro: write down the page, and print the book that way.
 
@@ -87,7 +88,7 @@ test('the wheel turns a vertical text, and the caret stays in sight', async ({ p
 test('the arrows go where they point, and to a menu while one is open', async ({ page }) => {
   await book(page, 'scene')
   await paste(page, [NIGHT, NIGHT, NIGHT])
-  await page.keyboard.press('Control+Home')
+  await page.keyboard.press(TEXT_START)
   const caret = () =>
     page.evaluate(() => {
       const r = getSelection()!.getRangeAt(0).getBoundingClientRect()
@@ -98,7 +99,7 @@ test('the arrows go where they point, and to a menu while one is open', async ({
   await expect.poll(async () => (await caret()).y).toBeGreaterThan(start.y + 5)
   await page.keyboard.press('ArrowLeft')
   await expect.poll(async () => (await caret()).x).toBeLessThan(start.x - 5)
-  await page.keyboard.press('Control+End')
+  await page.keyboard.press(TEXT_END)
   await page.keyboard.press('Enter')
   await page.keyboard.type('/')
   const menu = page.locator('.slash-menu')

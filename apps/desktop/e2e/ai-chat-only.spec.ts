@@ -3,6 +3,7 @@
 // commands, rewrites, ⌘K's write, the With AI door and the AI-only settings rows.
 import { expect, test } from '@playwright/test'
 import { selectLine } from './clearText'
+import { LINE_END, TEXT_END, TEXT_START } from './keys'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -23,13 +24,13 @@ test('Write keeps the chat and Ask Shiro, and drops Shiro’s commands', async (
 
   // The selection toolbar asks Shiro, and rewrites nothing.
   await editor.click()
-  await page.keyboard.press('ControlOrMeta+Home')
-  await selectLine(page, 'Shift+End')
+  await page.keyboard.press(TEXT_START)
+  await selectLine(page, `Shift+${LINE_END}`)
   await expect(page.getByRole('button', { name: 'Ask Shiro' }).first()).toBeVisible()
   await expect(page.getByTestId('selection-rewrite')).toHaveCount(0)
 
   // The slash menu has no Write with Shiro group.
-  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.press(TEXT_END)
   await page.keyboard.press('Enter')
   await page.keyboard.type('/')
   await expect(page.getByRole('option', { name: /Section break/ })).toBeVisible()

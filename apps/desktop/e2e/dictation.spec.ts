@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { cloudDictation, FAKE_MICROPHONE, type Dictations } from './cloudDictation'
+import { TEXT_END } from './keys'
 
 const mod = process.platform === 'darwin' ? 'Meta' : 'Control'
 
@@ -34,7 +35,7 @@ test('dictates at the caret through Shiro Cloud, primed with the World’s names
   await page.goto('/#/p/sample/write?scene=SAMPLE0301')
   await expect(text(page)).toContainText('Mara reached the harbour')
   await text(page).click()
-  await page.keyboard.press(`${mod}+End`)
+  await page.keyboard.press(TEXT_END)
   await page.keyboard.press(`${mod}+Shift+D`)
   await expect(bar(page)).toContainText('Listening through Shiro Cloud')
 
@@ -156,7 +157,7 @@ test('Tidy into prose is a tracked change, counted as AI-assisted in the AI repo
   await page.goto('/#/p/sample/write?scene=SAMPLE0301')
   await expect(text(page)).toContainText('Mara reached the harbour')
   await text(page).click()
-  await page.keyboard.press(`${mod}+End`)
+  await page.keyboard.press(TEXT_END)
   await page.keyboard.press(`${mod}+Shift+D`)
   await hear(d, 'new paragraph um she waited by the the gate until uh the tide turned')
   await expect(text(page)).toContainText('Um she waited by the the gate')

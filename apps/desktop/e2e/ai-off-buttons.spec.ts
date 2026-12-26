@@ -2,6 +2,7 @@
 // Shiro, no Shiro commands, no With AI door, no kept-in-sync switch and no AI-only settings rows.
 import { expect, test } from './no-ai'
 import { selectLine } from './clearText'
+import { LINE_END, TEXT_END, TEXT_START } from './keys'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -25,13 +26,13 @@ test('Write has no chat, no Ask Shiro and no Shiro commands', async ({ page }) =
 
   // The selection toolbar has no Ask Shiro.
   await editor.click()
-  await page.keyboard.press('ControlOrMeta+Home')
-  await selectLine(page, 'Shift+End')
+  await page.keyboard.press(TEXT_START)
+  await selectLine(page, `Shift+${LINE_END}`)
   await expect(page.getByRole('button', { name: 'Comment' }).first()).toBeVisible()
   await expect(page.getByRole('button', { name: 'Ask Shiro' })).toHaveCount(0)
 
   // The slash menu has no Write with Shiro group.
-  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.press(TEXT_END)
   await page.keyboard.press('Enter')
   await page.keyboard.type('/')
   await expect(page.getByRole('option', { name: /Section break/ })).toBeVisible()

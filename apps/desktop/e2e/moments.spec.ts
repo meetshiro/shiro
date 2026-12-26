@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { LINE_START } from './keys'
 
 // Moments (packages/core/src/moments.ts): named breaks inside a scene that only the writer sees.
 // They come from the slash menu, show in the text as a quiet line, and are listed under the open
@@ -39,7 +40,7 @@ async function momentAt(page: Page, start: string, name: string) {
   await text(page)
     .getByText(start)
     .click({ position: { x: 4, y: 8 } })
-  await page.keyboard.press('Home')
+  await page.keyboard.press(LINE_START)
   await page.keyboard.type('/moment')
   await page.keyboard.press('Enter')
   await page.keyboard.type(name)
@@ -140,7 +141,7 @@ test('the outline lights the moment the writer is at, by the caret and as they s
   await text(page)
     .getByText('The flats ran white')
     .click({ position: { x: 4, y: 8 } })
-  await page.keyboard.press('Home')
+  await page.keyboard.press(LINE_START)
   for (let i = 0; i < 30; i++) await page.keyboard.type(`The tide came in, line ${i + 1}.\n`)
   await lit(0)
 
