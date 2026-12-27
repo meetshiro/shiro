@@ -13,3 +13,7 @@ patchedDependencies:
 # vulnerable 2.x release out of the tree.
 overrides:
   nanoid@<3.3.8: ^3.3.8
+  # Patched releases their parents do not ask for yet.
+  cross-spawn@<7.1.1: ^7.1.1
+  js-beautify>glob: ^14.0.6
+  js-beautify>editorconfig: ^4.0.3

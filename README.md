@@ -4,7 +4,11 @@ Scrivener's structure, Sudowrite's AI. Your words stay yours.
 
 Shiro is a book-writing app for novelists and non-fiction writers. Projects are plain Markdown
 vaults on your own disk, the desktop app works offline with no account, and the AI runs on a
-local model, your own API key, or Shiro Cloud. It ships in English and French.
+local model, your own API key, or Shiro Cloud. The interface is in English, French, German, Spanish,
+Hindi and Japanese.
+
+Download the app for Mac at [meetshiro.com](https://meetshiro.com), or build it from this
+repository.
 
 This repository holds the open-source part of Shiro: the desktop app, the shared packages it is
 built from and the command-line tool. The desktop app runs on its own, with no Shiro server. The
@@ -16,10 +20,10 @@ private repository and import the same packages.
 | Path              | Holds                                                                            | Licence  |
 | ----------------- | -------------------------------------------------------------------------------- | -------- |
 | `packages/core`   | Vault format, binder and metadata model, World mention detection, compile engine | MIT      |
-| `packages/editor` | TipTap editor, typography rules (EN and FR), CriticMarkup, Yjs binding           | MIT      |
+| `packages/editor` | TipTap editor, typography rules per language, CriticMarkup, Yjs binding          | MIT      |
 | `packages/sdk`    | Plugin SDK, API client                                                           | MIT      |
 | `packages/ui`     | Vue views, components and the design system as CSS variables                     | AGPL-3.0 |
-| `packages/ai`     | Context engine, tool prompts in EN and FR, model adapters                        | AGPL-3.0 |
+| `packages/ai`     | Context engine, tool prompts per language, model adapters                        | AGPL-3.0 |
 | `apps/desktop`    | Tauri shell (macOS, Windows, Linux); the same client also builds for the web     | AGPL-3.0 |
 | `apps/cli`        | The `shiro` command-line tool                                                    | AGPL-3.0 |
 
@@ -50,8 +54,15 @@ pnpm lint && pnpm typecheck
 ## Command-line tool
 
 The `shiro` command compiles, exports, counts and checks any Shiro project or folder of Markdown,
-and serves it to AI agents over MCP. It is not published on npm (`npx shiro` runs someone else's
-package), so build it from this repository:
+and serves it to AI agents over MCP. It is on npm as
+[`@meetshiro/cli`](https://www.npmjs.com/package/@meetshiro/cli) (`npx shiro` runs someone else's
+package):
+
+```sh
+npx @meetshiro/cli help
+```
+
+Or build it from this repository:
 
 ```sh
 pnpm install
