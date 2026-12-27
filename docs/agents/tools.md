@@ -3,7 +3,7 @@
 Generated from the MCP server by `pnpm --filter @shiro/ai tools-doc`; do not edit by hand.
 
 Tools answer on the remote MCP server (cloud projects), the desktop app's local server and HTTP
-API, and `shiro mcp ./MyNovel` (the command-line tool, built from this repository: see
+API, and `npx @meetshiro/cli mcp ./MyNovel` (the command-line tool: see
 [the README](../../README.md#command-line-tool)); each tool says where. An agent's changes land at
 once, as the writer's would: nothing waits for approval in Shiro, and every change is one entry
 in the project's history, where the writer restores an earlier version. The agent decides, change
