@@ -45,6 +45,174 @@ export interface ProductUpdate {
 
 export const PRODUCT_UPDATES: ProductUpdate[] = [
   {
+    id: 'lighter-local-models',
+    date: '2026-12-26',
+    picture: 'lighter-local-models.webp',
+    words: {
+      en: {
+        title: 'Local Models That Take Up Less Room',
+        line: 'Shiro shows how much memory your computer has left, gives a model’s memory back when you ask, and uses less of it while you write.',
+        alt: 'Settings, This computer: 7.2 GB of memory available, Gemma 4 E4B in memory with a Free memory button, and a local speed test.',
+      },
+      fr: {
+        slug: 'modeles-locaux-plus-legers',
+        title: 'Des modèles locaux qui prennent moins de place',
+        line: 'Shiro affiche la mémoire encore disponible, libère celle d’un modèle quand vous le demandez, et en utilise moins pendant que vous écrivez.',
+        alt: 'Les réglages, Cet ordinateur : 7,2 Go de mémoire disponible, Gemma 4 E4B en mémoire avec un bouton pour la libérer, et un test de vitesse local.',
+      },
+      de: {
+        slug: 'leichtere-lokale-modelle',
+        title: 'Lokale Modelle, die weniger Platz brauchen',
+        line: 'Shiro zeigt, wie viel Arbeitsspeicher noch frei ist, gibt den eines Modells auf Wunsch wieder frei und braucht beim Schreiben weniger davon.',
+        alt: 'Einstellungen, Dieser Computer: 7,2 GB Speicher verfügbar, Gemma 4 E4B im Speicher mit einer Schaltfläche zum Freigeben und ein lokaler Geschwindigkeitstest.',
+      },
+      es: {
+        slug: 'modelos-locales-mas-ligeros',
+        title: 'Modelos locales que ocupan menos',
+        line: 'Shiro muestra cuánta memoria queda disponible, libera la de un modelo cuando se lo pides y usa menos mientras escribes.',
+        alt: 'Ajustes, Este ordenador: 7,2 GB de memoria disponible, Gemma 4 E4B en memoria con un botón para liberarla y una prueba de velocidad local.',
+      },
+      hi: {
+        slug: 'lighter-local-models',
+        title: 'लोकल मॉडल, जो कम जगह लेते हैं',
+        line: 'Shiro दिखाता है कि कंप्यूटर में कितनी मेमोरी बची है, आपके कहने पर मॉडल की मेमोरी खाली करता है, और लिखते समय कम मेमोरी लेता है।',
+        alt: 'सेटिंग में यह कंप्यूटर: 7.2 GB मेमोरी उपलब्ध, मेमोरी में Gemma 4 E4B और उसे खाली करने का बटन, और लोकल गति जाँच।',
+      },
+      ja: {
+        slug: 'lighter-local-models',
+        title: 'メモリを取りすぎないローカルモデル',
+        line: '空きメモリの量が見えるようになり、使い終わったモデルのメモリはいつでも解放できます。執筆中に使うメモリも少なくなりました。',
+        alt: '設定の「このコンピューター」。空きメモリは7.2 GB、メモリ上のGemma 4 E4Bと「メモリを解放」ボタン、ローカルの速度テストが並んでいます。',
+      },
+    },
+  },
+  {
+    id: 'write-in-japanese',
+    date: '2026-12-26',
+    picture: 'write-in-japanese.webp',
+    words: {
+      en: {
+        title: 'Write in Japanese, Down the Page',
+        line: 'Shiro now sets Japanese the way novels are printed: vertical lines from right to left, readings beside the kanji, and a print PDF bound on the right.',
+        alt: 'A Japanese scene in Write, set in vertical lines from right to left, with a reading beside a kanji and a count of 297 characters.',
+      },
+      fr: {
+        slug: 'ecrire-en-japonais',
+        title: 'Écrire en japonais, de haut en bas',
+        line: 'Shiro compose le japonais comme les romans imprimés : en lignes verticales, de droite à gauche, avec la lecture des kanji et un PDF relié à droite.',
+        alt: 'Une scène en japonais dans Écrire, en lignes verticales de droite à gauche, avec la lecture d’un kanji et un compte de 297 caractères.',
+      },
+      de: {
+        slug: 'auf-japanisch-schreiben',
+        title: 'Auf Japanisch schreiben, von oben nach unten',
+        line: 'Shiro setzt Japanisch wie in gedruckten Romanen: senkrechte Zeilen von rechts nach links, Lesungen neben den Kanji und ein rechts gebundenes Druck-PDF.',
+        alt: 'Eine japanische Szene in Schreiben, in senkrechten Zeilen von rechts nach links, mit einer Lesung neben einem Kanji und 297 gezählten Zeichen.',
+      },
+      es: {
+        slug: 'escribir-en-japones',
+        title: 'Escribe en japonés, de arriba abajo',
+        line: 'Shiro compone el japonés como en las novelas impresas: líneas verticales de derecha a izquierda, lecturas junto a los kanji y un PDF encuadernado a la derecha.',
+        alt: 'Una escena en japonés en Escribir, en líneas verticales de derecha a izquierda, con la lectura de un kanji y un recuento de 297 caracteres.',
+      },
+      hi: {
+        slug: 'write-in-japanese',
+        title: 'जापानी में लिखें, ऊपर से नीचे',
+        line: 'Shiro अब जापानी वैसे ही दिखाता है जैसे उपन्यास छपते हैं: दाएँ से बाएँ खड़ी पंक्तियाँ, कांजी के पास उच्चारण, और दाईं ओर से बँधी किताब का PDF।',
+        alt: 'लेखन में एक जापानी दृश्य: दाएँ से बाएँ खड़ी पंक्तियाँ, एक कांजी के पास उसका उच्चारण, और नीचे 297 अक्षरों की गिनती।',
+      },
+      ja: {
+        slug: 'write-in-japanese',
+        title: '縦書きで、日本語の小説を書く',
+        line: '画面の上でも縦書きのまま書けます。漢字にルビを振り、文字数や原稿用紙の枚数を数え、右綴じの縦書きPDFとして書き出せます。',
+        alt: '「執筆」で開いた日本語のシーン。右から左へ進む縦書きの本文に、漢字のルビが付き、下に297文字と表示されています。',
+      },
+    },
+  },
+  {
+    id: 'write-in-hindi',
+    date: '2026-12-26',
+    picture: 'write-in-hindi.webp',
+    words: {
+      en: {
+        title: 'Write in Hindi, With the Keyboard You Have',
+        line: 'Type Hindi in Latin letters or on a Remington or InScript layout, bring in your Kruti Dev manuscripts, and weigh a verse matra by matra.',
+        alt: 'A Hindi scene in Write: the word ghar typed in Latin letters, with five Hindi words to choose from under it.',
+      },
+      fr: {
+        slug: 'ecrire-en-hindi',
+        title: 'Écrire en hindi avec le clavier que vous avez',
+        line: 'Tapez le hindi en lettres latines, en Remington ou en InScript, reprenez vos manuscrits en Kruti Dev, et comptez un vers matra par matra.',
+        alt: 'Une scène en hindi dans Écrire : le mot ghar tapé en lettres latines, et cinq mots en hindi à choisir dessous.',
+      },
+      de: {
+        slug: 'auf-hindi-schreiben',
+        title: 'Auf Hindi schreiben, mit deiner Tastatur',
+        line: 'Tippe Hindi in lateinischen Buchstaben, mit Remington oder InScript, übernimm Manuskripte in Kruti Dev und zähle einen Vers Matra für Matra.',
+        alt: 'Eine Szene auf Hindi in Schreiben: das Wort ghar in lateinischen Buchstaben, darunter fünf Hindi-Wörter zur Auswahl.',
+      },
+      es: {
+        slug: 'escribir-en-hindi',
+        title: 'Escribe en hindi con el teclado que tienes',
+        line: 'Escribe hindi con letras latinas, con Remington o con InScript, recupera tus manuscritos en Kruti Dev y mide un verso matra a matra.',
+        alt: 'Una escena en hindi en Escribir: la palabra ghar escrita con letras latinas y, debajo, cinco palabras en hindi para elegir.',
+      },
+      hi: {
+        slug: 'write-in-hindi',
+        title: 'हिंदी में लिखें, उसी कीबोर्ड से जो आपके पास है',
+        line: 'रोमन अक्षरों, रेमिंगटन या इनस्क्रिप्ट से हिंदी टाइप करें, कृतिदेव की पांडुलिपियाँ ले आएँ, और छंद की मात्राएँ एक-एक करके गिनें।',
+        alt: 'लेखन में एक हिंदी दृश्य: रोमन अक्षरों में टाइप किया गया शब्द ghar, और उसके नीचे चुनने के लिए पाँच हिंदी शब्द।',
+      },
+      ja: {
+        slug: 'write-in-hindi',
+        title: '手元のキーボードで、ヒンディー語を書く',
+        line: 'ローマ字、レミントン配列、InScript配列でヒンディー語を入力できます。Kruti Devの原稿を取り込み、詩の拍（マートラー）も数えられます。',
+        alt: '「執筆」で開いたヒンディー語のシーン。ローマ字で打ったgharの下に、ヒンディー語の候補が5つ並んでいます。',
+      },
+    },
+  },
+  {
+    id: 'covers-in-your-world',
+    date: '2026-12-22',
+    picture: 'covers-in-your-world.webp',
+    words: {
+      en: {
+        title: 'Covers for the People and Places in Your World',
+        line: 'Give a character, a place or any entry that takes a picture a cover across the top of its page, and drag it until the right part shows.',
+        alt: 'Mara Vey’s page in World: a painting across the top, her round portrait over its lower edge, her name beside it.',
+      },
+      fr: {
+        slug: 'couvertures-dans-le-monde',
+        title: 'Des couvertures pour les gens et les lieux du Monde',
+        line: 'Donnez une couverture à un personnage, à un lieu ou à toute fiche qui accepte une image, et faites-la glisser jusqu’au bon cadrage.',
+        alt: 'La page de Mara Vey dans Monde : une peinture sur toute la largeur, son portrait rond posé sur le bord, son nom à côté.',
+      },
+      de: {
+        slug: 'titelbilder-in-der-welt',
+        title: 'Titelbilder für die Figuren und Orte deiner Welt',
+        line: 'Gib einer Figur, einem Ort oder jedem Eintrag mit Bild ein Titelbild über die ganze Seitenbreite und zieh es, bis der richtige Teil zu sehen ist.',
+        alt: 'Die Seite von Mara Vey in Welt: oben ein Gemälde über die ganze Breite, ihr rundes Porträt auf der Unterkante, daneben ihr Name.',
+      },
+      es: {
+        slug: 'portadas-en-el-mundo',
+        title: 'Portadas para los personajes y lugares de tu Mundo',
+        line: 'Dale una portada a un personaje, a un lugar o a cualquier ficha que admita imagen, y arrástrala hasta que se vea la parte que quieres.',
+        alt: 'La página de Mara Vey en Mundo: una pintura a todo lo ancho, su retrato redondo sobre el borde inferior y su nombre al lado.',
+      },
+      hi: {
+        slug: 'covers-in-your-world',
+        title: 'कथा-संसार के लोगों और जगहों के लिए कवर',
+        line: 'किसी पात्र, जगह या चित्र लेने वाली किसी भी एंट्री के पेज पर ऊपर एक कवर लगाएँ, और उसे खींचकर तय करें कि कौन-सा हिस्सा दिखे।',
+        alt: 'कथा-संसार में Mara Vey का पेज: ऊपर पूरी चौड़ाई में एक पेंटिंग, उसके निचले किनारे पर गोल पोर्ट्रेट, और बगल में नाम।',
+      },
+      ja: {
+        slug: 'covers-in-your-world',
+        title: '世界観の人物や場所に、表紙を',
+        line: '登場人物や場所など、画像を付けられる項目のページ上部に表紙を付けられます。ドラッグすれば、見せたい部分に合わせられます。',
+        alt: '「世界観」のMara Veyのページ。上部いっぱいに絵画の表紙、その下端に丸い肖像、横に名前が並んでいます。',
+      },
+    },
+  },
+  {
     id: 'far-waters',
     date: '2026-11-11',
     picture: 'far-waters.webp',

@@ -29,7 +29,8 @@ type Sharp = (input: Buffer) => {
   webp(o: { quality: number }): { toFile(path: string): Promise<unknown> }
 }
 function loadSharp(): Sharp {
-  return createRequire(new URL('../../../../apps/site/package.json', import.meta.url))('sharp')
+  const site = createRequire(new URL('../../../../apps/site/package.json', import.meta.url))
+  return createRequire(site.resolve('astro/package.json'))('sharp')
 }
 
 async function shoot(page: Page, id: string) {
@@ -75,6 +76,168 @@ test('board-cards', async ({ page }) => {
     .click()
   await expect(chat).toHaveCount(0)
   await shoot(page, 'board-cards')
+})
+
+/** A new project in the writer's language, open on its first scene. */
+async function newBook(page: Page, locale: string, title: string, vertical = false) {
+  await page.addInitScript(
+    (ui) => {
+      if (sessionStorage.getItem('seeded')) return
+      localStorage.clear()
+      localStorage.setItem('shiro.ui', JSON.stringify(ui))
+      sessionStorage.setItem('seeded', '1')
+    },
+    { locale, theme: 'paper', editor: { view: 'scene', viewChosen: true, vertical } },
+  )
+  await page.goto('/#/')
+  await page.getByTestId('new-project-card').click()
+  const form = page.getByTestId('new-project-page')
+  await form.getByRole('textbox').first().fill(title)
+  await form.getByTestId('create-go').click()
+  await page.waitForTimeout(500)
+  await form.getByTestId('create-go').click()
+  await page.waitForURL(/board|write/)
+  await page.goto(page.url().replace(/\/board.*$/, '/write'))
+  const text = page.locator('.manuscript').first()
+  await expect(text).toBeVisible()
+  await text.locator('p').first().click()
+  return text
+}
+
+const paste = (page: Page, text: string) =>
+  page.evaluate((t) => {
+    const data = new DataTransfer()
+    data.setData('text/plain', t)
+    document
+      .querySelector('.manuscript')!
+      .dispatchEvent(
+        new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+      )
+  }, text)
+
+test('write-in-japanese', async ({ page }) => {
+  const text = await newBook(page, 'ja', '灯台の夜', true)
+  await paste(
+    page,
+    [
+      '　灯台の灯りが消えたのは、三日つづいた雨がようやく上がった晩のことだった。',
+      '「誰か、上にいるのか」',
+      '　返事はなかった。澪は濡れた手すりに手をかけ、暗い螺旋階段を見上げた。',
+      '　祖父が最後にここを降りてきたのは、もう十年も前になる。それなのに、階段には新しい足跡があった。',
+      '　海の匂いがした。',
+      '「おじいちゃん？」',
+      '　上のほうで、古い扉がひとつ、ゆっくりと閉まった。',
+      '　澪は息をひそめて耳をすませた。波の音と、自分の鼓動のほかには何も聞こえない。港の人たちは、この灯台にはもう誰もいないと言う。鍵を持っているのは澪だけだった。',
+      '「帰ったほうがいい」',
+      '　そう口に出してみたが、足は動かなかった。',
+    ].join('\n'),
+  )
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('澪は｜灯《あか》りを持たずに、一段目に足をのせた。')
+  await expect(text).toHaveCSS('writing-mode', 'vertical-rl')
+  await expect(text.locator('ruby, .ruby').first()).toBeVisible()
+  await shoot(page, 'write-in-japanese')
+})
+
+test('write-in-hindi', async ({ page }) => {
+  const text = await newBook(page, 'hi', 'बनारस की शाम')
+  await paste(
+    page,
+    [
+      'घाट पर शाम उतर रही थी। मीरा ने आख़िरी सीढ़ी पर बैठकर चिट्ठी फिर से खोली।',
+      'नाव वाले ने दूर से आवाज़ दी, लेकिन मीरा ने सिर नहीं उठाया। चिट्ठी में सिर्फ़ एक पंक्ति थी, और वह भी अधूरी।',
+    ].join('\n'),
+  )
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('ControlOrMeta+Alt+g')
+  await page.waitForTimeout(800)
+  await page.keyboard.type('vah chup thi. ')
+  await expect(text).toContainText('वह चुप थी।')
+  // The note that typing changed goes by itself; the card about reminders is sent away.
+  await page.waitForTimeout(7000)
+  const card = page.getByRole('button', { name: 'नहीं, धन्यवाद' })
+  if (await card.isVisible()) {
+    await card.click()
+    await text.locator('p').last().click()
+    await page.keyboard.press('End')
+  }
+  await page.keyboard.type('ghar')
+  await expect(page.getByTestId('hindi-words').getByRole('option').first()).toContainText('घर')
+  await shoot(page, 'write-in-hindi')
+})
+
+test('covers-in-your-world', async ({ page }) => {
+  await seed(page)
+  await page.goto('/#/p/sample/world?entry=SAMPLEW001')
+  const article = page.locator('article.entry')
+  await expect(article).toBeVisible({ timeout: 30_000 })
+  const chat = page.getByRole('complementary', { name: 'Shiro' })
+  if (await chat.isVisible())
+    await chat
+      .getByRole('button', { name: /^Hide Shiro/ })
+      .first()
+      .click()
+  await article.locator('.title').hover()
+  const chooser = page.waitForEvent('filechooser')
+  await article.getByTestId('cover-add').click()
+  await page.getByTestId('cover-upload').click()
+  // A public domain painting the app already carries.
+  await (
+    await chooser
+  ).setFiles(
+    fileURLToPath(
+      new URL('../../../packages/ui/src/assets/focus/monet/parliament.webp', import.meta.url),
+    ),
+  )
+  await expect(article.getByTestId('entry-cover-image')).toBeVisible()
+  // Setting it moved the page: back to its top.
+  await page.locator('.world .page').evaluate((e) => e.scrollTo(0, 0))
+  await shoot(page, 'covers-in-your-world')
+})
+
+test('lighter-local-models', async ({ page }) => {
+  await seed(page)
+  await page.route(/127\.0\.0\.1:(8737|8738|1234|11434)\//, (r) => r.abort())
+  await page.goto('/#/')
+  await expect(page.getByTestId('new-project-card')).toBeVisible()
+  // The preview has no shell behind it: a computer with one model in memory.
+  await page.evaluate(() => {
+    const root = [...document.querySelectorAll('*')].find((e) => '__vue_app__' in e) as unknown as {
+      __vue_app__: { _context: { provides: Record<symbol, unknown> } }
+    }
+    const provides = root.__vue_app__._context.provides
+    const backend = Object.getOwnPropertySymbols(provides)
+      .map((k) => provides[k])
+      .find((v) => !!v && typeof v === 'object' && 'secrets' in v) as Record<string, unknown>
+    const GB = 1024 ** 3
+    const file = 'gemma-4-E4B-it-Q4_0.gguf'
+    backend.hardware = async () => ({
+      machine: 'Apple M3',
+      gpu: 'Apple M3',
+      memory: 16,
+      availableBytes: 7.2 * GB,
+      appleSilicon: true,
+    })
+    backend.local = {
+      installed: async () => [{ file, size: 4.3 * GB }],
+      downloads: async () => [],
+      start: async () => 8192,
+      startSearch: async () => {},
+      stop: async () => {},
+      running: async () => file,
+      pause: async () => {},
+      cancel: async () => {},
+      remove: async () => {},
+      addFile: async () => null,
+      download: async () => {},
+    }
+    location.hash = '#/settings/models'
+  })
+  await expect(page.getByTestId('local-speed')).toBeVisible({ timeout: 15_000 })
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await shoot(page, 'lighter-local-models')
 })
 
 test('import-a-series', async ({ page }) => {
