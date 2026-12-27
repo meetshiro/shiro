@@ -50,6 +50,30 @@ const find = async (css) => {
   }
   throw new Error(`No ${css}`)
 }
+/**
+ * Clicks an element once it can take the click: a page still sliding in covers it, or moves it, for
+ * a moment on a slow machine. What covers it to the end is named.
+ */
+const click = async (css) => {
+  const el = await find(css)
+  for (let i = 0; ; i++) {
+    try {
+      return await call('POST', S(`/element/${el}/click`), {})
+    } catch (e) {
+      if (!/click intercepted/.test(String(e))) throw e
+      if (i < 100) {
+        await sleep(100)
+        continue
+      }
+      const over = await exec(
+        `const r = document.querySelector(arguments[0]).getBoundingClientRect()
+        return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.outerHTML.slice(0, 300) ?? null`,
+        [css],
+      )
+      throw new Error(`${css} stays covered by ${over}`, { cause: e })
+    }
+  }
+}
 const text = async (el) => call('GET', S(`/element/${el}/text`))
 /** The label of the window the session is on: `main`, `window-N`, `capture`. */
 const label = () =>
@@ -89,16 +113,15 @@ try {
   await exec('location.hash = "#/settings/connectors"')
   await sleep(1500)
   // The form for a connector of one's own opens from its row.
-  await call('POST', S(`/element/${await find('[data-testid=connector-custom]')}/click`), {})
-  const local = await find('input[type=radio][value=local]')
-  await call('POST', S(`/element/${local}/click`), {})
+  await click('[data-testid=connector-custom]')
+  await click('input[type=radio][value=local]')
   const name = await find('[data-testid=connector-name]')
   await call('POST', S(`/element/${name}/value`), { text: 'Shiro CLI' })
   const cmd = await find('input[placeholder^="npx"]')
   await call('POST', S(`/element/${cmd}/value`), {
     text: `node ${process.argv[3]} mcp ${project}`,
   })
-  await call('POST', S(`/element/${await find('[data-testid=connector-add]')}/click`), {})
+  await click('[data-testid=connector-add]')
   let row = ''
   for (let i = 0; i < 300 && !/tools?\b/.test(row); i++) {
     await sleep(100)
