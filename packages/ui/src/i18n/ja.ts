@@ -10914,7 +10914,7 @@ const messages: typeof en = {
         error: '失敗：{error}',
         failedCall: '失敗',
       },
-      cli: 'アプリなしで、任意のMarkdownフォルダをshiroコマンドで（近日公開）：',
+      cli: 'アプリなしで、任意のMarkdownフォルダをコマンドラインツールで：',
     },
     ai: {
       consent: {

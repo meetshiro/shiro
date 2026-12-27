@@ -2,7 +2,7 @@
 
 Status: implemented. This spec replaces the preview described in
 [../../packages/sdk/README.md](../../packages/sdk/README.md) and folds skills into plugins. How the
-AI is organised (Chat, Write, Rewrite, Analyze) is in [../ai/README.md](../ai/README.md).
+AI is organised (Chat, Write, Rewrite, Analyze) is in Shiro's internal notes.
 
 ## 1. Goals
 
@@ -158,8 +158,7 @@ with one skill and a manifest made from its front matter. Nothing written today 
 
 ### 4.2 Templates and structures
 
-The full designs are in [../structures/README.md](../structures/README.md) and
-[../templates/README.md](../templates/README.md).
+The full designs are in Shiro's internal notes; what a plugin's author needs is below.
 
 `templates` in the manifest lists templates, which create something once: a book (a folder
 holding `template.md` with `template: book`; the manifest lists the folder), a scene, a World

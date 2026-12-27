@@ -331,7 +331,7 @@ fn range_total(header: &str, have: u64, length: Option<u64>) -> Option<u64> {
     (have < total
         && first.parse::<u64>().ok()? == have
         && last.parse::<u64>().ok()? == total - 1
-        && length.map_or(true, |n| n == total - have))
+        && length.is_none_or(|n| n == total - have))
     .then_some(total)
 }
 

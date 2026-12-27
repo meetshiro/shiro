@@ -188,6 +188,9 @@ test('with room beside the text, each thread sits level with its passage', async
     await expect(box).toBeFocused()
     await page.keyboard.type(note)
     await page.keyboard.press('Enter')
+    // The caret goes back to the text once the note is in: a click before that is lost.
+    await expect(box).toHaveCount(0)
+    await expect(text(page)).toBeFocused()
   }
   await expect(panel(page)).toHaveCount(0)
 

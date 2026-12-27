@@ -860,7 +860,7 @@ onBeforeUnmount(() => {
     danger
     @confirm="confirmAsk"
   />
-  <p class="cli">{{ t('settings.agents.cli') }} <code>shiro mcp ./MyNovel</code></p>
+  <p class="cli">{{ t('settings.agents.cli') }} <code>npx @meetshiro/cli mcp ./MyNovel</code></p>
 </template>
 
 <style scoped>

@@ -173,9 +173,15 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   async function open(id: string): Promise<boolean> {
     if (currentId.value === id && vault.value) return true
     const temp = temporary.value?.id === id ? temporary.value : null
-    if (!loaded.value) await refresh()
+    const known = loaded.value
+    if (!known) await refresh()
     let summary = projects.value.find((p) => p.id === id)
     if (temp) return openTemporary(temp)
+    // The list was read before this book was in it (just signed in, or made on another device).
+    if (!summary && known) {
+      await refresh()
+      summary = projects.value.find((p) => p.id === id)
+    }
     if (!summary) return false
     if (summary.e2e) {
       // An end-to-end encrypted book opens on an unlocked device only (docs/sync/e2e.md): the

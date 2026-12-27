@@ -6,6 +6,12 @@ import { closePart, openPart } from './drawer'
 
 const text = (page: Page) => page.getByRole('textbox', { name: /^Text of/ })
 const open = (page: Page) => page.getByTestId('scene-page-toggle').click()
+/** Closes Shiro. The panel's button slides to the corner as it goes: it is clicked once arrived. */
+async function hideShiro(page: Page) {
+  const shiro = page.getByRole('complementary', { name: 'Shiro' })
+  await shiro.getByRole('button', { name: /^Hide Shiro/ }).click()
+  await expect(shiro).toHaveCount(0)
+}
 const panel = (page: Page) => page.getByTestId('scene-page')
 const SCENE = 'Salt Flats'
 const PROJECT = 'Salt and Silence'
@@ -355,10 +361,7 @@ test('in the whole book a click in the first scene turns the panel to it, the ti
 }) => {
   await page.setViewportSize({ width: 1600, height: 900 })
   await page.goto('/#/p/sample/write?scene=SAMPLE0101&scope=book&at=title')
-  await page
-    .getByRole('complementary', { name: 'Shiro' })
-    .getByRole('button', { name: /^Hide Shiro/ })
-    .click()
+  await hideShiro(page)
   await open(page)
   await expect(panel(page)).toHaveAttribute('aria-label', 'Whole project')
   // Down far enough that the first scene shows under the end of the title page.
@@ -389,10 +392,7 @@ test('in the whole book the panel and the outline follow the scene on screen onc
 }) => {
   await page.setViewportSize({ width: 1600, height: 900 })
   await page.goto('/#/p/sample/write?scene=SAMPLE0101&scope=book&at=title')
-  await page
-    .getByRole('complementary', { name: 'Shiro' })
-    .getByRole('button', { name: /^Hide Shiro/ })
-    .click()
+  await hideShiro(page)
   await open(page)
   const outline = page.getByRole('navigation', { name: 'Outline' })
   const ms = page.locator('.ms')
@@ -495,10 +495,7 @@ test('the lines outline stays in the middle of the sheet, with the panel open to
 }) => {
   await page.setViewportSize({ width: 1600, height: 900 })
   await page.goto('/#/p/sample/write?scene=SAMPLE0101&scope=book&at=title')
-  await page
-    .getByRole('complementary', { name: 'Shiro' })
-    .getByRole('button', { name: /^Hide Shiro/ })
-    .click()
+  await hideShiro(page)
   await open(page)
   const outline = page.getByRole('navigation', { name: 'Outline' })
   await expect(outline.getByText('Title page')).toBeAttached()

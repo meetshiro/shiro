@@ -539,7 +539,8 @@ pub fn restore<R: Read + Seek>(reader: R, name: &str, parent: &Path) -> Result<P
         for i in 0..zip.len() {
             let mut entry = zip.by_index(i).map_err(|e| e.to_string())?;
             let Some(path) = entry.enclosed_name() else {
-                return Err(format!("Unsafe path in the backup: {}", entry.name()));
+                let name = entry.name().unwrap_or_default();
+                return Err(format!("Unsafe path in the backup: {name}"));
             };
             let rel = match &top {
                 Some(_) => path.components().skip(1).collect::<PathBuf>(),
@@ -553,7 +554,8 @@ pub fn restore<R: Read + Seek>(reader: R, name: &str, parent: &Path) -> Result<P
                 vault::mkdir(&tmp, &rel)?;
                 continue;
             }
-            let mut data = Vec::with_capacity(entry.size() as usize);
+            // Not sized from the archive, which can claim any size.
+            let mut data = Vec::new();
             entry.read_to_end(&mut data).map_err(|e| e.to_string())?;
             vault::write_bytes(&tmp, &rel, &data)?;
         }
@@ -692,7 +694,7 @@ mod tests {
 
         let mut zip = zip::ZipArchive::new(fs::File::open(&file).unwrap()).unwrap();
         let mut names: Vec<String> = (0..zip.len())
-            .map(|i| zip.by_index(i).unwrap().name().to_string())
+            .map(|i| zip.by_index(i).unwrap().name().unwrap().to_string())
             .collect();
         names.sort();
         assert_eq!(
@@ -746,7 +748,7 @@ mod tests {
         };
         let mut zip = zip::ZipArchive::new(fs::File::open(&file).unwrap()).unwrap();
         let mut names: Vec<String> = (0..zip.len())
-            .map(|i| zip.by_index(i).unwrap().name().to_string())
+            .map(|i| zip.by_index(i).unwrap().name().unwrap().to_string())
             .collect();
         names.sort();
         assert_eq!(

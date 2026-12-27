@@ -10790,7 +10790,7 @@ export default {
         error: 'Failed: {error}',
         failedCall: 'Failed',
       },
-      cli: 'Any Markdown folder, without the app, with the shiro command (coming soon):',
+      cli: 'Any Markdown folder, without the app, with the command-line tool:',
     },
     ai: {
       /** Asked once per account in a phone app from a store, before any AI request. */

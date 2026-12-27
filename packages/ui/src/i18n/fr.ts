@@ -11067,7 +11067,7 @@ const messages: typeof en = {
         error: 'Échec : {error}',
         failedCall: 'Échec',
       },
-      cli: 'Pour n’importe quel dossier Markdown, sans l’application, avec la commande shiro (bientôt disponible) :',
+      cli: 'Pour n’importe quel dossier Markdown, sans l’application, avec l’outil en ligne de commande :',
     },
     ai: {
       /** Asked once per account in a phone app from a store, before any AI request. */

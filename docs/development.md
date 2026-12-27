@@ -5,8 +5,9 @@ What a change to Shiro keeps to. They are also useful in a fork, where nobody ha
 ## Before a change goes in
 
 - `pnpm check` (lint, typecheck and unit tests) and `pnpm e2e` pass.
-- Every interface string is in both `packages/ui/src/i18n/en.ts` and `fr.ts`, with French
-  typography (a non-breaking space before `: ; ! ?`, guillemets « »). No string concatenation
+- Every interface string is in each language's file in `packages/ui/src/i18n` (`en`, `fr`, `de`,
+  `es`, `hi`, `ja`), with that language's typography (in French, a non-breaking space before
+  `: ; ! ?` and guillemets « »). No string concatenation
   for sentences.
 - Copy follows the brand book: sentence case, no emoji, no exclamation marks, no em dashes.
   The website's English headings are the exception: they are in title case.
@@ -27,8 +28,8 @@ An entry is three things, in one commit:
 
 1. At the top of `PRODUCT_UPDATES` in `packages/ui/src/whatsNew/updates.ts`: a permanent kebab-case
    `id` (the post's address and what each writer's "seen" holds), the date, the picture's file, and
-   in English and French a title (60 characters at most), a line (50 to 160, it must make sense on
-   its own) and the picture's alt text, plus the French post's own `slug`.
+   in each language a title (60 characters at most), a line (50 to 160, it must make sense on its
+   own) and the picture's alt text, plus the post's own `slug` in every language but English.
 2. The picture, `packages/ui/src/assets/whats-new/<id>.webp`, 1600 by 900, taken from the app by a
    test of its own in `apps/desktop/e2e/whats-new-pictures.spec.ts`
    (`SHIRO_PICTURES=1 pnpm e2e whats-new-pictures -g <id>`).
@@ -36,7 +37,7 @@ An entry is three things, in one commit:
    title, lede, date and picture come from the entry.
 
 `packages/ui/test/whatsNew.test.ts` and the website's build hold the shape: an entry without its
-picture fails here, and one without its two posts fails the website's build. Never insert an entry below the top: only what is above a writer's
+picture fails here, and one without its posts fails the website's build. Never insert an entry below the top: only what is above a writer's
 last seen entry is new to them.
 
 ## Layout of the code

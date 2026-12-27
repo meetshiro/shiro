@@ -11098,7 +11098,7 @@ const messages: typeof en = {
         error: 'Fehlgeschlagen: {error}',
         failedCall: 'Fehlgeschlagen',
       },
-      cli: 'Jeder Markdown-Ordner, ohne die App, mit dem Befehl shiro (demnächst):',
+      cli: 'Jeder Markdown-Ordner, ohne die App, mit dem Kommandozeilenwerkzeug:',
     },
     ai: {
       /** Asked once per account in a phone app from a store, before any AI request. */

@@ -10938,7 +10938,7 @@ const messages: typeof en = {
         error: 'विफल: {error}',
         failedCall: 'विफल',
       },
-      cli: 'कोई भी Markdown फ़ोल्डर, ऐप के बिना, shiro कमांड से (जल्द आ रहा है):',
+      cli: 'कोई भी Markdown फ़ोल्डर, ऐप के बिना, कमांड लाइन टूल से:',
     },
     ai: {
       consent: {

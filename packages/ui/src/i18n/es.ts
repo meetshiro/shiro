@@ -11037,7 +11037,7 @@ const messages: typeof en = {
         error: 'Falló: {error}',
         failedCall: 'Falló',
       },
-      cli: 'Cualquier carpeta Markdown, sin la app, con el comando shiro (próximamente):',
+      cli: 'Cualquier carpeta Markdown, sin la app, con la herramienta de línea de comandos:',
     },
     ai: {
       /** Asked once per account in a phone app from a store, before any AI request. */
