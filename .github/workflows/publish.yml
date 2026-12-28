@@ -1,0 +1,66 @@
+name: Publish downloads
+
+# Copies a release's builds to download.meetshiro.com (an R2 bucket) and to a draft GitHub release.
+# Shiro's own release script starts it on the release tag, after it has downloaded the same builds
+# and signed each update with the updater key, which is never given to GitHub. It names every file by
+# its SHA-256: nothing else is published. No installed copy sees the version until that script
+# publishes latest.json, from outside GitHub.
+#
+# The bucket's key is in the `downloads` environment, which only v* tags can read.
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: What the release script calls this run, to find it again
+        required: true
+      run:
+        description: The Desktop builds run to publish from
+        required: true
+      files:
+        description: 'One file a line: <sha256> <mac|windows|linux> <name to publish> <artifact>/<file>'
+        required: true
+      notes:
+        description: Release notes (GitHub writes them when empty)
+        default: ''
+      try:
+        description: Upload under try/, check, then delete; no GitHub release
+        type: boolean
+        default: false
+
+run-name: Publish ${{ github.ref_name }} (${{ inputs.id }})
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: downloads
+    permissions:
+      actions: read # the builds
+      contents: write # the GitHub release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run }}
+          FILES: ${{ inputs.files }}
+          NOTES: ${{ inputs.notes }}
+          TRY: ${{ inputs.try }}
+          BUCKET: shiro-downloads
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          # R2 does not take the checksums newer AWS tools add unasked.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: bash .github/scripts/publish-downloads.sh

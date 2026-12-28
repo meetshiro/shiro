@@ -1,9 +1,9 @@
 name: Desktop builds
 
 # The Mac, Windows and Linux apps, built from a release tag, or by hand on any branch to try one
-# (Actions › Desktop builds › Run workflow). Nothing is published here: Shiro's own release scripts
-# download these files, sign each update with the updater key, which is never given to GitHub, and
-# publish them to download.meetshiro.com.
+# (Actions › Desktop builds › Run workflow). Nothing is published here: Shiro's own release script
+# downloads these files, signs each update with the updater key, which is never given to GitHub, and
+# has publish.yml copy the same files to download.meetshiro.com.
 #
 # On a release tag the Mac app is signed with the Developer ID and notarized by Apple. What that
 # needs is in the `release` environment, which only v* tags can read. A build by hand has no access
