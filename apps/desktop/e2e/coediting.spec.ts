@@ -82,8 +82,10 @@ test('each writer sees the other’s caret and selection, in their colour, with 
   const caret = textA.locator('.peer-caret[data-peer="Marc Duval"]')
   await expect(caret).toHaveCount(1, { timeout: 10000 })
   await expect(caret).toHaveAttribute('style', /--peer: var\(--peer-2\)/)
-  const label = await caret.evaluate((el) => getComputedStyle(el, '::after').content)
-  expect(label).toBe('"Marc Duval"')
+  // Read again until it holds: the caret is drawn anew at each move, and one just replaced has no style.
+  await expect
+    .poll(() => caret.evaluate((el) => getComputedStyle(el, '::after').content))
+    .toBe('"Marc Duval"')
   const selection = textA.locator('.peer-selection')
   await expect(selection).toHaveText('lamp', { timeout: 10000 })
   // The colour is the token, drawn: a tint under the text, not the text's colour.
