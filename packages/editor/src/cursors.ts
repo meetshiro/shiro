@@ -3,6 +3,7 @@ import type { Node as PMNodeType } from '@tiptap/pm/model'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view'
 import { afterComposition } from './composition'
+import { keepDomSelection } from './domSelection'
 
 /**
  * Other writers' carets and selections in a shared cloud book (docs/coediting/README.md): a thin
@@ -82,7 +83,8 @@ export function setPeerCursors(view: EditorView, list: readonly PeerCursor[]) {
     const now = peerCursorsKey.getState(view.state)?.cursors ?? []
     if (!now.length && !list.length) return
     if (JSON.stringify(now) === JSON.stringify(list)) return
-    view.dispatch(view.state.tr.setMeta(peerCursorsKey, list).setMeta('addToHistory', false))
+    const tr = view.state.tr.setMeta(peerCursorsKey, list).setMeta('addToHistory', false)
+    view.dispatch(keepDomSelection(view, tr))
   })
 }
 
