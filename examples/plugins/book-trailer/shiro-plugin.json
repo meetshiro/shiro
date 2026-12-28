@@ -5,7 +5,7 @@
   "description": "From your outline to a shot list, images, clips and a short trailer, in a view of its own.",
   "descriptionFr": "De votre plan à une liste de plans, des images, des clips et une courte bande-annonce, dans une vue à part.",
   "author": "Shiro",
-  "repository": "https://github.com/meetshiro/shiro/tree/main/examples/plugins/book-trailer",
+  "repository": "https://github.com/meetshiro/shiro-desktop/tree/main/examples/plugins/book-trailer",
   "license": "MIT",
   "languages": ["en", "fr"],
   "ai": true,

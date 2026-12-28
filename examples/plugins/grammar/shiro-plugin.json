@@ -6,7 +6,7 @@
   "description": "Underlines grammar, typography and style as you write, in English and French. Offline, no AI: every rule says why, and each one can be turned off.",
   "descriptionFr": "Souligne la grammaire, la typographie et le style pendant l’écriture, en anglais et en français. Hors ligne, sans IA : chaque règle dit pourquoi, et chacune peut être désactivée.",
   "author": "Shiro",
-  "repository": "https://github.com/meetshiro/shiro/tree/main/examples/plugins/grammar",
+  "repository": "https://github.com/meetshiro/shiro-desktop/tree/main/examples/plugins/grammar",
   "license": "MIT",
   "languages": ["en", "fr"],
   "ai": false,

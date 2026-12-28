@@ -5,7 +5,7 @@
   "description": "A hardboiled voice, rewrites with a form, and a casebook of suspects beside the chat.",
   "descriptionFr": "Une voix hardboiled, des réécritures avec un formulaire, et un dossier de suspects à côté du chat.",
   "author": "Shiro",
-  "repository": "https://github.com/meetshiro/shiro/tree/main/examples/plugins/noir",
+  "repository": "https://github.com/meetshiro/shiro-desktop/tree/main/examples/plugins/noir",
   "license": "MIT",
   "languages": ["en", "fr"],
   "ai": true,

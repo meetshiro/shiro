@@ -10,7 +10,7 @@ Write to hello@meetshiro.com and say what you are trying to do. That is enough: 
 
 ## Found a bug?
 
-[Open an issue](https://github.com/meetshiro/shiro/issues/new/choose) with the steps that show it.
+[Open an issue](https://github.com/meetshiro/shiro-desktop/issues/new/choose) with the steps that show it.
 Please describe the problem and leave out code that fixes it. For a security problem, follow
 [SECURITY.md](SECURITY.md) instead.
 

@@ -2,6 +2,8 @@
 
 The `shiro` command for [Shiro](https://meetshiro.com), the book-writing app for novels and non-fiction. It works on a Shiro project folder (plain Markdown on your disk): compile and export the book, count and check it, and serve it to an AI agent over MCP.
 
+The code is in [meetshiro/shiro-desktop](https://github.com/meetshiro/shiro-desktop/tree/main/apps/cli), beside the app it shares it with. Questions and bugs: [meetshiro/shiro-cli](https://github.com/meetshiro/shiro-cli/issues).
+
 Node 22 or later.
 
 ```sh
