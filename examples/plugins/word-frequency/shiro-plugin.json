@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "The words you use most, and a word list to export.",
   "author": "Shiro",
-  "repository": "https://github.com/meetshiro/shiro/tree/main/examples/plugins/word-frequency",
+  "repository": "https://github.com/meetshiro/shiro-desktop/tree/main/examples/plugins/word-frequency",
   "main": "main.js",
   "permissions": ["read"],
   "contributes": {

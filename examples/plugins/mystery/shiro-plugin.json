@@ -6,7 +6,7 @@
   "description": "Follow the clues of a mystery: a Clues tracker, a check that every clue the reveal cites is planted before it, and a clue board.",
   "descriptionFr": "Suivez les indices d’une enquête : un suivi des indices, une vérification que chaque indice cité par la révélation est posé avant elle, et un tableau des indices.",
   "author": "Shiro",
-  "repository": "https://github.com/meetshiro/shiro/tree/main/examples/plugins/mystery",
+  "repository": "https://github.com/meetshiro/shiro-desktop/tree/main/examples/plugins/mystery",
   "languages": ["en", "fr"],
   "main": "main.js",
   "permissions": ["read"],

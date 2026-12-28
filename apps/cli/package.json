@@ -19,7 +19,7 @@
   "bugs": "https://meetshiro.com/support/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/meetshiro/shiro.git",
+    "url": "git+https://github.com/meetshiro/shiro-desktop.git",
     "directory": "apps/cli"
   },
   "author": "Shiro <tech@meetshiro.com>",

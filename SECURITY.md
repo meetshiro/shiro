@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Use [GitHub's private report form](https://github.com/meetshiro/shiro/security/advisories/new), or
+Use [GitHub's private report form](https://github.com/meetshiro/shiro-desktop/security/advisories/new), or
 write to hello@meetshiro.com with "Security" in the subject. Please do not open a public issue
 for it.
 

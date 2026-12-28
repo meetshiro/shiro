@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "A test plugin: it shows the story events it hears and what its check was told changed.",
   "author": "Shiro",
-  "repository": "https://github.com/meetshiro/shiro",
+  "repository": "https://github.com/meetshiro/shiro-desktop",
   "main": "main.js",
   "permissions": ["read"],
   "contributes": {
