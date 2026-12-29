@@ -6,12 +6,15 @@ import {
   toolNames,
   type Proposal,
 } from '@shiro/ai'
-import { type Account } from '@shiro/core'
+import { type Account, type AgentAllowance } from '@shiro/core'
+import { RouterLinkStub, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { describe, expect, it, vi } from 'vitest'
 import { createApp, reactive } from 'vue'
 import { MemoryBackend } from '../src/backend/memory'
 import { BackendKey, type Backend } from '../src/backend/types'
+import CloudAgents from '../src/components/settings/CloudAgents.vue'
+import { createShiroI18n } from '../src/i18n'
 import { useAgentsStore } from '../src/stores/agents'
 import { useAiStore } from '../src/stores/ai'
 import { useShiroStore } from '../src/stores/shiro'
@@ -377,5 +380,75 @@ describe('the desktop app’s MCP host', () => {
     expect(agents.cloudAgents?.[0]?.role).toBe('suggest')
     await agents.disconnectCloud('c1')
     expect(agents.cloudAgents).toEqual([])
+  })
+})
+
+describe('the calls left for the writer’s AI apps, in You › MCP', () => {
+  const month = (used: number): AgentAllowance => ({
+    period: 'month',
+    limit: 200,
+    used,
+    left: 200 - used,
+    renewsAt: '2027-01-01T00:00:00.000Z',
+  })
+
+  async function show(
+    allowance: () => Promise<AgentAllowance>,
+    store = false,
+    lang: 'en' | 'fr' = 'en',
+  ) {
+    const { cloud, calls } = fakeCloud()
+    Object.assign(calls, { agentAllowance: allowance })
+    const backend = Object.assign(new MemoryBackend({}), { cloud, store })
+    const w = mount(CloudAgents, {
+      global: {
+        plugins: [createPinia(), createShiroI18n(lang)],
+        provide: { [BackendKey]: backend },
+        stubs: { RouterLink: RouterLinkStub },
+      },
+    })
+    await flushPromises()
+    return w
+  }
+  const line = '[data-testid="agent-allowance"]'
+
+  it('says how many free calls are used and the day they renew, in UTC', async () => {
+    const w = await show(async () => month(120))
+    expect(w.get(line).text()).toContain('120 of 200 free calls used this month')
+    expect(w.get(line).text()).toContain('January 1')
+    expect(w.findComponent(RouterLinkStub).exists()).toBe(false)
+  })
+
+  it('writes the first of the month as French does', async () => {
+    const w = await show(async () => month(1), false, 'fr')
+    expect(w.get(line).text()).toContain('le 1er janvier')
+  })
+
+  it('from 80%, says what is left and links to the plans', async () => {
+    const w = await show(async () => month(160))
+    expect(w.get(line).text()).toContain('40 calls left')
+    expect(w.getComponent(RouterLinkStub).props('to')).toEqual({
+      name: 'settings',
+      params: { section: 'plan' },
+    })
+    expect((await show(async () => month(159))).text()).not.toContain('calls left')
+  })
+
+  it('shows no plans link in an app from a store', async () => {
+    const w = await show(async () => month(200), true)
+    expect(w.get(line).text()).toContain('0 calls left')
+    expect(w.findComponent(RouterLinkStub).exists()).toBe(false)
+  })
+
+  it('says nothing about a daily limit', async () => {
+    const w = await show(async () => ({ ...month(900), period: 'day', limit: 1000, left: 100 }))
+    expect(w.find(line).exists()).toBe(false)
+  })
+
+  it('still lists the agents when the server does not know the allowance', async () => {
+    const w = await show(() => Promise.reject(new Error('404')))
+    expect(w.find(line).exists()).toBe(false)
+    expect(w.findAll('[data-testid="cloud-agent"]')).toHaveLength(1)
+    expect(w.find('[role="alert"]').exists()).toBe(false)
   })
 })

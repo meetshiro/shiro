@@ -145,7 +145,7 @@ export interface McpHost {
   fetch?: typeof fetch
   /** Download links for the project's files, and upload links the writer drops a file on. */
   links?: FileLinks
-  /** The writer's plan, storage, credits and today's tool calls (`account`). */
+  /** The writer's plan, storage, credits, and tool calls used and left (`account`). */
   account?(): Promise<Record<string, unknown>>
   /** Stores an agent's report for Shiro's team (`feedback`); returns its id. */
   feedback?(report: FeedbackReport): Promise<string>

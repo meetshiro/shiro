@@ -1029,7 +1029,7 @@ On the desktop app and Shiro Cloud.
 
 ## account (read only)
 
-The writer’s Shiro Cloud account: plan, storage used and the limit, credits, today’s tool calls against the fair-use limit, and AI spending by day. Read only: plans and credits are managed by the writer on the web.
+The writer’s Shiro Cloud account: plan, storage used and the limit, credits, tool calls used and left, and AI spending by day. Read only: plans and credits are managed by the writer on the web.
 
 On the desktop app and Shiro Cloud.
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  CLOUD_AGENT_CALLS,
   CREDIT_PACKS,
   CURRENCIES,
   GIFT_PRICES,
@@ -7,6 +8,7 @@ import {
   PLAN_NAMES,
   PLAN_PRICES,
   PLANS,
+  FREE_AGENT_CALLS,
   FREE_STORAGE,
   creditBounds,
   creditsFor,
@@ -127,5 +129,12 @@ describe('storage per plan', () => {
     expect(planStorage('free')).toBe(FREE_STORAGE)
     expect(planStorage('nope')).toBe(FREE_STORAGE)
     expect(planStorage(null)).toBe(FREE_STORAGE)
+  })
+})
+
+describe('calls from the writer’s own AI apps', () => {
+  it('gives the free account 200 a month and every plan 20,000 a day', () => {
+    expect(FREE_AGENT_CALLS).toBe(200)
+    expect(CLOUD_AGENT_CALLS).toBe(20_000)
   })
 })

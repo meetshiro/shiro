@@ -51,6 +51,14 @@ export const PLAN_NAMES: Record<PaidPlan, string> = {
 /** The plan the plans list marks as recommended. */
 export const RECOMMENDED_PLAN: PaidPlan = 'cloud-pro'
 
+/**
+ * Calls the writer's own AI apps (Claude, ChatGPT, Codex, over MCP or the REST API) may make on
+ * books in Shiro Cloud: on the free account in a calendar month, on every plan in a day, both in
+ * UTC. Books on the writer's computer have no limit. The server, the app and the website read these.
+ */
+export const FREE_AGENT_CALLS = 200
+export const CLOUD_AGENT_CALLS = 20_000
+
 export type CreditPack = 'small' | 'medium' | 'large' | 'studio'
 
 /**

@@ -1938,6 +1938,18 @@ export interface ConnectedAgent {
   calls: AgentCall[]
 }
 
+/** The calls the writer's AI apps have made on their cloud books, and what is left. */
+export interface AgentAllowance {
+  /** The free account counts by calendar month, a plan by day, both in UTC. */
+  period: 'month' | 'day'
+  limit: number
+  /** Never above the limit: a call refused is not one used. */
+  used: number
+  left: number
+  /** The first instant of the next period. */
+  renewsAt: string
+}
+
 /** What applying a cloud agent's proposal did (`POST /projects/:id/proposals/:proposal/apply`). */
 export interface ProposalApplied {
   applied: number
@@ -2897,6 +2909,10 @@ export class CloudApi {
   /** The agents connected to the account, with their latest calls. */
   agents() {
     return this.call<ConnectedAgent[]>('GET', '/agents')
+  }
+  /** The calls those agents have made this month or today, and what is left. */
+  agentAllowance() {
+    return this.call<AgentAllowance>('GET', '/agents/allowance')
   }
   setAgent(clientId: string, patch: { projectId?: string | null; role?: AgentRole }) {
     return this.call<ConnectedAgent>('PATCH', `/agents/${encodeURIComponent(clientId)}`, patch)
