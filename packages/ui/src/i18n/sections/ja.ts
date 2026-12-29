@@ -783,4 +783,5 @@ export default {
   'start.ledger.nothing':
     'まだ仕込みは計画されていません：Shiroが最初の節を下書きする前に計画します。',
   'japanese.site.scene': 'この節',
+  'offline.sync.scenes': '{n}節 | {n}節',
 } satisfies Record<string, string>

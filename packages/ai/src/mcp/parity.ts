@@ -172,6 +172,9 @@ export const PARITY: Record<string, Parity> = {
   'settings:encryption': writer(
     'The encryption passphrase, the recovery code and locking a device stay with the writer; Shiro Cloud cannot open an encrypted book.',
   ),
+  'settings:offline': writer(
+    'Which books this device keeps for use without a connection is about the device itself; an agent reaches every book through Shiro Cloud.',
+  ),
   'settings:privacy': writer(
     'What leaves this device and what Shiro keeps is the writer’s own choice about their account.',
   ),

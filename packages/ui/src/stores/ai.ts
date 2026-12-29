@@ -106,6 +106,7 @@ import {
 import { defineStore } from 'pinia'
 import { computed, markRaw, ref, shallowRef, watch } from 'vue'
 import { keepConsents, readConsents, type AiConsent } from '../ai-consent'
+import { useOfflineStore } from './offline'
 import { useBackend, type SecretsStatus } from '../backend/types'
 import { isSecretLocked, onSecretsUnlocked } from '../secrets/gate'
 import { localDownloads } from './localDownloads'
@@ -1576,6 +1577,17 @@ export const useAiStore = defineStore('ai', () => {
   }
 
   /**
+   * Offline, and this action would run on a model that is not on this device: it waits (the
+   * chat) or says "Needs a connection" in place (every other AI button). A local model runs
+   * offline as ever.
+   */
+  function needsConnection(use: UseOf = 'chat', override?: ModelRef | null) {
+    if (useOfflineStore().online) return false
+    const r = refFor(use, override)
+    return !r || r.route !== 'local'
+  }
+
+  /**
    * The allowance is used this month, as far as the last billing read knows. A read from before
    * the allowance renewed says nothing: Shiro is asked again, and its answer is the new count.
    */
@@ -2337,6 +2349,7 @@ export const useAiStore = defineStore('ai', () => {
     openProject,
     setProject,
     refFor,
+    needsConnection,
     chainFor,
     categoryChain,
     isBuilt,

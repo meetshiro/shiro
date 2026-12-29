@@ -130,6 +130,7 @@ export {
 } from './dictation'
 export { pcmBase64 } from './dictation/memo'
 export { Cloud, type CloudOptions, type SyncProvider, type SyncStatus } from './cloud/cloud'
+export type { NetworkState, NetworkWatch, UnsentMirror } from './cloud/offline'
 // Passkeys: what a host passes as `CloudOptions.passkeys`.
 export {
   browserPasskeys,

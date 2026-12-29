@@ -8630,6 +8630,8 @@ const messages: typeof en = {
           'Copias de seguridad automáticas, Carpeta de copias, Restaurar, Copias, Zip, Backup',
         encryption:
           'Cifrado de extremo a extremo, Libros cifrados, Clave de recuperación, Bloquear, Encriptación',
+        offline:
+          'Sin conexión, Descargar, Guardar en este dispositivo, Espacio, Almacenamiento, Wifi, Imágenes, Sincronización',
         privacy:
           'Registro de uso de IA, Informe de uso de IA, Desactivar IA, Sin IA, Datos, Privacidad, Telemetría, Analítica, Seguimiento, Bloquear, Personas bloqueadas, Desbloquear',
         about:
@@ -8720,6 +8722,7 @@ const messages: typeof en = {
       webhooks: 'Webhooks',
       backups: 'Copias de seguridad',
       encryption: 'Cifrado',
+      offline: 'Sin conexión',
     },
     appearance: {
       theme: 'Tema',
@@ -16429,6 +16432,71 @@ const messages: typeof en = {
       failed: 'No se pudo bloquear a esta persona. Inténtalo de nuevo.',
       unblock: 'No se pudo desbloquear a esta persona. Inténtalo de nuevo.',
       load: 'No se pudo leer la lista de personas bloqueadas. Inténtalo de nuevo en un momento.',
+    },
+  },
+  offline: {
+    needs: 'Necesita conexión',
+    home: {
+      farNote:
+        'Este libro necesita conexión para abrirse. Se abrirá aquí en cuanto vuelvas a estar en línea.',
+      line: 'Estás sin conexión. {n} libro está en este dispositivo. | Estás sin conexión. {n} libros están en este dispositivo.',
+      away: 'Esta red no llega a Shiro Cloud. {n} libro está en este dispositivo. | Esta red no llega a Shiro Cloud. {n} libros están en este dispositivo.',
+    },
+    menu: {
+      keep: 'Guardar en este dispositivo',
+      unkeep: 'Dejar de guardar en este dispositivo',
+      downloading: 'Descargando',
+    },
+    sync: {
+      labelSent: 'Todo está en Shiro Cloud',
+      labelWaiting: 'Hay cambios esperando a enviarse',
+      title: 'Shiro Cloud',
+      offline: 'Estás sin conexión',
+      away: 'Esta red no llega a Shiro Cloud',
+      sending: 'Enviando',
+      upToDate: 'Al día',
+      lastSent: 'Último envío a Shiro Cloud',
+      notYet: 'Todavía no',
+      waitingTitle: 'Esperando a enviarse',
+      nothing: 'Nada',
+      scenes: '{n} escena | {n} escenas',
+      other: '{n} cambio más | {n} cambios más',
+      changes: 'Algunos cambios',
+      since: 'desde {time}',
+      sendsAlone: 'Se envía solo cuando vuelvas a estar en línea, aunque cierres la app.',
+      kept: 'Tu libro está en este dispositivo y en Shiro Cloud.',
+      retry: 'Reintentar',
+      justNow: 'ahora mismo',
+    },
+    settings: {
+      intro:
+        'Los libros que has abierto se quedan en este dispositivo y se abren sin conexión. Descarga otros para tenerlos aquí también.',
+      books: 'Libros en Shiro Cloud',
+      empty: 'Todavía no hay libros en Shiro Cloud.',
+      here: 'En este dispositivo',
+      notHere: 'No está en este dispositivo',
+      waiting: 'Hay cambios esperando a enviarse',
+      sent: 'Enviado {time}',
+      download: 'Descargar',
+      keep: 'Mantener al día',
+      remove: 'Quitar',
+      refused: {
+        waiting:
+          'Algunos cambios de este libro aún no están en Shiro Cloud. Podrás quitarlo cuando se envíen.',
+        open: 'Este libro está abierto. Ciérralo para quitarlo.',
+      },
+      files: 'Imágenes y archivos',
+      filesHint: 'Cuándo los libros descargados traen sus imágenes y PDF.',
+      filesOver: {
+        wifi: 'Con wifi',
+        always: 'Siempre',
+      },
+      space: 'Espacio usado',
+      spaceHint: 'Todo lo que Shiro guarda en este dispositivo.',
+    },
+    ask: {
+      queued: 'Se envía cuando vuelvas a estar en línea',
+      hint: 'Shiro responde cuando la app vuelva a estar en línea.',
     },
   },
 }
