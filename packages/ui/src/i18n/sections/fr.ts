@@ -845,4 +845,5 @@ export default {
   'start.ledger.nothing':
     'Rien de semé pour l’instant : Shiro le planifie avant la première section qu’il écrit.',
   'japanese.site.scene': 'Cette section',
+  'offline.sync.scenes': '{n} section | {n} sections',
 } satisfies Record<string, string>

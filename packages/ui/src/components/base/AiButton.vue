@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { CloudOff } from 'lucide-vue-next'
 import { computed } from 'vue'
-import { useAiStore } from '../../stores/ai'
+import { useI18n } from 'vue-i18n'
+import { useAiStore, type UseOf } from '../../stores/ai'
 import BrandArt from './BrandArt.vue'
 
 // The button of every AI action (docs/design, "AI actions", pick B of 2026-11-16): Shiro's ensō
@@ -17,11 +19,17 @@ const props = withDefaults(
     small?: boolean
     /** Part of the chat: still shown when AI is on in the chat only. */
     chat?: boolean
+    /** The model use it runs on, to tell whether it needs a connection. */
+    use?: UseOf
   }>(),
-  { busy: false, disabled: false, variant: 'soft', small: false },
+  { busy: false, disabled: false, variant: 'soft', small: false, use: 'chat' },
 )
 const ai = useAiStore()
 const off = computed(() => (props.chat ? ai.disabled : ai.toolsOff))
+// Offline on a model not on this device, the button stays where it is, marked by a cloud, and
+// says it needs a connection rather than failing once pressed.
+const { t } = useI18n()
+const far = computed(() => !props.busy && ai.needsConnection(props.use ?? 'chat'))
 </script>
 
 <template>
@@ -29,17 +37,32 @@ const off = computed(() => (props.chat ? ai.disabled : ai.toolsOff))
     v-if="!off"
     type="button"
     class="ai-action"
-    :class="[props.variant, { small: props.small, busy: props.busy }]"
-    :disabled="props.disabled || props.busy"
+    :class="[props.variant, { small: props.small, busy: props.busy, far }]"
+    :disabled="props.disabled || props.busy || far"
     :aria-busy="props.busy || undefined"
+    :title="far ? t('offline.needs') : undefined"
     data-ai-action
   >
     <BrandArt :name="props.busy ? 'thinking' : 'enso-small'" class="mark" />
     <span class="label"><slot /></span>
+    <CloudOff
+      v-if="far"
+      class="far-mark"
+      :size="13"
+      :stroke-width="1.8"
+      :aria-label="t('offline.needs')"
+    />
   </button>
 </template>
 
 <style scoped>
+.ai-action.far {
+  opacity: 0.6;
+}
+.far-mark {
+  flex: none;
+  color: var(--ink-muted);
+}
 .ai-action {
   display: inline-flex;
   align-items: center;

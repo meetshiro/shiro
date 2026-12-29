@@ -805,4 +805,5 @@ export default {
   'start.ledger.nothing':
     'अभी कोई सेटअप तय नहीं: Shiro उन्हें अपने लिखे पहले खंड से पहले तय करता है।',
   'japanese.site.scene': 'यह खंड',
+  'offline.sync.scenes': '{n} खंड | {n} खंड',
 } satisfies Record<string, string>
