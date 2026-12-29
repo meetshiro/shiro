@@ -8544,7 +8544,7 @@ const messages: typeof en = {
       alwaysHints: {
         security:
           'Enlaces y códigos de inicio de sesión, verificación en dos pasos, llaves de acceso, eliminar tu cuenta.',
-        plan: 'Bienvenida a un plan, una tarjeta rechazada, un plan que termina, un reembolso. Los recibos vienen de Stripe.',
+        plan: 'Bienvenida a un plan, una tarjeta rechazada, un plan que termina, un reembolso, las llamadas gratuitas del mes de tus apps de IA agotadas. Los recibos vienen de Stripe.',
         gifts: 'Un regalo que hiciste o recibiste, y antes de que termine.',
         books:
           'Invitaciones a un libro, un libro compartido que se borra o se traspasa, Enviar a Kindle, la pregunta de un lector.',

@@ -8599,7 +8599,7 @@ const messages: typeof en = {
       alwaysHints: {
         security:
           'Anmeldelinks und Codes, Zwei-Schritt-Anmeldung, Passkeys, Löschen deines Kontos.',
-        plan: 'Willkommen in einem Tarif, eine abgelehnte Karte, ein endender Tarif, eine Erstattung. Belege kommen von Stripe.',
+        plan: 'Willkommen in einem Tarif, eine abgelehnte Karte, ein endender Tarif, eine Erstattung, aufgebrauchte kostenlose Aufrufe deiner KI-Apps. Belege kommen von Stripe.',
         gifts: 'Ein Geschenk, das du gemacht oder bekommen hast, und bevor es endet.',
         books:
           'Einladungen zu einem Buch, ein geteiltes Buch, das gelöscht oder übergeben wird, An Kindle senden, die Frage eines Lesers.',

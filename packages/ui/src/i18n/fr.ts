@@ -8582,7 +8582,7 @@ const messages: typeof en = {
       alwaysHints: {
         security:
           'Liens et codes de connexion, validation en deux étapes, clés d’accès, suppression du compte.',
-        plan: 'Bienvenue dans une offre, une carte refusée, une offre qui se termine, un remboursement. Les reçus viennent de Stripe.',
+        plan: 'Bienvenue dans une offre, une carte refusée, une offre qui se termine, un remboursement, les appels gratuits du mois épuisés pour vos apps d’IA. Les reçus viennent de Stripe.',
         gifts: 'Un cadeau offert ou reçu, et avant qu’il se termine.',
         books:
           'Invitations à un livre, un livre partagé effacé ou transmis, l’envoi vers Kindle, la question d’un lecteur.',

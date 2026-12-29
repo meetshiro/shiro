@@ -8415,7 +8415,7 @@ export default {
       },
       alwaysHints: {
         security: 'Sign-in links and codes, two-step sign-in, passkeys, deleting your account.',
-        plan: 'Welcome to a plan, a declined card, a plan ending, a refund. Receipts come from Stripe.',
+        plan: 'Welcome to a plan, a declined card, a plan ending, a refund, the month’s free calls for your AI apps used up. Receipts come from Stripe.',
         gifts: 'A gift you gave or got, and before one ends.',
         books:
           'Invitations to a book, a shared book being erased or handed over, Send to Kindle, a reader’s question.',
