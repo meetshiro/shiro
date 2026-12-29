@@ -1,6 +1,7 @@
 import { PROVIDERS, displayName, isFreeCloudModel, type Fallback } from '@shiro/ai'
 import { useI18n } from 'vue-i18n'
 import { useAiStore } from '../stores/ai'
+import { useAppStoreStore } from '../stores/appStore'
 
 /**
  * The line for a request that moved to the next model of its chain, in the AI history
@@ -19,6 +20,7 @@ export function useFallbackLine() {
 export function useFallbackText() {
   const { t } = useI18n()
   const ai = useAiStore()
+  const shop = useAppStoreStore()
   const providerName = (id: Fallback['to']['provider']) =>
     (id === 'custom' && ai.providers.custom?.label) || PROVIDERS[id].name
   return (f: Fallback): { line: string; why: string } => {
@@ -41,7 +43,9 @@ export function useFallbackText() {
           : f.from.provider === 'shiro' && f.why === 'plan'
             ? needsPlan
             : model
-    const why = t(`fallback.why.${f.why}`, { who })
+    const why = t(`fallback.why.${f.why === 'plan' && !shop.offersPlans ? 'planStore' : f.why}`, {
+      who,
+    })
     return {
       line: t('fallback.line', { model: displayName(f.to.provider, f.to.modelId), source, why }),
       why,

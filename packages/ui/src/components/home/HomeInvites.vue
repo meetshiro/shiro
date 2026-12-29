@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { Users } from 'lucide-vue-next'
+import type { InviteForMe } from '@shiro/core'
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAccountStore } from '../../stores/account'
+import { useBlocksStore } from '../../stores/blocks'
 
 // Home: invites waiting for this account, above the projects, each with its role. Accepting opens
 // the shared project; it then sits in the list with the writer's own.
 const emit = defineEmits<{ open: [id: string] }>()
 const { t } = useI18n()
 const account = useAccountStore()
+const blocks = useBlocksStore()
 const busy = ref<string | null>(null)
 const failed = ref<string | null>(null)
 
@@ -31,6 +34,14 @@ async function answer(id: string, accept: boolean) {
     busy.value = null
   }
 }
+
+/** Blocking whoever sent it: this invite goes, and no other of theirs comes. */
+const block = (i: InviteForMe) =>
+  blocks.ask({
+    name: i.from.name || i.from.email,
+    who: { invite: i.id },
+    after: () => account.loadInvites(),
+  })
 </script>
 
 <template>
@@ -52,6 +63,16 @@ async function answer(id: string, accept: boolean) {
           t('home.invites.failed')
         }}</small>
       </div>
+      <button
+        type="button"
+        class="btn"
+        :disabled="busy === i.id"
+        :aria-label="t('blocking.blockName', { name: i.from.name || i.from.email })"
+        data-testid="invite-block"
+        @click="block(i)"
+      >
+        {{ t('blocking.block') }}
+      </button>
       <button type="button" class="btn" :disabled="busy === i.id" @click="answer(i.id, false)">
         {{ t('home.invites.decline') }}
       </button>
@@ -113,6 +134,14 @@ async function answer(id: string, accept: boolean) {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--on-ink);
+}
+@media (max-width: 640px) {
+  .invite {
+    flex-wrap: wrap;
+  }
+  .what {
+    flex-basis: calc(100% - 34px);
+  }
 }
 .btn:disabled {
   opacity: 0.5;

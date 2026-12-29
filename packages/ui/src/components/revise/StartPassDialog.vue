@@ -189,6 +189,7 @@ const pluginChoices = computed(() => {
     p.manifest.id === 'com.meetshiro.grammar' ||
     chosenPlugins.value.includes(p.manifest.id)
   return [...plugins.inProject, ...plugins.installed, ...plugins.builtins]
+    .filter((p) => !p.held)
     .filter((p) => !seen.has(p.manifest.id) && seen.add(p.manifest.id) && !p.blocked && helps(p))
     .map((p) => ({
       id: p.manifest.id,

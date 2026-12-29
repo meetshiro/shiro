@@ -148,7 +148,7 @@ export const useOpeningStore = defineStore('opening', () => {
     const allowanceUsed = b.used >= b.allowance
     // Credits are spent on a plan with hosted AI only: on the free allowance they do not count.
     // No lighter model runs past the allowance: credits are all that is left.
-    const credits = ai.paidAi ? b.credits : 0
+    const credits = ai.paidAi ? ai.extraCredits : 0
     return allowanceUsed && credits <= 0
   })
 

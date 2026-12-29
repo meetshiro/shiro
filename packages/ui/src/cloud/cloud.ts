@@ -2,6 +2,8 @@ import { HocuspocusProvider } from '@hocuspocus/provider'
 import {
   CloudApi,
   CloudError,
+  commentMembers,
+  COMMENTS_FILE,
   DEFAULT_API,
   DEFAULT_SYNC,
   docFolders,
@@ -70,7 +72,7 @@ import { CloudBlobs, IndexedDbSpool } from './blobs'
 import { E2EBook, sealedFiles } from './e2e-book'
 import { E2EDowngradedError, E2EKeys, e2eSyncStore, forgetE2ESync, hasE2ESync } from './e2e-keys'
 import { onSecretsUnlocked } from '../secrets/gate'
-import type { PasskeyRunner } from './passkeys'
+import { passkeyAppOf, type PasskeyRunner } from './passkeys'
 import {
   HANDOFF_MS,
   handoffPair,
@@ -905,14 +907,19 @@ export class Cloud {
 
   /**
    * Whether this app offers passkeys, kept in `state.passkeys`: the host handed it a way to
-   * run them, Shiro Cloud names an RP ID, and this page may use it. A host that runs none asks
-   * Shiro Cloud nothing: the desktop app calls no Shiro host before the writer signs in.
+   * run them, Shiro Cloud names an RP ID, and this page may use it. A phone app also waits for
+   * Shiro Cloud to say it takes that app's passkeys: until then every one would be refused. A host
+   * that runs none asks Shiro Cloud nothing: the desktop app calls no Shiro host before the writer
+   * signs in.
    */
   async checkPasskeys(): Promise<boolean> {
     const runner = this.o.passkeys
     if (!runner) return false
-    const rpId = (await this.providers())?.passkey
-    this.state.passkeys = rpId && runner.usable(rpId) ? rpId : null
+    const ways = await this.providers()
+    const rpId = ways?.passkey
+    const phone = passkeyAppOf(this.o.device)
+    const taken = !phone || !!ways?.passkeyApps?.includes(phone)
+    this.state.passkeys = rpId && taken && runner.usable(rpId) ? rpId : null
     return !!this.state.passkeys
   }
 
@@ -2513,6 +2520,12 @@ export class Cloud {
   clientUser(id: string, client: number): string | null {
     const state = this.opened.get(id)?.provider?.awareness?.getStates().get(client)
     return parseShared(state)?.user ?? null
+  }
+
+  /** Which member wrote each comment and reply of an open project, as Shiro Cloud notes it. */
+  commentMembers(id: string): Map<string, string> | null {
+    const live = this.opened.get(id)?.fs.liveText(COMMENTS_FILE)
+    return live ? commentMembers(live.text) : null
   }
 
   /** Where the writer is in a cloud project: a scene and a paragraph, or neither. */

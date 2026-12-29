@@ -18,6 +18,7 @@ import { useOpenSettings } from '../../composables/useOpenSettings'
 import { useAccountStore } from '../../stores/account'
 import { useAiStore } from '../../stores/ai'
 import { useAttentionClaim, useAttentionStore, type AttentionLevel } from '../../stores/attention'
+import { useAppStoreStore } from '../../stores/appStore'
 import { useCheckoutStore } from '../../stores/checkout'
 import { useOnboardingStore } from '../../stores/onboarding'
 import { useUiStore } from '../../stores/ui'
@@ -48,12 +49,13 @@ const checkout = useCheckoutStore()
 const onboarding = useOnboardingStore()
 const attention = useAttentionStore()
 const openSettings = useOpenSettings()
+const shop = useAppStoreStore()
 
 /** The card's pick between a pack and the next plan, when the month is used. */
 const tile = ref<'pack' | 'plan'>('pack')
 // Which stop is up and its way on, shared with the With AI stages that wait for it (SH1).
 const credit = useCreditStop(tile)
-const { plan, next, again, planName, seePlans, addCredits, buy } = credit
+const { plan, next, again, offers, planName, seePlans, addCredits, buy } = credit
 const b = computed(() => ai.billing)
 const renews = computed(() =>
   b.value?.renewsAt ? d(new Date(b.value.renewsAt), { month: 'long', day: 'numeric' }) : '',
@@ -308,7 +310,7 @@ const coreDiff = computed(() =>
 const title = computed(() => {
   const k = kind.value
   if (!k) return ''
-  if (backend.store && ['more', 'core', 'plan'].includes(k)) return t('credit.store.notTitle')
+  if (!offers.value && ['more', 'core', 'plan'].includes(k)) return t('credit.store.notTitle')
   if (k === 'core') return t('credit.core.title', { plan: planName(FIRST) })
   if (k === 'paused') return t('credit.paused.title', { date: renews.value })
   if (k === 'low') return t('credit.low.title', { left: n(left.value) })
@@ -319,14 +321,24 @@ const title = computed(() => {
 const text = computed(() => {
   const k = kind.value
   if (!k) return ''
-  // A phone app from a store says what happened and offers nothing to buy.
-  if (backend.store) {
+  // A phone app from a store that sells no plan says what happened and offers nothing to buy.
+  if (!offers.value) {
     if (k === 'used' || (k === 'out' && !ai.stopMedia))
       return t('credit.store.back', { date: renews.value })
     if (k === 'short' || k === 'out') return t('credit.store.short')
     if (k === 'day') return t('credit.store.day', { left: n(left.value) })
     if (k === 'more' || k === 'core' || k === 'plan') return t('credit.store.not')
   }
+  // The iOS app sells plans and never credits, at Apple's price, which the plans screen shows.
+  if (backend.store && k === 'out')
+    return ai.stopMedia ? t('appStore.outMedia') : t('appStore.out', { date: renews.value })
+  // What a switch costs is Shiro's own price list, which a plan Apple bills does not follow.
+  if (k === 'core' && (backend.store || shop.byApple))
+    return t('appStore.core', {
+      current: planName(plan.value),
+      plan: planName(offer.value),
+      monthly: offerCredits.value,
+    })
   // In the tooltip the gauge says how much is left and when it comes back, and the buttons the
   // ways on: the line only says what is missing.
   if (tip.value && k === 'short') return t('credit.tip.short')
@@ -395,19 +407,22 @@ function primary() {
   const k = kind.value
   if (!k) return
   if (k === 'ready' || k === 'refilled') return openChat()
-  if (k === 'low') return ai.paidAi ? addCredits() : seePlans()
+  if (k === 'low')
+    return ai.paidAi && !backend.store ? addCredits() : seePlans(next.value ?? undefined)
   return credit.primary()
 }
 const primaryLabel = computed(() => {
   const k = kind.value
   if (k === 'ready' || k === 'refilled') return t('credit.ready.open')
-  if (k === 'low') return ai.paidAi ? t('credit.addCredits') : t('credit.seePlans')
+  if (k === 'low')
+    return ai.paidAi && !backend.store ? t('credit.addCredits') : t('credit.seePlans')
   return credit.primaryLabel.value
 })
 /** A second way on, quieter: plans beside the pack. */
 const secondary = computed<{ label: string; run: () => void } | null>(() => {
   const k = kind.value
-  if (k === 'low' && ai.paidAi) return { label: t('credit.seePlans'), run: () => seePlans() }
+  if (k === 'low' && ai.paidAi && !backend.store && !shop.byApple)
+    return { label: t('credit.seePlans'), run: () => seePlans() }
   return null
 })
 /**
@@ -498,11 +513,11 @@ const stacked = useFooterFit(acts, () => [
   lighterTry.value,
 ])
 
-/** A payment needs the app's own checkout: store builds sell nothing here. */
+/** A payment needs a way to pay: the app's own checkout, or the App Store in the iOS app. */
 const sells = computed(() => {
   const k = kind.value
   if (k === 'ready' || k === 'refilled') return true
-  if (k === 'low') return !backend.store
+  if (k === 'low') return offers.value
   return credit.sells.value
 })
 
@@ -582,7 +597,7 @@ onMounted(() => {
           <p v-if="!tip" class="text" :data-testid="`credit-text-${kind}`">
             <Marked :text="text" />
           </p>
-          <div v-if="kind === 'out' && sells" class="tiles" role="radiogroup">
+          <div v-if="kind === 'out' && sells && !backend.store" class="tiles" role="radiogroup">
             <button
               type="button"
               role="radio"
@@ -608,7 +623,7 @@ onMounted(() => {
               <span>{{ nextTimes }}</span>
             </button>
           </div>
-          <p v-if="kind === 'out' && again && next && sells" class="note">
+          <p v-if="kind === 'out' && again && next && sells && !backend.store" class="note">
             {{ t('credit.repeat', { plan: planName(next) }) }}
           </p>
           <!-- The quiet third way: the writer's own key, after a pack and a plan. -->

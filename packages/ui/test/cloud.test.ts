@@ -702,6 +702,7 @@ describe('Shiro Cloud in the app', () => {
       desk: true,
       forget: true,
       store: true,
+      appStore: true,
       localApi: true,
       mcpProcess: true,
       oauth: true,

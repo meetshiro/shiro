@@ -27,6 +27,7 @@ import IconButton from '../base/IconButton.vue'
 import Tooltip from '../base/Tooltip.vue'
 import { useTooltip } from '../../composables/useTooltip'
 import { useAiStore } from '../../stores/ai'
+import { useAppStoreStore } from '../../stores/appStore'
 import { useI18n } from 'vue-i18n'
 import { useSkillLabels } from '../../composables/useSkillLabels'
 import { useActionsStore } from '../../stores/actions'
@@ -87,6 +88,7 @@ const inspected = computed(() => {
   return inspector.forTurn(props.turn.id)
 })
 const aiStore = useAiStore()
+const shop = useAppStoreStore()
 /** This reply waits for credits: the credit card stands in its slot while it is on screen. */
 let creditSlotEl: HTMLElement | null = null
 function setCreditSlot(el: unknown) {
@@ -518,7 +520,11 @@ watch(
         t(
           turn.stopped === 'plan' && aiStore.freeAi
             ? 'shiro.stopped.free'
-            : `shiro.stopped.${turn.stopped}`,
+            : turn.stopped === 'plan' && !shop.offersPlans
+              ? 'shiro.stopped.planStore'
+              : turn.stopped === 'credits' && !aiStore.spendsExtra
+                ? 'shiro.stopped.light'
+                : `shiro.stopped.${turn.stopped}`,
         )
       }}
     </p>

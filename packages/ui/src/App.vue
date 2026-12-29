@@ -14,6 +14,7 @@ import CrashCard from './components/shell/CrashCard.vue'
 import { crashReports } from './crash/reports'
 import ConfirmEmailDialog from './components/settings/ConfirmEmailDialog.vue'
 import RedeemDialog from './components/shell/RedeemDialog.vue'
+import BlockDialog from './components/shell/BlockDialog.vue'
 import WhatsNewPile from './components/shell/WhatsNewPile.vue'
 import CommandPalette from './components/shell/CommandPalette.vue'
 import PluginSurface from './components/shell/PluginSurface.vue'
@@ -52,6 +53,7 @@ import { useAiStore } from './stores/ai'
 import { useAgentsStore } from './stores/agents'
 import { useBackupsStore } from './stores/backups'
 import { followSealedLocks } from './stores/sealedTraces'
+import { useBlocksStore } from './stores/blocks'
 import { useUiStore } from './stores/ui'
 import { useFontsStore } from './stores/fonts'
 import { flipTheme } from './theme'
@@ -72,6 +74,7 @@ const EncryptionDialogs = defineAsyncComponent(
   () => import('./components/encryption/EncryptionDialogs.vue'),
 )
 const ui = useUiStore()
+const blocks = useBlocksStore()
 const { locale, t } = useI18n()
 // A book whose scenes are sections (non-fiction, or the writer's choice in Settings › Book ›
 // Names) says "section" wherever the interface would say "scene".
@@ -268,6 +271,8 @@ watchEffect(() => {
     <ConfirmEmailDialog v-if="account.confirmOpen" />
     <!-- Any code, a gift card's or a deck's: from the account menu or a gift email's link. -->
     <RedeemDialog v-if="ui.redeem" />
+    <!-- Blocking someone, from wherever the writer met them. -->
+    <BlockDialog v-if="blocks.asking" />
     <!-- What's new waits for the update card: a new version is said before what is in it. -->
     <WhatsNewPile v-if="!doorway" />
     <PluginSurface />

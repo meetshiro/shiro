@@ -208,6 +208,8 @@ const messages: typeof en = {
       maxVia: 'Max nutzt {model}.',
       maxModels: 'Max läuft nur mit den Modellen, die der Reiher markiert.',
       maxNeeds: 'Max braucht ein Modell, das lange Aufgaben plant: Probier Shiro Cloud',
+      maxNeedsStore:
+        'Max braucht ein Modell, das lange Aufgaben plant: Füge eins mit deinem eigenen Schlüssel hinzu',
     },
     model: 'Modell',
     models: {
@@ -376,6 +378,8 @@ const messages: typeof en = {
       paused: 'Pausiert, {done} von {total} erledigt.',
       pausedCredits:
         'Pausiert: Dein Kontingent ist aufgebraucht. Mit Credits fortsetzen, um weiterzumachen.',
+      pausedCreditsStore:
+        'Pausiert: Dein Kontingent ist aufgebraucht. Mach weiter, sobald es sich erneuert.',
       resume: 'Fortsetzen',
       stop: 'Stoppen',
       stopped: 'Gestoppt, {done} von {total} erledigt.',
@@ -393,6 +397,7 @@ const messages: typeof en = {
     },
     stopped: {
       plan: 'Gehostete KI gibt es mit Shiro Cloud.',
+      planStore: 'Gehostete KI gehört nicht zu diesem Konto.',
       free: 'Dafür reichen die kostenlosen KI-Credits nicht.',
       credits: 'Dafür brauchst du Credits.',
       paused: 'Pausiert, bis sich dein Kontingent erneuert.',
@@ -890,6 +895,7 @@ const messages: typeof en = {
       extra: '+ {n} zusätzlich',
       renews: 'Erneuert sich am {date}',
       label: 'KI-Credits: noch {left} diesen Monat, plus {extra} zusätzlich. Nutzung öffnen',
+      labelMonth: 'KI-Credits: noch {left} diesen Monat. Nutzung öffnen',
     },
     places: {
       page: 'Schreiben und {notebook}',
@@ -1081,6 +1087,7 @@ const messages: typeof en = {
       unready: '{who}: nicht verbunden.',
       locked: '{who}: blieb gesperrt.',
       plan: '{who}: nur mit einem Shiro-Cloud-Tarif.',
+      planStore: '{who}: gehört nicht zu diesem Konto.',
       other: '{who}: konnte nicht starten.',
     },
   },
@@ -4592,6 +4599,8 @@ const messages: typeof en = {
         'Das sind {size}. Shiro nimmt höchstens {max} auf einmal: Leg einen kleineren Ordner ab.',
       noRoom:
         'Nicht genug Cloud-Speicher: Dafür werden {size} gebraucht, und {room} sind noch frei. Schaff Platz oder wechsle zu einem größeren Tarif und leg es dann erneut ab.',
+      noRoomStore:
+        'Nicht genug Cloud-Speicher: Dafür werden {size} gebraucht, und {room} sind noch frei. Schaff Platz und leg es dann erneut ab.',
       askTitle: '{n} Datei hinzufügen? | {n} Dateien hinzufügen?',
       askText:
         '{n} Datei kommt nach {where}, insgesamt {size}. Rückgängig nimmt sie wieder heraus. | {n} Dateien kommen nach {where}, insgesamt {size}, jede als Eintrag. Rückgängig nimmt sie alle wieder heraus.',
@@ -6422,6 +6431,8 @@ const messages: typeof en = {
       invite: 'Jemanden einladen',
       planHint:
         'Betrachter und Kommentatoren kannst du mit jedem Tarif einladen. Lektoren und Mitautoren gehören zu Shiro Cloud; sie selbst brauchen nur ein kostenloses Konto.',
+      planHintStore:
+        'Betrachter und Kommentatoren kannst du mit diesem Konto einladen. Sie brauchen nur ein kostenloses Konto.',
       role: 'Rolle',
       roleOf: 'Rolle von {name}',
       chapters: 'Kapitel',
@@ -6446,8 +6457,11 @@ const messages: typeof en = {
         limit:
           'Dieses Projekt hat schon so viele Personen mit dieser Rolle, wie es aufnehmen kann.',
         plan: 'Lektoren und Mitautoren einladen gehört zu Shiro Cloud',
+        planStore: 'Mit diesem Konto kannst du keine Lektoren und Mitautoren einladen',
         unconfirmed:
           'Bestätige deine E-Mail-Adresse, um jemanden einzuladen: Einstellungen, Profil.',
+        blocked:
+          'Du hast diese Person blockiert. Gib sie unter Einstellungen, Datenschutz frei, um sie einzuladen.',
         failed: 'Die Mitautoren konnten nicht erreicht werden. Versuch es noch einmal.',
       },
       leaveTitle: 'Deine Teilnahme',
@@ -6818,7 +6832,7 @@ const messages: typeof en = {
   clips: {
     store: 'Dein Konto enthält das Erstellen von Clips nicht.',
     title: 'Clip erstellen',
-    none: 'Clips nutzen die zusätzlichen Credits eines Shiro-Tarifs. Wähle einen Tarif, um loszulegen.',
+    none: 'Clips nutzen die Credits eines Shiro-Tarifs. Wähle einen Tarif, um loszulegen.',
     noImages:
       'Füge zuerst ein Bild in der Welt hinzu oder erstelle eins. Ein Clip beginnt mit einem Bild.',
     from: 'Ausgehend von',
@@ -6952,7 +6966,7 @@ const messages: typeof en = {
     store: 'Dein Konto enthält das Erstellen von Bildern nicht.',
     title: 'Bild von {name} machen',
     coverTitle: 'Titelbild für {name} machen',
-    none: 'Bilder nutzen die zusätzlichen Credits eines Shiro-Tarifs. Wähle einen Tarif, um loszulegen.',
+    none: 'Bilder nutzen die Credits eines Shiro-Tarifs. Wähle einen Tarif, um loszulegen.',
     seePlans: 'Tarife ansehen',
     prompt: 'Prompt',
     style: 'Stil',
@@ -7316,6 +7330,8 @@ const messages: typeof en = {
     },
     app: 'Seite von {source}',
     appFailed: 'Die Seite konnte nicht angezeigt werden.',
+    appNotHere:
+      'Diese App öffnet keine Seiten von Konnektoren. Sie öffnen sich in Shiro auf dem Computer oder im Web.',
   },
   // The web app's connect screen (views/ConnectView.vue): a chat app asking to reach the books.
   connect: {
@@ -8599,6 +8615,7 @@ const messages: typeof en = {
       alwaysHints: {
         security:
           'Anmeldelinks und Codes, Zwei-Schritt-Anmeldung, Passkeys, Löschen deines Kontos.',
+        planStore: 'Willkommen in einem Tarif, eine fehlgeschlagene Zahlung, ein endender Tarif.',
         plan: 'Willkommen in einem Tarif, eine abgelehnte Karte, ein endender Tarif, eine Erstattung. Belege kommen von Stripe.',
         gifts: 'Ein Geschenk, das du gemacht oder bekommen hast, und bevor es endet.',
         books:
@@ -8608,6 +8625,7 @@ const messages: typeof en = {
     usage: {
       seePlans: 'Tarife ansehen',
       requests: 'Jede Anfrage einzeln',
+      planLineStore: 'Dein Tarif ist unter',
       planLine: 'Dein Tarif, deine Karte und deine Belege sind unter',
       signedOut:
         'Deine KI-Credits und dein Cloud-Speicher erscheinen hier, sobald du angemeldet bist.',
@@ -8627,7 +8645,10 @@ const messages: typeof en = {
           'Testleser, Leserliste, Leseexemplare, Wasserzeichen, Autorenseite, Mailingliste, Newsletter',
         usage:
           'KI-Credits, Verbleibende Credits, Zusätzliche Credits, Credits kaufen, Aufladen, Pakete, Speicher, Cloud-Speicher, Platz, Wofür Credits verbraucht wurden',
+        usageStore:
+          'KI-Credits, Verbleibende Credits, Speicher, Cloud-Speicher, Platz, Wofür Credits verbraucht wurden',
         plan: 'Abo, Abonnement, Abrechnung, Preise, Upgrade, Tarif wechseln, Tarif beenden, Karte, Zahlung, Rechnungen, Belege, Shiro Cloud, Core, Plus, Pro, Max',
+        planStore: 'Abo, Abonnement, Tarif beenden, Shiro Cloud',
         gifts: 'Tarif verschenken, Einlösen, Geschenkcode, Gutschein',
         start:
           'Einführung, Tipps, Ansichten-Touren, Willkommens-Checkliste, Beispielbücher, Erster Start, Wie viel du geschrieben hast',
@@ -8658,7 +8679,7 @@ const messages: typeof en = {
         encryption:
           'Ende-zu-Ende-Verschlüsselung, Verschlüsselte Bücher, Wiederherstellungsschlüssel, Sperren',
         privacy:
-          'KI-Nutzungsprotokoll, KI-Nutzungsbericht, KI ausschalten, Keine KI, Daten, Datenschutz, Telemetrie, Analyse, Tracking',
+          'KI-Nutzungsprotokoll, KI-Nutzungsbericht, KI ausschalten, Keine KI, Daten, Datenschutz, Telemetrie, Analyse, Tracking, Blockieren, Blockierte Personen, Freigeben',
         about:
           'Version, Updates, Aktualisierungen, Neuigkeiten, Versionshinweise, Lizenzen, Open Source',
       },
@@ -9533,6 +9554,8 @@ const messages: typeof en = {
         noServer:
           'Shiro kontaktiert seine Server erst, wenn du dich anmeldest oder einen Absturzbericht sendest.',
         noTelemetry: 'Shiro erfasst keine Nutzungsdaten.',
+        counts:
+          'Mit einem Konto zählt Shiro die Wörter, die du täglich in deinen Cloud-Projekten schreibst, und wie viel KI du nutzt, nie den Text selbst.',
         noTraining: 'Shiro trainiert nie Modelle mit deinen Texten.',
       },
       record: 'KI-Nutzungsprotokoll',
@@ -9644,6 +9667,7 @@ const messages: typeof en = {
         signedOut:
           'Die Autorenseite braucht Shiro Cloud. Melde dich unter Profil an, um eine zu erstellen.',
         plan: 'Die Autorenseite gehört zu einem Tarif von Shiro Cloud.',
+        planStore: 'Die Autorenseite gehört nicht zu diesem Konto.',
         loadFailed: 'Die Autorenseite konnte nicht geladen werden. Versuche es gleich noch einmal.',
         failed: 'Die Seite konnte nicht gesendet werden. Versuche es gleich noch einmal.',
         notYet: 'Nicht veröffentlicht',
@@ -10158,6 +10182,8 @@ const messages: typeof en = {
         hint: 'Löscht dein Konto und alles, was es in Shiro Cloud enthält. Projekte in Ordnern auf deinem Computer bleiben.',
         button: 'Konto löschen',
         confirmTitle: 'Dein Konto löschen?',
+        confirmMessageApple:
+          'Du wirst sofort überall abgemeldet. In 30 Tagen werden deine Cloud-Projekte, Dateien, Backups, Testlese-Links, Autorenseiten und Credits gelöscht. Ein Projekt, das du teilst, geht an einen Mitautor oder wird gelöscht, wie du es wählst. Wenn du es dir anders überlegst, melde dich vorher wieder an.',
         confirmMessage:
           'Du wirst sofort überall abgemeldet. In 30 Tagen werden deine Cloud-Projekte, Dateien, Backups, Testlese-Links, Autorenseiten und Credits gelöscht, und ein bezahlter Tarif verlängert sich nicht mehr. Ein Projekt, das du teilst, geht an einen Mitautor oder wird gelöscht, wie du es wählst. Wenn du es dir anders überlegst, melde dich vorher wieder an.',
         typeEmail: 'Gib {email} zur Bestätigung ein',
@@ -10297,6 +10323,7 @@ const messages: typeof en = {
       },
       whyConfirm: 'E-Mail-Adresse bestätigen',
       whyKey: 'Eigenen Schlüssel hinzufügen',
+      freeCoversOnly: 'Sie decken Text mit jedem Modell von Shiro ab, Max inklusive.',
       freeCovers:
         'Sie decken Text mit jedem Modell von Shiro ab, Max inklusive. {cloud} hat mehr Credits, Bilder und Kurzvideos.',
       joinFree: 'Erstelle dein kostenloses Konto',
@@ -10318,6 +10345,10 @@ const messages: typeof en = {
       aiUsed:
         '{used} von {allowance} KI-Credits in diesem Monat verbraucht. Erneuert sich am {date}.',
       aiUsedNoDate: '{used} von {allowance} KI-Credits in diesem Monat verbraucht.',
+      aiNearStore:
+        'Danach wartet Shiro, bis sie sich erneuern. Dein eigener Schlüssel funktioniert solange.',
+      aiNearPlan:
+        'Danach wartet Shiro, bis sie sich erneuern, du zu einem größeren Tarif wechselst oder deinen eigenen Schlüssel verwendest.',
       aiNear:
         'Danach wartet Shiro, bis du Credits hinzufügst, zu einem größeren Plan wechselst oder deinen eigenen Schlüssel verwendest.',
       credits: 'Zusätzliche Credits',
@@ -10442,6 +10473,8 @@ const messages: typeof en = {
       intro:
         'Shiro Cloud sendet ein Ereignis an deine URL, wenn in einem Cloud-Projekt etwas passiert, für deine eigenen Skripte, Zapier oder Make.',
       cloud: 'Webhooks gibt es mit Shiro Cloud',
+      cloudStore: 'Webhooks gehören nicht zu diesem Konto',
+      signedOut: 'Für Webhooks brauchst du ein Konto.',
       cloudHint: 'Verbinde deine Cloud-Projekte mit anderen Tools.',
       seePlan: 'Tarife ansehen',
       none: 'Noch keine Webhooks.',
@@ -10723,6 +10756,9 @@ const messages: typeof en = {
     plugins: {
       intro:
         'Plugins erweitern Shiro um Skills, Aktionen, Werkzeuge, Bereiche und Konnektoren. Jedes läuft getrennt von deinem Buch und darf nur, was es anfragt, und du wählst die Projekte, in denen es läuft.',
+      storeOnly:
+        'Diese App führt nur die Plugins aus, die in ihr stecken. Deine anderen bleiben in deinem Konto und laufen in Shiro auf dem Computer oder im Web.',
+      held: 'Dieses Plugin läuft in dieser App nicht. Es funktioniert in Shiro auf dem Computer oder im Web.',
       exists: {
         title: 'Dein eigenes „{name}“ ersetzen?',
         replace: 'Meins ersetzen',
@@ -11366,6 +11402,7 @@ const messages: typeof en = {
           creditsLeft: 'Noch {n} Credits',
           freeLeft: 'Noch {n} kostenlose Credits',
           noPlan: 'Kein Tarif mit KI',
+          noPlanStore: 'Keine gehostete KI mit diesem Konto',
           noKeys: 'Noch kein Schlüssel',
           noLocal: 'Kein Modell heruntergeladen',
           addKey: 'Schlüssel hinzufügen',
@@ -11955,6 +11992,8 @@ const messages: typeof en = {
   projectSnapshots: {
     title: 'Das ganze Projekt zurückholen',
     hint: 'Shiro Cloud bewahrt das ganze Projekt so auf, wie es zu jeder Stunde und an jedem Tag war. Wähle einen Tag, um alles auf diesen Stand zurückzuholen: Szenen, Notizen, Welt, Dateien und Einstellungen. Ein kostenloses Konto reicht bis gestern zurück, Shiro Cloud bis zu 90 Tage.',
+    hintStore:
+      'Shiro Cloud bewahrt das ganze Projekt so auf, wie es zu jeder Stunde und an jedem Tag war. Wähle einen Tag, um alles auf diesen Stand zurückzuholen: Szenen, Notizen, Welt, Dateien und Einstellungen.',
     day: 'Tag zum Zurückholen',
     button: 'Zurückholen…',
     confirmTitle: 'Das Projekt auf den Stand vom {day} zurückholen?',
@@ -11966,6 +12005,7 @@ const messages: typeof en = {
   },
   versions: {
     title: 'Verlauf',
+    freeWindowStore: 'Dieses Konto bewahrt 24 Stunden Verlauf auf.',
     freeWindow: 'Free bewahrt 24 Stunden Verlauf auf, Shiro Cloud 90 Tage.',
     seePlans: 'Tarife ansehen',
     lede: 'Shiro macht Schnappschüsse, während du schreibst: vor der ersten Änderung des Tages, nach jeder halben Stunde Schreiben und vor großen Änderungen.',
@@ -14295,6 +14335,10 @@ const messages: typeof en = {
     shareStyle: 'Teile deinen',
     openHint:
       'Stöbere in den Extras nach Vorlagen, Strukturen, Stilen, Plugins und Skills und füge sie hinzu.',
+    openHintStore:
+      'Stöbere in den Extras nach Vorlagen, Strukturen, Stilen und Skills und füge sie hinzu.',
+    builtInOnly:
+      'Diese App bietet nur die Plugins an, die in ihr stecken. Die anderen sind für Shiro auf dem Computer oder im Web.',
   },
   languages: {
     en: 'English',
@@ -15316,6 +15360,8 @@ const messages: typeof en = {
   },
   courses: {
     title: 'Kurse',
+    ledeStore:
+      'Gefilmte Kurse, die Shiro mit den klassischen Autoren macht, die Pate für seine Decks stehen.',
     lede: 'Gefilmte Kurse, die Shiro mit den klassischen Autoren macht, die Pate für seine Decks stehen. Ein Kurs gehört zu seinem Deck, oder du kaufst ihn einzeln.',
     all: 'Alle Kurse',
     yours: 'Deine Kurse',
@@ -15503,6 +15549,8 @@ const messages: typeof en = {
     },
     days: {
       hint: 'Deine Geräte bewahren auf Shiro Cloud Wiederherstellungspunkte des ganzen Buchs auf, verschlüsselt, zu jeder Stunde und an jedem Tag, an dem du schreibst. Wähle einen Tag, um alles auf diesen Stand zurückzuholen. Ein kostenloses Konto reicht bis gestern zurück, Shiro Cloud bis zu 90 Tage.',
+      hintStore:
+        'Deine Geräte bewahren auf Shiro Cloud Wiederherstellungspunkte des ganzen Buchs auf, verschlüsselt, zu jeder Stunde und an jedem Tag, an dem du schreibst. Wähle einen Tag, um alles auf diesen Stand zurückzuholen.',
       confirmMessage:
         'Dieses Gerät lädt den Wiederherstellungspunkt herunter, öffnet ihn und setzt die Texte auf diesen Stand zurück. Was es nur heute gibt, landet im Papierkorb. Der heutige Stand wird vorher aufbewahrt, sodass du zurückkannst.',
     },
@@ -15612,6 +15660,75 @@ const messages: typeof en = {
     take: 'Das Jahr nehmen',
     recommended: 'Empfohlen',
     letter: 'Den Brief lesen',
+  },
+  appStore: {
+    loading: 'Tarife werden geladen…',
+    unreachable: 'Der App Store ist nicht erreichbar.',
+    cloudUnreachable:
+      'Shiro Cloud ist nicht erreichbar, daher können die Tarife nicht angezeigt werden.',
+    notAllowed: 'Käufe sind auf diesem Gerät ausgeschaltet.',
+    yearly: 'Einmal im Jahr abgerechnet',
+    buying: 'Warten auf den App Store…',
+    charge:
+      'Dein Apple-Account wird belastet, wenn du bestätigst. Der Tarif verlängert sich zum gleichen Preis und mit gleicher Laufzeit, bis du ihn kündigst, mindestens 24 Stunden vor Ende des Zeitraums.',
+    terms: 'Nutzungsbedingungen',
+    privacy: 'Datenschutzerklärung',
+    restore: 'Käufe wiederherstellen',
+    manage: 'Abo verwalten',
+    billedBy: 'Von Apple abgerechnet',
+    elsewhere: 'Ändere oder kündige diesen Tarif in deinem Apple-Account unter Abonnements.',
+    open: 'Apple-Abonnements öffnen',
+    next: {
+      month: '{plan}, monatlich abgerechnet, beginnt am {date}.',
+      year: '{plan}, jährlich abgerechnet, beginnt am {date}.',
+    },
+    waiting:
+      'Apple berechnet dir auch {plan}. Dieser Tarif beginnt, wenn dein aktueller endet. Damit du nicht doppelt zahlst, kündige einen von beiden.',
+    blocked: {
+      plan: 'Dein Konto hat schon einen Tarif. Er wird dort verwaltet, wo er begonnen wurde.',
+      gift: 'Dein Konto hat schon einen Tarif, aus einem Geschenk.',
+    },
+    note: {
+      pending: 'Jemand muss diesen Kauf genehmigen. Dein Tarif beginnt, sobald das geschehen ist.',
+      unreached: 'Apple hat deine Zahlung. Dein Tarif beginnt, sobald Shiro Cloud erreichbar ist.',
+      later: 'Deine Änderung ist gespeichert. Sie gilt, sobald sich dein Tarif verlängert.',
+      cloudOffline: 'Shiro Cloud war nicht erreichbar. Nichts wurde geändert. Versuche es erneut.',
+      offline: 'Der App Store war nicht erreichbar. Nichts wurde berechnet. Versuche es erneut.',
+      notAllowed: 'Käufe sind auf diesem Gerät ausgeschaltet. Nichts wurde berechnet.',
+      unavailable: 'Dein App Store bietet diesen Tarif noch nicht an. Nichts wurde berechnet.',
+      failed: 'Der Kauf ist nicht durchgegangen. Versuche es erneut.',
+      refused:
+        'Shiro Cloud konnte diesen Kauf nicht bestätigen. Schreib an {email}, um das zu klären.',
+      other:
+        'Dieser Apple-Account bezahlt schon den Tarif eines anderen Shiro-Kontos. Melde dich mit jenem an oder schreib an {email}.',
+      otherApple:
+        'Ein anderer Apple-Account bezahlt deinen Tarif. Ändere ihn auf einem Gerät, das mit jenem Account angemeldet ist. Ist es dieser hier, tippe auf „Käufe wiederherstellen“.',
+      twice:
+        'Apple berechnet dir jetzt zwei Tarife, und du hast den höheren. Damit du nicht doppelt zahlst, kündige den anderen mit dem Apple-Account, der ihn bezahlt.',
+      back: 'Dein Tarif ist wieder da.',
+      nothing: 'Auf diesem Apple-Account gibt es keinen Tarif zum Wiederherstellen.',
+    },
+    declined: {
+      title: 'Deine Zahlung ist nicht durchgegangen',
+      body: '=={plan} bleibt bis zum {date} unverändert==, während Apple es erneut versucht.',
+      after:
+        'Aktualisiere bis dahin deine Zahlungsart bei Apple, um ihn ohne Unterbrechung zu behalten. **Deine Bücher werden nie angetastet.**',
+    },
+    deletion:
+      'Apple rechnet deinen Tarif ab, und nur du kannst ihn kündigen. Das Löschen deines Kontos beendet ihn nicht.',
+    creditsOnly:
+      'In dieser App nutzt Shiro die monatlichen Credits deines Tarifs. Sie kommen zurück, wenn sich der Monat erneuert.',
+    deck: 'Dieses Deck lässt sich in dieser App nicht öffnen. Wenn du es schon hast, bleibt es in deinem Konto.',
+    course:
+      'Dieser Kurs lässt sich in dieser App nicht öffnen. Wenn du ihn schon hast, bleibt er in deinem Konto.',
+    noCourses: 'In dieser App gibt es noch keine Kurse zum Ansehen.',
+    codes: 'Codes lassen sich in dieser App nicht verwenden.',
+    notSold:
+      'Diese App verkauft weder Tarife noch Credits. Ein Tarif, den du schon hast, funktioniert hier.',
+    out: 'Wechsle zu einem größeren Tarif, um jetzt weiterzumachen. Deine Credits kommen am {date} wieder.',
+    outMedia:
+      'Was von den Credits dieses Monats übrig ist, reicht dafür nicht. Ein größerer Tarif hat mehr.',
+    core: '{current} funktioniert mit deinem eigenen Schlüssel. {plan} bringt {monthly} Credits für Shiro pro Monat dazu.',
   },
   pay: {
     wait: {
@@ -16259,6 +16376,8 @@ const messages: typeof en = {
         plan: 'Deine kostenlosen Credits reichen diesen Monat für keine Bilder mehr. Überspringe, oder mache später unter Veröffentlichen ein Cover.',
         credits:
           'Die Credits dieses Monats sind verbraucht, und Cover, die von selbst entstehen, nutzen nie zusätzliche Credits. Überspringe, oder mache später unter Veröffentlichen eins.',
+        creditsStore:
+          'Die Credits dieses Monats sind verbraucht. Überspringe, oder mache später unter Veröffentlichen ein Cover.',
         paused:
           'Die Cover warten, bis deine kostenlosen Credits erneuert sind. Überspringe, oder mache später unter Veröffentlichen eins.',
         other: 'Shiro konnte nicht fertig werden.',
@@ -16372,6 +16491,43 @@ const messages: typeof en = {
     keep: '{n} Änderung behalten | {n} Änderungen behalten',
     close: 'Schließen',
     added: '„{name}“ mit {n} Änderung aktualisiert. | „{name}“ mit {n} Änderungen aktualisiert.',
+  },
+  // Blocking a person, from where the writer meets them, and the list in Settings, Privacy.
+  blocking: {
+    block: 'Blockieren',
+    blockName: '{name} blockieren',
+    author: 'Diesen Autor blockieren',
+    blocked: 'Blockiert',
+    ask: '{name} blockieren?',
+    what: 'Einladungen, E-Mails und Galerie-Beiträge dieser Person erreichen dich nicht mehr. Shiro sagt ihr nichts davon.',
+    shared:
+      'Ist die Person in einem Projekt, das dir gehört, wird sie daraus entfernt; was sie geschrieben hat, bleibt. Gibst du sie später frei, musst du sie neu einladen. In einem Projekt, das nicht dir gehört, bleibt ihr beide, und diese App blendet ihre Kommentare und ihre Anwesenheit aus.',
+    done: 'Blockiert: {name}. Du kannst die Person unter Einstellungen, Datenschutz wieder freigeben.',
+    comment: 'Kommentar von jemandem, den du blockiert hast',
+    reply: 'Antwort von jemandem, den du blockiert hast',
+    show: 'Anzeigen',
+    noAddress:
+      '{name} hat keine E-Mail-Adresse angegeben, die sich blockieren ließe. Schalte den Link unter Veröffentlichen, Feedback aus.',
+    title: 'Blockierte Personen',
+    hint: 'Wen du blockierst, der kann dich nicht einladen, dir nicht über Shiro schreiben und dir nichts in der Galerie zeigen. Die Person erfährt davon nichts.',
+    none: 'Du hast niemanden blockiert.',
+    penName: 'Unter einem Pseudonym bekannt',
+    inProjects: 'Mit dir in {titles}',
+    since: 'Blockiert am {date}',
+    unblock: 'Freigeben',
+    unblockName: '{name} freigeben',
+    add: 'E-Mail-Adresse oder Leselink',
+    linkAuthor: 'Person hinter diesem Link',
+    errors: {
+      self: 'Das ist dein eigenes Konto.',
+      email: 'Gib eine E-Mail-Adresse oder einen Leselink ein.',
+      official: 'Dieser Eintrag stammt von Shiro.',
+      too_many: 'Du hast heute viele Personen blockiert. Versuch es morgen noch einmal.',
+      review: 'Unter dieser Adresse wurde kein Leselink gefunden.',
+      failed: 'Diese Person konnte nicht blockiert werden. Versuch es noch einmal.',
+      unblock: 'Diese Person konnte nicht freigegeben werden. Versuch es noch einmal.',
+      load: 'Die blockierten Personen konnten nicht gelesen werden. Versuch es gleich noch einmal.',
+    },
   },
 }
 

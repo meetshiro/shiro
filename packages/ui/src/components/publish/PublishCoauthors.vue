@@ -15,6 +15,8 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useBackend } from '../../backend/types'
 import { useAccountStore } from '../../stores/account'
+import { useAppStoreStore } from '../../stores/appStore'
+import { useBlocksStore } from '../../stores/blocks'
 import { useWorkspaceStore } from '../../stores/workspace'
 import RolePicker from './RolePicker.vue'
 import { useConfirm } from '../../composables/useConfirm'
@@ -28,7 +30,9 @@ import ConfirmDialog from '../base/ConfirmDialog.vue'
 const { t, d } = useI18n()
 const { asking, askOpen, ask, confirmAsk } = useConfirm()
 const backend = useBackend()
+const shop = useAppStoreStore()
 const account = useAccountStore()
+const blocks = useBlocksStore()
 const workspace = useWorkspaceStore()
 const router = useRouter()
 
@@ -92,7 +96,7 @@ const full = computed(() => {
 const errorOf = (e: unknown) => {
   const code = (e as { code?: string }).code
   return t(
-    `publish.coauthors.errors.${['self', 'member', 'limit', 'plan', 'unconfirmed'].includes(code ?? '') ? code : 'failed'}`,
+    `publish.coauthors.errors.${['self', 'member', 'limit', 'plan', 'unconfirmed', 'blocked'].includes(code ?? '') ? code : 'failed'}`,
   )
 }
 
@@ -195,6 +199,16 @@ async function removeNow(m: ProjectMember) {
     .catch(() => (failed.value = true))
 }
 
+/** The owner's project loses them; in anyone else's they stay, and this app hides them. */
+function block(m: ProjectMember) {
+  if (!id.value) return
+  blocks.ask({
+    name: m.name || m.email,
+    who: { project: id.value, member: m.id },
+    after: load,
+  })
+}
+
 const leaving = ref(false)
 async function leave() {
   try {
@@ -241,6 +255,7 @@ const go = (section: string) =>
             <b>{{ m.name || m.email }}</b>
             <small>
               {{ m.email }} · {{ t(`roles.names.${m.role}`) }}
+              <template v-if="blocks.isMember(m.id)"> · {{ t('blocking.blocked') }}</template>
               <template v-for="c in named(m.chapters)" :key="c.id">
                 · {{ c.title }}: {{ t(`roles.names.${c.role}`) }}
               </template>
@@ -260,6 +275,16 @@ const go = (section: string) =>
             @click="remove(m)"
           >
             {{ t('publish.coauthors.remove') }}
+          </button>
+          <button
+            v-if="m.id !== account.account?.id && !blocks.isMember(m.id)"
+            type="button"
+            class="shiro-button"
+            :aria-label="t('blocking.blockName', { name: m.name || m.email })"
+            data-testid="member-block"
+            @click="block(m)"
+          >
+            {{ t('blocking.block') }}
           </button>
         </div>
         <div class="row">
@@ -289,11 +314,17 @@ const go = (section: string) =>
           <h3 class="t-section-title">{{ t('publish.coauthors.invite') }}</h3>
           <div v-if="!paid" class="row">
             <div class="what">
-              <b>{{ t('publish.coauthors.errors.plan') }}</b>
-              <small>{{ t('publish.coauthors.planHint') }}</small>
+              <b>{{ t(`publish.coauthors.errors.${shop.offersPlans ? 'plan' : 'planStore'}`) }}</b>
+              <small>{{
+                t(
+                  shop.offersPlans
+                    ? 'publish.coauthors.planHint'
+                    : 'publish.coauthors.planHintStore',
+                )
+              }}</small>
             </div>
             <button
-              v-if="!backend.store"
+              v-if="shop.offersPlans"
               type="button"
               class="shiro-button"
               @click="router.push({ name: 'settings', params: { section: 'plan' } })"

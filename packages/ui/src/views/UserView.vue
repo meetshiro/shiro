@@ -28,6 +28,7 @@ import { loadMessages } from '../i18n/messages'
 import { useAccountStore } from '../stores/account'
 import { useAiStore } from '../stores/ai'
 import { useAiHistoryStore } from '../stores/aiHistory'
+import { useAppStoreStore } from '../stores/appStore'
 import { useEncryptionStore } from '../stores/encryption'
 import { useShortcutsStore } from '../stores/shortcuts'
 import { usePlatform } from '../platform'
@@ -147,6 +148,7 @@ const account = useAccountStore()
 // Requests while there are past requests to see or delete (picks A + E, then Overview,
 // 2026-11-25). The other pages return when AI is turned back on.
 const ai = useAiStore()
+const shop = useAppStoreStore()
 const history = useAiHistoryStore()
 const AI_PAGES = ['ai', 'providers', 'tasks', 'keys', 'models', 'skills', 'history']
 const hasHistory = computed(() => history.calls.length > 0 || history.days.length > 0)
@@ -188,8 +190,14 @@ const finds = (text: string) => {
   const own = fold(text).split(/[^\p{L}\p{M}\p{N}]+/u)
   return words.value.every((w) => own.some((o) => o.startsWith(w)))
 }
+/**
+ * No search in a store's app leads to buying what it does not sell: extra credits never, plans only
+ * where they are sold.
+ */
+const keywordKey = (s: string) =>
+  (s === 'usage' && backend.store) || (s === 'plan' && !shop.offersPlans) ? `${s}Store` : s
 const keywordsOf = (s: string) =>
-  t(`settings.find.keywords.${s}`)
+  t(`settings.find.keywords.${keywordKey(s)}`)
     .split(',')
     .map((k) => k.trim())
     .filter(Boolean)

@@ -11,7 +11,8 @@ import { useDecksStore } from '../stores/decks'
 
 // Where a deck's sale page sends its buyers (`#/decks/<id>/buy`, docs/decks.md, "Buying a
 // deck"): the deck, its price, one button to Stripe. A free account is all it takes, so a guest
-// is sent to sign in or make one and comes back here. Phone store builds sell nothing.
+// is sent to sign in or make one and comes back here. Phone store builds sell no deck; the iPhone
+// and iPad app opens none that was bought either, so there the page asks for no offer and says so.
 const props = defineProps<{ deckId: string }>()
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -21,16 +22,19 @@ const store = !!useBackend().store
 
 const offer = ref<DeckOffer | null | 'offline' | undefined>(undefined)
 onMounted(async () => {
+  if (decks.appStore) return
   offer.value = await decks.offer(props.deckId)
 })
 const sold = computed(() => (offer.value && offer.value !== 'offline' ? offer.value : null))
+const pack = computed(() => decks.pack(props.deckId))
+const held = computed(() => !!pack.value)
 const title = computed(() => {
+  if (decks.appStore) return pack.value ? decks.edition(pack.value).title : t('decks.shelf.title')
   const o = sold.value
   if (!o) return t('decks.buy.loading')
   const l = locale.value as keyof DeckOffer['titles']
   return o.titles[l] ?? o.titles.en ?? Object.values(o.titles)[0] ?? props.deckId
 })
-const held = computed(() => decks.packs.some((p) => p.id === props.deckId))
 /** What the writer pays in: the currency of their first payment, else their language's. */
 const currency = computed<Currency>(
   () =>
@@ -66,7 +70,10 @@ async function buy() {
       <h1>{{ title }}</h1>
       <p v-if="offer === null" data-testid="deck-buy-none">{{ t('decks.buy.notForSale') }}</p>
       <p v-else-if="offer === 'offline'" role="alert">{{ t('decks.buy.offline') }}</p>
-      <template v-else-if="sold">
+      <p v-else-if="decks.appStore && !held" data-testid="deck-buy-closed">
+        {{ t('appStore.deck') }}
+      </p>
+      <template v-else-if="sold || decks.appStore">
         <template v-if="held">
           <p data-testid="deck-buy-held">{{ t('decks.buy.held') }}</p>
           <RouterLink

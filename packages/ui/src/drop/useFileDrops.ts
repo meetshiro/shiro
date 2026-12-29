@@ -1,6 +1,7 @@
 import { shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useBackend } from '../backend/types'
+import { useAppStoreStore } from '../stores/appStore'
 import { useNoticesStore } from '../stores/notices'
 import { useWorkspaceStore } from '../stores/workspace'
 import { dropLimits, judgeDrop, sizeLabel, MAX_DROP_FILES } from './limits'
@@ -36,6 +37,7 @@ export function useFileDrops() {
   const backend = useBackend()
   const workspace = useWorkspaceStore()
   const notices = useNoticesStore()
+  const shop = useAppStoreStore()
   const { t, locale } = useI18n()
   const size = (n: number) => sizeLabel(n, locale.value)
 
@@ -67,7 +69,10 @@ export function useFileDrops() {
           ? t('world.drop.tooMany', { n: v.files, max: MAX_DROP_FILES })
           : v.reason === 'tooBig'
             ? t('world.drop.tooBig', { size: size(v.bytes), max: size(v.limit) })
-            : t('world.drop.noRoom', { size: size(v.bytes), room: size(v.limit) })
+            : t(shop.offersPlans ? 'world.drop.noRoom' : 'world.drop.noRoomStore', {
+                size: size(v.bytes),
+                room: size(v.limit),
+              })
       notices.say({ text, colour: 'vermilion', ms: 10000 })
       return null
     }

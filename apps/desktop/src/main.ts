@@ -9,6 +9,7 @@ import {
   saveEverything,
   setClientTag,
   startCrashReports,
+  type AppStorePurchases,
   type Backend,
   type Desk,
   type NativeCrash,
@@ -123,6 +124,10 @@ if (backend instanceof MemoryBackend && (window as { __shiroCloudOnly?: boolean 
 // ...and for a phone app from a store, which sells nothing and asks before hosted AI runs.
 if (backend instanceof MemoryBackend && (window as { __shiroStore?: boolean }).__shiroStore)
   wrapped.store = true
+// ...and for the iPhone and iPad app, which sells the plans through Apple: what stands in for
+// StoreKit, beside `__shiroStore`.
+const previewAppStore = (window as { __shiroAppStore?: AppStorePurchases }).__shiroAppStore
+if (backend instanceof MemoryBackend && previewAppStore) wrapped.appStore = previewAppStore
 // ...and for the iPhone app, which is built without encrypted books.
 if (
   backend instanceof MemoryBackend &&

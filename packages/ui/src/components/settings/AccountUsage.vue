@@ -18,6 +18,7 @@ import { useBackend } from '../../backend/types'
 import { useAccountStore } from '../../stores/account'
 import { useAiStore } from '../../stores/ai'
 import { useCheckoutStore, type Paid } from '../../stores/checkout'
+import { useCreditStop } from '../../composables/useCreditStop'
 import { noteTopUp, useCreditsArrival } from '../../composables/useCreditsArrival'
 import SignInPanel from './SignInPanel.vue'
 
@@ -33,6 +34,8 @@ const { t, te, n, d, locale } = useI18n()
 const backend = useBackend()
 const account = useAccountStore()
 const ai = useAiStore()
+/** Whether this app may name a bigger plan: a store's app that sells none never does. */
+const { offers } = useCreditStop()
 const route = useRoute()
 const router = useRouter()
 
@@ -78,7 +81,15 @@ const renews = computed(() =>
 )
 // What the free credits cover, and what the first plan with hosted AI adds.
 const freeCovers = computed(() =>
-  t('settings.plan.freeCovers', { cloud: t('settings.plan.plans.cloud') }),
+  offers.value
+    ? t('settings.plan.freeCovers', { cloud: t('settings.plan.plans.cloud') })
+    : t('settings.plan.freeCoversOnly'),
+)
+/** What Shiro does past the month's credits, with the ways on this app has. */
+const past = computed(() =>
+  !backend.store
+    ? t('settings.plan.aiNear')
+    : t(offers.value ? 'settings.plan.aiNearPlan' : 'settings.plan.aiNearStore'),
 )
 const RING = 2 * Math.PI * 62
 /** The credits ring is a brushed ensō: its stroke runs through this noise. */
@@ -94,7 +105,7 @@ const pace = computed(() => {
   const v = b.value
   if (!v || !v.allowance) return ''
   if (aiLeft.value === 0)
-    return `${t('settings.plan.usedUp')} ${v.credits ? '' : t('settings.plan.aiNear')}`.trim()
+    return `${t('settings.plan.usedUp')} ${ai.extraCredits ? '' : past.value}`.trim()
   if (!v.periodStart || !v.renewsAt || !v.used) return ''
   const now = Date.now()
   const days = (now - new Date(v.periodStart).getTime()) / DAY
@@ -104,8 +115,8 @@ const pace = computed(() => {
   const out = now + (aiLeft.value / rate) * DAY
   if (out >= renewAt) return t('settings.plan.paceLasts')
   const first = t('settings.plan.paceOut', { date: longDay(out) })
-  if (!v.credits) return `${first} ${t('settings.plan.aiNear')}`
-  const extraTo = out + (v.credits / rate) * DAY
+  if (!ai.extraCredits) return `${first} ${past.value}`
+  const extraTo = out + (ai.extraCredits / rate) * DAY
   return `${first} ${
     extraTo >= renewAt
       ? t('settings.plan.paceExtraAll')
@@ -174,7 +185,7 @@ function creditsIn(): () => Promise<Paid | null> {
 // Stripe's page sends a web writer back here with `?paid=credits`, often before its webhook.
 const arrival = useCreditsArrival({
   who: () => account.account?.email,
-  balance: () => ai.billing?.credits,
+  balance: () => (ai.billing ? ai.extraCredits : undefined),
   reload: () => ai.loadBilling(),
   expecting: route.query.paid === 'credits',
   held: () => !!pay.waiting || !!pay.paid,
@@ -228,8 +239,8 @@ function size(bytes: number) {
 }
 /** The AI column: credits, why there are none, or nothing on a plan without hosted AI. */
 const aiTile = computed(() => hosted.value || freeAi.value || !!why.value)
-/** The extra credits tile: on a plan with hosted AI, or while a balance is left. */
-const extraTile = computed(() => hosted.value || (!!b.value && b.value.credits > 0))
+/** The extra credits tile: on a plan with hosted AI, or while a balance is left; not where it is not spent. */
+const extraTile = computed(() => ai.spendsExtra && (hosted.value || ai.extraCredits > 0))
 </script>
 
 <template>
@@ -386,7 +397,13 @@ const extraTile = computed(() => hosted.value || (!!b.value && b.value.credits >
         {{
           t('settings.plan.cardNoAi', { plan: t(`settings.plan.plans.${account.account.plan}`) })
         }}
-        <button type="button" class="link" @click="open('plan', { switch: 'cloud' })">
+        <button
+          v-if="offers"
+          type="button"
+          class="link"
+          data-testid="usage-see-plans"
+          @click="open('plan', { switch: 'cloud' })"
+        >
           {{ t('settings.usage.seePlans') }}
         </button>
       </p>
@@ -482,7 +499,7 @@ const extraTile = computed(() => hosted.value || (!!b.value && b.value.credits >
       <p v-if="failed" class="error" role="alert">{{ t('settings.plan.failed') }}</p>
 
       <p class="fine foot">
-        {{ t('settings.usage.planLine') }}
+        {{ t(backend.store ? 'settings.usage.planLineStore' : 'settings.usage.planLine') }}
         <button type="button" class="link" data-testid="usage-to-plan" @click="open('plan')">
           {{ t('settings.sections.plan') }}
         </button>

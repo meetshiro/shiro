@@ -13,6 +13,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useSetupName } from '../../composables/useSetups'
 import { useAiStore } from '../../stores/ai'
+import { useAppStoreStore } from '../../stores/appStore'
 import { useNoticesStore } from '../../stores/notices'
 import { useShiroStore } from '../../stores/shiro'
 import { useWorkspaceStore } from '../../stores/workspace'
@@ -28,6 +29,7 @@ withDefaults(defineProps<{ small?: boolean }>(), { small: false })
 const open = defineModel<boolean>('open', { default: false })
 const { t, n } = useI18n()
 const ai = useAiStore()
+const shop = useAppStoreStore()
 const shiro = useShiroStore()
 const router = useRouter()
 const workspace = useWorkspaceStore()
@@ -152,11 +154,12 @@ function onSearchKey(e: KeyboardEvent) {
   e.stopPropagation()
 }
 
-function openPlan() {
+/** What Max needs: a plan, or a key of the writer's own in a store's app that sells none. */
+function openNeeds() {
   open.value = false
   void router.push({
     name: 'settings',
-    params: { section: 'plan' },
+    params: { section: shop.offersPlans ? 'plan' : 'providers' },
     query: workspace.currentId ? { from: workspace.currentId } : {},
   })
 }
@@ -275,7 +278,7 @@ function openPlan() {
           :current="modelName"
           :blocked="!shiro.maxOk && !maxChoice"
           @pick="pickMode"
-          @needs="openPlan"
+          @needs="openNeeds"
         />
       </DropdownMenuContent>
     </DropdownMenuPortal>

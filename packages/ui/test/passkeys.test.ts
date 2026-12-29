@@ -11,6 +11,7 @@ import {
   hostUnderRpId,
   PasskeyAutofill,
   PasskeyError,
+  passkeyAppOf,
   passkeyFailure,
   passkeysUsableHere,
   quietAfter,
@@ -203,6 +204,8 @@ function app(
     held?: boolean
     base?: Backend | null
     openExternal?: (url: string) => void
+    /** This device's name: a phone app's, or any other. */
+    device?: string
   } = {},
 ) {
   const s = server()
@@ -218,7 +221,7 @@ function app(
     })
   const { runner, fake } = fakePasskeys()
   const cloud = new Cloud({
-    device: 'Test',
+    device: o.device ?? 'Test',
     fetch: s.fetch,
     persist: false,
     secrets: memorySecrets(),
@@ -259,6 +262,36 @@ describe('the sign-in panel with passkeys', () => {
     expect(testId(w, 'sign-in-passkey').exists()).toBe(false)
     expect(testId(w, 'sign-in-email').attributes('autocomplete')).toBe('email')
     expect(s.calls).toEqual([])
+  })
+
+  it('shows them in a phone app only once Shiro Cloud says it takes that app’s passkeys', async () => {
+    expect(passkeyAppOf('Shiro on iPhone')).toBe('ios')
+    expect(passkeyAppOf('Shiro on Android')).toBe('android')
+    for (const other of ['Shiro on the web', 'Shiro for desktop', 'Test'])
+      expect(passkeyAppOf(other), other).toBeNull()
+    for (const [device, apps, shown] of [
+      // An older server, or one whose phone setting is still off: it only names the RP ID.
+      ['Shiro on iPhone', null, false],
+      ['Shiro on iPhone', ['android'], false],
+      ['Shiro on iPhone', ['ios'], true],
+      ['Shiro on Android', ['ios'], false],
+      ['Shiro on Android', ['android'], true],
+      // The web app has nothing to wait for.
+      ['Shiro on the web', null, true],
+    ] as const) {
+      const { s, cloud, show } = app({ held: true, device })
+      s.passkeys.apps = apps ? [...apps] : null
+      const w = show(SignInPanel, { mode: 'return' })
+      await flushPromises()
+      const said = `${device}, ${apps}`
+      expect(testId(w, 'sign-in-passkey').exists(), said).toBe(shown)
+      expect(testId(w, 'sign-in-email').attributes('autocomplete'), said).toBe(
+        shown ? 'email webauthn' : 'email',
+      )
+      expect(cloud.state.passkeys, said).toBe(shown ? 'localhost' : null)
+      w.unmount()
+      mounted.splice(mounted.indexOf(w as VueWrapper), 1)
+    }
   })
 
   it('leaves the button off under Create account, where someone new has no passkey, and keeps the autofill', async () => {

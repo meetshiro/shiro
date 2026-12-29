@@ -170,3 +170,30 @@ export function textMembers(t: Y.Text, authors = authorsOf(t.doc!)): MemberRun[]
   }
   return out
 }
+
+/**
+ * Which member wrote each comment and reply of a book's comments file (review.ts), by the text
+ * itself: a comment holds only the name it was signed with, which its writer may change. Keys are
+ * the comment's id, and `id@at` for a reply; one whose writer is not known (from before the cloud,
+ * or a session the server never named) is left out.
+ */
+export function commentMembers(t: Y.Text, authors = authorsOf(t.doc!)): Map<string, string> {
+  const out = new Map<string, string>()
+  const runs = textMembers(t, authors)
+  let run = 0
+  const by = (at: number) => {
+    while (run < runs.length && runs[run]!.to <= at) run++
+    const r = runs[run]
+    return r && r.from <= at && !r.imp ? r.by : null
+  }
+  // The file as `writeComments` lays it out: a comment's own fields four spaces in, a reply's
+  // eight. The words themselves are on one line, so none of them can pass for a field.
+  let comment = ''
+  for (const m of t.toString().matchAll(/^(?: {4}"id"| {8}"at"): "([^"]*)"/gm)) {
+    const reply = m[0].startsWith('        ')
+    if (!reply) comment = m[1]!
+    const who = by(m.index + m[0].length - 2)
+    if (who && comment) out.set(reply ? `${comment}@${m[1]}` : comment, who)
+  }
+  return out
+}

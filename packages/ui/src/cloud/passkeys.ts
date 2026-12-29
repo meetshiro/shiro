@@ -1,5 +1,6 @@
 import {
   CloudError,
+  type PasskeyApp,
   type PasskeyAssertion,
   type PasskeyAttestation,
   type PasskeyCreationOptions,
@@ -128,6 +129,15 @@ export interface PasskeyRunner {
   cancel?(): void
   /** The Signal API, where there is one. Never throws. */
   signal?(s: PasskeySignal): Promise<void>
+}
+
+/**
+ * Which phone app a device's name (`CloudOptions.device`) is, or null for any other app. Shiro
+ * Cloud tells a phone by the same name when it decides which origin's passkeys to take.
+ */
+export function passkeyAppOf(device: string): PasskeyApp | null {
+  if (/\b(iPhone|iPad)\b/.test(device)) return 'ios'
+  return /\bAndroid\b/.test(device) ? 'android' : null
 }
 
 /**

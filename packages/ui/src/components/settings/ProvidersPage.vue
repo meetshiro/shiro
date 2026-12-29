@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useBackend } from '../../backend/types'
 import { useAiStore } from '../../stores/ai'
+import { useAppStoreStore } from '../../stores/appStore'
 import IndexTabs, { type IndexTab } from '../base/IndexTabs.vue'
 import { type Source } from '../shell/modelSources'
 import SourceIcon from '../shell/SourceIcon.vue'
@@ -26,6 +27,7 @@ const props = defineProps<{ section: 'providers' | 'keys' | 'models' }>()
 const { t, n } = useI18n()
 const ai = useAiStore()
 const backend = useBackend()
+const shop = useAppStoreStore()
 const route = useRoute()
 const router = useRouter()
 // No source is looked for while AI is off (pick A, 2026-11-25); You opens Overview then.
@@ -72,7 +74,7 @@ function go(section: string) {
 // What is left to spend on Shiro: the month's credits, and on a plan the extra ones too.
 const creditsLeft = computed(() => {
   const b = ai.billing
-  return b ? Math.max(0, b.allowance - b.used) + (ai.paidAi ? b.credits : 0) : null
+  return b ? Math.max(0, b.allowance - b.used) + (ai.paidAi ? ai.extraCredits : 0) : null
 })
 const shiroModels = computed(() => ai.choices.filter((c) => c.ref.route === 'cloud'))
 /** Shiro's models in the same rows as every other tab (pick 7A), under their makers. */
@@ -121,10 +123,12 @@ const shownName = (name: string) => splitName(name)
             })
           }}
         </span>
-        <span v-else-if="!ai.hostedAi">{{ t('settings.ai.tasks.sources.noPlan') }}</span>
+        <span v-else-if="!ai.hostedAi">{{
+          t(`settings.ai.tasks.sources.${shop.offersPlans ? 'noPlan' : 'noPlanStore'}`)
+        }}</span>
         <!-- The free allowance has nothing to manage: its way on is a plan. -->
         <button
-          v-if="ai.paidAi || !backend.store"
+          v-if="ai.paidAi || shop.offersPlans"
           type="button"
           class="link"
           data-testid="provider-plan"

@@ -4,6 +4,7 @@ import { Check, RotateCcw, X } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSkillLabels } from '../../composables/useSkillLabels'
+import { useAiStore } from '../../stores/ai'
 import { useShiroStore } from '../../stores/shiro'
 import ChatText from './ChatText.vue'
 import ShiroError from './ShiroError.vue'
@@ -15,6 +16,15 @@ const props = defineProps<{ turnId: string; task: Task; v: number }>()
 const skillLabel = useSkillLabels()
 const { t, n } = useI18n()
 const shiro = useShiroStore()
+const ai = useAiStore()
+/** Why it waits: an app that spends no extra credits does not offer to go on with them. */
+const pausedKey = computed(() =>
+  props.task.waitingFor !== 'credits'
+    ? 'shiro.task.paused'
+    : ai.spendsExtra
+      ? 'shiro.task.pausedCredits'
+      : 'shiro.task.pausedCreditsStore',
+)
 
 // The engine mutates the task in place: every view of it reads `v` so it follows.
 const task = computed(() => {
@@ -268,7 +278,7 @@ function opText(op: Op): { old: string; new: string } | null {
       </p>
       <p v-else role="status">
         {{
-          t(task.waitingFor === 'credits' ? 'shiro.task.pausedCredits' : 'shiro.task.paused', {
+          t(pausedKey, {
             done,
             total: task.items.length,
           })

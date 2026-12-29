@@ -11,9 +11,9 @@ import {
 } from 'reka-ui'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useBackend } from '../../backend/types'
 import { useAiAsk } from '../../composables/useAiAsk'
 import { useAiStore } from '../../stores/ai'
+import { useAppStoreStore } from '../../stores/appStore'
 import { useMediaStore, type MediaTry } from '../../stores/media'
 import { usePublishStore } from '../../stores/publish'
 import { useShiroStore } from '../../stores/shiro'
@@ -185,8 +185,8 @@ async function use() {
 }
 
 // No picture model to run: pictures come with Shiro's plans, so the way on is the plans sheet.
-/** A phone app from a store sells nothing, and says nothing of buying (decision B6). */
-const store = !!useBackend().store
+/** A phone app from a store that sells no plan says nothing of one (stores/appStore). */
+const shop = useAppStoreStore()
 function seePlans() {
   open.value = false
   ui.plans = {}
@@ -301,7 +301,7 @@ function seePlans() {
             </label>
             <p class="note">{{ t('ideas.cover.typeHint') }}</p>
             <p v-if="!choices.length" class="note" data-testid="cover-no-model">
-              {{ t(store ? 'images.store' : 'images.none') }}
+              {{ t(shop.offersPlans ? 'images.none' : 'images.store') }}
             </p>
             <p v-if="failed" class="error" role="alert">
               {{ failed === 'save' ? t('images.saveFailed') : t('images.failed') }}
@@ -311,7 +311,7 @@ function seePlans() {
           <div class="shiro-dialog-actions">
             <DialogClose class="shiro-button" type="button">{{ t('scene.cancel') }}</DialogClose>
             <button
-              v-if="!choices.length && !store"
+              v-if="!choices.length && shop.offersPlans"
               type="button"
               class="shiro-button primary"
               @click="seePlans"

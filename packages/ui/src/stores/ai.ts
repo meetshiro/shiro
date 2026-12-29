@@ -670,6 +670,14 @@ export const useAiStore = defineStore('ai', () => {
   }
   /** The writer agreed to use credits past the allowance, for this session. */
   const creditsOk = ref(false)
+  /**
+   * Whether this app spends the extra credits a writer bought. The iPhone and iPad app does not:
+   * it sells none, so there Shiro runs on the month's credits only, and the balance waits on the
+   * account for the other apps. Shiro Cloud holds to it too (apps/server ai.ts `mayUseCredits`).
+   */
+  const spendsExtra = !backend.appStore
+  /** The extra credits this app can use, as the last billing read knows them. */
+  const extraCredits = computed(() => (spendsExtra ? (billing.value?.credits ?? 0) : 0))
 
   /**
    * What the writer asked for when Shiro Cloud stopped it (pick 1A): the question in the chat, an
@@ -859,7 +867,7 @@ export const useAiStore = defineStore('ai', () => {
         baseURL: `${cloud.api.base}/v1/ai`,
         apiKey: cloud.token ?? undefined,
         headers: {
-          ...cloudHeaders(task, creditsOk.value, run),
+          ...cloudHeaders(task, spendsExtra && creditsOk.value, run),
           ...(spill ? { 'x-shiro-spill': 'yes' } : {}),
           ...(background ? { 'x-shiro-background': 'yes' } : {}),
           ...sealedHeaders(sealed),
@@ -1578,7 +1586,7 @@ export const useAiStore = defineStore('ai', () => {
   }
 
   /** The writer agreed, this session, to Shiro's credits past the allowance. */
-  const pastOk = () => paidAi.value && creditsOk.value
+  const pastOk = () => spendsExtra && paidAi.value && creditsOk.value
 
   /** Whether the new chat's opening may run: Off, or on a local model unless switched on. */
   const openingOn = computed(() => {
@@ -2265,6 +2273,8 @@ export const useAiStore = defineStore('ai', () => {
     stopMedia,
     stopReason,
     creditsOk,
+    spendsExtra,
+    extraCredits,
     billing,
     loadBilling,
     useCredits,

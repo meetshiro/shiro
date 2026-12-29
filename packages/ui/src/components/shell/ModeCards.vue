@@ -3,6 +3,7 @@ import { CircleCheck, Zap } from 'lucide-vue-next'
 import { DropdownMenuItem } from 'reka-ui'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useAppStoreStore } from '../../stores/appStore'
 import BrandArt from '../base/BrandArt.vue'
 
 /**
@@ -24,13 +25,14 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ pick: [m: Mode]; needs: [] }>()
 const { t } = useI18n()
+const shop = useAppStoreStore()
 
 const MODES: Mode[] = ['manual', 'auto', 'max']
 
 /** What the menu says under the rows when the chat model cannot run Max. */
 const maxNote = computed(() =>
   props.blocked
-    ? t('shiro.mode.maxNeeds')
+    ? t(shop.offersPlans ? 'shiro.mode.maxNeeds' : 'shiro.mode.maxNeedsStore')
     : props.via && props.mode !== 'max'
       ? t('shiro.mode.maxVia', { model: props.via, current: props.current })
       : t('shiro.mode.maxModels'),

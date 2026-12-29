@@ -19,6 +19,7 @@ import {
   type VaultFs,
 } from '@shiro/core'
 import { inject, type InjectionKey } from 'vue'
+import type { AppStorePurchases } from '../appStore'
 import type { Cloud } from '../cloud/cloud'
 import type { NativeDictation } from '../dictation'
 import type { NativeSpeech } from '../speech'
@@ -167,6 +168,12 @@ export interface Backend {
    * Settings and the credits card say where to manage them instead of opening checkout.
    */
   store?: boolean
+  /**
+   * The iPhone and iPad app: Shiro Cloud's plans are sold through Apple's In-App Purchase, and
+   * nothing else is (`store` stays true). They show only while Shiro Cloud answers that it takes
+   * them (`AppStoreOffer.open`); until then the app behaves as `store` says.
+   */
+  appStore?: AppStorePurchases
   /**
    * This app is built without encrypted books (the iPhone app, whose build holds no encryption of
    * its own): they are listed, never made or opened here, and the writer is told where they open.

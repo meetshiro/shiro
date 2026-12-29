@@ -12,6 +12,7 @@ import { useI18n } from 'vue-i18n'
 import { useBackend } from '../backend/types'
 import { useAccountStore } from '../stores/account'
 import { useAiStore } from '../stores/ai'
+import { useAppStoreStore } from '../stores/appStore'
 import { useCheckoutStore, type Paid, type PaidKind } from '../stores/checkout'
 
 /**
@@ -25,6 +26,7 @@ export function useBuy() {
   const account = useAccountStore()
   const ai = useAiStore()
   const pay = useCheckoutStore()
+  const shop = useAppStoreStore()
   const busy = ref(false)
   const failed = ref(false)
   /** What the writer pays in: the currency of their first payment, else their locale's. */
@@ -47,9 +49,9 @@ export function useBuy() {
       const r = await get()
       if (r) pay.start({ kind, name, url: r.url, session: r.id, check }, at)
       else at.drop()
-    } catch {
+    } catch (e) {
       at.drop()
-      failed.value = true
+      failed.value = !shop.refusedForApple(e)
     } finally {
       busy.value = false
     }

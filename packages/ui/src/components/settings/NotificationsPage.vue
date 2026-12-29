@@ -49,7 +49,9 @@ const peopleHint = (k: PeopleNotice) => t(`settings.notifications.peopleHints.${
 const shownNotices = computed(() => RHYTHM_NOTICES.filter((k) => k !== 'wordGoal' || rhythm.weekly))
 const noticeLabel = (k: RhythmNotice) => t(`rhythm.reminders.notices.${k}`)
 const group = (g: EmailGroup) => t(`settings.notifications.always.${g}`)
-const groupHint = (g: EmailGroup) => t(`settings.notifications.alwaysHints.${g}`)
+// Who bills and sends receipts elsewhere is not for a store's app to name.
+const groupHint = (g: EmailGroup) =>
+  t(`settings.notifications.alwaysHints.${g === 'plan' && backend.store ? 'planStore' : g}`)
 const toProfile = () => router.replace({ name: 'settings', params: { section: 'profile' } })
 </script>
 

@@ -27,6 +27,7 @@ import {
 import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { BackendKey } from '../../backend/types'
+import { useAppStoreStore } from '../../stores/appStore'
 import { useEncryptionStore } from '../../stores/encryption'
 import { usePenNamesStore } from '../../stores/pennames'
 
@@ -41,6 +42,11 @@ const cloud = backend?.cloud ?? null
 const penNames = usePenNamesStore()
 
 const signedIn = computed(() => !!cloud?.signedIn)
+const shop = useAppStoreStore()
+/** The page comes with a plan, which a store's app that sells none does not name. */
+const needsPlan = computed(() =>
+  t(shop.offersPlans ? 'settings.penNames.page.plan' : 'settings.penNames.page.planStore'),
+)
 const free = computed(() => cloud?.state.account?.plan === 'free')
 
 // ---------------------------------------------------------------- the books, read from each project
@@ -282,7 +288,7 @@ async function publish() {
       e instanceof CloudError && e.status === 409
         ? t('settings.penNames.page.address.taken')
         : e instanceof CloudError && e.status === 402
-          ? t('settings.penNames.page.plan')
+          ? needsPlan.value
           : t('settings.penNames.page.failed')
     if (e instanceof CloudError && e.status === 409) taken.value = true
   } finally {
@@ -341,7 +347,7 @@ const suggested = computed(() => addressFrom(props.penName.name))
     <p class="none">{{ t('settings.penNames.page.intro', { name: penName.name }) }}</p>
 
     <p v-if="!signedIn" class="none">{{ t('settings.penNames.page.signedOut') }}</p>
-    <p v-else-if="free" class="none">{{ t('settings.penNames.page.plan') }}</p>
+    <p v-else-if="free" class="none">{{ needsPlan }}</p>
     <p v-else-if="failed" class="error" role="alert">
       {{ t('settings.penNames.page.loadFailed') }}
     </p>

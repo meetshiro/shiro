@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkPluginCode, parseManifest, reviewRoute, scanScript } from '../src'
+import { checkPluginCode, holdsCode, parseManifest, reviewRoute, scanScript } from '../src'
 
 const manifest = (over: Record<string, unknown> = {}) => {
   const r = parseManifest({
@@ -149,5 +149,30 @@ describe('plugin docs', () => {
     const { PLUGIN_DOCS } = await import('../src/docs')
     expect(PLUGIN_DOCS.map((p) => p.slug)).toEqual(['guide', 'reference', 'publishing', 'spec'])
     expect(PLUGIN_DOCS[1]!.markdown).toContain('export interface Shiro {')
+  })
+})
+
+describe('a package that holds code', () => {
+  const text = { main: undefined, permissions: [], skills: ['blurb'], contributes: {} }
+
+  it('is any script, panel or file of a kind Shiro does not only read', () => {
+    expect(holdsCode({ manifest: manifest(), files: { 'main.js': '' } })).toBe(true)
+    // Named by the manifest, even when its file did not come.
+    expect(holdsCode({ manifest: manifest(), files: {} })).toBe(true)
+    const data = manifest(text)
+    for (const f of ['lib/extra.js', 'page.html', 'style.css', 'mod.wasm', 'run', 'notes.md.mjs'])
+      expect(holdsCode({ manifest: data, files: { [f]: '' } }), f).toBe(true)
+  })
+
+  it('is not one of text, data and drawings', () => {
+    const files = {
+      'skills/blurb/SKILL.md': '',
+      'structures/arc.json': '',
+      'templates/novel.yaml': '',
+      'words.txt': '',
+      'icon.svg': '',
+      LICENSE: '',
+    }
+    expect(holdsCode({ manifest: manifest(text), files })).toBe(false)
   })
 })

@@ -203,6 +203,7 @@ export default {
       maxVia: 'Max uses {model}.',
       maxModels: 'Max runs only on the models marked with the heron.',
       maxNeeds: 'Max needs a model that plans long tasks: try Shiro Cloud',
+      maxNeedsStore: 'Max needs a model that plans long tasks: add one with your own key',
     },
     model: 'Model',
     models: {
@@ -368,6 +369,7 @@ export default {
       reviewing: 'Running the final review',
       paused: 'Paused, {done} of {total} done.',
       pausedCredits: 'Paused: your allowance is used. Continue on credits to go on.',
+      pausedCreditsStore: 'Paused: your allowance is used. Resume once it renews.',
       resume: 'Resume',
       stop: 'Stop',
       stopped: 'Stopped, {done} of {total} done.',
@@ -383,6 +385,7 @@ export default {
     },
     stopped: {
       plan: 'Hosted AI comes with Shiro Cloud.',
+      planStore: 'Hosted AI does not come with this account.',
       free: 'Not enough free AI credits for this.',
       credits: 'This needs credits.',
       paused: 'Paused until your allowance renews.',
@@ -881,6 +884,7 @@ export default {
       extra: '+ {n} extra',
       renews: 'Renews {date}',
       label: 'AI credits: {left} left this month, plus {extra} extra. Open Usage',
+      labelMonth: 'AI credits: {left} left this month. Open Usage',
     },
     places: {
       page: 'Write and {notebook}',
@@ -1070,6 +1074,7 @@ export default {
       unready: '{who} isn’t connected.',
       locked: '{who} stayed locked.',
       plan: '{who} comes with a Shiro Cloud plan.',
+      planStore: '{who} does not come with this account.',
       other: '{who} couldn’t start.',
     },
   },
@@ -4498,6 +4503,8 @@ export default {
       tooBig: 'This drop holds {size}. Shiro takes at most {max} at a time: drop a smaller folder.',
       noRoom:
         'Not enough cloud storage: this drop needs {size}, and {room} is left. Make room or move to a larger plan, then drop it again.',
+      noRoomStore:
+        'Not enough cloud storage: this drop needs {size}, and {room} is left. Make room, then drop it again.',
       askTitle: 'Add {n} file? | Add {n} files?',
       askText:
         '{n} file comes into {where}, {size} in all. Undo takes it back. | {n} files come into {where}, {size} in all, each an entry. Undo takes them all back.',
@@ -6284,6 +6291,8 @@ export default {
       invite: 'Invite someone',
       planHint:
         'Viewers and commenters can be invited on any plan. Editors and co-authors come with Shiro Cloud; they themselves need only a free account.',
+      planHintStore:
+        'Viewers and commenters can be invited from this account. They need only a free account.',
       role: 'Role',
       roleOf: 'Role of {name}',
       chapters: 'Chapters',
@@ -6307,7 +6316,9 @@ export default {
         member: 'This person is already in this project.',
         limit: 'This project has as many people with this role as it can take.',
         plan: 'Inviting editors and co-authors comes with Shiro Cloud',
+        planStore: 'This account cannot invite editors and co-authors',
         unconfirmed: 'Confirm your email to invite someone: Settings, Profile.',
+        blocked: 'You blocked this person. Unblock them in Settings, Privacy to invite them.',
         failed: 'Co-authors could not be reached. Try again.',
       },
       leaveTitle: 'Your place',
@@ -6663,7 +6674,7 @@ export default {
   clips: {
     store: 'Your account does not include making clips.',
     title: 'Make a clip',
-    none: 'Clips use the extra credits of a Shiro plan. Choose a plan to start making them.',
+    none: 'Clips use the credits of a Shiro plan. Choose a plan to start making them.',
     noImages: 'Add or create an image in the World first. A clip starts from an image.',
     from: 'Start from',
     motion: 'How it moves',
@@ -6794,7 +6805,7 @@ export default {
     store: 'Your account does not include making pictures.',
     title: 'Make a picture of {name}',
     coverTitle: 'Make a cover for {name}',
-    none: 'Pictures use the extra credits of a Shiro plan. Choose a plan to start making them.',
+    none: 'Pictures use the credits of a Shiro plan. Choose a plan to start making them.',
     seePlans: 'See plans',
     prompt: 'Prompt',
     style: 'Style',
@@ -7164,6 +7175,8 @@ export default {
     },
     app: 'Page from {source}',
     appFailed: 'The page could not be shown.',
+    appNotHere:
+      'This app does not open pages sent by connectors. They open in Shiro on a computer or on the web.',
   },
   // The web app's connect screen (views/ConnectView.vue): a chat app asking to reach the books.
   connect: {
@@ -8415,6 +8428,7 @@ export default {
       },
       alwaysHints: {
         security: 'Sign-in links and codes, two-step sign-in, passkeys, deleting your account.',
+        planStore: 'Welcome to a plan, a payment that failed, a plan ending.',
         plan: 'Welcome to a plan, a declined card, a plan ending, a refund. Receipts come from Stripe.',
         gifts: 'A gift you gave or got, and before one ends.',
         books:
@@ -8424,6 +8438,7 @@ export default {
     usage: {
       seePlans: 'See the plans',
       requests: 'Every request, one by one',
+      planLineStore: 'Your plan is on',
       planLine: 'Your plan, card and receipts are on',
       signedOut: 'Your AI credits and cloud storage show here once you’re signed in.',
     },
@@ -8441,7 +8456,9 @@ export default {
         readers: 'Beta readers, Reader list, Readers’ copies, Watermark, Author page, Mailing list',
         usage:
           'AI credits, Credits left, Extra credits, Buy credits, Top up, Packs, Storage, Cloud storage, Space, Where credits went',
+        usageStore: 'AI credits, Credits left, Storage, Cloud storage, Space, Where credits went',
         plan: 'Subscription, Billing, Pricing, Upgrade, Change plan, End plan, Card, Payment, Invoices, Receipts, Shiro Cloud, Core, Plus, Pro, Max',
+        planStore: 'Subscription, End plan, Shiro Cloud',
         gifts: 'Gift a plan, Redeem, Gift code',
         start:
           'Onboarding, Tips, Lens tours, Welcome checklist, Sample books, First run, How much you have written',
@@ -8470,7 +8487,7 @@ export default {
         backups: 'Automatic backups, Backup folder, Restore, Copies, Zip',
         encryption: 'End-to-end encryption, Encrypted books, Recovery key, Lock',
         privacy:
-          'AI use record, AI use report, Turn off AI, No AI, Data, Telemetry, Analytics, Tracking',
+          'AI use record, AI use report, Turn off AI, No AI, Data, Telemetry, Analytics, Tracking, Block, Blocked people, Unblock',
         about: 'Version, Updates, What’s new, Release notes, Licences, Licenses, Open source',
       },
     },
@@ -9293,6 +9310,8 @@ export default {
         local: 'Projects on this computer and local models never use the network.',
         noServer: 'Shiro does not contact its servers until you sign in or send a crash report.',
         noTelemetry: 'Shiro collects no usage data.',
+        counts:
+          'With an account, Shiro counts the words written each day in your cloud projects and how much AI you use, never the text itself.',
         noTraining: 'Shiro never trains models on your writing.',
       },
       record: 'AI use record',
@@ -9401,6 +9420,7 @@ export default {
           'One public page for {name}: the books in reading order, where to get each, and how to follow. Nothing is sent until you press Publish.',
         signedOut: 'The author page needs Shiro Cloud. Sign in in Profile to make one.',
         plan: 'The author page comes with a Shiro Cloud plan.',
+        planStore: 'The author page does not come with this account.',
         loadFailed: 'The author page could not be read. Try again in a moment.',
         failed: 'The page could not be sent. Try again in a moment.',
         notYet: 'Not published',
@@ -9890,6 +9910,8 @@ export default {
         hint: 'Erases your account and everything it holds on Shiro Cloud. Projects in folders on your computer stay.',
         button: 'Delete account',
         confirmTitle: 'Delete your account?',
+        confirmMessageApple:
+          'You are signed out everywhere at once. In 30 days, your cloud projects, files, backups, beta-read links, author pages and credits are erased. A project you share goes to a co-author or is erased, as you choose. To change your mind, sign in again before then.',
         confirmMessage:
           'You are signed out everywhere at once. In 30 days, your cloud projects, files, backups, beta-read links, author pages and credits are erased, and a plan you pay for stops renewing. A project you share goes to a co-author or is erased, as you choose. To change your mind, sign in again before then.',
         typeEmail: 'Type {email} to confirm',
@@ -10020,6 +10042,7 @@ export default {
       },
       whyConfirm: 'Confirm your email',
       whyKey: 'Add your own key',
+      freeCoversOnly: 'They cover text with every one of Shiro’s models, Max included.',
       freeCovers:
         'They cover text with every one of Shiro’s models, Max included. {cloud} has more credits, images and shorts.',
       joinFree: 'Create your free account',
@@ -10040,6 +10063,9 @@ export default {
       ai: 'AI this month',
       aiUsed: '{used} of {allowance} AI credits used this month. Renews on {date}.',
       aiUsedNoDate: '{used} of {allowance} AI credits used this month.',
+      aiNearStore: 'Past them, Shiro waits until they renew. Your own key works meanwhile.',
+      aiNearPlan:
+        'Past them, Shiro waits until they renew, you move to a bigger plan or you use your own key.',
       aiNear:
         'Past them, Shiro waits until you add credits, move to a bigger plan or use your own key.',
       credits: 'Extra credits',
@@ -10159,6 +10185,8 @@ export default {
       intro:
         'Shiro Cloud posts an event to your URL when something happens in a cloud project, for your own scripts, Zapier or Make.',
       cloud: 'Webhooks come with Shiro Cloud',
+      cloudStore: 'Webhooks do not come with this account',
+      signedOut: 'Webhooks need an account.',
       cloudHint: 'Connect your cloud projects to other tools.',
       seePlan: 'See plans',
       none: 'No webhooks yet.',
@@ -10430,6 +10458,9 @@ export default {
     plugins: {
       intro:
         'Plugins add skills, actions, tools, panels and connectors to Shiro. Each one runs apart from your book and can only do what it asks for, and you choose the projects it runs in.',
+      storeOnly:
+        'This app runs only the plugins built into it. Any others you have stay in your account and work in Shiro on a computer or on the web.',
+      held: 'This plugin does not run in this app. It works in Shiro on a computer or on the web.',
       exists: {
         title: 'Replace your own “{name}”?',
         replace: 'Replace mine',
@@ -11050,6 +11081,7 @@ export default {
           creditsLeft: '{n} credits left',
           freeLeft: '{n} free credits left',
           noPlan: 'Not on a plan with AI',
+          noPlanStore: 'No hosted AI on this account',
           noKeys: 'No key yet',
           noLocal: 'No model downloaded',
           addKey: 'Add a key',
@@ -11631,6 +11663,8 @@ export default {
   projectSnapshots: {
     title: 'Bring back the whole project',
     hint: 'Shiro Cloud keeps the whole project as it was each hour and each day. Pick a day to bring everything back to it: scenes, notes, World, files and settings. A free account goes back to yesterday, Shiro Cloud to 90 days.',
+    hintStore:
+      'Shiro Cloud keeps the whole project as it was each hour and each day. Pick a day to bring everything back to it: scenes, notes, World, files and settings.',
     day: 'Day to bring back',
     button: 'Bring back…',
     confirmTitle: 'Bring back the project as it was on {day}?',
@@ -11642,6 +11676,7 @@ export default {
   },
   versions: {
     title: 'History',
+    freeWindowStore: 'This account keeps 24 hours of history.',
     freeWindow: 'Free keeps 24 hours of history. Shiro Cloud keeps 90 days.',
     seePlans: 'See plans',
     lede: 'Shiro takes snapshots as you write: before the first change of the day, every half hour of writing, and before large changes.',
@@ -13902,6 +13937,9 @@ export default {
     browseStyles: 'Browse styles',
     shareStyle: 'Share yours',
     openHint: 'Browse and add templates, structures, styles, plugins and skills in Extras.',
+    openHintStore: 'Browse and add templates, structures, styles and skills in Extras.',
+    builtInOnly:
+      'This app offers only the plugins built into it. The others are for Shiro on a computer or on the web.',
   },
   languages: {
     en: 'English',
@@ -14905,6 +14943,7 @@ export default {
   },
   courses: {
     title: 'Courses',
+    ledeStore: 'Filmed courses Shiro makes with the classic writers who keep its decks.',
     lede: 'Filmed courses Shiro makes with the classic writers who keep its decks. A course comes with its deck, or you can buy it on its own.',
     all: 'All courses',
     yours: 'Your courses',
@@ -15088,6 +15127,8 @@ export default {
     },
     days: {
       hint: 'Your devices keep restore points of the whole book on Shiro Cloud, encrypted, each hour and each day you write. Pick a day to bring everything back to it. A free account goes back to yesterday, Shiro Cloud to 90 days.',
+      hintStore:
+        'Your devices keep restore points of the whole book on Shiro Cloud, encrypted, each hour and each day you write. Pick a day to bring everything back to it.',
       confirmMessage:
         'This device downloads the restore point, opens it and sets the texts back as they were. What exists only today goes to the trash. Today’s state is kept first, so you can come back.',
     },
@@ -15192,6 +15233,71 @@ export default {
     take: 'Take the year',
     recommended: 'Recommended',
     letter: 'Read the letter',
+  },
+  appStore: {
+    loading: 'Loading the plans…',
+    unreachable: 'The App Store cannot be reached.',
+    cloudUnreachable: 'Shiro Cloud cannot be reached, so the plans cannot be shown.',
+    notAllowed: 'Purchases are turned off on this device.',
+    yearly: 'Billed once a year',
+    buying: 'Waiting for the App Store…',
+    charge:
+      'Your Apple account is charged when you confirm. The plan renews at the same price and length until you cancel it, at least 24 hours before the period ends.',
+    terms: 'Terms of use',
+    privacy: 'Privacy policy',
+    restore: 'Restore purchases',
+    manage: 'Manage subscription',
+    billedBy: 'Billed by Apple',
+    elsewhere: 'Change or cancel this plan in your Apple account, under Subscriptions.',
+    open: 'Open Apple subscriptions',
+    next: {
+      month: '{plan}, billed monthly, starts on {date}.',
+      year: '{plan}, billed yearly, starts on {date}.',
+    },
+    waiting:
+      'Apple also bills you for {plan}, which starts when your current plan ends. To stop paying twice, cancel one of the two.',
+    blocked: {
+      plan: 'Your account already has a plan. It is managed where it was started.',
+      gift: 'Your account already has a plan, from a gift.',
+    },
+    note: {
+      pending: 'Someone has to approve this purchase. Your plan starts when they do.',
+      unreached: 'Apple has your payment. Your plan starts as soon as Shiro Cloud can be reached.',
+      later: 'Your change is made. It starts when your plan renews.',
+      cloudOffline: 'Shiro Cloud could not be reached. Nothing was changed. Try again.',
+      offline: 'The App Store could not be reached. Nothing was charged. Try again.',
+      notAllowed: 'Purchases are turned off on this device. Nothing was charged.',
+      unavailable: 'Your App Store does not offer this plan yet. Nothing was charged.',
+      failed: 'The purchase did not go through. Try again.',
+      refused: 'Shiro Cloud could not confirm this purchase. Write to {email} to sort it out.',
+      other:
+        'This Apple account already pays for the plan of another Shiro account. Sign in with that one, or write to {email}.',
+      otherApple:
+        'Another Apple account pays for your plan. Change it on a device signed in with that account. If it is this one, tap Restore purchases.',
+      twice:
+        'Apple now bills you for two plans, and you have the higher one. To stop paying twice, cancel the other with the Apple account that pays for it.',
+      back: 'Your plan is back.',
+      nothing: 'There is no plan to restore on this Apple account.',
+    },
+    declined: {
+      title: 'Your payment did not go through',
+      body: '=={plan} stays as it is until {date}== while Apple tries again.',
+      after:
+        'Update your payment with Apple before then to keep it without a break. **Your books are never touched.**',
+    },
+    deletion:
+      'Apple bills your plan, and only you can cancel it. Deleting your account does not stop it.',
+    creditsOnly:
+      'In this app, Shiro runs on your plan’s monthly credits. They come back when the month renews.',
+    deck: 'This deck does not open in this app. If you already have it, it stays on your account.',
+    course:
+      'This course does not open in this app. If you already have it, it stays on your account.',
+    noCourses: 'There are no courses to watch in this app yet.',
+    codes: 'Codes cannot be used in this app.',
+    notSold: 'This app does not sell plans or credits. A plan you already have works here.',
+    out: 'Move to a bigger plan to keep going now. Your credits come back on {date}.',
+    outMedia: 'What is left of this month’s credits does not cover it. A bigger plan has more.',
+    core: '{current} works with your own key. {plan} adds {monthly} credits of Shiro a month.',
   },
   pay: {
     wait: {
@@ -15829,6 +15935,7 @@ export default {
         plan: 'Your free credits don’t cover more pictures this month. Skip, or make a cover later in Publish.',
         credits:
           'This month’s credits are used, and covers made on their own never use extra credits. Skip, or make one later in Publish.',
+        creditsStore: 'This month’s credits are used. Skip, or make a cover later in Publish.',
         paused: 'Covers wait until your free credits renew. Skip, or make one later in Publish.',
         other: 'Shiro could not finish.',
       },
@@ -15940,5 +16047,41 @@ export default {
     keep: 'Keep {n} change | Keep {n} changes',
     close: 'Close',
     added: '“{name}” updated with {n} change. | “{name}” updated with {n} changes.',
+  },
+  // Blocking a person, from where the writer meets them, and the list in Settings, Privacy.
+  blocking: {
+    block: 'Block',
+    blockName: 'Block {name}',
+    author: 'Block this author',
+    blocked: 'Blocked',
+    ask: 'Block {name}?',
+    what: 'Their invitations, emails and gallery items will no longer reach you. Shiro does not tell them.',
+    shared:
+      'If they are in a project you own, they are removed from it, and what they wrote stays. If you unblock them later, you have to invite them again. In a project that is not yours, you both stay, and this app hides their comments and where they are.',
+    done: 'Blocked: {name}. You can unblock them in Settings, Privacy.',
+    comment: 'A comment from someone you blocked',
+    reply: 'A reply from someone you blocked',
+    show: 'Show',
+    noAddress: '{name} gave no email address to block. Turn off their link in Publish, Feedback.',
+    title: 'Blocked people',
+    hint: 'People you block cannot invite you, reach you by email through Shiro or show you what they publish in the gallery. They are not told.',
+    none: 'You have not blocked anyone.',
+    penName: 'Known by a pen name',
+    inProjects: 'With you in {titles}',
+    since: 'Blocked on {date}',
+    unblock: 'Unblock',
+    unblockName: 'Unblock {name}',
+    add: 'Email address or reading link',
+    linkAuthor: 'the author of this link',
+    errors: {
+      self: 'This is your own account.',
+      email: 'Enter an email address or a reading link.',
+      official: 'This item comes from Shiro.',
+      too_many: 'You have blocked many people today. Try again tomorrow.',
+      review: 'No reading link was found at this address.',
+      failed: 'This person could not be blocked. Try again.',
+      unblock: 'This person could not be unblocked. Try again.',
+      load: 'The people you blocked could not be read. Try again in a moment.',
+    },
   },
 }

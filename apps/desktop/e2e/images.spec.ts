@@ -90,7 +90,7 @@ test('without pictures on the plan, Make a picture opens the plans', async ({ pa
   await entry(page, 'Rousse').getByTestId('media-slot').click()
   await page.getByRole('menuitem', { name: 'Make a picture' }).click()
   const dialog = page.getByRole('dialog', { name: 'Make a picture of Rousse' })
-  await expect(dialog).toContainText('Pictures use the extra credits of a Shiro plan.')
+  await expect(dialog).toContainText('Pictures use the credits of a Shiro plan.')
   await expect(dialog).not.toContainText('key')
   await dialog.getByRole('button', { name: 'See plans' }).click()
   await expect(page.getByRole('dialog', { name: 'Make a picture of Rousse' })).toHaveCount(0)
