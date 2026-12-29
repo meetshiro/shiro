@@ -26,8 +26,13 @@ const props = withDefaults(
      * this is one tap away rather than a camera that does not come.
      */
     photo?: boolean
+    /**
+     * The phone's Inbox (picked 2026-12-29, Inbox B): Keep first, then Voice and Photo as named
+     * buttons a thumb can find; the file to attach stays a small icon at the end.
+     */
+    labelled?: boolean
   }>(),
-  { rows: 3, camera: false, photo: false },
+  { rows: 3, camera: false, photo: false, labelled: false },
 )
 const text = defineModel<string>({ default: '' })
 const emit = defineEmits<{
@@ -156,7 +161,7 @@ defineExpose({
 </script>
 
 <template>
-  <div class="catch" @dragover.prevent @drop.capture.prevent.stop="onDrop">
+  <div class="catch" :class="{ labelled }" @dragover.prevent @drop.capture.prevent.stop="onDrop">
     <DropSpot :label="t('dropSpot.inbox')" />
     <button
       v-if="camera && photo && !recording"
@@ -185,7 +190,7 @@ defineExpose({
       <button
         v-if="!recording"
         type="button"
-        class="tool"
+        class="tool attach"
         :title="t('inbox.addFile')"
         :aria-label="t('inbox.addFile')"
         @click="picker?.click()"
@@ -210,6 +215,7 @@ defineExpose({
         @click="cameraInput?.click()"
       >
         <Camera :size="16" :stroke-width="1.8" aria-hidden="true" />
+        <span v-if="labelled">{{ t('inbox.photoShort') }}</span>
       </button>
       <input
         ref="cameraInput"
@@ -230,6 +236,7 @@ defineExpose({
         @click="startMemo"
       >
         <Mic :size="16" :stroke-width="1.8" aria-hidden="true" />
+        <span v-if="labelled">{{ t('inbox.memo.voice') }}</span>
       </button>
       <template v-if="recording">
         <span class="recording" role="status" data-testid="inbox-recording">
@@ -254,13 +261,13 @@ defineExpose({
         <!-- What the place built on this adds beside its tools: where the capture goes. -->
         <slot name="tools" />
         <span class="grow" />
-        <kbd class="enter" :title="t('inbox.hint')">
+        <kbd v-if="!labelled" class="enter" :title="t('inbox.hint')">
           <CornerDownLeft :size="12" :stroke-width="1.8" aria-hidden="true" />
           <span class="sr-only">{{ t('inbox.hint') }}</span>
         </kbd>
         <button
           type="button"
-          class="shiro-button primary small"
+          class="shiro-button primary small keep"
           :disabled="!text.trim()"
           data-testid="inbox-keep"
           @click="save"
@@ -347,5 +354,52 @@ defineExpose({
   border-radius: 50%;
   background: var(--danger);
   transition: opacity 0.15s;
+}
+/* Phone (Inbox B): a white card on the sheet, the field in the book's italic serif, Keep as the ink
+   pill first, then Voice and Photo named. */
+.catch.labelled {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper-raised);
+}
+.catch.labelled .field {
+  font: 400 17px/1.5 var(--font-editor, var(--font-serif));
+}
+.catch.labelled .field :deep(p.is-editor-empty:first-child)::before,
+.catch.labelled .field::placeholder {
+  font-style: italic;
+}
+.catch.labelled .catch-foot {
+  gap: var(--space-2);
+}
+.catch.labelled .keep {
+  order: -2;
+  min-height: 36px;
+  padding-inline: 16px;
+  border-radius: var(--radius-pill);
+}
+.catch.labelled .tool:not(.attach) {
+  width: auto;
+  height: 36px;
+  gap: 6px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+  font: var(--type-ui-body);
+}
+.catch.labelled .tool[data-testid='inbox-record'] {
+  order: -1;
+}
+.catch.labelled .grow {
+  order: 1;
+}
+.catch.labelled .attach {
+  order: 2;
+  width: 36px;
+  height: 36px;
 }
 </style>

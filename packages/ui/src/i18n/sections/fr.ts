@@ -32,6 +32,7 @@ export default {
     'Plus rien dans le projet n’utilise ces images : ni section, ni note, ni fiche du Monde, ni instantané, ni brouillon. Cochez celles à mettre à la corbeille.',
   'comments.removedScene': 'Une section supprimée',
   'palette.readScene': 'Lire la section à voix haute',
+  'palette.phonePlaceholder': 'Trouver une section, un nom, une note',
   'palette.placeholderScope.scenes': 'Rechercher dans les sections et les notes',
   'palette.replaceHint':
     'Ouvre Rechercher et remplacer du projet avec ces mots, pour les changer dans chaque section qui les contient.',

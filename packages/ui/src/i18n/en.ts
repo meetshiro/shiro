@@ -930,6 +930,9 @@ export default {
     },
   },
   palette: {
+    phonePlaceholder: 'Find a scene, a name, a note',
+    close: 'Close the search',
+    phoneCommands: 'Type › for commands',
     manuscriptReport: 'Read the book (manuscript report)',
     manuscriptReportOpen: 'Open the last manuscript report',
     adaptBook: 'Adapt the book to script',
@@ -1430,7 +1433,10 @@ export default {
     clipped: 'Clipped “{title}”. File it in Research to make it a source.',
     shared: 'Shared into your Inbox. | {n} things shared into your Inbox.',
     photo: 'Take a photo',
+    photoShort: 'Photo',
+    waiting: 'Waiting to be filed',
     memo: {
+      voice: 'Voice',
       record: 'Record a memo',
       recording: 'Recording {time}',
       stop: 'Stop',

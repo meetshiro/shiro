@@ -32,6 +32,7 @@ export default {
     'Nada en el proyecto usa ya estas imágenes: ninguna sección, nota, ficha del Mundo, instantánea ni borrador anterior. Marca las que quieras mover a la papelera.',
   'comments.removedScene': 'Una sección eliminada',
   'palette.readScene': 'Leer la sección en voz alta',
+  'palette.phonePlaceholder': 'Buscar una sección, un nombre, una nota',
   'palette.placeholderScope.scenes': 'Buscar secciones y notas',
   'palette.replaceHint':
     'Abre buscar y reemplazar del proyecto con estas palabras, para cambiarlas en todas las secciones que las contienen.',

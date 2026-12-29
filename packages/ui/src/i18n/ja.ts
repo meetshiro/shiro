@@ -936,6 +936,9 @@ const messages: typeof en = {
     },
   },
   palette: {
+    phonePlaceholder: 'シーン・名前・メモを探す',
+    close: '検索を閉じる',
+    phoneCommands: 'コマンドは › を入力',
     manuscriptReport: '作品を読む（原稿レポート）',
     manuscriptReportOpen: '前回の原稿レポートを開く',
     adaptBook: '作品を脚本に脚色',
@@ -1443,7 +1446,10 @@ const messages: typeof en = {
     clipped: '「{title}」をクリップしました。リサーチに振り分けると出典になります。',
     shared: 'インボックスに共有しました。 | {n}件をインボックスに共有しました。',
     photo: '写真を撮る',
+    photoShort: '写真',
+    waiting: '整理待ち',
     memo: {
+      voice: '音声',
       record: 'ボイスメモを録音',
       recording: '録音中（{time}）',
       stop: '停止',
