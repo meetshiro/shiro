@@ -1,43 +1,149 @@
-# Shiro
+<p align="center">
+  <a href="https://meetshiro.com/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=shiro-desktop">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/readme/logo-dark.svg">
+      <img alt="Shiro" src=".github/readme/logo.svg" width="260">
+    </picture>
+  </a>
+</p>
 
-Scrivener's structure, Sudowrite's AI. Your words stay yours.
+<p align="center">
+  <strong><a href="https://meetshiro.com/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=shiro-desktop">Shiro</a> is a book-writing app for novelists and non-fiction writers.</strong><br>
+  Plan on cards, write on a quiet page, keep your world straight and publish, all from one project.<br>
+  Free on your computer, with no account, and every scene a plain Markdown file on your own disk.
+</p>
 
-Shiro is a book-writing app for novelists and non-fiction writers. Projects are plain Markdown
-vaults on your own disk, the desktop app works offline with no account, and the AI runs on a
-local model, your own API key, or Shiro Cloud. The interface is in English, French, German, Spanish,
-Hindi and Japanese.
+<p align="center">
+  <a href="https://meetshiro.com/download/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=shiro-desktop"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/button-download-dark.png"><img alt="Download Shiro, free" src=".github/readme/button-download.png" height="51"></picture></a>
+  &nbsp;
+  <a href="https://app.meetshiro.com/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=shiro-desktop"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/button-browser-dark.png"><img alt="Write in your browser" src=".github/readme/button-browser.png" height="51"></picture></a>
+</p>
 
-Download the app for Mac at [meetshiro.com](https://meetshiro.com), or build it from this
-repository.
+<p align="center">
+  <a href="https://github.com/meetshiro/shiro-desktop/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/meetshiro/shiro-desktop?label=release&color=3c5a50"></a>
+  <a href="https://meetshiro.com/download/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=shiro-desktop"><img alt="Runs on Mac, Windows and Linux" src="https://img.shields.io/badge/runs%20on-Mac%20%C2%B7%20Windows%20%C2%B7%20Linux-3c5a50"></a>
+  <a href="#licence"><img alt="Licences: AGPL-3.0 and MIT" src="https://img.shields.io/badge/licence-AGPL--3.0%20%2B%20MIT-3c5a50"></a>
+</p>
 
-This repository holds the open-source part of Shiro: the desktop app, the shared packages it is
-built from and the command-line tool. The desktop app runs on its own, with no Shiro server. The
-web and phone apps, the cloud service, the website and the browser extension live in a separate,
-private repository and import the same packages.
+<p align="center">
+  <a href="https://meetshiro.com/features/">Features</a>
+  ·
+  <a href="https://meetshiro.com/guides/">Writing guides</a>
+  ·
+  <a href="https://meetshiro.com/help/">Help</a>
+  ·
+  <a href="https://meetshiro.com/whats-new/">What’s new</a>
+  ·
+  <a href="https://www.youtube.com/@meetshiro">YouTube</a>
+  ·
+  <a href="https://www.npmjs.com/package/@meetshiro/cli">Command line</a>
+</p>
 
-## What is here
+<p align="center">
+  <a href="https://meetshiro.com/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=shiro-desktop">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/readme/write-dark.webp">
+      <img alt="A scene open in Shiro. Asked to tighten one moment, Shiro strikes the old sentence, writes a shorter one in its place, and offers Undo." src=".github/readme/write.webp">
+    </picture>
+  </a>
+</p>
 
-| Path              | Holds                                                                            | Licence  |
-| ----------------- | -------------------------------------------------------------------------------- | -------- |
-| `packages/core`   | Vault format, binder and metadata model, World mention detection, compile engine | MIT      |
-| `packages/editor` | TipTap editor, typography rules per language, CriticMarkup, Yjs binding          | MIT      |
-| `packages/sdk`    | Plugin SDK, API client                                                           | MIT      |
-| `packages/ui`     | Vue views, components and the design system as CSS variables                     | AGPL-3.0 |
-| `packages/ai`     | Context engine, tool prompts per language, model adapters                        | AGPL-3.0 |
-| `apps/desktop`    | Tauri shell (macOS, Windows, Linux); the same client also builds for the web     | AGPL-3.0 |
-| `apps/cli`        | The `shiro` command-line tool                                                    | AGPL-3.0 |
+<p align="center"><strong>Let your favourite AI agent work on the book too:</strong></p>
+<p align="center">
+  <a href="https://meetshiro.com/agents/" title="Claude"><img alt="Claude" src=".github/readme/agents/claude.svg" width="40"></a>
+  <a href="https://meetshiro.com/agents/" title="ChatGPT"><img alt="ChatGPT" src=".github/readme/agents/chatgpt.svg" width="40"></a>
+  <a href="https://meetshiro.com/agents/" title="Claude Code"><img alt="Claude Code" src=".github/readme/agents/claude-code.svg" width="40"></a>
+  <a href="https://meetshiro.com/agents/" title="Cursor"><img alt="Cursor" src=".github/readme/agents/cursor.svg" width="40"></a>
+  <a href="https://meetshiro.com/agents/" title="VS Code"><img alt="VS Code" src=".github/readme/agents/vscode.svg" width="40"></a>
+  <a href="https://meetshiro.com/agents/" title="Gemini CLI"><img alt="Gemini CLI" src=".github/readme/agents/gemini.svg" width="40"></a>
+  <a href="https://meetshiro.com/agents/" title="Cline"><img alt="Cline" src=".github/readme/agents/cline.svg" width="40"></a>
+  <a href="https://meetshiro.com/agents/" title="Any MCP client"><img alt="Any MCP client" src=".github/readme/agents/mcp.svg" width="40"></a>
+</p>
 
-Each package carries its own `LICENSE` file; anything without one is under the AGPL-3.0 in
-[LICENSE](LICENSE). The name Shiro, its logo and the app's pictures, illustrations and music are
-not covered by these licences: forks may use the code, not the name or the art. See
-[TRADEMARKS.md](TRADEMARKS.md).
+## What it does for a book
 
-Some comments cite design notes as `docs/<topic>`. Only the developer docs (`docs/agents`,
-`docs/plugins`, `docs/webhooks.md`) are published here; the others are Shiro's internal notes. Likewise,
-some generated drawings and music tables name the `studio/` scripts that made them; those scripts
-stay with Shiro, and their output here is Shiro's art (see TRADEMARKS.md).
+| [![The Board: every chapter and scene as cards](.github/readme/board.webp)](https://meetshiro.com/features/board/)         | [![The World: a character's page, with her facts as of book 2](.github/readme/world.webp)](https://meetshiro.com/features/world-building/) |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| [![Focus mode: a scene over a misty pond, with a heron](.github/readme/focus.webp)](https://meetshiro.com/features/focus/) | [![Publish: the book as a Kindle will show it](.github/readme/publish.webp)](https://meetshiro.com/features/publish/)                      |
 
-## Getting started
+- **[Plan it on cards.](https://meetshiro.com/features/board/)** Cards, a plot grid and a timeline of the same book. Move a card and the scene moves.
+- **[Keep your world straight.](https://meetshiro.com/features/world-building/)** Characters, places, maps and invented languages, linked by themselves wherever the manuscript names them.
+- **[Catch the dead aunt pouring tea.](https://meetshiro.com/features/continuity/)** Checks for ages, timelines, travel times and who knows what, in plain code, with no AI.
+- **[Get help, or don’t.](https://meetshiro.com/features/ai/)** The AI reads your pages and edits where you ask. One switch turns it off, and the rest of the app works the same.
+- **[Show you wrote it.](https://meetshiro.com/features/authorship/)** A signed record of what was typed, pasted or accepted from the AI.
+- **[Send it out.](https://meetshiro.com/features/publish/)** EPUB, print PDF, Word and more, with presets for Kindle and KDP paperbacks.
+- **[Bring your draft.](https://meetshiro.com/features/import/)** From Scrivener 3, Word, Novelcrafter, Markdown or plain text. The original stays as it was.
+
+The interface is in English, French, German, Spanish, Hindi and Japanese.
+
+<p align="center">
+  <a href="https://meetshiro.com/download/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=shiro-desktop"><strong>Get Shiro for Mac, Windows or Linux »</strong></a>
+</p>
+
+## Your book is a folder
+
+```
+Documents/Shiro/The Keeper/
+  Manuscript/
+    01 Arrivals/
+      01 The Harbour.md
+      02 The Ferry.md
+  Notes/
+  World/
+```
+
+Open it in any editor, keep it in Git, take it with you. If Shiro disappeared tomorrow, the book
+would still be there. [More about your files](https://meetshiro.com/features/your-files/).
+
+## On your computer, or in Shiro Cloud
+
+The desktop app in this repository is the whole app, not a trial of it. Shiro Cloud is there for when
+the book needs to be on two computers, or in front of two people.
+
+|                       | On your computer                                                                              | [Shiro Cloud](https://meetshiro.com/pricing/?utm_source=github&utm_medium=readme&utm_campaign=shiro-desktop) |
+| --------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Cost**              | Free. No account, no word limit, no expiry                                                    | A free account, and paid plans for more                                                                      |
+| **Where it runs**     | Mac, Windows and Linux                                                                        | Any browser, and the desktop app                                                                             |
+| **Where the book is** | A folder of Markdown on your disk                                                             | On Shiro’s servers, the same on every device                                                                 |
+| **Offline**           | Yes, the AI included                                                                          | Syncs when you are connected                                                                                 |
+| **AI**                | [A model on your own computer](https://meetshiro.com/features/local-ai/), or your own API key | Claude, GPT and Gemini with no key, or your own key                                                          |
+| **Writing together**  | Not included                                                                                  | Co-authors live on the page, on paid plans                                                                   |
+| **Beta readers**      | Not included                                                                                  | Private reading links, on paid plans                                                                         |
+| **History**           | Snapshots and backups on your disk                                                            | 24 hours on a free account, 90 days on paid plans                                                            |
+| **AI agents**         | Over MCP, on your computer                                                                    | Over MCP, signed in with your account                                                                        |
+| **Source**            | Open, in this repository                                                                      | Closed                                                                                                       |
+
+<p align="center">
+  <a href="https://meetshiro.com/pricing/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=shiro-desktop"><strong>See the plans »</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://app.meetshiro.com/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=shiro-desktop"><strong>Start free in your browser »</strong></a>
+</p>
+
+## Privacy
+
+The desktop app contacts no Shiro server until you sign in, collects no usage data, and asks before it
+sends a crash report. Fonts are bundled, and local projects and local AI never touch the network. You
+don’t have to take that on trust: [a browser test](apps/desktop/e2e/privacy.spec.ts) fails the build
+when a request leaves the app. Shiro never trains a model on your writing.
+
+## For your agent and your terminal
+
+The `shiro` command compiles, exports, counts and checks a project, and serves it to an agent over
+MCP. It is on npm as [`@meetshiro/cli`](https://www.npmjs.com/package/@meetshiro/cli) (`npx shiro`
+runs someone else’s package):
+
+```sh
+npx @meetshiro/cli help
+claude mcp add shiro -- npx -y @meetshiro/cli mcp "/path/to/My Book"
+```
+
+A book in Shiro Cloud connects through `https://api.meetshiro.com/mcp` instead, with nothing to
+install. [Setup for each agent](https://meetshiro.com/agents/) is on the site, and the ready-made
+connection files are in [meetshiro/shiro-mcp](https://github.com/meetshiro/shiro-mcp). Over
+`shiro mcp` an agent gets the same tools as on the desktop app’s local server, except `write`, which
+needs Shiro’s own Write model: the agent writes the prose itself and inserts it with `edit`.
+
+## Build it yourself
 
 You need Node 22, pnpm 10 and, for the desktop shell, Rust and the
 [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/).
@@ -51,52 +157,54 @@ pnpm e2e            # browser tests (Playwright)
 pnpm lint && pnpm typecheck
 ```
 
-## Command-line tool
-
-The `shiro` command compiles, exports, counts and checks any Shiro project or folder of Markdown,
-and serves it to AI agents over MCP. It is on npm as
-[`@meetshiro/cli`](https://www.npmjs.com/package/@meetshiro/cli) (`npx shiro` runs someone else's
-package):
+And the command-line tool, self-contained in `apps/cli/dist`:
 
 ```sh
-npx @meetshiro/cli help
-```
-
-Or build it from this repository:
-
-```sh
-pnpm install
 pnpm --filter @meetshiro/cli build
 node apps/cli/dist/cli.js help
-node apps/cli/dist/cli.js mcp ./MyNovel   # an MCP server on stdio, for any agent
 ```
 
-`apps/cli/dist` is self-contained: copy it anywhere and run `node dist/cli.js`. Over MCP an agent
-gets the same tools as on the desktop app's local server, except `write`, which needs Shiro's own
-Write model: the agent writes the prose itself and inserts it with `edit`.
+It is built with Tauri 2 and Rust, Vue 3 and TypeScript, TipTap for the page, Yjs for writing
+together, Typst for print and llama.cpp for local models. The house rules for the code are in
+[docs/development.md](docs/development.md), and [docs/plugins](docs/plugins/README.md) shows how to
+add to Shiro without a fork.
 
-To connect an agent to a Shiro Cloud account instead, use the hosted server at
-`https://api.meetshiro.com/mcp`; the ready-made connection files (Claude plugin, Gemini
-extension, MCP Registry entry) are in [meetshiro/shiro-mcp](https://github.com/meetshiro/shiro-mcp).
+## What is here
 
-## Design tokens
+| Path              | Holds                                                                            | Licence  |
+| ----------------- | -------------------------------------------------------------------------------- | -------- |
+| `packages/core`   | Vault format, binder and metadata model, World mention detection, compile engine | MIT      |
+| `packages/editor` | TipTap editor, typography rules per language, CriticMarkup, Yjs binding          | MIT      |
+| `packages/sdk`    | Plugin SDK, API client                                                           | MIT      |
+| `packages/ui`     | Vue views, components and the design system as CSS variables                     | AGPL-3.0 |
+| `packages/ai`     | Context engine, tool prompts per language, model adapters                        | AGPL-3.0 |
+| `apps/desktop`    | Tauri shell (macOS, Windows, Linux); the same client also builds for the web     | AGPL-3.0 |
+| `apps/cli`        | The `shiro` command-line tool                                                    | AGPL-3.0 |
 
-Colours, type, spacing, radius, shadows and layout sizes come from
-`packages/ui/tokens/tokens.json`, the Shiro design system. `pnpm --filter @shiro/ui tokens`
-regenerates `tokens.css` (CSS variables for the Paper and Ink themes) and the Tailwind theme from
-it. The reading variants in `color.variants`, high contrast and the background tints, are derived
-from the Paper and Ink values at build time and set by `data-contrast` and `data-tint` on the root;
-a test checks every text pair still passes 4.5:1 in each. Components never hard-code a colour; a
-test fails if one does.
-
-## Privacy
-
-The desktop app makes no call to a Shiro server. Fonts are bundled, telemetry is opt-in, and local
-projects and local AI never touch the network. A browser test fails on any request that leaves the
-app.
+The web app, the cloud service, the website and the browser extension live in a separate, private
+repository and import the same packages. Some comments cite design notes as `docs/<topic>`: only the
+developer docs (`docs/agents`, `docs/plugins`, `docs/webhooks.md`) are published here. Likewise, some
+generated drawings and music tables name the `studio/` scripts that made them; those scripts stay
+with Shiro.
 
 ## Forks, requests and bugs
 
 Fork Shiro and make it yours. Pull requests from outside are not taken: to ask for something, write
-to hello@meetshiro.com, and to report a bug, open an issue. [CONTRIBUTING.md](CONTRIBUTING.md) says
-more.
+to hello@meetshiro.com, and to report a bug,
+[open an issue](https://github.com/meetshiro/shiro-desktop/issues/new/choose).
+[CONTRIBUTING.md](CONTRIBUTING.md) says more.
+
+## Licence
+
+Each package carries its own `LICENSE` file; anything without one is under the AGPL-3.0 in
+[LICENSE](LICENSE). The name Shiro, its logo and the app’s pictures, illustrations and music, the
+pictures on this page included, are not covered by these licences: forks may use the code, not the
+name or the art. See [TRADEMARKS.md](TRADEMARKS.md). The agents’ names and logos belong to their
+owners.
+
+<br>
+
+<p align="center">
+  <strong>Your book has waited long enough.</strong><br>
+  <a href="https://meetshiro.com/download/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=shiro-desktop">Download Shiro</a> · <a href="https://app.meetshiro.com/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=shiro-desktop">Write in your browser</a> · <a href="https://meetshiro.com/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=shiro-desktop">meetshiro.com</a>
+</p>
