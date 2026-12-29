@@ -15,6 +15,7 @@ import {
 } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import BrandArt from '../components/base/BrandArt.vue'
 import AppShell from '../components/shell/AppShell.vue'
 import { useStarters } from '../stores/starters'
 import BoardHeader from '../components/board/BoardHeader.vue'
@@ -418,7 +419,11 @@ const suggestions = useStarters(
     </EmptyState>
   </div>
   <div v-else class="opening" role="status" :aria-label="t('states.loading')">
-    <EmptyState v-if="waiting" art="heron-waiting" :text="t('states.loading')" />
+    <!-- The heron over the app's name, which breathes while the project opens. -->
+    <div v-if="waiting" class="opening-mark" aria-hidden="true">
+      <BrandArt name="heron-waiting" class="opening-heron" />
+      <span class="opening-name">{{ t('app.name') }}</span>
+    </div>
   </div>
 </template>
 
@@ -442,6 +447,38 @@ const suggestions = useStarters(
   display: flex;
   height: 100%;
   background: var(--desk);
+}
+.opening-mark {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-7);
+  padding: var(--space-7) var(--space-5);
+}
+.opening-heron {
+  width: 160px;
+  height: 153px;
+  color: var(--ink);
+}
+/* Set like the wordmark on Home: lower-case sans, tight. */
+.opening-name {
+  font: 600 25px/1 var(--font-sans);
+  letter-spacing: -0.035em;
+  text-transform: lowercase;
+  color: var(--ink);
+  animation: opening-pulse 1.8s ease-in-out infinite;
+}
+@keyframes opening-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening-name {
+    animation: none;
+  }
 }
 .ways {
   display: flex;
