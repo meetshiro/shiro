@@ -1,5 +1,4 @@
 import {
-  APP_STORE_PRICES,
   APP_STORE_PRODUCTS,
   APP_STORE_SUBSCRIPTIONS_URL,
   CloudError,
@@ -289,9 +288,8 @@ describe('the plans screen in the iOS app', () => {
     expect(el('plan-store')).toBeNull()
     expect(el('plan-cards')).toBeNull()
     expect(text()).not.toMatch(elsewhere)
-    // The reference prices are for App Store Connect, never for the screen.
-    for (const p of Object.values(APP_STORE_PRICES))
-      expect(text()).not.toContain(String(p.month.usd / 100))
+    // The dollar prices are typed in App Store Connect; the screen has StoreKit's own, here in ¤.
+    for (const usd of ['11.99', '25.99', '53.99', '136.99']) expect(text()).not.toContain(usd)
   })
 
   it('leaves out what the App Store does not sell, and says so when it sells nothing', async () => {
