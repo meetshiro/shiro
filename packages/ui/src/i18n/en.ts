@@ -1936,6 +1936,12 @@ export default {
     /** No goal yet and the first words not reached: the ring fills toward them. */
     todayFirst: 'words today · {n} of your first {of}',
     todayWords: 'words today',
+    /** Home on a phone, after the date. */
+    line: {
+      sessions: '{done} of {n} session | {done} of {n} sessions',
+      wordsOf: '{done} of {target} words',
+      words: '{n} word | {n} words',
+    },
     streakDays: '{n} day | {n} days',
     streak: 'in a row',
     deadlines: 'Deadlines',

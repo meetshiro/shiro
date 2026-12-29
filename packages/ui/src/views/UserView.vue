@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ACCENTS } from '@shiro/core'
 import { useMediaQuery } from '@vueuse/core'
-import { ChevronLeft, Search, X } from 'lucide-vue-next'
+import { ChevronLeft, Search, Shapes, X } from 'lucide-vue-next'
 import {
   DialogClose,
   DialogContent,
@@ -21,6 +21,7 @@ import ProgressPage from '../components/settings/ProgressPage.vue'
 import SettingsTitle from '../components/settings/SettingsTitle.vue'
 import { SETTINGS_ICONS } from '../components/settings/settingsIcons'
 import { useBackend } from '../backend/types'
+import { useOpenExtras } from '../extras/open'
 import { matches } from '../composables/useShortcuts'
 import { whenIdle } from '../composables/whenIdle'
 import type { Locale } from '../i18n/locale'
@@ -44,6 +45,7 @@ const router = useRouter()
 const { t, locale } = useI18n()
 const ui = useUiStore()
 const workspace = useWorkspaceStore()
+const openExtras = useOpenExtras()
 
 // Each page is its own chunk, so opening You loads only the page shown. Progress, where the avatar
 // opens it, comes with You; the others follow when the browser is idle, so moving between pages
@@ -431,6 +433,17 @@ async function setLocale(l: Locale) {
                   <span class="who-line">{{ who.line }}</span>
                 </span>
               </a>
+              <!-- A phone has no rail to hold Extras: its way in from Home is here. -->
+              <button
+                v-if="phone && !words.length"
+                type="button"
+                class="nav-row extras-row"
+                data-testid="you-extras"
+                @click="openExtras()"
+              >
+                <Shapes :size="16" :stroke-width="1.8" aria-hidden="true" />
+                <span>{{ t('extras.title') }}</span>
+              </button>
             </template>
           </SectionList>
           <div v-if="!listing" class="page settings-page page-in" :class="{ bleed }">
@@ -587,6 +600,10 @@ async function setLocale(l: Locale) {
 .who-line {
   font: var(--type-ui-meta);
   color: var(--ink-faint);
+}
+/* Under the account, apart from the groups: it opens a window of its own. */
+.extras-row {
+  margin: 0 0 14px;
 }
 /* A window over the page behind, wide enough for the list and a page side by side. */
 .you {

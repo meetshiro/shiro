@@ -5,7 +5,7 @@ import { useOpenExtras } from '../../extras/open'
 
 // Extras, in the rail just under the search: the same spot on Home, in every lens of a book and
 // on the You and Settings pages, so nooks, templates, structures and styles are one click away
-// wherever the writer is. On the phone, with no rail, it sits in the top bar beside the search.
+// wherever the writer is. The phone has no rail: Extras is a row in You and in the book's page.
 const { t } = useI18n()
 const openExtras = useOpenExtras()
 </script>

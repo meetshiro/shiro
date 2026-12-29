@@ -726,7 +726,8 @@ export class PondPainter {
       this.mist = [0, 1, 2, 3].map((i) =>
         mistBand(
           Math.round(W * 1.6),
-          Math.round(this.H * (0.1 + i * 0.03)),
+          // At least a pixel: a pond in a hidden box is 2px tall, and no height is endless strokes.
+          Math.max(1, Math.round(this.H * (0.1 + i * 0.03))),
           this.scene.seed + i * 11,
           this.sprite,
           tone,

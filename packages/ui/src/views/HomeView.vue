@@ -285,11 +285,8 @@ watch(
            shiro-lockup.svg), so it never reads as a book's title. -->
       <h1 class="wordmark">{{ t('app.name') }}</h1>
       <span class="spacer" />
-      <!-- Today's ring (HomeToday), on a phone. -->
-      <span v-if="phone" id="home-today-slot" class="phone-today" />
       <InboxButton v-if="phone && account.account" class="phone-search" />
       <SearchButton v-if="phone" home class="phone-search" />
-      <ExtrasButton v-if="phone" class="phone-search" />
       <RouterLink :to="you" class="avatar" :aria-label="t('shell.account')">
         <template v-if="account.initials">{{ account.initials }}</template>
         <UserRound v-else :size="16" :stroke-width="1.8" aria-hidden="true" />
@@ -312,7 +309,10 @@ watch(
     <main>
       <div ref="helloEl" class="hello">
         <div>
-          <span class="date">{{ today }}</span>
+          <!-- On a phone, today's words follow the date (HomeToday). -->
+          <span class="date"
+            >{{ today }}<span v-if="phone" id="home-today-slot" class="phone-today"
+          /></span>
           <h1 class="greeting">{{ greeting }}</h1>
         </div>
       </div>

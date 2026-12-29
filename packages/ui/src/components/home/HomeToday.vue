@@ -153,11 +153,24 @@ const runBig = computed(() => {
     ? t('rhythm.weeks', { n: r.weeks }, r.weeks)
     : t('home.streakDays', { n: r.days.days }, r.days.days)
 })
-/** How full the header's ring is: the day's words to the goal, or the week's sessions. */
-const ringRatio = computed(() =>
-  weekly.value ? Math.min(1, sessions.value / Math.max(1, rhythm.value.perWeek)) : ratio.value,
-)
-/** Today in words, for the ring that stands for it in a phone's header. */
+/**
+ * A phone's line after the date: the week's sessions or today's words, toward the goal when there
+ * is one. Before the first word it only names Progress: a zero says nothing.
+ */
+const line = computed(() => {
+  if (away.value) return t('rhythm.home.onBreak')
+  if (weekly.value && sessions.value)
+    return t(
+      'home.line.sessions',
+      { done: n(sessions.value, 'count'), n: rhythm.value.perWeek },
+      rhythm.value.perWeek,
+    )
+  if (!props.today) return t('settings.sections.progress')
+  return target.value && !weekly.value
+    ? t('home.line.wordsOf', { done: n(props.today, 'count'), target: n(target.value, 'count') })
+    : t('home.line.words', { n: n(props.today, 'count') }, props.today)
+})
+/** Today in full, for a screen reader on that line. */
 const summary = computed(() => {
   const label = weekly.value ? t('rhythm.home.thisWeek') : t('home.today')
   const count = away.value
@@ -414,43 +427,18 @@ function open(p: HomeProject, lens: string) {
         </div>
       </template>
     </HomePond>
-    <!-- A phone: Today is a ring in the header, beside search (2026-12-03); it opens
-         Progress, where the count and the run are in full. -->
+    <!-- A phone: Today is a few words after the date (2026-12-29; a ring in the header before);
+         they open Progress, where the count and the run are in full. -->
     <Teleport v-if="phone" defer to="#home-today-slot">
+      <span class="dot" aria-hidden="true">·</span>
       <RouterLink
         :to="{ name: 'settings', params: { section: 'progress' } }"
-        class="today-ring"
+        class="today-line"
         :aria-label="summary"
         :title="summary"
         data-testid="home-today"
-      >
-        <svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true">
-          <circle
-            cx="13"
-            cy="13"
-            :r="R"
-            fill="none"
-            stroke="currentColor"
-            stroke-opacity="0.28"
-            stroke-width="3"
-          />
-          <circle
-            v-if="!away"
-            class="goal-arc"
-            :class="{ empty: ringRatio === 0 }"
-            pathLength="100"
-            cx="13"
-            cy="13"
-            :r="R"
-            fill="none"
-            stroke="var(--ink)"
-            stroke-width="3"
-            :style="{ strokeDasharray: `${ringRatio * 100} 100` }"
-            stroke-linecap="round"
-            transform="rotate(-90 13 13)"
-          />
-        </svg>
-      </RouterLink>
+        >{{ line }}<ChevronRight :size="14" :stroke-width="1.8" aria-hidden="true"
+      /></RouterLink>
     </Teleport>
 
     <!-- Deadlines and the welcome offer, under the pond, only once there is one: each its own card. -->
@@ -513,19 +501,32 @@ function open(p: HomeProject, lens: string) {
   gap: 28px;
   margin-bottom: 28px;
 }
-/* A phone's header: the ring for Today, a touch target like search's. */
-.today-ring {
+/* A phone: today's words after the date, on its line or whole on the next. */
+.dot {
+  margin: 0 6px;
+}
+.today-line {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: var(--touch-target);
-  height: var(--touch-target);
-  border-radius: 50%;
+  gap: 2px;
+  white-space: nowrap;
   color: var(--ink);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
 }
-.today-ring:focus-visible {
+/* A full touch target around the small line. */
+.today-line::after {
+  content: '';
+  position: absolute;
+  inset: 50% -8px auto;
+  height: var(--touch-target);
+  transform: translateY(-50%);
+}
+.today-line:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }
 /* The glass of the sign-in page, on the pond. */
 .glass {
