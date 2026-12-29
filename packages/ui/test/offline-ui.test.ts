@@ -38,7 +38,7 @@ async function setup() {
   const plugins = [pinia, createShiroI18n('en')]
   const mountIt = <T>(c: T, props?: Record<string, unknown>) =>
     mount(c as never, {
-      props,
+      props: props as never,
       attachTo: document.body,
       global: { plugins, provide: { [BackendKey]: backend } },
     })

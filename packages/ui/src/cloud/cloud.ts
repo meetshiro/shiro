@@ -325,6 +325,8 @@ export interface SyncProvider {
   configuration?: { flushDelay?: number | false }
   /** Sends what waits now. */
   flushPendingUpdates?(): void
+  /** Tries the connection again now, past the wait its retries had grown to. */
+  connect?(): unknown
   /** An encrypted book: the storage is full, changes wait on this device. */
   isFull?: boolean
   destroy(): void
@@ -629,6 +631,19 @@ export class Cloud {
     this.state.reach = 'online'
     this.pingTries = 0
     this.connectOpened()
+    // A connection that kept failing while offline waits longer each time (up to half a
+    // minute): it tries again now that the network is back.
+    const again = (p: SyncProvider | null | undefined) => {
+      try {
+        void Promise.resolve(p?.connect?.()).catch(() => undefined)
+      } catch {
+        // A stand-in without a socket.
+      }
+    }
+    for (const p of this.opened.values()) {
+      again(p.provider)
+      again(p.mine?.provider)
+    }
     for (const p of this.opened.values()) void p.blobs.flush()
     void this.personal?.blobs.flush()
     // What waits in books not open goes now, and downloaded books catch up.
@@ -2555,7 +2570,8 @@ export class Cloud {
     p.on('refused', update)
     p.on('settled', () => {
       const open = this.opened.get(id)
-      const settled = (x: SyncProvider | null | undefined) => !x || (x as E2EProvider).settled
+      const settled = (x: SyncProvider | null | undefined) =>
+        !x || (x as unknown as E2EProvider).settled
       if (open && settled(open.provider) && settled(open.mine?.provider) && !open.blobs.waiting) {
         this.markUnsent(id, false)
         this.noteSent(id)

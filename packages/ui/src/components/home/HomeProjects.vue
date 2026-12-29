@@ -1409,7 +1409,7 @@ h2 {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 14px;
+  margin: 6px 0 14px;
   font: var(--type-ui-meta);
   color: var(--ink-muted);
 }

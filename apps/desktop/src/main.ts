@@ -34,6 +34,9 @@ const backend = inTauri
   : noProjects
     ? new MemoryBackend({ projects: {} })
     : new MemoryBackend()
+// A test may ask the preview to open offline as the Mac and iPhone apps do (Settings › Offline).
+if (!inTauri && (window as unknown as { __shiroOpensOffline?: boolean }).__shiroOpensOffline)
+  Object.assign(backend, { opensOffline: true })
 // The app's version and system, from the shell. It names itself to Shiro Cloud with them, which
 // holds each platform to a minimum version and tells an older app to update. A build from
 // source is 0.0.0: it says so, and no minimum is likely to stop it by mistake.

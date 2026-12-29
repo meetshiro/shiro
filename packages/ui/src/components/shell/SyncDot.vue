@@ -171,12 +171,12 @@ onBeforeUnmount(() => {
 .sync-scrim {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 80;
   background: var(--scrim);
 }
 .sync-sheet {
   position: fixed;
-  z-index: 61;
+  z-index: 81;
   left: 0;
   right: 0;
   bottom: 0;
