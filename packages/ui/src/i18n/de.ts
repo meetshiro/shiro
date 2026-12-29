@@ -942,6 +942,9 @@ const messages: typeof en = {
     },
   },
   palette: {
+    phonePlaceholder: 'Szene, Name oder Notiz finden',
+    close: 'Suche schließen',
+    phoneCommands: '› eingeben für Befehle',
     manuscriptReport: 'Das Buch lesen (Manuskriptbericht)',
     manuscriptReportOpen: 'Letzten Manuskriptbericht öffnen',
     adaptBook: 'Buch als Drehbuch adaptieren',
@@ -1452,7 +1455,10 @@ const messages: typeof en = {
     clipped: '„{title}“ ausgeschnitten. Lege es in Recherche ab, um eine Quelle daraus zu machen.',
     shared: 'In deinen Eingang geteilt. | {n} Dinge in deinen Eingang geteilt.',
     photo: 'Foto aufnehmen',
+    photoShort: 'Foto',
+    waiting: 'Wartet aufs Einordnen',
     memo: {
+      voice: 'Sprache',
       record: 'Memo aufnehmen',
       recording: 'Aufnahme {time}',
       stop: 'Stopp',

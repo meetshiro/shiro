@@ -366,6 +366,7 @@ const senderName = (from: string) =>
             :add="inbox.add"
             :camera="touch"
             :photo="photoAsked"
+            :labelled="phone"
             @kept="onKept"
             @memo-start="said = ''"
             @memo-failed="memoFailed"
@@ -389,6 +390,13 @@ const senderName = (from: string) =>
           </p>
 
           <div class="list">
+            <h2
+              v-if="phone && inbox.count && !inbox.unsorted.length"
+              class="kicker t-section-title"
+              data-testid="inbox-waiting"
+            >
+              {{ t('inbox.waiting') }}
+            </h2>
             <template
               v-for="group in [inbox.unsorted, inbox.items]"
               :key="group === inbox.items ? 'p' : 'u'"
@@ -558,6 +566,31 @@ const senderName = (from: string) =>
 </template>
 
 <style scoped>
+/* Phone (Inbox B, picked 2026-12-29): the name in the book's serif, the card to write in first, and
+   each item a serif line on a hairline. */
+.sheet.phone .title {
+  font: 500 30px/1.1 var(--font-serif);
+}
+.sheet.phone .head {
+  margin-bottom: var(--space-4);
+}
+.sheet.phone .kicker {
+  text-transform: none;
+  letter-spacing: 0;
+  font: var(--type-ui-meta);
+  font-weight: 600;
+  color: var(--ink-faint);
+}
+.sheet.phone .item {
+  border-bottom: 1px solid var(--line);
+}
+.sheet.phone .item .text:not(.clip) {
+  font: 400 17px/1.4 var(--font-serif);
+}
+.sheet.phone .empty {
+  font: var(--type-ui-meta);
+}
+
 /* While one of its items is dragged out, the card fades away from over the outline it covers. */
 .sheet.carrying {
   opacity: 0.15;

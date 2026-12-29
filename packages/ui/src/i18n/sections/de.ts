@@ -32,6 +32,7 @@ export default {
     'Nichts im Projekt verwendet diese Bilder noch: kein Abschnitt, keine Notiz, kein Welt-Eintrag, kein Schnappschuss und kein früherer Entwurf. Hake die an, die in den Papierkorb sollen.',
   'comments.removedScene': 'Ein entfernter Abschnitt',
   'palette.readScene': 'Abschnitt vorlesen',
+  'palette.phonePlaceholder': 'Abschnitt, Name oder Notiz finden',
   'palette.placeholderScope.scenes': 'Abschnitte und Notizen durchsuchen',
   'palette.replaceHint':
     'Öffnet Suchen und Ersetzen des Projekts mit diesen Wörtern, um sie in jedem Abschnitt zu ändern, in dem sie vorkommen.',

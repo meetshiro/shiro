@@ -32,6 +32,7 @@ export default {
     'これらの画像は、プロジェクト内のどこにも使われていません（節、メモ、世界観の項目、スナップショット、以前の下書きのいずれにも）。ゴミ箱に移動するものにチェックを入れてください。',
   'comments.removedScene': '削除された節',
   'palette.readScene': '節を読み上げ',
+  'palette.phonePlaceholder': '節・名前・メモを探す',
   'palette.placeholderScope.scenes': '節とメモを検索',
   'palette.replaceHint':
     'これらの語でプロジェクトの検索と置換を開き、その語を含むすべての節で変更します。',

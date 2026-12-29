@@ -939,6 +939,9 @@ const messages: typeof en = {
     },
   },
   palette: {
+    phonePlaceholder: 'दृश्य, नाम या नोट खोजें',
+    close: 'खोज बंद करें',
+    phoneCommands: 'आदेशों के लिए › लिखें',
     manuscriptReport: 'किताब पढ़वाएँ (पांडुलिपि रिपोर्ट)',
     manuscriptReportOpen: 'पिछली पांडुलिपि रिपोर्ट खोलें',
     adaptBook: 'किताब को स्क्रिप्ट में ढालें',
@@ -1447,7 +1450,10 @@ const messages: typeof en = {
     clipped: '“{title}” क्लिप किया गया। इसे स्रोत बनाने के लिए शोध में रखें।',
     shared: 'आपके इनबॉक्स में शेयर किया गया। | आपके इनबॉक्स में {n} चीज़ें शेयर की गईं।',
     photo: 'फ़ोटो लें',
+    photoShort: 'फ़ोटो',
+    waiting: 'जगह मिलने की प्रतीक्षा में',
     memo: {
+      voice: 'आवाज़',
       record: 'मेमो रिकॉर्ड करें',
       recording: 'रिकॉर्ड हो रहा है {time}',
       stop: 'बंद करें',

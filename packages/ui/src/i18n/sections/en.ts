@@ -32,6 +32,7 @@ export default {
     'Nothing in the project uses these images any more: no section, note, World entry, snapshot or earlier draft. Tick the ones to move to the trash.',
   'comments.removedScene': 'A removed section',
   'palette.readScene': 'Read section aloud',
+  'palette.phonePlaceholder': 'Find a section, a name, a note',
   'palette.placeholderScope.scenes': 'Search sections and notes',
   'palette.replaceHint':
     'Opens the project’s find and replace with these words, to change them in every section that holds them.',

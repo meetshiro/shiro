@@ -937,6 +937,9 @@ const messages: typeof en = {
     },
   },
   palette: {
+    phonePlaceholder: 'Trouver une scène, un nom, une note',
+    close: 'Fermer la recherche',
+    phoneCommands: 'Tapez › pour les commandes',
     manuscriptReport: 'Lire le livre (rapport sur le manuscrit)',
     manuscriptReportOpen: 'Ouvrir le dernier rapport sur le manuscrit',
     adaptBook: 'Adapter le livre en script',
@@ -1447,7 +1450,10 @@ const messages: typeof en = {
     shared:
       'Partagé dans votre boîte de réception. | {n} éléments partagés dans votre boîte de réception.',
     photo: 'Prendre une photo',
+    photoShort: 'Photo',
+    waiting: 'En attente de rangement',
     memo: {
+      voice: 'Voix',
       record: 'Enregistrer un mémo',
       recording: 'Enregistrement {time}',
       stop: 'Arrêter',
