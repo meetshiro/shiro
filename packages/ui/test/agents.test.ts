@@ -344,6 +344,18 @@ describe('the desktop app’s MCP host', () => {
       credits: { allowance: 100, used: 20, prepaid: 5 },
       today: { toolCalls: 1, failed: 0 },
     })
+    // The calls used and left on Shiro Cloud, when the server says them.
+    Object.assign(calls, { agentAllowance: () => Promise.reject(new Error('offline')) })
+    expect((await h.account!()).toolCalls).toBeUndefined()
+    const allowance = {
+      period: 'month',
+      limit: 200,
+      used: 120,
+      left: 80,
+      renewsAt: '2027-01-01T00:00:00.000Z',
+    }
+    Object.assign(calls, { agentAllowance: () => Promise.resolve(allowance) })
+    expect((await h.account!()).toolCalls).toEqual(allowance)
     // No Kindle address yet: the writer adds one first.
     await expect(h.kindle!('Salt.epub', new Uint8Array())).rejects.toThrow(/Kindle address/)
     expect(h.personalInbox).toBeTypeOf('function')

@@ -249,7 +249,8 @@ agent tells the writer it was sent. The desktop app signed in to Shiro Cloud sen
 - Tokens: an access token lasts an hour; the refresh token rotates on every use. One used a second
   time ends the connection, and one not used for 90 days expires. `/oauth/revoke` (RFC 7009) takes
   either token back. Each authorization answer carries `iss` (RFC 9207).
-- The fair-use limit is unchanged; `account` shows how much of today's is left.
+- Calls are counted per account: by the month on a free one, by the day on a plan. `account` shows how
+  many are used and left, and is never counted, nor are the review view and its Apply and Reject.
 
 ### 7.5 What the Cloud host gives
 

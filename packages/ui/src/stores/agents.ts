@@ -392,6 +392,7 @@ export const useAgentsStore = defineStore('agents', () => {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
     const days = (await cloud.api.aiCallDays(zone).catch(() => null))?.days ?? []
     const agents = await cloud.api.agents().catch(() => [] as ConnectedAgent[])
+    const toolCalls = await cloud.api.agentAllowance().catch(() => null)
     const today = localDay()
     const calls = agents.flatMap((x) => x.calls).filter((c) => localDay(new Date(c.at)) === today)
     const byDay = new Map<string, { day: string; calls: number; credits: number; usd: number }>()
@@ -417,6 +418,7 @@ export const useAgentsStore = defineStore('agents', () => {
             },
           }
         : {}),
+      ...(toolCalls ? { toolCalls } : {}),
       today: {
         day: today,
         toolCalls: calls.length,
