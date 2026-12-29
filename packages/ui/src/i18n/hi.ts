@@ -1960,6 +1960,11 @@ const messages: typeof en = {
     /** No goal yet and the first words not reached: the ring fills toward them. */
     todayFirst: 'आज के शब्द · आपके पहले {of} में से {n}',
     todayWords: 'आज के शब्द',
+    line: {
+      sessions: '{n} में से {done} सत्र | {n} में से {done} सत्र',
+      wordsOf: '{target} में से {done} शब्द',
+      words: '{n} शब्द | {n} शब्द',
+    },
     streakDays: '{n} दिन | {n} दिन',
     streak: 'लगातार',
     deadlines: 'समय-सीमाएँ',

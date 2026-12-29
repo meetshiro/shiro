@@ -1967,6 +1967,11 @@ const messages: typeof en = {
     todayOf: 'mots sur {target}',
     todayFirst: 'mots aujourd’hui · {n} de vos {of} premiers',
     todayWords: 'mots aujourd’hui',
+    line: {
+      sessions: '{done} séance sur {n} | {done} séances sur {n}',
+      wordsOf: '{done} mots sur {target}',
+      words: '{n} mot | {n} mots',
+    },
     streakDays: '{n} jour | {n} jours',
     streak: 'd’affilée',
     deadlines: 'Échéances',

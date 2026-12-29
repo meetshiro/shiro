@@ -1954,6 +1954,11 @@ const messages: typeof en = {
     /** No goal yet and the first words not reached: the ring fills toward them. */
     todayFirst: '語（今日）· 最初の{of}語のうち{n}語',
     todayWords: '語（今日）',
+    line: {
+      sessions: 'セッション{done}/{n} | セッション{done}/{n}',
+      wordsOf: '{done}/{target}語',
+      words: '{n}語 | {n}語',
+    },
     streakDays: '{n}日 | {n}日',
     streak: '連続',
     deadlines: '締め切り',

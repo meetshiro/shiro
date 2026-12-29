@@ -1977,6 +1977,11 @@ const messages: typeof en = {
     /** No goal yet and the first words not reached: the ring fills toward them. */
     todayFirst: 'Wörter heute · {n} von deinen ersten {of}',
     todayWords: 'Wörter heute',
+    line: {
+      sessions: '{done} von {n} Sitzung | {done} von {n} Sitzungen',
+      wordsOf: '{done} von {target} Wörtern',
+      words: '{n} Wort | {n} Wörter',
+    },
     streakDays: '{n} Tag | {n} Tage',
     streak: 'in Folge',
     deadlines: 'Abgabetermine',
