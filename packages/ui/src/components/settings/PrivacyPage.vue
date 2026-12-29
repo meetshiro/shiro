@@ -8,6 +8,7 @@ import { LEGAL_PAGES } from '../../legal'
 import { CRASH_CHOICES, crashReports, setCrashChoice } from '../../crash/reports'
 import { useAccountStore } from '../../stores/account'
 import AiSwitch from './AiSwitch.vue'
+import BlockedPeople from './BlockedPeople.vue'
 
 // Settings › Privacy: what stays on this device and what leaves it, with the switches that decide.
 const props = defineProps<{ project: ProjectSummary | null }>()
@@ -19,7 +20,8 @@ const account = useAccountStore()
 const desktop = backend.kind === 'desktop'
 const facts = computed(() => [
   ...(desktop ? ['local', 'noServer'] : []),
-  'noTelemetry',
+  // Shiro Cloud counts words and AI use for an account: without one, nothing is counted.
+  account.account ? 'counts' : 'noTelemetry',
   'noTraining',
 ])
 
@@ -118,6 +120,8 @@ function openReport() {
         </span>
       </div>
     </section>
+
+    <BlockedPeople v-if="account.account" />
   </div>
 </template>
 

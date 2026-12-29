@@ -550,6 +550,8 @@ export default {
   'here.noFindings': 'No findings in this section.',
   'projectSnapshots.hint':
     'Shiro Cloud keeps the whole project as it was each hour and each day. Pick a day to bring everything back to it: sections, notes, World, files and settings. A free account goes back to yesterday, Shiro Cloud to 90 days.',
+  'projectSnapshots.hintStore':
+    'Shiro Cloud keeps the whole project as it was each hour and each day. Pick a day to bring everything back to it: sections, notes, World, files and settings.',
   'projectSnapshots.confirmMessage':
     'Every section, note, entry and file comes back as it was then, on every device. What was added since goes to the trash, and the project as it is now is kept, so you can come back to it.',
   'versions.outlineLede':

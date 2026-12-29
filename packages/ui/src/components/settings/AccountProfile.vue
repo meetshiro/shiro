@@ -7,6 +7,8 @@ import SettingsTitle from './SettingsTitle.vue'
 import { useSignInMode } from '../../composables/useSignInMode'
 import { usePlatform } from '../../platform'
 import { useAccountStore } from '../../stores/account'
+import { useAiStore } from '../../stores/ai'
+import { useAppStoreStore } from '../../stores/appStore'
 import { useAccountPhotoStore } from '../../stores/accountPhoto'
 import type { PhotoError } from '../../stores/pennames'
 import AccountFace from '../base/AccountFace.vue'
@@ -182,12 +184,17 @@ const emailMatches = computed(
 const shared = ref<SharedOwnedProject[]>([])
 const choices = ref<Record<string, string>>({})
 const allChosen = computed(() => shared.value.every((p) => !!choices.value[p.id]))
+// A plan Apple bills outlives the account: only the writer can stop it, so they are told first.
+const shop = useAppStoreStore()
+const ai = useAiStore()
+const appleGoesOn = computed(() => !!shop.subscription?.renews)
 async function askDelete() {
   typed.value = ''
   deleteError.value = null
   choices.value = {}
   shared.value = []
   deleteOpen.value = true
+  void ai.loadBilling()
   try {
     shared.value = await account.deletionShared()
     choices.value = Object.fromEntries(shared.value.map((p) => [p.id, '']))
@@ -532,7 +539,13 @@ const toNotifications = () =>
       <ConfirmDialog
         v-model:open="deleteOpen"
         :title="t('settings.account.delete.confirmTitle')"
-        :message="t('settings.account.delete.confirmMessage')"
+        :message="
+          t(
+            appleGoesOn
+              ? 'settings.account.delete.confirmMessageApple'
+              : 'settings.account.delete.confirmMessage',
+          )
+        "
         :action="t('settings.account.delete.action')"
         :cancel="t('settings.account.delete.cancel')"
         danger
@@ -541,6 +554,19 @@ const toNotifications = () =>
         :error="deleteError"
         @confirm="confirmDelete"
       >
+        <div v-if="appleGoesOn" class="shared" role="note" data-testid="delete-apple">
+          <b>{{ t('appStore.deletion') }}</b>
+          <small v-if="!shop.inApp">{{ t('appStore.elsewhere') }}</small>
+          <button
+            v-if="shop.canManage"
+            type="button"
+            class="action"
+            data-testid="delete-apple-manage"
+            @click="shop.manage()"
+          >
+            {{ t(shop.inApp ? 'appStore.manage' : 'appStore.open') }}
+          </button>
+        </div>
         <div v-if="shared.length" class="shared" data-testid="delete-shared">
           <b>{{ t('settings.account.delete.shared.title') }}</b>
           <small>{{ t('settings.account.delete.shared.hint') }}</small>

@@ -444,7 +444,13 @@ function onKey(e: KeyboardEvent) {
     />
   </div>
   <div v-else class="deck-missing" data-testid="deck-missing">
-    <p>{{ decks.state === 'loading' ? t('decks.loading') : t('decks.missing') }}</p>
+    <p>
+      {{
+        decks.state === 'loading'
+          ? t('decks.loading')
+          : t(decks.appStore ? 'appStore.deck' : 'decks.missing')
+      }}
+    </p>
     <RouterLink :to="{ name: 'home' }">{{ t('decks.home') }}</RouterLink>
   </div>
 </template>

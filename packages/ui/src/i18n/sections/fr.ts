@@ -570,6 +570,8 @@ export default {
   'here.noFindings': 'Rien à signaler dans cette section.',
   'projectSnapshots.hint':
     'Shiro Cloud garde le projet entier tel qu’il était chaque heure et chaque jour. Choisissez un jour pour tout y ramener : sections, notes, Monde, fichiers et réglages. Un compte gratuit remonte jusqu’à hier, Shiro Cloud jusqu’à 90 jours.',
+  'projectSnapshots.hintStore':
+    'Shiro Cloud garde le projet entier tel qu’il était chaque heure et chaque jour. Choisissez un jour pour tout y ramener : sections, notes, Monde, fichiers et réglages.',
   'projectSnapshots.confirmMessage':
     'Chaque section, note, fiche et fichier revient tel qu’il était, sur chaque appareil. Ce qui a été ajouté depuis va à la corbeille, et le projet tel qu’il est maintenant est gardé, pour pouvoir y revenir.',
   'versions.outlineLede':

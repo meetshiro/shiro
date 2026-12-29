@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   authorsOf,
+  commentMembers,
   docToVault,
   guardAuthors,
   MemoryBlobStore,
@@ -11,10 +12,13 @@ import {
   textMembers,
   vaultToDoc,
   verifyChain,
+  setText,
+  writeComments,
   writesAsAnother,
   readAuthorLog,
   Y,
   YDocFs,
+  type Comment,
 } from '../src'
 
 /** A server document and members' devices, each update named for its member as the server does. */
@@ -179,5 +183,41 @@ describe('who wrote what', () => {
     // Only who wrote it changed: the record, not the log.
     expect(await readAuthorLog(fs, 's1')).toEqual(before)
     expect((await readAuthorship(fs, 's1'))?.people?.map((p) => p.by)).toEqual(['ines', 'marc'])
+  })
+
+  it('says which member wrote each comment and reply, whatever name they sign with', () => {
+    const b = book()
+    const ines = b.device('ines')
+    const marc = b.device('marc')
+    b.text(ines).delete(0, b.text(ines).length)
+    const note = (id: string, author: string, replies?: Comment['replies']): Comment => ({
+      id,
+      doc: 's1',
+      quote: '',
+      // The words cannot pass for a field of the file.
+      text: 'Look:\n    "id": "fake"',
+      author,
+      source: 'writer',
+      at: '2026-12-28T10:00:00.100Z',
+      ...(replies ? { replies } : {}),
+    })
+    const save = (d: Y.Doc, list: Comment[]) => setText(b.text(d), writeComments(list))
+    const reply = (author: string, at: string) => ({ author, text: 'Yes.', at })
+    save(ines, [note('c1', 'Ines')])
+    save(marc, [note('c1', 'Ines'), note('c22', 'Marc')])
+    const his = [reply('Marc', '2026-12-28T10:05:00.123Z')]
+    save(marc, [note('c1', 'Ines', his), note('c22', 'Marc')])
+    // He signs with another name now; the text still says it is him.
+    const both = [...his, reply('Somebody Else', '2026-12-28T10:06:00.123Z')]
+    save(marc, [note('c1', 'Ines', both), note('c22', 'Marc')])
+    const all = [...both, reply('Ines', '2026-12-28T10:07:00.123Z')]
+    save(ines, [note('c1', 'Ines', all), note('c22', 'Marc')])
+    expect(Object.fromEntries(commentMembers(b.text(b.server)))).toEqual({
+      c1: 'ines',
+      'c1@2026-12-28T10:05:00.123Z': 'marc',
+      'c1@2026-12-28T10:06:00.123Z': 'marc',
+      'c1@2026-12-28T10:07:00.123Z': 'ines',
+      c22: 'marc',
+    })
   })
 })

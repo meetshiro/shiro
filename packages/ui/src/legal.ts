@@ -1,3 +1,6 @@
+/** Where the writers' notes are read, as the site's Support page and the legal pages give it. */
+export const CONTACT = 'hello@meetshiro.com'
+
 /** The terms and the privacy policy: the website footer's pages, in the language Shiro speaks. */
 export const LEGAL_PAGES = {
   en: { terms: 'https://meetshiro.com/terms/', privacy: 'https://meetshiro.com/privacy/' },

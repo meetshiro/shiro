@@ -338,7 +338,7 @@ watch(
           <p v-if="error" class="err" role="alert" data-testid="passkeys-error">{{ errorText }}</p>
           <div class="shiro-dialog-actions">
             <button
-              v-if="!account.passkeysShow"
+              v-if="!account.passkeysShow && !backend.store"
               type="button"
               class="shiro-button"
               data-testid="passkeys-web"

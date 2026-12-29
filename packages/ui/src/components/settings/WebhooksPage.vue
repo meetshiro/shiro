@@ -7,6 +7,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useBackend } from '../../backend/types'
 import { useAccountStore } from '../../stores/account'
+import { useAppStoreStore } from '../../stores/appStore'
 import { useWorkspaceStore } from '../../stores/workspace'
 import ConfirmDialog from '../base/ConfirmDialog.vue'
 import { useConfirm } from '../../composables/useConfirm'
@@ -16,6 +17,7 @@ import { useConfirm } from '../../composables/useConfirm'
 const { t, d } = useI18n()
 const { asking, askOpen, ask, confirmAsk } = useConfirm()
 const backend = useBackend()
+const shop = useAppStoreStore()
 const router = useRouter()
 const account = useAccountStore()
 const workspace = useWorkspaceStore()
@@ -156,7 +158,7 @@ function delivery(h: Webhook) {
   </p>
 
   <p v-if="!account.account" class="intro">
-    {{ t('settings.plan.signedOut') }}
+    {{ t(shop.offersPlans ? 'settings.plan.signedOut' : 'settings.webhooks.signedOut') }}
     <button
       type="button"
       class="link"
@@ -168,11 +170,11 @@ function delivery(h: Webhook) {
 
   <div v-else-if="!paid" class="row" data-testid="webhooks-plan">
     <div>
-      <b>{{ t('settings.webhooks.cloud') }}</b>
+      <b>{{ t(shop.offersPlans ? 'settings.webhooks.cloud' : 'settings.webhooks.cloudStore') }}</b>
       <small>{{ t('settings.webhooks.cloudHint') }}</small>
     </div>
     <button
-      v-if="!backend.store"
+      v-if="shop.offersPlans"
       type="button"
       class="action"
       @click="router.replace({ name: 'settings', params: { section: 'plan' } })"

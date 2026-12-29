@@ -88,6 +88,7 @@ import { useReportStore } from '../../stores/report'
 import { useSprintStore } from '../../stores/sprint'
 import { useShortcutsStore } from '../../stores/shortcuts'
 import { useCommentsStore } from '../../stores/comments'
+import { useCommentWritersStore } from '../../stores/commentWriters'
 import { MANUSCRIPT_SIZES, useUiStore, type EditorFont } from '../../stores/ui'
 import { useFontsStore } from '../../stores/fonts'
 import { FONT_GROUPS, editorFontLabel } from '../../fonts/editor'
@@ -116,6 +117,7 @@ const ui = useUiStore()
 const hindiTyping = useHindiTyping()
 const inbox = useInboxStore()
 const comments = useCommentsStore()
+const writers = useCommentWritersStore()
 const route = useRoute()
 const router = useRouter()
 const platform = usePlatform()
@@ -853,7 +855,8 @@ const commands = computed<Item[]>(() => {
       run: () => void backend.openWindow?.('/'),
     })
   // Shiro Courses (docs/courses.md): every course, and each one the writer holds to continue.
-  if (courses.signedIn) {
+  // The iPhone app lists only those that open there, so there may be none to go to.
+  if (courses.signedIn && (!courses.appStore || courses.list.length)) {
     list.push({
       id: 'courses',
       group: 'commands',
@@ -1526,9 +1529,9 @@ function projectResults(q: string, marks: Item[], cmds: Item[]): Item[] {
     (h) => !(h.hit?.match === 'title' && listed.has(`bookmark-doc-${h.hit.id}`)),
   )
   // Comment threads: their text (its Markdown read as plain words), their replies and the passage
-  // they quote.
+  // they quote. What someone the writer blocked said is not found.
   const shortLine = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s)
-  const said = comments.list
+  const said = writers.seen
     .filter((c) =>
       [c.text, c.quote, ...(c.replies ?? []).map((r) => r.text)].some((x) =>
         x.toLowerCase().includes(q),

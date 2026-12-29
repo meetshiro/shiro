@@ -374,6 +374,11 @@ export const useDecksStore = defineStore('decks', () => {
     state,
     progress,
     whole,
+    /**
+     * The iPhone and iPad app: Shiro Cloud lists only the decks Shiro gave there, never one bought or
+     * added with a code.
+     */
+    appStore: !!backend.appStore,
     signedIn: computed(() => !!accountId.value),
     refresh,
     pack,

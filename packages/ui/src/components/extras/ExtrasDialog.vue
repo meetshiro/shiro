@@ -454,6 +454,14 @@ onBeforeUnmount(() => clearTimeout(litTimer))
               {{ t('extras.loading') }}
             </p>
 
+            <p
+              v-if="backend.store && tab === 'tools'"
+              class="quiet-row"
+              data-testid="extras-built-in-only"
+            >
+              {{ t('extras.builtInOnly') }}
+            </p>
+
             <div ref="grid" class="shelf" role="tabpanel" :aria-label="t(`extras.tabs.${tab}`)">
               <template v-if="sections">
                 <ExtrasWindow

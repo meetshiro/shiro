@@ -212,6 +212,28 @@ export function tabOfListing(l: Pick<SkillListing, 'type' | 'categories'>): Shel
   return 'tools'
 }
 
+/**
+ * Whether an app from a phone store may install this listing: it runs no code that did not come
+ * with it, so never a plugin with a script or a panel, and none of the plugins the Tools and Shiro
+ * AI shelves hold. Templates, structures, styles, nooks and skills are data and text.
+ */
+export const storeTakes = (
+  l: Pick<SkillListing, 'type'> & Partial<Pick<SkillListing, 'categories' | 'runsCode'>>,
+) =>
+  !l.runsCode &&
+  // An update asks by the listing's id alone, once its manifest was read (stores/plugins.ts).
+  !(
+    l.type === 'plugin' &&
+    l.categories &&
+    ['tools', 'ai'].includes(tabOfListing(l as SkillListing))
+  )
+
+/** The shelf of an app from a phone store: what it cannot run is not shown at all. */
+export const storeShelf = (items: ExtraItem[]) =>
+  items.filter(
+    (x) => x.builtIn || (!x.runsCode && (x.installed || !x.listing || storeTakes(x.listing))),
+  )
+
 const KIND_OF: Record<SkillListing['type'], ExtraKind> = {
   collection: 'retreat',
   style: 'style',

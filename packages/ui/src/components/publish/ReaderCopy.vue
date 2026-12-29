@@ -19,6 +19,7 @@ import { useI18n } from 'vue-i18n'
 import { useBackend } from '../../backend/types'
 import { screenImage } from '../../composables/useManuscriptImages'
 import { useRelativeTime } from '../../composables/useRelativeTime'
+import { useBlocksStore } from '../../stores/blocks'
 import { useCommentsStore } from '../../stores/comments'
 import { useWorkspaceStore } from '../../stores/workspace'
 
@@ -28,6 +29,7 @@ import { useWorkspaceStore } from '../../stores/workspace'
 const props = defineProps<{ link: ReviewLink }>()
 const { t, d } = useI18n()
 const comments = useCommentsStore()
+const blocks = useBlocksStore()
 const workspace = useWorkspaceStore()
 const cloud = useBackend().cloud ?? null
 const l = computed(() => props.link)
@@ -122,7 +124,9 @@ async function invite() {
     inviteError.value =
       (e as { status?: number }).status === 400
         ? t('publish.review.inviteBad')
-        : t('publish.review.inviteFailed')
+        : (e as { code?: string }).code === 'blocked'
+          ? t('publish.coauthors.errors.blocked')
+          : t('publish.review.inviteFailed')
   } finally {
     busy.value = false
   }
@@ -132,6 +136,9 @@ async function revokeReader(r: ReviewReader) {
   await cloud.api.revokeReader(l.value.id, r.id).catch(() => undefined)
   await loadReaders()
 }
+/** A reader is blocked by their address; one who gave none can only be turned off. */
+const blockReader = (r: ReviewReader) =>
+  blocks.ask({ name: r.name, who: { email: r.email!, name: r.name }, after: loadReaders })
 function readUpTo(r: ReviewReader) {
   if (l.value.kind === 'copy')
     return r.downloads
@@ -413,6 +420,16 @@ async function copy(url: string) {
             </button>
             <button type="button" class="shiro-button" @click="revokeReader(r)">
               {{ t('publish.review.turnOff') }}
+            </button>
+            <button
+              v-if="r.email"
+              type="button"
+              class="shiro-button"
+              :aria-label="t('blocking.blockName', { name: r.name })"
+              data-testid="review-reader-block"
+              @click="blockReader(r)"
+            >
+              {{ t('blocking.block') }}
             </button>
           </template>
         </li>

@@ -113,7 +113,7 @@ export const useTemplatesStore = defineStore('templates', () => {
 
   /** The plugins on in the writer's library: what New project can use with no project open. */
   const library = computed(() =>
-    [...plugins.builtins, ...plugins.installed].filter((p) => p.enabled && !p.blocked),
+    [...plugins.builtins, ...plugins.installed].filter((p) => p.enabled && !p.held && !p.blocked),
   )
 
   /** Everything New project offers for a book in `lang`: book templates and the rest. */

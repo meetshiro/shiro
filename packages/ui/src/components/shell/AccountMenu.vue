@@ -25,6 +25,7 @@ import { useBackend } from '../../backend/types'
 import { useNotebookName } from '../../composables/useNotebookName'
 import { editorFontCss, editorFontLabel } from '../../fonts/editor'
 import { chatFont, manuscriptFont } from '../../manuscript'
+import { CONTACT } from '../../legal'
 import { helpUrl } from '../../onboarding/help'
 import { usePlatform } from '../../platform'
 import { useAccountStore } from '../../stores/account'
@@ -96,7 +97,7 @@ const credits = computed(() => {
   if (!b) return null
   const left = Math.max(0, b.allowance - b.used)
   // Extra credits count on a plan with hosted AI only: without one they are not spent.
-  const extra = hosted.value ? b.credits : 0
+  const extra = hosted.value ? ai.extraCredits : 0
   // The bar holds the month and the extra credits end to end: used from the start, the extra
   // credits at the far end, what is left of the month between.
   const whole = b.allowance + extra
@@ -147,9 +148,6 @@ function summary(place: TextPlace) {
 function face(place: TextPlace) {
   return editorFontCss(place === 'chat' ? chatFont(ui.editor) : manuscriptFont(ui.editor))
 }
-
-/** Where we read the writers' notes, as the site's Support page and the legal pages give it. */
-const CONTACT = 'hello@meetshiro.com'
 
 /** Opens an address outside the app: the browser, or the mail app for a mailto. */
 function openOutside(url: string) {
@@ -298,10 +296,12 @@ watch(
               :aria-label="
                 credits.free
                   ? t('accountMenu.credits.freeLabel', { left: credits.leftText })
-                  : t('accountMenu.credits.label', {
-                      left: credits.leftText,
-                      extra: credits.extraText,
-                    })
+                  : credits.extra
+                    ? t('accountMenu.credits.label', {
+                        left: credits.leftText,
+                        extra: credits.extraText,
+                      })
+                    : t('accountMenu.credits.labelMonth', { left: credits.leftText })
               "
               data-testid="account-credits"
               @click="go('usage')"

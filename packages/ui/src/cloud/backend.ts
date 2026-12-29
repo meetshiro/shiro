@@ -90,6 +90,7 @@ export function withCloud(base: Backend | null, cloud: Cloud): Backend {
     closeWindow: base?.closeWindow?.bind(base),
     desk: base?.desk,
     store: base?.store,
+    appStore: base?.appStore,
     noEncryptedBooks: base?.noEncryptedBooks,
     opensOffline: base?.opensOffline,
     storeUrl: base?.storeUrl,

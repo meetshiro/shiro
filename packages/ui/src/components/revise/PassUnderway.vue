@@ -13,6 +13,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePassChoices } from '../../composables/usePassChoices'
 import { useCommentsStore } from '../../stores/comments'
+import { useCommentWritersStore } from '../../stores/commentWriters'
 import { usePassesStore } from '../../stores/passes'
 import { useUiStore } from '../../stores/ui'
 import { useWorkspaceStore } from '../../stores/workspace'
@@ -26,6 +27,7 @@ const emit = defineEmits<{ open: [scene: string] }>()
 const { t } = useI18n()
 const passes = usePassesStore()
 const comments = useCommentsStore()
+const writers = useCommentWritersStore()
 const ui = useUiStore()
 const workspace = useWorkspaceStore()
 const { lang } = usePassChoices()
@@ -127,7 +129,8 @@ async function doneReading(onlyMarked: boolean) {
           class="mark"
           @click="emit('open', c.doc)"
         >
-          <span>{{ c.text }}</span>
+          <!-- Still a scene to fix, without the words of someone the writer blocked. -->
+          <span>{{ writers.hides(c) ? t('blocking.comment') : c.text }}</span>
           <small>{{ titleOf(c.doc) }}</small>
         </button>
       </section>

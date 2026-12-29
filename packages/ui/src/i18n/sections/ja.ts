@@ -535,6 +535,8 @@ export default {
   'here.noFindings': 'この節に指摘はありません。',
   'projectSnapshots.hint':
     'Shiro Cloudは、プロジェクト全体を1時間ごと・1日ごとの状態で保管します。日を選ぶと、すべてをその状態に戻せます：節、メモ、世界観、ファイル、設定。無料アカウントは前日まで、Shiro Cloudは90日前まで戻れます。',
+  'projectSnapshots.hintStore':
+    'Shiro Cloudは、プロジェクト全体を1時間ごと・1日ごとの状態で保管します。日を選ぶと、すべてをその状態に戻せます：節、メモ、世界観、ファイル、設定。',
   'projectSnapshots.confirmMessage':
     'すべての節、メモ、項目、ファイルが、すべてのデバイスでその時点の状態に戻ります。それ以降に追加されたものはゴミ箱に移り、現在のプロジェクトも保管されるので、あとで戻ることができます。',
   'versions.outlineLede':

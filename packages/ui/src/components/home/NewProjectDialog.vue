@@ -33,6 +33,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { wordsIn } from '../../i18n/messages'
 import { useBackend } from '../../backend/types'
+import { storeTakes } from '../../extras/catalogue'
 import { useRovingList } from '../../composables/useRovingList'
 import { regroup, skipSeparator } from '../../composables/groupedDigits'
 import { useAiStore } from '../../stores/ai'
@@ -176,9 +177,11 @@ function choose(id: string) {
 /**
  * Shiro's own plugins that suit the template's genre (`GenreDef.plugins`), read from the gallery
  * as Extras reads it: signed in, at once; signed out, only after "See what's online" (decision
- * D11). The ones the writer adds are installed into their library once the book is made.
+ * D11). The ones the writer adds are installed into their library once the book is made. An app from
+ * a phone store takes no plugin that is not built into it, so it offers none.
  */
-const cloud = useBackend().cloud ?? null
+const backend = useBackend()
+const cloud = backend.cloud ?? null
 const extras = useExtrasStore()
 const plugins = usePluginsStore()
 const suggested = computed(() => genreDef(chosen.value?.genre)?.plugins ?? [])
@@ -191,7 +194,8 @@ const offered = computed(() =>
       (x) =>
         x.type === 'plugin' &&
         x.pluginId === id &&
-        (x.status === 'official' || x.status === 'community'),
+        (x.status === 'official' || x.status === 'community') &&
+        (!backend.store || storeTakes(x)),
     )
     return l ? [l] : []
   }),

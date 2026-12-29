@@ -14,6 +14,7 @@ import { computed, inject, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { BackendKey } from '../../backend/types'
+import { useBlocksStore } from '../../stores/blocks'
 import { usePenNamesStore } from '../../stores/pennames'
 import { useConfirm } from '../../composables/useConfirm'
 import ConfirmDialog from '../base/ConfirmDialog.vue'
@@ -25,6 +26,7 @@ import SecretDialog from './SecretDialog.vue'
 // questions; and the writer's mailing list tool. Shiro never sends a newsletter.
 const { t, d } = useI18n()
 const { asking, askOpen, ask, confirmAsk } = useConfirm()
+const blocks = useBlocksStore()
 const backend = inject(BackendKey, null)
 const cloud = backend?.cloud ?? null
 const penNames = usePenNamesStore()
@@ -86,6 +88,9 @@ async function addGroup(r: PenReader) {
   newGroup.value = ''
   await toggleGroup(r, g)
 }
+/** Someone who writes to the pen name, blocked by the address they gave. */
+const block = (email: string, name: string, after: () => unknown) =>
+  blocks.ask({ name: name || email, who: { email, name }, after })
 function remove(r: PenReader) {
   if (!cloud) return
   ask({
@@ -314,6 +319,15 @@ async function replaceKey(secret: string) {
                 />
               </span>
             </div>
+            <button
+              type="button"
+              class="action"
+              :aria-label="t('blocking.blockName', { name: r.name || r.email })"
+              data-testid="reader-block"
+              @click="block(r.email, r.name, load)"
+            >
+              {{ t('blocking.block') }}
+            </button>
             <button type="button" class="action danger" @click="remove(r)">
               {{ t('settings.readers.delete') }}
             </button>
@@ -342,6 +356,15 @@ async function replaceKey(secret: string) {
           <a class="action" :href="mailto(q)">{{ t('settings.readers.answer') }}</a>
           <button type="button" class="action" :disabled="helped === q.id" @click="help(q)">
             {{ helped === q.id ? t('settings.readers.helpSent') : t('settings.readers.help') }}
+          </button>
+          <button
+            type="button"
+            class="action"
+            :aria-label="t('blocking.blockName', { name: q.email })"
+            data-testid="question-block"
+            @click="block(q.email, '', loadQuestions)"
+          >
+            {{ t('blocking.block') }}
           </button>
         </li>
       </ul>

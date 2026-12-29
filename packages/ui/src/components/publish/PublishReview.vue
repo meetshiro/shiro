@@ -28,6 +28,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useBackend } from '../../backend/types'
 import { screenImage } from '../../composables/useManuscriptImages'
 import { useAiStore } from '../../stores/ai'
+import { useAppStoreStore } from '../../stores/appStore'
 import { useCommentsStore } from '../../stores/comments'
 import { useEncryptionStore } from '../../stores/encryption'
 import { usePublishStore } from '../../stores/publish'
@@ -304,8 +305,8 @@ async function copy(url: string) {
     copied.value = null
   }
 }
-/** A phone app from a store sells nothing, and says nothing of buying (decision B6). */
-const store = !!useBackend().store
+/** A phone app from a store that sells no plan says nothing of one (stores/appStore). */
+const shop = useAppStoreStore()
 function plans() {
   void router.push({ name: 'settings', params: { section: 'plan' } })
 }
@@ -317,10 +318,10 @@ function plans() {
     <div v-if="!ai.hasCloud" class="shiro-islands" data-testid="readers-needs-plan">
       <div class="plan-card">
         <div class="what">
-          <b>{{ t('publish.readers.needsPlan') }}</b>
+          <b>{{ t(shop.offersPlans ? 'publish.readers.needsPlan' : 'credit.store.notTitle') }}</b>
           <small>{{ t(`publish.readers.${mode}.needsPlanHint`) }}</small>
         </div>
-        <button v-if="!store" type="button" class="shiro-button" @click="plans">
+        <button v-if="shop.offersPlans" type="button" class="shiro-button" @click="plans">
           {{ t('publish.review.seePlans') }}
         </button>
       </div>

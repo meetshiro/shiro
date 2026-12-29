@@ -1125,6 +1125,19 @@ export interface PluginPackage {
 /** The most a plugin folder may weigh, all files together (spec 10.2). */
 export const MAX_PACKAGE_BYTES = 5_000_000
 
+/** The files of a package that are read, never run: text, data and drawings. */
+const DATA_FILE = /\.(?:md|txt|json|ya?ml|csv|tsv|svg)$|(?:^|\/)(?:LICEN[CS]E|NOTICE)$/i
+
+/**
+ * Whether a package brings code of its own: a script, a panel, or any file that is not one of the
+ * kinds only ever read (`DATA_FILE`). Stricter than `runsCode`, which reads the manifest alone: an
+ * app from a phone store runs no code it did not ship with, so a file it does not know counts.
+ */
+export const holdsCode = (p: PluginPackage) =>
+  !!p.manifest.main ||
+  !!p.manifest.contributes.panels?.length ||
+  Object.keys(p.files).some((f) => !DATA_FILE.test(f))
+
 /** Checks that a package carries every file its manifest names, and not too much. */
 export function checkPackage(p: PluginPackage): string[] {
   const errors: string[] = []
