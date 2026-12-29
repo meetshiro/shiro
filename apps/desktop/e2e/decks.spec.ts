@@ -608,7 +608,9 @@ test('a course not held shows its trailer, its locked lessons and the ways to ma
   await page.keyboard.press('Escape')
   await page.getByTestId('course-buy').click()
   await expect.poll(() => state.checkout).toBe(1)
-  // The sheet that waits for Stripe is modal: the course is behind it until it closes.
+  // The sheet that waits for Stripe is modal: the course is behind it until it closes. It opens
+  // once the checkout has answered: an Escape before that would close nothing.
+  await expect(page.getByTestId('checkout-sheet')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('checkout-sheet')).toBeHidden()
   await expect(locked.getByRole('link', { name: 'Add the code from your deck' })).toBeVisible()

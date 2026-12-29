@@ -24,6 +24,7 @@ import { useI18n } from 'vue-i18n'
 import { useArchetype } from '../../composables/useArchetype'
 import { useSceneDetails } from '../../composables/useSceneDetails'
 import { useWorld } from '../../composables/useWorld'
+import { useTyped } from '../../composables/useTyped'
 import { useTemplatesStore } from '../../stores/templates'
 import { useWorkspaceStore } from '../../stores/workspace'
 import ShiroSelect from '../base/ShiroSelect.vue'
@@ -193,6 +194,12 @@ async function growOptions(d: SceneFieldDef, names: string[]) {
     all.map((f) => (f.key === d.key ? { ...f, options: [...(f.options ?? []), ...names] } : f)),
   )
 }
+/** The one-line values, held as typed: the property before it, still being saved, re-renders these. */
+const typed = useTyped()
+watch(
+  () => props.entry.id,
+  () => typed.drop(),
+)
 function setField(d: SceneFieldDef, e: Event) {
   const el = e.target as HTMLInputElement
   // Letters in a number are refused, not taken for nothing: the value it had stays
@@ -402,10 +409,12 @@ const prompts = computed(() => {
         class="val text"
         :type="d.type === 'date' ? 'date' : 'text'"
         :inputmode="d.type === 'number' ? 'decimal' : undefined"
-        :value="shown(d)"
+        :value="typed.held(d.key, String(shown(d)))"
         :placeholder="prompts[d.key] || t('scene.empty')"
         :readonly="readOnly"
-        @change="setField(d, $event)"
+        @input="typed.typing(d.key, $event)"
+        @change="typed.keep(d.key, () => setField(d, $event))"
+        @blur="typed.left(d.key)"
         @keydown.enter="($event.target as HTMLInputElement).blur()"
       />
     </div>

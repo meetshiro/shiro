@@ -5,7 +5,7 @@
   "description": "A first sensitivity pass on a scene, as comments you can discuss or resolve.",
   "descriptionFr": "Une première lecture de sensibilité d’une scène, en commentaires à discuter ou résoudre.",
   "author": "Shiro",
-  "repository": "https://github.com/meetshiro/shiro/tree/main/examples/plugins/sensitivity-read",
+  "repository": "https://github.com/meetshiro/shiro-desktop/tree/main/examples/plugins/sensitivity-read",
   "license": "MIT",
   "languages": ["en", "fr"],
   "ai": true,

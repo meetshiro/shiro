@@ -6,7 +6,7 @@
   "description": "The book laid out by its structure on the Board, and a check of any draft against any structure.",
   "descriptionFr": "Le livre disposé selon sa structure sur le Tableau, et la vérification de n’importe quel brouillon par rapport à n’importe quelle structure.",
   "author": "Shiro",
-  "repository": "https://github.com/meetshiro/shiro/tree/main/packages/ui/plugins/structure-board",
+  "repository": "https://github.com/meetshiro/shiro-desktop/tree/main/packages/ui/plugins/structure-board",
   "license": "AGPL-3.0",
   "languages": ["en", "fr"],
   "ai": false,

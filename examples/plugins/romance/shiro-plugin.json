@@ -6,7 +6,7 @@
   "description": "Keep the promises of a romance: the reader's contract checked against the book, the romance never offstage too long, a Chemistry chart, the Trope deck, Longing, Banter and Almost-kiss marks, a Romance pass, and tools for Ask Shiro.",
   "descriptionFr": "Tenez les promesses d’une romance : le contrat avec le lecteur vérifié sur le livre, la romance jamais trop longtemps hors scène, une courbe de la tension, le jeu de tropes, des marques Désir, Joute et Presque-baiser, une passe Romance et des outils pour Demander à Shiro.",
   "author": "Shiro",
-  "repository": "https://github.com/meetshiro/shiro/tree/main/examples/plugins/romance",
+  "repository": "https://github.com/meetshiro/shiro-desktop/tree/main/examples/plugins/romance",
   "languages": ["en", "fr"],
   "main": "main.js",
   "permissions": ["read"],

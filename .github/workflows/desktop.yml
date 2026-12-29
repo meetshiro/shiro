@@ -1,18 +1,27 @@
 name: Desktop builds
 
-# The Windows and Linux apps, built from a release tag (or by hand on any branch, to try one).
-# Nothing is signed or published here: Shiro's own release scripts download these files,
-# sign each update with the updater key, which never leaves the release Mac, and publish them
-# to download.meetshiro.com. The Mac app is built and notarized on a Mac.
+# The Mac, Windows and Linux apps, built from a release tag, or by hand on any branch to try one
+# (Actions › Desktop builds › Run workflow). Nothing is published here: Shiro's own release script
+# downloads these files, signs each update with the updater key, which is never given to GitHub, and
+# has publish.yml copy the same files to download.meetshiro.com.
+#
+# On a release tag the Mac app is signed with the Developer ID and notarized by Apple. What that
+# needs is in the `release` environment, which only v* tags can read. A build by hand has no access
+# to it: its Mac app is signed for no one, and a Mac refuses it until the writer says otherwise.
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: desktop-${{ github.ref }}
   cancel-in-progress: true
 
+# Actions are pinned to a commit: a tag can be moved to other code, and these make what people
+# install.
 jobs:
   build:
     name: ${{ matrix.name }}
@@ -30,24 +39,29 @@ jobs:
             os: ubuntu-22.04-arm
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Linux dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libasound2-dev libclang-dev cmake patchelf file
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+      # A release is built from nothing, so no file left by another run ends up in it.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        if: github.ref_type != 'tag'
         with:
           workspaces: apps/desktop/src-tauri
           key: release
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # The updater key stays on the release Mac, so the build makes no signed update files
+      # The updater key is not here, so the build makes no signed update files
       # (bundle.createUpdaterArtifacts is off); the release scripts sign the installers themselves,
       # which is what the updater downloads. Windows code signing goes here once the certificate
       # is in place (bundle.windows.signCommand).
@@ -63,9 +77,150 @@ jobs:
           cp "$bundle"/nsis/*.exe "$bundle"/appimage/*.AppImage "$bundle"/deb/*.deb "$bundle"/rpm/*.rpm "$out"/
           ls -l "$out"
           [ -n "$(ls "$out")" ] || { echo "no installer was built" >&2; exit 1; }
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: shiro-${{ matrix.name }}
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: error
+          retention-days: 30
+
+  mac:
+    name: macos-${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: arm64
+            target: aarch64-apple-darwin
+            llama: arm64
+          # Built on Apple silicon too: GitHub's Intel Macs are on their way out.
+          - name: intel
+            target: x86_64-apple-darwin
+            llama: x64
+    runs-on: macos-latest
+    environment: ${{ github.ref_type == 'tag' && 'release' || '' }}
+    env:
+      SHIRO_LLAMA_ARCH: ${{ matrix.llama }}
+      TARGET: ${{ matrix.target }}
+      TAURI: apps/desktop/src-tauri
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # Before twenty minutes of building, not after.
+      - name: The release is on main and can be signed
+        if: github.ref_type == 'tag'
+        env:
+          CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE != '' }}
+          PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD != '' }}
+          API_KEY: ${{ secrets.APPLE_API_KEY_P8 != '' }}
+          API_KEY_ID: ${{ secrets.APPLE_API_KEY != '' }}
+          API_ISSUER: ${{ secrets.APPLE_API_ISSUER != '' }}
+        run: |
+          git merge-base --is-ancestor HEAD origin/main || { echo "::error::this tag is not on main"; exit 1; }
+          for name in CERTIFICATE PASSWORD API_KEY API_KEY_ID API_ISSUER; do
+            [ "${!name}" = true ] || { echo "::error::the release environment lacks its Apple secrets ($name)"; exit 1; }
+          done
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        if: github.ref_type != 'tag'
+        with:
+          workspaces: apps/desktop/src-tauri
+          key: release-${{ matrix.name }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      # Compiled first, with no secret in reach of the packages that run while it builds.
+      - name: Build
+        run: pnpm --filter @shiro/desktop tauri build --ci --target "$TARGET" --no-bundle
+      # A keychain of its own, for this job only. llama-server is signed with the hardened runtime
+      # before it is bundled, or notarization refuses the app.
+      - name: Signing certificate
+        if: github.ref_type == 'tag'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          umask 077
+          keychain=$RUNNER_TEMP/signing.keychain-db
+          password=$(openssl rand -hex 24)
+          printf '%s' "$APPLE_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          printf '%s\n' "$APPLE_API_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$APPLE_CERTIFICATE_PASSWORD" -f pkcs12 -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/certificate.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          identity=$(security find-identity -v -p codesigning "$keychain" | sed -n 's/.*"\(Developer ID Application: .*\)"$/\1/p' | sort -u)
+          [ "$(printf '%s' "$identity" | grep -c .)" = 1 ] || { echo "::error::expected one Developer ID Application certificate"; exit 1; }
+          echo "APPLE_SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
+          find "$TAURI/llama" -type f \( -name 'llama-server' -o -name '*.dylib' \) -print0 \
+            | xargs -0 codesign --force --options runtime --timestamp --sign "$identity"
+      # Tauri signs the app, and with the API key has Apple notarize it. CI is off for this step:
+      # with it on, Tauri leaves out the disk image's window layout.
+      - name: Bundle
+        env:
+          CI: 'false'
+          APPLE_API_ISSUER: ${{ github.ref_type == 'tag' && secrets.APPLE_API_ISSUER || '' }}
+          APPLE_API_KEY: ${{ github.ref_type == 'tag' && secrets.APPLE_API_KEY || '' }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            export APPLE_API_KEY_PATH=$RUNNER_TEMP/AuthKey.p8
+          else
+            unset APPLE_API_ISSUER APPLE_API_KEY
+            export APPLE_SIGNING_IDENTITY=-
+          fi
+          pnpm --filter @shiro/desktop tauri bundle --target "$TARGET" --bundles app,dmg
+      - name: Notarize the disk image
+        if: github.ref_type == 'tag'
+        env:
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+        run: |
+          dmg=$(ls "$TAURI/target/$TARGET/release/bundle"/dmg/*.dmg)
+          xcrun notarytool submit "$dmg" --issuer "$APPLE_API_ISSUER" --key-id "$APPLE_API_KEY" --key "$RUNNER_TEMP/AuthKey.p8" --wait
+          xcrun stapler staple "$dmg"
+      # As a Mac will check them; the update archive is what installed copies download, and is
+      # checked unpacked.
+      - name: Check and collect
+        run: |
+          bundle=$TAURI/target/$TARGET/release/bundle
+          out=$RUNNER_TEMP/out
+          mkdir -p "$out" "$RUNNER_TEMP/unpacked"
+          cp "$bundle"/dmg/*.dmg "$out"/
+          COPYFILE_DISABLE=1 tar -czf "$out/Shiro.app.tar.gz" --no-xattrs -C "$bundle/macos" Shiro.app
+          tar -xzf "$out/Shiro.app.tar.gz" -C "$RUNNER_TEMP/unpacked"
+          app=$RUNNER_TEMP/unpacked/Shiro.app
+          codesign --verify --deep --strict --verbose=2 "$app"
+          want=${TARGET%%-*}
+          for file in "$app"/Contents/MacOS/* "$app"/Contents/Resources/llama/llama-server; do
+            [ "$(lipo -archs "$file")" = "${want/aarch64/arm64}" ] || { echo "::error::$file is not built for $want"; exit 1; }
+          done
+          if [ "$want" = aarch64 ]; then "$app/Contents/Resources/llama/llama-server" --version; fi
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            spctl --assess --type execute --verbose=2 "$app"
+            xcrun stapler validate "$app"
+            xcrun stapler validate "$out"/*.dmg
+          fi
+          ls -l "$out"
+      - name: Forget the certificate
+        if: always() && github.ref_type == 'tag'
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
+          rm -f "$RUNNER_TEMP/certificate.p12" "$RUNNER_TEMP/AuthKey.p8"
+      # Named apart, so a build by hand is never taken for a release.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: shiro-macos-${{ matrix.name }}${{ github.ref_type != 'tag' && '-unsigned' || '' }}
           path: ${{ runner.temp }}/out/
           if-no-files-found: error
           retention-days: 30

@@ -2,6 +2,7 @@ import { Extension } from '@tiptap/core'
 import type { Node as PMNode } from '@tiptap/pm/model'
 import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state'
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view'
+import { keepDomSelection } from './domSelection'
 
 /**
  * Presence in a shared cloud project (spec section 12): the paragraph each other writer is in,
@@ -99,7 +100,8 @@ function build(doc: PMNode, marks: readonly PeerMark[]): DecorationSet {
 export function setPeerMarks(view: EditorView, marks: readonly PeerMark[]) {
   const now = peersKey.getState(view.state)?.marks ?? []
   if (!now.length && !marks.length) return
-  view.dispatch(view.state.tr.setMeta(peersKey, marks).setMeta('addToHistory', false))
+  const tr = view.state.tr.setMeta(peersKey, marks).setMeta('addToHistory', false)
+  view.dispatch(keepDomSelection(view, tr))
 }
 
 /** The other writers' paragraphs, drawn over the text (see `setPeerMarks`). */

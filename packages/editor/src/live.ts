@@ -28,6 +28,7 @@ import {
   type PMNode,
 } from './markdown'
 import { docToScript, isScript, scriptNodes } from './script'
+import { keepDomSelection } from './domSelection'
 import { keepTypedSpace } from './typed-space'
 
 /**
@@ -999,7 +1000,7 @@ export class LiveBinding {
     }
     this.applying = true
     try {
-      this.editor.view.dispatch(tr)
+      this.editor.view.dispatch(keepDomSelection(this.editor.view, tr))
     } finally {
       this.applying = false
     }
