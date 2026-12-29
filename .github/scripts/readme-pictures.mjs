@@ -107,9 +107,51 @@ const model = createServer(async (req, res) => {
   return res.end(`${chunk({}, 'tool_calls')}data: [DONE]\n\n`)
 })
 
+// The chat's model menu, for a writer with an OpenRouter key who also runs Ollama. The names are
+// what the two services call these models; nothing leaves this computer to list them.
+const HOSTED = [
+  ['anthropic/claude-fable-5.2', 'Anthropic: Claude Fable 5.2'],
+  ['anthropic/claude-opus-5.5', 'Anthropic: Claude Opus 5.5'],
+  ['anthropic/claude-sonnet-5.5', 'Anthropic: Claude Sonnet 5.5'],
+  ['openai/gpt-6.3-astra', 'OpenAI: GPT-6.3 Astra'],
+  ['openai/gpt-6.2-sol', 'OpenAI: GPT-6.2 Sol'],
+  ['google/gemini-4-neon', 'Google: Gemini 4 Neon'],
+  ['x-ai/grok-4.7', 'xAI: Grok 4.7'],
+  ['moonshotai/kimi-k3.1-pro', 'MoonshotAI: Kimi K3.1 Pro'],
+  ['mistralai/mistral-large', 'Mistral: Mistral Large'],
+]
+const ON_DISK = ['gemma-4-31b', 'gemma-4-26b-a4b', 'qwen-3.6-35b-a3b']
+async function withModels(context) {
+  await context.addInitScript(
+    ([hosted]) => {
+      sessionStorage.setItem('shiro.secret.openrouter', 'sk-or-example')
+      const lead = { route: 'key', provider: 'openrouter', modelId: hosted[2] }
+      const setup = { id: 'mine', kind: 'best', name: 'My models', chains: {} }
+      localStorage.setItem(
+        'shiro.ai',
+        JSON.stringify({
+          setups: [{ ...setup, leads: { write: lead, ask: lead } }],
+          known: ['local', 'light', 'balanced', 'best'],
+          lastSetup: 'mine',
+          providers: { openrouter: { models: hosted } },
+          mode: 'auto',
+        }),
+      )
+    },
+    [HOSTED.map(([id]) => id)],
+  )
+  const list = (data) => (r) => r.fulfill({ headers: CORS, json: { object: 'list', data } })
+  await context.route(/127\.0\.0\.1:(8737|1234)\//, (r) => r.abort())
+  await context.route('http://127.0.0.1:11434/v1/models', list(ON_DISK.map((id) => ({ id }))))
+  await context.route('https://openrouter.ai/**', list(HOSTED.map(([id, name]) => ({ id, name }))))
+}
+
 const browser = await chromium.launch()
 /** The app, open on a page of the sample book. */
-async function open(route, { theme = 'paper', width = 1360, height = 850, ai = false } = {}) {
+async function open(
+  route,
+  { theme = 'paper', width = 1360, height = 850, ai = false, models = false } = {},
+) {
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: 1.5,
@@ -133,11 +175,12 @@ async function open(route, { theme = 'paper', width = 1360, height = 850, ai = f
     },
     [theme, ai, MODEL],
   )
+  if (models) await withModels(context)
   const page = await context.newPage()
   page.setDefaultTimeout(15_000)
   await page.goto(base + route)
   await page.waitForTimeout(2000)
-  if (!ai) {
+  if (!ai && !models) {
     // The empty Shiro panel only takes room from what the picture is about.
     const hide = page.getByRole('button', { name: /^Hide Shiro/ }).first()
     if (await hide.isVisible()) await hide.click()
@@ -174,6 +217,18 @@ const cards = {
       await page.waitForTimeout(400)
     },
   },
+  models: {
+    line: 'Every model you like, in one chat',
+    light: 'dawn',
+    route: '/#/p/sample/write?scene=SAMPLE0301',
+    // Tall enough for the chat box the menu opens from.
+    size: { height: 1130 },
+    view: { width: 1120, height: 700, models: true },
+    act: async (page) => {
+      await page.getByTestId('model-mode').first().click()
+      await page.waitForTimeout(800)
+    },
+  },
   focus: {
     line: 'Somewhere quiet to write it',
     light: 'night',
@@ -196,14 +251,15 @@ const cards = {
   },
 }
 
-async function card(name, { line, light, route, act }) {
-  const page = await open(route)
+async function card(name, { line, light, route, view, size, act }) {
+  const page = await open(route, view)
   await act?.(page)
   const shot = data('image/png', await page.screenshot())
   await page.context().close()
   const art = await painting(light)
   const composed = await compose({
     ...CARD,
+    ...size,
     ...{ line, art, shot },
     side: SIDE[light],
     night: light === 'night',
