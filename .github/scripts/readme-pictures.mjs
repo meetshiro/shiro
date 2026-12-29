@@ -118,7 +118,6 @@ const HOSTED = [
   ['google/gemini-4-neon', 'Google: Gemini 4 Neon'],
   ['x-ai/grok-4.7', 'xAI: Grok 4.7'],
   ['moonshotai/kimi-k3.1-pro', 'MoonshotAI: Kimi K3.1 Pro'],
-  ['mistralai/mistral-large', 'Mistral: Mistral Large'],
 ]
 const ON_DISK = ['gemma-4-31b', 'gemma-4-26b-a4b', 'qwen-3.6-35b-a3b']
 async function withModels(context) {

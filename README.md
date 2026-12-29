@@ -10,7 +10,7 @@
 <p align="center">
   <strong><a href="https://meetshiro.com/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=shiro-desktop">Shiro</a> is a book-writing app for novelists and non-fiction writers.</strong><br>
   Plan on cards, write on a quiet page, keep your world straight and publish, all from one project.<br>
-  Ask any AI model from the same chat: Claude, GPT, Gemini, Grok, or one running on your own computer.<br>
+  Pick your AI model in the chat: Claude, GPT, Gemini, Grok, Kimi, or one running on your own computer.<br>
   Free on your computer, with no account, and every scene a plain Markdown file on your own disk.
 </p>
 
@@ -57,8 +57,6 @@
   <a href="https://meetshiro.com/features/ai/" title="Gemini"><img alt="Gemini" src=".github/readme/models/gemini.svg" width="40"></a>
   <a href="https://meetshiro.com/features/ai/" title="Grok"><img alt="Grok" src=".github/readme/models/grok.svg" width="40"></a>
   <a href="https://meetshiro.com/features/ai/" title="Kimi"><img alt="Kimi" src=".github/readme/models/kimi.svg" width="40"></a>
-  <a href="https://meetshiro.com/features/ai/" title="Mistral"><img alt="Mistral" src=".github/readme/models/mistral.svg" width="40"></a>
-  <a href="https://meetshiro.com/features/ai/" title="DeepSeek"><img alt="DeepSeek" src=".github/readme/models/deepseek.svg" width="40"></a>
   <a href="https://meetshiro.com/features/ai/" title="Qwen"><img alt="Qwen" src=".github/readme/models/qwen.svg" width="40"></a>
   <a href="https://meetshiro.com/features/local-ai/" title="Gemma"><img alt="Gemma" src=".github/readme/models/gemma.svg" width="40"></a>
   <a href="https://meetshiro.com/features/ai/" title="OpenRouter"><img alt="OpenRouter" src=".github/readme/models/openrouter.svg" width="40"></a>
@@ -68,7 +66,7 @@
 
 <p align="center">
   <a href="https://meetshiro.com/features/ai/">
-    <img alt="The model menu in Shiro’s chat: Gemma and Qwen running on this computer, beside Claude, GPT, Gemini, Grok, Kimi and Mistral" src=".github/readme/models.webp">
+    <img alt="The model menu in Shiro’s chat: Gemma and Qwen running on this computer, beside Claude, GPT, Gemini, Grok and Kimi" src=".github/readme/models.webp">
   </a>
 </p>
 
@@ -76,11 +74,11 @@ Ask Claude for a scene, GPT for a second opinion and a model on your own compute
 should see yet. Switch whenever you like: the book and the conversation stay where they are. In
 the menu, a padlock marks a model that runs on your computer.
 
-| Where the model runs                                                                                                | What you can use                                                                                              | What it takes                                |
-| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| **[On your computer](https://meetshiro.com/features/local-ai/)**                                                    | Gemma, Qwen and Mistral, downloaded from inside the app, or any model you already have in Ollama or LM Studio | No key and no account, and it works offline  |
-| **With your own key**                                                                                               | Anthropic, OpenAI, Google, hundreds of models through OpenRouter, or any server that speaks the OpenAI API    | You pay the provider, and Shiro adds nothing |
-| **[In Shiro Cloud](https://meetshiro.com/pricing/?utm_source=github&utm_medium=readme&utm_campaign=shiro-desktop)** | Claude, GPT, Gemini, Grok and Kimi                                                                            | A Shiro account, and no key                  |
+| Where the model runs                                                                                                | What you can use                                                                                           | What it takes                                |
+| ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| **[On your computer](https://meetshiro.com/features/local-ai/)**                                                    | Gemma and Qwen, downloaded from inside the app, or any model you already have in Ollama or LM Studio       | No key and no account, and it works offline  |
+| **With your own key**                                                                                               | Anthropic, OpenAI, Google, hundreds of models through OpenRouter, or any server that speaks the OpenAI API | You pay the provider, and Shiro adds nothing |
+| **[In Shiro Cloud](https://meetshiro.com/pricing/?utm_source=github&utm_medium=readme&utm_campaign=shiro-desktop)** | Claude, GPT, Gemini, Grok and Kimi                                                                         | A Shiro account, and no key                  |
 
 Mix them as you like: one model to write, another to answer questions, and a fallback for when the
 first is not available. Or [turn the AI off](https://meetshiro.com/features/ai/), and the rest of the app works the same.
