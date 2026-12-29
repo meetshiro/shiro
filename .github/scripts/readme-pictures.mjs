@@ -220,8 +220,10 @@ async function write(name, theme, light) {
     .getByRole('complementary', { name: 'Shiro' })
     .getByRole('textbox', { name: /^Ask Shiro/ })
   await box.fill('Tighten the moment she sees the ferry is gone.')
-  const shots = [await page.screenshot()]
   await box.press('Enter')
+  // From the question on: the panel's own picture fades out first, and would leave its ghost behind.
+  await sleep(1300)
+  const shots = [await page.screenshot()]
   const from = Date.now()
   const at = [0]
   while (Date.now() - from < 12_000) {
