@@ -857,4 +857,5 @@ export default {
   'start.ledger.nothing':
     'Noch nichts geplant: Shiro plant es vor dem ersten Abschnitt, den es schreibt.',
   'japanese.site.scene': 'Dieser Abschnitt',
+  'offline.sync.scenes': '{n} Abschnitt | {n} Abschnitte',
 } satisfies Record<string, string>

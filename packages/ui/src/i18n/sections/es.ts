@@ -844,4 +844,5 @@ export default {
   'start.ledger.nothing':
     'Aún no hay nada planificado: Shiro lo planifica antes de la primera sección que escribe.',
   'japanese.site.scene': 'Esta sección',
+  'offline.sync.scenes': '{n} sección | {n} secciones',
 } satisfies Record<string, string>

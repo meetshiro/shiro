@@ -809,4 +809,5 @@ export default {
   'start.ledger.nothing':
     'No setups planned yet: Shiro plans them before the first section it drafts.',
   'japanese.site.scene': 'This section',
+  'offline.sync.scenes': '{n} section | {n} sections',
 } satisfies Record<string, string>

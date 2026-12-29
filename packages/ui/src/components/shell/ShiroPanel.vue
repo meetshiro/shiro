@@ -1096,11 +1096,14 @@ defineExpose({ focus: () => input.value?.focus() })
             <VoiceNote v-if="w.voice" :note="w.voice" />
             <p class="bubble">{{ w.text }}</p>
             <div class="queued-tools">
-              <span class="queued-state" :title="t('shiro.queue.hint')">
-                {{ t('shiro.queue.waiting') }}
+              <span
+                class="queued-state"
+                :title="t(shiro.heldOffline ? 'offline.ask.hint' : 'shiro.queue.hint')"
+              >
+                {{ t(shiro.heldOffline ? 'offline.ask.queued' : 'shiro.queue.waiting') }}
               </span>
               <button
-                v-if="k === shiro.queued.length - 1"
+                v-if="k === shiro.queued.length - 1 && !shiro.heldOffline"
                 type="button"
                 class="queued-now"
                 :title="t('shiro.queue.sendNowHint')"

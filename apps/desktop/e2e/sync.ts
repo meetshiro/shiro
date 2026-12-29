@@ -228,6 +228,42 @@ export class TestSync {
     })
   }
 
+  private readonly owns = new Map<string, Y.Doc>()
+
+  /** A writer's private document: authenticated, synced and acknowledged, shared with no one. */
+  private own(ws: WebSocketRoute, key: string, d: decoding.Decoder) {
+    const name = key.split('\u0000')[0] ?? key
+    const doc = this.owns.get(name) ?? new Y.Doc()
+    this.owns.set(name, doc)
+    const head = (type: number) => {
+      const e = encoding.createEncoder()
+      encoding.writeVarString(e, key)
+      encoding.writeVarUint(e, type)
+      return e
+    }
+    const type = decoding.readVarUint(d)
+    if (type === MSG.auth) {
+      const e = head(MSG.auth)
+      encoding.writeVarUint(e, AUTH.authenticated)
+      encoding.writeVarString(e, 'read-write')
+      return ws.send(Buffer.from(encoding.toUint8Array(e)))
+    }
+    if (type !== MSG.sync) return
+    const kind = decoding.readVarUint(d)
+    if (kind === syncProtocol.messageYjsSyncStep1) {
+      const reply = head(MSG.sync)
+      syncProtocol.readSyncStep1(d, reply, doc)
+      ws.send(Buffer.from(encoding.toUint8Array(reply)))
+      const step1 = head(MSG.sync)
+      syncProtocol.writeSyncStep1(step1, doc)
+      return ws.send(Buffer.from(encoding.toUint8Array(step1)))
+    }
+    Y.applyUpdate(doc, decoding.readVarUint8Array(d))
+    const status = head(MSG.syncStatus)
+    encoding.writeVarInt(status, 1)
+    ws.send(Buffer.from(encoding.toUint8Array(status)))
+  }
+
   private connect(ws: WebSocketRoute, writer: Writer) {
     const readOnly = writer.role === 'viewer' || writer.role === 'commenter'
     const conns = new Map<string, { ws: WebSocketRoute; key: string; writer: Writer }>()
@@ -238,6 +274,8 @@ export class TestSync {
       const key = decoding.readVarString(d)
       // Each document on the connection (the book, the writer's private one) is its own.
       const name = key.split('\u0000')[0] ?? key
+      // The writer's private document of the book: kept here too, for them alone.
+      if (name === `${PROJECT.id}/private/${writer.id}`) return this.own(ws, key, d)
       if (name !== PROJECT.id) {
         if (decoding.readVarUint(d) === MSG.auth) {
           const e = encoding.createEncoder()

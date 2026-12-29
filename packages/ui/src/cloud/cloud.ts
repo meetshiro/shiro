@@ -69,6 +69,24 @@ import { IndexeddbPersistence } from 'y-indexeddb'
 import { markRaw, reactive } from 'vue'
 import { SecretLockedError, type Secrets } from '../backend/types'
 import { CloudBlobs, IndexedDbSpool } from './blobs'
+import {
+  IndexedDbFileCache,
+  MirrorBuffer,
+  keepDeviceBooks,
+  keepFilesOver,
+  loadDeviceBooks,
+  loadFilesOver,
+  noteChanged,
+  pingCloud,
+  pingDelay,
+  type DeviceBook,
+  type FileCache,
+  type FilesOver,
+  type NetworkState,
+  type NetworkWatch,
+  type Reach,
+  type UnsentMirror,
+} from './offline'
 import { E2EBook, sealedFiles } from './e2e-book'
 import { E2EDowngradedError, E2EKeys, e2eSyncStore, forgetE2ESync, hasE2ESync } from './e2e-keys'
 import { onSecretsUnlocked } from '../secrets/gate'
@@ -123,6 +141,8 @@ const E2E_UNSENT = 'shiro.e2e.unsent'
 const E2E_KNOWN = 'shiro.e2e.books'
 /** How long after a change an encrypted book's card (title, words) is written again. */
 const CARD_AFTER_MS = 20_000
+/** The origin of changes put back from the shell's mirror (offline.ts): not the writer's. */
+const MIRRORED = Symbol('mirrored')
 
 /** Home's line for a cloud book this device is setting up. */
 function settingUpLine(id: string) {
@@ -274,6 +294,21 @@ export interface CloudOptions {
    * both; given both, `passkeys` is used and no handoff is offered.
    */
   passkeyHandoff?: PasskeyHandoffHost
+  /**
+   * The shell's own watch of the network (the iPhone app's path monitor), which also says when it
+   * is metered. Without one the browser's online and offline events are followed.
+   */
+  network?: NetworkWatch
+  /**
+   * Whether the app asks Shiro Cloud's `/health` when the network comes back or a connection
+   * drops, so a network that does not lead to it (a hotel's sign-in page) counts as offline. The
+   * web and phone apps; off in tests, whose servers have no such page.
+   */
+  checkReach?: boolean
+  /** Unsent changes kept by the shell outside the webview's storage (the iPhone app). */
+  mirror?: UnsentMirror
+  /** Where a book's files are kept on disk, by scope; IndexedDB by default when `persist`. */
+  files?: (scope: string) => FileCache | null
 }
 
 /** What Shiro needs from a sync connection; HocuspocusProvider in the app. */
@@ -290,6 +325,8 @@ export interface SyncProvider {
   configuration?: { flushDelay?: number | false }
   /** Sends what waits now. */
   flushPendingUpdates?(): void
+  /** Tries the connection again now, past the wait its retries had grown to. */
+  connect?(): unknown
   /** An encrypted book: the storage is full, changes wait on this device. */
   isFull?: boolean
   destroy(): void
@@ -345,6 +382,8 @@ interface Open {
   e2e: E2EBook | null
   /** Stops what was started for an encrypted book (its card's timer, its listeners). */
   stop?: () => void
+  /** Stops following the writer's changes (Cloud.follow). */
+  unfollow?: () => void
 }
 
 /**
@@ -435,6 +474,17 @@ export class Cloud {
      * a later one says it was stored before (EE-19). This copy does not settle. Said to the writer.
      */
     withheld: null as null | { id: string; at: number },
+    /**
+     * Whether Shiro Cloud can be reached (offline.ts): `away` when the network is up and does not
+     * lead to it. `online` above is true only when this is `online`.
+     */
+    reach: (typeof navigator === 'undefined' || navigator.onLine ? 'online' : 'offline') as Reach,
+    /** The network is cellular or in Low Data Mode, as the shell says: big downloads wait. */
+    metered: false,
+    /** The cloud books each account keeps on this device (offline.ts DeviceBook). */
+    books: loadDeviceBooks(),
+    /** Whether a downloaded book's files come over any network or on Wi-Fi only. */
+    filesOver: loadFilesOver() as FilesOver,
   })
   /** The encryption of the writer's encrypted books on this device (docs/sync/e2e.md). */
   readonly e2e: E2EKeys
@@ -458,10 +508,24 @@ export class Cloud {
   private known = new Set<string>((load<CloudProject[]>(PROJECTS) ?? []).map((p) => p.id))
   private opened = new Map<string, Open>()
   private readonly o: CloudOptions
+  /** The fetch the app was given, for the reach check (`/health`), which goes outside the API. */
+  private readonly rawFetch: typeof fetch
+  /** The network itself is up, by the shell's watch or the browser's events. */
+  private netUp = typeof navigator === 'undefined' ? true : navigator.onLine
+  private pingTimer: ReturnType<typeof setTimeout> | null = null
+  private pingTries = 0
+  private suspectTimer: ReturnType<typeof setTimeout> | null = null
+  /** When the writer last changed each open book, for when its sending can be trusted as done. */
+  private lastLocal = new Map<string, number>()
+  private sentTimers = new Map<string, ReturnType<typeof setTimeout>>()
+  private readonly mirrorBuf: MirrorBuffer | null
+  private booksTimer: ReturnType<typeof setTimeout> | null = null
 
   constructor(o: CloudOptions) {
     this.o = o
     const f = o.fetch ?? ((...a: Parameters<typeof fetch>) => fetch(...a))
+    this.rawFetch = f
+    this.mirrorBuf = o.mirror ? new MirrorBuffer(o.mirror, (u) => Y.mergeUpdates(u)) : null
     this.api = new CloudApi({
       base: o.api ?? DEFAULT_API,
       token: () => this._token,
@@ -487,21 +551,27 @@ export class Cloud {
         const hidden = document.visibilityState === 'hidden'
         // Hidden, nobody follows this writer's cursor; shown again, it is back.
         for (const p of this.opened.values()) p.presence?.sender.hide(hidden)
+        // Back in the app after a while away: ask again whether Shiro Cloud answers.
+        if (!hidden && this.state.reach === 'away') void this.verifyReach()
         if (!hidden) return
+        // What the shell keeps of unsent changes, and the books' record, are written now.
+        void this.mirrorBuf?.flush()
+        this.saveBooks()
         for (const p of this.opened.values()) {
           p.provider?.flushPendingUpdates?.()
           p.mine?.provider?.flushPendingUpdates?.()
         }
       })
     if (typeof window !== 'undefined') this.watchAway()
+    // The network: the shell's own watch where it has one (it also says when it is metered), the
+    // browser's events otherwise.
+    if (o.network) o.network.watch((n) => this.heardNetwork(n))
+    if (typeof window !== 'undefined' && !o.network) {
+      window.addEventListener('online', () => this.heardNetwork({ online: true, metered: false }))
+      window.addEventListener('offline', () => this.heardNetwork({ online: false, metered: false }))
+    }
+    if (o.checkReach && this.netUp) setTimeout(() => void this.verifyReach(), 0)
     if (typeof window !== 'undefined') {
-      window.addEventListener('online', () => {
-        this.state.online = true
-        this.connectOpened()
-        for (const p of this.opened.values()) void p.blobs.flush()
-        void this.personal?.blobs.flush()
-      })
-      window.addEventListener('offline', () => (this.state.online = false))
       // Leaving with changes not uploaded yet: they stay in the device copy and go up next
       // time, so nothing is asked. The browser asks only for changes that copy does not hold
       // (no device storage): those are lost on closing. Asked for any upload still waiting,
@@ -535,6 +605,492 @@ export class Cloud {
   /** Allowed to reach Shiro's servers right now. */
   get reachable() {
     return !!this._token && !this.state.offlineMode && this.state.online
+  }
+
+  // ---------------------------------------------------------------- the network (offline.ts)
+
+  /** The network changed, as the shell or the browser says. */
+  private heardNetwork(n: NetworkState) {
+    this.state.metered = n.metered
+    const was = this.netUp
+    this.netUp = n.online
+    if (!n.online) {
+      if (this.pingTimer) clearTimeout(this.pingTimer)
+      this.pingTimer = null
+      this.state.online = false
+      this.state.reach = 'offline'
+      return
+    }
+    // Back: trusted at once, as before, and checked behind (a network may lead nowhere).
+    if (!was || !this.state.online) this.cameOnline()
+    if (this.o.checkReach) void this.verifyReach()
+  }
+
+  private cameOnline() {
+    this.state.online = true
+    this.state.reach = 'online'
+    this.pingTries = 0
+    this.connectOpened()
+    // A connection that kept failing while offline waits longer each time (up to half a
+    // minute): it tries again now that the network is back.
+    const again = (p: SyncProvider | null | undefined) => {
+      try {
+        void Promise.resolve(p?.connect?.()).catch(() => undefined)
+      } catch {
+        // A stand-in without a socket.
+      }
+    }
+    for (const p of this.opened.values()) {
+      again(p.provider)
+      again(p.mine?.provider)
+    }
+    for (const p of this.opened.values()) void p.blobs.flush()
+    void this.personal?.blobs.flush()
+    // What waits in books not open goes now, and downloaded books catch up.
+    if (this.reachable) {
+      void this.sendWaiting().catch(() => undefined)
+      void this.refreshKept().catch(() => undefined)
+    }
+  }
+
+  /**
+   * Asks Shiro Cloud whether it answers (`/health`). While it does not, the app counts as
+   * offline (`reach` away) and asks again, less and less often; once it answers, it is online
+   * and what waited goes. Resolves with the answer.
+   */
+  async verifyReach(): Promise<boolean> {
+    if (!this.o.checkReach || this.state.offlineMode || !this.netUp) return this.state.online
+    if (this.pingTimer) clearTimeout(this.pingTimer)
+    this.pingTimer = null
+    const ok = await pingCloud(this.api.base, this.rawFetch)
+    if (!this.netUp) return false
+    if (ok) {
+      this.pingTries = 0
+      if (!this.state.online || this.state.reach !== 'online') this.cameOnline()
+      return true
+    }
+    this.state.online = false
+    this.state.reach = 'away'
+    this.pingTimer = setTimeout(() => void this.verifyReach(), pingDelay(this.pingTries++))
+    return false
+  }
+
+  /** A connection dropped while online: if it stays down a moment, ask whether Shiro Cloud answers. */
+  private suspect() {
+    if (!this.o.checkReach || !this.state.online || this.suspectTimer) return
+    this.suspectTimer = setTimeout(() => {
+      this.suspectTimer = null
+      const down = [...this.opened.values()].some((p) => p.provider && !p.provider.isSynced)
+      if (down) void this.verifyReach()
+    }, 4000)
+  }
+
+  // ---------------------------------------------------------------- books on this device
+
+  /** This account's books on this device, by id. */
+  deviceBooks(): Record<string, DeviceBook> {
+    const me = this.state.account?.id
+    return (me && this.state.books[me]) || {}
+  }
+
+  deviceBook(id: string): DeviceBook | null {
+    return this.deviceBooks()[id] ?? null
+  }
+
+  /** Whether a book can open here without a connection: a copy is on this device. */
+  onDevice(id: string) {
+    return this.opened.has(id) || !!this.deviceBook(id)?.since
+  }
+
+  /** Open in this session (its copy is in use). */
+  isOpen(id: string) {
+    return this.opened.has(id)
+  }
+
+  private setBook(id: string, patch: Partial<Record<keyof DeviceBook, unknown>>) {
+    const me = this.state.account?.id
+    if (!me) return
+    const mine = (this.state.books[me] ??= {})
+    const next = { ...(mine[id] ?? {}), ...patch } as Record<string, unknown>
+    for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k]
+    mine[id] = next as unknown as DeviceBook
+    this.saveBooksSoon()
+  }
+
+  private dropBook(id: string) {
+    const me = this.state.account?.id
+    const mine = me ? this.state.books[me] : undefined
+    if (!mine?.[id]) return
+    delete mine[id]
+    this.saveBooksSoon()
+  }
+
+  private saveBooksSoon() {
+    this.booksTimer ??= setTimeout(() => this.saveBooks(), 400)
+  }
+
+  private saveBooks() {
+    if (this.booksTimer) clearTimeout(this.booksTimer)
+    this.booksTimer = null
+    keepDeviceBooks(JSON.parse(JSON.stringify(this.state.books)))
+  }
+
+  /** Files of downloaded books come now: on Wi-Fi, or on any network if the writer said so. */
+  get filesNow() {
+    return this.state.filesOver === 'always' || !this.state.metered
+  }
+
+  setFilesOver(v: FilesOver) {
+    this.state.filesOver = v
+    keepFilesOver(v)
+    if (this.filesNow && this.reachable) void this.refreshKept(true).catch(() => undefined)
+  }
+
+  /** Where a book's (or the inbox's) files are kept on disk: none for encrypted books. */
+  private filesFor(scope: string): FileCache | null {
+    if (this.o.files) return this.o.files(scope)
+    const persist = this.o.persist ?? typeof indexedDB !== 'undefined'
+    return persist ? new IndexedDbFileCache(scope) : null
+  }
+
+  private mirrorName(name: string) {
+    return `${this.state.account?.id ?? 'guest'}.${name}`
+  }
+
+  /**
+   * Changes the shell kept of a document (`mirror`) go back into it as it opens: the webview's
+   * copy may have lost them. What it still had takes them as nothing new.
+   */
+  private async replay(doc: Y.Doc, id: string, name: string) {
+    if (!this.mirrorBuf) return
+    const updates = await this.mirrorBuf.read(this.mirrorName(name))
+    if (!updates.length) return
+    for (const u of updates) {
+      try {
+        Y.applyUpdate(doc, u, MIRRORED)
+      } catch {
+        // One that does not read is skipped; the rest still come back.
+      }
+    }
+    this.noteWaiting(id)
+  }
+
+  /**
+   * Follows the writer's own changes to an open book's document: the book is marked as holding
+   * changes not sent yet (what they changed, from when), and the shell keeps a copy of each. What
+   * came from Shiro Cloud, the device's copy or the shell's is not the writer's change.
+   */
+  private follow(id: string, doc: Y.Doc, name: string, main: boolean): () => void {
+    const update = (u: Uint8Array, _origin: unknown, _doc: unknown, tr: Y.Transaction) => {
+      if (!tr.local) return
+      this.lastLocal.set(id, Date.now())
+      this.mirrorBuf?.add(this.mirrorName(name), u)
+      if (!main) this.noteWaiting(id)
+    }
+    doc.on('update', update)
+    if (!main) return () => doc.off('update', update)
+    const files = projectMaps(doc).files
+    const texts = textsOf(doc)
+    const deep = (events: Y.YEvent<Y.AbstractType<unknown>>[], tr: Y.Transaction) => {
+      if (!tr.local) return
+      const keys = new Set<string>()
+      for (const e of events) {
+        if (e.target === files) for (const k of (e as Y.YMapEvent<Y.Text>).keysChanged) keys.add(k)
+        else if (typeof e.path[0] === 'string') keys.add(e.path[0])
+      }
+      this.noteWaiting(
+        id,
+        [...keys].map((k) => texts.pathOf(k) ?? k),
+      )
+    }
+    files.observeDeep(deep)
+    // A change outside the texts (a picture, a folder, a board) still waits to be sent.
+    const other = (_u: Uint8Array, _o: unknown, _d: unknown, tr: Y.Transaction) => {
+      if (tr.local) this.noteWaiting(id)
+    }
+    doc.on('update', other)
+    return () => {
+      doc.off('update', update)
+      doc.off('update', other)
+      files.unobserveDeep(deep)
+    }
+  }
+
+  /** The book holds changes Shiro Cloud does not have yet: since when, and which texts. */
+  private noteWaiting(id: string, paths?: string[]) {
+    const b = this.deviceBook(id)
+    const changed = paths?.length ? noteChanged(b?.changed, paths) : b?.changed
+    if (b?.waiting && changed === b.changed) return
+    this.setBook(id, {
+      since: b?.since ?? Date.now(),
+      waiting: b?.waiting ?? Date.now(),
+      ...(changed ? { changed } : {}),
+    })
+  }
+
+  /**
+   * Whether everything this device wrote in an open book has reached Shiro Cloud: both its
+   * documents in sync with nothing unsent, no file waiting, and the writer quiet long enough for
+   * the provider to have sent their last change.
+   */
+  private sentCheck(id: string) {
+    const open = this.opened.get(id)
+    if (!open || open.e2e) return
+    const ok = (p: SyncProvider | null | undefined) => !!p && p.isSynced && !p.unsyncedChanges
+    if (!ok(open.provider) || (open.mine && !ok(open.mine.provider)) || open.blobs.waiting) return
+    const quiet = (this.lastLocal.get(id) ?? 0) + QUIET_FLUSH_MS + 500 - Date.now()
+    if (quiet > 0) {
+      clearTimeout(this.sentTimers.get(id))
+      this.sentTimers.set(
+        id,
+        setTimeout(() => this.sentCheck(id), quiet),
+      )
+      return
+    }
+    this.noteSent(id)
+  }
+
+  /** Shiro Cloud has everything of the book this device wrote: when, and nothing waits. */
+  private noteSent(id: string) {
+    const b = this.deviceBook(id)
+    const now = Date.now()
+    // In sync and staying so: the time is written again only now and then.
+    if (b && !b.waiting && b.sent && now - b.sent < 30_000) return
+    this.setBook(id, {
+      since: b?.since ?? now,
+      sent: now,
+      fresh: now,
+      waiting: undefined,
+      changed: undefined,
+    })
+    const me = this.state.account?.id
+    void this.mirrorBuf?.clear(this.mirrorName(id))
+    if (me) void this.mirrorBuf?.clear(this.mirrorName(privateDocName(id, me)))
+  }
+
+  /** The hashes of a book's files worth keeping on disk: all but Shiro's own cache. */
+  private fileHashes(doc: Y.Doc): string[] {
+    const out: string[] = []
+    for (const [path, ref] of projectMaps(doc).blobs)
+      if (ref?.hash && !path.startsWith('.shiro/cache')) out.push(ref.hash)
+    return out
+  }
+
+  /** What a book takes on this device: its documents and the files kept on disk. */
+  async measure(id: string): Promise<number | null> {
+    const open = this.opened.get(id)
+    if (!open) return this.deviceBook(id)?.bytes ?? null
+    const docs =
+      Y.encodeStateAsUpdate(open.doc).byteLength +
+      (open.mine ? Y.encodeStateAsUpdate(open.mine.doc).byteLength : 0)
+    const files = (await open.blobs.stored()).bytes
+    this.setBook(id, { since: this.deviceBook(id)?.since ?? Date.now(), bytes: docs + files })
+    return docs + files
+  }
+
+  private syncing = new Map<string, Promise<void>>()
+
+  /**
+   * Brings a book's copy on this device up to date with Shiro Cloud, and sends what it holds,
+   * without opening it: its documents from the device's storage (and the shell's mirror), a
+   * connection until both are in sync, then nothing kept open. `files`: its files come onto
+   * disk too, on Wi-Fi unless the writer said otherwise. A book never on this device comes
+   * whole: that is how it is downloaded.
+   */
+  private quietSync(id: string, o: { ms?: number; files?: boolean } = {}): Promise<void> {
+    const me = this.state.account?.id
+    if (!me || this.opened.has(id) || this.isE2E(id) || !this.reachable) return Promise.resolve()
+    const running = this.syncing.get(id)
+    if (running) return running
+    const ms = o.ms ?? 60_000
+    const run = (async () => {
+      const persist = this.o.persist ?? typeof indexedDB !== 'undefined'
+      const doc = new Y.Doc()
+      const mineDoc = new Y.Doc()
+      const local = persist ? new IndexeddbPersistence(`shiro-${me}-${id}`, doc) : null
+      const mineLocal = persist
+        ? new IndexeddbPersistence(`shiro-${me}-${id}-private`, mineDoc)
+        : null
+      if (local) await local.whenSynced
+      if (mineLocal) await mineLocal.whenSynced
+      await this.replay(doc, id, id)
+      await this.replay(mineDoc, id, privateDocName(id, me))
+      const p = this.providerFor(id, doc)
+      const pm = this.providerFor(id, mineDoc, privateDocName(id, me))
+      try {
+        await synced(p, this.o.firstSyncMs ?? 20000, ms)
+        await synced(pm, this.o.firstSyncMs ?? 20000, ms)
+        if (!p.isSynced) return
+        await uploaded(p, ms).catch(() => undefined)
+        await uploaded(pm, ms).catch(() => undefined)
+        const all = p.isSynced && !p.unsyncedChanges && pm.isSynced && !pm.unsyncedChanges
+        if (!projectMaps(doc).files.size) return
+        if (all) this.noteSent(id)
+        let files = 0
+        if (o.files && this.filesNow) {
+          const blobs = new CloudBlobs(
+            { get: (h) => this.api.getBlob(id, h), put: (h, d) => this.api.putBlob(id, h, d) },
+            () => this.reachable,
+            null,
+            () => {},
+            undefined,
+            this.filesFor(`${me}-${id}`),
+          )
+          await blobs.prefetch(this.fileHashes(doc))
+          files = (await blobs.stored()).bytes
+        } else
+          files =
+            (
+              await this.filesFor(`${me}-${id}`)
+                ?.size()
+                .catch(() => null)
+            )?.bytes ?? 0
+        this.setBook(id, {
+          since: this.deviceBook(id)?.since ?? Date.now(),
+          fresh: Date.now(),
+          bytes:
+            Y.encodeStateAsUpdate(doc).byteLength +
+            Y.encodeStateAsUpdate(mineDoc).byteLength +
+            files,
+        })
+      } finally {
+        p.destroy()
+        pm.destroy()
+        await local?.destroy().catch(() => undefined)
+        await mineLocal?.destroy().catch(() => undefined)
+      }
+    })().finally(() => this.syncing.delete(id))
+    this.syncing.set(id, run)
+    return run
+  }
+
+  /**
+   * Downloads a book to keep on this device (Settings › Offline), or stops keeping it up to date
+   * (its copy stays until removed). Kept books catch up whenever the app is online. Resolves once
+   * the copy is here, when it can come now.
+   */
+  async keepOffline(id: string, on: boolean) {
+    if (!on) return this.setBook(id, { kept: undefined })
+    this.setBook(id, { kept: true })
+    if (!this.reachable) return
+    const open = this.opened.get(id)
+    if (open) {
+      if (this.filesNow && !open.e2e) await open.blobs.prefetch(this.fileHashes(open.doc))
+      await this.measure(id)
+      return
+    }
+    await this.quietSync(id, { ms: 120_000, files: true })
+  }
+
+  private keptAt = 0
+
+  /** Brings every downloaded book up to date, at most every ten minutes unless `now`. */
+  async refreshKept(now = false) {
+    if (!this.reachable || (!now && Date.now() - this.keptAt < 10 * 60_000)) return
+    this.keptAt = Date.now()
+    for (const [id, b] of Object.entries(this.deviceBooks())) {
+      if (!b.kept || !this.reachable) continue
+      const open = this.opened.get(id)
+      if (open) {
+        if (this.filesNow && !open.e2e)
+          await open.blobs.prefetch(this.fileHashes(open.doc)).catch(() => 0)
+      } else await this.quietSync(id, { files: true }).catch(() => undefined)
+    }
+  }
+
+  /**
+   * Sends what this device holds and Shiro Cloud does not, in every book (the iPhone app does it
+   * as the writer leaves it, and when the system wakes it to). Resolves with whether everything
+   * went, within about `ms`.
+   */
+  async sendWaiting(ms = 25_000): Promise<boolean> {
+    await this.mirrorBuf?.flush()
+    this.saveBooks()
+    if (!this.reachable) return !this.anyWaiting()
+    const ids = Object.entries(this.deviceBooks())
+      .filter(([, b]) => b.waiting)
+      .map(([id]) => id)
+    await Promise.all(
+      ids.map(async (id) => {
+        const open = this.opened.get(id)
+        if (!open) return this.quietSync(id, { ms })
+        await open.blobs.flush().catch(() => undefined)
+        open.provider?.flushPendingUpdates?.()
+        open.mine?.provider?.flushPendingUpdates?.()
+        if (open.provider) await uploaded(open.provider, ms).catch(() => undefined)
+        if (open.mine?.provider) await uploaded(open.mine.provider, ms).catch(() => undefined)
+        this.lastLocal.delete(id)
+        this.sentCheck(id)
+      }),
+    )
+    if (this.personal) {
+      await this.personal.blobs.flush().catch(() => undefined)
+      this.personal.provider?.flushPendingUpdates?.()
+    }
+    return !this.anyWaiting()
+  }
+
+  /** Some book on this device holds changes Shiro Cloud does not have. */
+  anyWaiting() {
+    return Object.values(this.deviceBooks()).some((b) => !!b.waiting) || this.waiting > 0
+  }
+
+  /**
+   * Takes a book's copy off this device (Settings › Offline). Never while it holds changes Shiro
+   * Cloud does not have, and not the book open on screen (`open`).
+   */
+  async removeCopy(id: string, current = false): Promise<'done' | 'waiting' | 'open'> {
+    const me = this.state.account?.id
+    if (!me) return 'done'
+    const open = this.opened.get(id)
+    const unsent = (p: SyncProvider | null | undefined) =>
+      !p || !p.isSynced || p.unsyncedChanges > 0
+    if (this.deviceBook(id)?.waiting) return 'waiting'
+    if (
+      open &&
+      (unsent(open.provider) || (open.mine && unsent(open.mine.provider)) || open.blobs.waiting)
+    )
+      return 'waiting'
+    if (open && current) return 'open'
+    if (open) {
+      open.presence?.stop()
+      open.stop?.()
+      open.provider?.destroy()
+      open.mine?.provider?.destroy()
+      await open.local?.destroy().catch(() => undefined)
+      await open.mine?.local?.destroy().catch(() => undefined)
+      await open.own?.destroy().catch(() => undefined)
+      this.opened.delete(id)
+      if (this.state.sync?.id === id) this.state.sync = null
+    }
+    await this.syncing.get(id)?.catch(() => undefined)
+    await dropCopies(me, id)
+    await this.filesFor(`${me}-${id}`)
+      ?.clear()
+      .catch(() => undefined)
+    void this.mirrorBuf?.clear(this.mirrorName(id))
+    void this.mirrorBuf?.clear(this.mirrorName(privateDocName(id, me)))
+    this.dropBook(id)
+    return 'done'
+  }
+
+  private seeded = false
+
+  /**
+   * Books opened here before this record was kept are on the device too: their copies are found
+   * by name (`shiro-<account>-<book>`), where the browser can list its databases.
+   */
+  private async seedDevice(ids: Set<string>) {
+    const me = this.state.account?.id
+    if (this.seeded || !me || typeof indexedDB === 'undefined' || !indexedDB.databases) return
+    this.seeded = true
+    const names = await indexedDB.databases().catch(() => [])
+    const prefix = `shiro-${me}-`
+    for (const { name } of names) {
+      if (!name?.startsWith(prefix)) continue
+      const id = name.slice(prefix.length)
+      if (ids.has(id) && !this.deviceBook(id)) this.setBook(id, { since: Date.now() })
+    }
   }
 
   private restoring: Promise<void> | null = null
@@ -1391,9 +1947,11 @@ export class Cloud {
       p.stop?.()
       p.provider?.destroy()
       p.mine?.provider?.destroy()
+      p.unfollow?.()
       if (!unsent) {
         await p.local?.clearData().catch(() => undefined)
         await p.blobs.discard()
+        this.dropBook(id)
       }
       this.opened.delete(id)
     }
@@ -1561,6 +2119,7 @@ export class Cloud {
       }
     }
     this.known = new Set(list.map((p) => p.id))
+    void this.seedDevice(this.known)
     // A Carnet's pages and its page last open, as this device last saw them.
     const carnets = load<Record<string, CarnetSeen>>(CARNETS) ?? {}
     const seen = (id: string) => {
@@ -1955,10 +2514,16 @@ export class Cloud {
       document: doc,
       token: () => this._token ?? '',
     })
-    const update = () => this.showSync(id, p)
+    const update = () => {
+      this.showSync(id, p)
+      this.sentCheck(id)
+    }
     p.on('synced', update)
     p.on('unsyncedChanges', update)
-    p.on('status', update)
+    p.on('status', (e) => {
+      update()
+      if ((e as { status?: unknown })?.status === 'disconnected') this.suspect()
+    })
     p.on('stateless', (e) => this.heard(id, (e as { payload?: unknown })?.payload))
     p.on('authenticationFailed', () => void this.checkSession())
     return p
@@ -2005,9 +2570,12 @@ export class Cloud {
     p.on('refused', update)
     p.on('settled', () => {
       const open = this.opened.get(id)
-      const settled = (x: SyncProvider | null | undefined) => !x || (x as E2EProvider).settled
-      if (open && settled(open.provider) && settled(open.mine?.provider) && !open.blobs.waiting)
+      const settled = (x: SyncProvider | null | undefined) =>
+        !x || (x as unknown as E2EProvider).settled
+      if (open && settled(open.provider) && settled(open.mine?.provider) && !open.blobs.waiting) {
         this.markUnsent(id, false)
+        this.noteSent(id)
+      }
       update()
     })
     p.on('unreadable', () => (this.state.unreadable = { id, at: Date.now() }))
@@ -2150,6 +2718,9 @@ export class Cloud {
       { get: (h) => this.api.getInboxBlob(h), put: (h, d) => this.api.putInboxBlob(h, d) },
       () => this.reachable,
       persist ? new IndexedDbSpool(`${me}-inbox`) : null,
+      undefined,
+      undefined,
+      this.filesFor(`${me}-inbox`),
     )
     const fs = new YDocFs(doc, blobs)
     this.personal = { me, fs, blobs, provider, local }
@@ -2181,13 +2752,21 @@ export class Cloud {
       if (persist && typeof navigator !== 'undefined')
         void navigator.storage?.persist?.().catch(() => false)
       if (local) await local.whenSynced
+      // What the shell kept of changes not sent comes back, should this copy have lost it.
+      if (!keys) await this.replay(doc, id, id)
       const blobs: CloudBlobs = new CloudBlobs(
         keys
           ? sealedFiles(this.api, id, keys)
           : { get: (h) => this.api.getBlob(id, h), put: (h, d) => this.api.putBlob(id, h, d) },
         () => this.reachable,
         persist ? new IndexedDbSpool(`${this.state.account?.id ?? 'guest'}-${id}`) : null,
-        () => this.showSync(id),
+        () => {
+          this.showSync(id)
+          this.sentCheck(id)
+        },
+        undefined,
+        // An encrypted book's files are never kept readable on disk.
+        keys ? null : this.filesFor(`${this.state.account?.id ?? 'guest'}-${id}`),
       )
       const book = keys
         ? new E2EBook(this.api, id, keys, doc, () => blobs, {
@@ -2227,6 +2806,8 @@ export class Cloud {
         e2e: book,
       }
       this.opened.set(id, open)
+      // The writer's changes are followed: what waits to be sent, and the shell's copy of it.
+      if (!book) open.unfollow = this.follow(id, doc, id, true)
       if (this.reachable) open.provider = this.providerFor(id, doc)
       open.presence = this.presenceFor(id, open.provider)
       const m = projectMaps(doc)
@@ -2254,10 +2835,14 @@ export class Cloud {
           ? new IndexeddbPersistence(`shiro-${me}-${id}-private`, mineDoc)
           : null
         if (mineLocal) await mineLocal.whenSynced
+        if (!keys) await this.replay(mineDoc, id, privateDocName(id, me))
         const mineProvider = this.reachable
           ? this.providerFor(id, mineDoc, privateDocName(id, me))
           : null
         open.mine = { doc: mineDoc, provider: mineProvider, local: mineLocal }
+        const unmine = book ? null : this.follow(id, mineDoc, privateDocName(id, me), false)
+        const unbook = open.unfollow
+        if (unmine) open.unfollow = () => (unbook?.(), unmine())
         const mineFs = new YDocFs(mineDoc, new MemoryBlobStore())
         open.vault = new PrivateRoutedFs(shared, mineFs)
         // What older builds kept in the shared document moves to the owner's.
@@ -2265,6 +2850,10 @@ export class Cloud {
           await movePrivateFiles(fs, mineFs).catch(() => 0)
       }
       if (book) this.followE2E(id, open)
+      // The book has a copy on this device now: it opens here offline too.
+      if (!this.deviceBook(id)?.since) this.setBook(id, { since: Date.now() })
+      const measured = id
+      setTimeout(() => void this.measure(measured).catch(() => null), 3000)
     }
     // Opened before without a connection (no network then, or Offline mode): connect now.
     this.connectOpened()
@@ -2763,6 +3352,14 @@ export class Cloud {
     await open?.mine?.local?.clearData().catch(() => undefined)
     await open?.own?.clearData().catch(() => undefined)
     await open?.blobs.discard()
+    open?.unfollow?.()
+    const me = this.state.account?.id
+    if (!open && me)
+      await this.filesFor(`${me}-${id}`)
+        ?.clear()
+        .catch(() => undefined)
+    void this.mirrorBuf?.clear(this.mirrorName(id))
+    this.dropBook(id)
     this.opened.delete(id)
     this.known.delete(id)
     if (this.state.sync?.id === id) {

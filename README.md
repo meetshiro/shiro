@@ -10,6 +10,7 @@
 <p align="center">
   <strong><a href="https://meetshiro.com/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=shiro-desktop">Shiro</a> is a book-writing app for novelists and non-fiction writers.</strong><br>
   Plan on cards, write on a quiet page, keep your world straight and publish, all from one project.<br>
+  Pick your AI model in the chat: Claude, GPT, Gemini, Grok, Kimi, or one running on your own computer.<br>
   Free on your computer, with no account, and every scene a plain Markdown file on your own disk.
 </p>
 
@@ -48,14 +49,49 @@
   </a>
 </p>
 
+## Every AI model you like, in one chat
+
+<p align="center">
+  <a href="https://meetshiro.com/features/ai/" title="Claude"><img alt="Claude" src=".github/readme/models/claude.svg" width="40"></a>
+  <a href="https://meetshiro.com/features/ai/" title="GPT"><img alt="GPT" src=".github/readme/models/gpt.svg" width="40"></a>
+  <a href="https://meetshiro.com/features/ai/" title="Gemini"><img alt="Gemini" src=".github/readme/models/gemini.svg" width="40"></a>
+  <a href="https://meetshiro.com/features/ai/" title="Grok"><img alt="Grok" src=".github/readme/models/grok.svg" width="40"></a>
+  <a href="https://meetshiro.com/features/ai/" title="Kimi"><img alt="Kimi" src=".github/readme/models/kimi.svg" width="40"></a>
+  <a href="https://meetshiro.com/features/ai/" title="Qwen"><img alt="Qwen" src=".github/readme/models/qwen.svg" width="40"></a>
+  <a href="https://meetshiro.com/features/local-ai/" title="Gemma"><img alt="Gemma" src=".github/readme/models/gemma.svg" width="40"></a>
+  <a href="https://meetshiro.com/features/ai/" title="OpenRouter"><img alt="OpenRouter" src=".github/readme/models/openrouter.svg" width="40"></a>
+  <a href="https://meetshiro.com/features/local-ai/" title="Ollama"><img alt="Ollama" src=".github/readme/models/ollama.svg" width="40"></a>
+  <a href="https://meetshiro.com/features/local-ai/" title="LM Studio"><img alt="LM Studio" src=".github/readme/models/lmstudio.svg" width="40"></a>
+</p>
+
+<p align="center">
+  <a href="https://meetshiro.com/features/ai/">
+    <img alt="The model menu in Shiro’s chat: Gemma and Qwen running on this computer, beside Claude, GPT, Gemini, Grok and Kimi" src=".github/readme/models.webp">
+  </a>
+</p>
+
+Ask Claude for a scene, GPT for a second opinion and a model on your own computer for the pages nobody
+should see yet. Switch whenever you like: the book and the conversation stay where they are. In
+the menu, a padlock marks a model that runs on your computer.
+
+| Where the model runs                                                                                                | What you can use                                                                                           | What it takes                                |
+| ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| **[On your computer](https://meetshiro.com/features/local-ai/)**                                                    | Gemma and Qwen, downloaded from inside the app, or any model you already have in Ollama or LM Studio       | No key and no account, and it works offline  |
+| **With your own key**                                                                                               | Anthropic, OpenAI, Google, hundreds of models through OpenRouter, or any server that speaks the OpenAI API | You pay the provider, and Shiro adds nothing |
+| **[In Shiro Cloud](https://meetshiro.com/pricing/?utm_source=github&utm_medium=readme&utm_campaign=shiro-desktop)** | Claude, GPT, Gemini, Grok and Kimi                                                                         | A Shiro account, and no key                  |
+
+Mix them as you like: one model to write, another to answer questions, and a fallback for when the
+first is not available. Or [turn the AI off](https://meetshiro.com/features/ai/), and the rest of the app works the same.
+
 <p align="center"><strong>Let your favourite AI agent work on the book too:</strong></p>
 <p align="center">
   <a href="https://meetshiro.com/agents/" title="Claude"><img alt="Claude" src=".github/readme/agents/claude.svg" width="40"></a>
   <a href="https://meetshiro.com/agents/" title="ChatGPT"><img alt="ChatGPT" src=".github/readme/agents/chatgpt.svg" width="40"></a>
   <a href="https://meetshiro.com/agents/" title="Claude Code"><img alt="Claude Code" src=".github/readme/agents/claude-code.svg" width="40"></a>
   <a href="https://meetshiro.com/agents/" title="Cursor"><img alt="Cursor" src=".github/readme/agents/cursor.svg" width="40"></a>
-  <a href="https://meetshiro.com/agents/" title="VS Code"><img alt="VS Code" src=".github/readme/agents/vscode.svg" width="40"></a>
   <a href="https://meetshiro.com/agents/" title="Gemini CLI"><img alt="Gemini CLI" src=".github/readme/agents/gemini.svg" width="40"></a>
+  <a href="https://meetshiro.com/agents/" title="OpenClaw"><img alt="OpenClaw" src=".github/readme/agents/openclaw.svg" width="40"></a>
+  <a href="https://meetshiro.com/agents/" title="Hermes Agent"><img alt="Hermes Agent" src=".github/readme/agents/hermes.svg" width="40"></a>
   <a href="https://meetshiro.com/agents/" title="Cline"><img alt="Cline" src=".github/readme/agents/cline.svg" width="40"></a>
   <a href="https://meetshiro.com/agents/" title="Any MCP client"><img alt="Any MCP client" src=".github/readme/agents/mcp.svg" width="40"></a>
 </p>
@@ -106,7 +142,7 @@ the book needs to be on two computers, or in front of two people.
 | **Where it runs**     | Mac, Windows and Linux                                                                        | Any browser, and the desktop app                                                                             |
 | **Where the book is** | A folder of Markdown on your disk                                                             | On Shiro’s servers, the same on every device                                                                 |
 | **Offline**           | Yes, the AI included                                                                          | Syncs when you are connected                                                                                 |
-| **AI**                | [A model on your own computer](https://meetshiro.com/features/local-ai/), or your own API key | Claude, GPT and Gemini with no key, or your own key                                                          |
+| **AI**                | [A model on your own computer](https://meetshiro.com/features/local-ai/), or your own API key | Claude, GPT, Gemini, Grok and Kimi with no key, or your own key                                              |
 | **Writing together**  | Not included                                                                                  | Co-authors live on the page, on paid plans                                                                   |
 | **Beta readers**      | Not included                                                                                  | Private reading links, on paid plans                                                                         |
 | **History**           | Snapshots and backups on your disk                                                            | 24 hours on a free account, 90 days on paid plans                                                            |
@@ -199,8 +235,8 @@ to hello@meetshiro.com, and to report a bug,
 Each package carries its own `LICENSE` file; anything without one is under the AGPL-3.0 in
 [LICENSE](LICENSE). The name Shiro, its logo and the app’s pictures, illustrations and music, the
 pictures on this page included, are not covered by these licences: forks may use the code, not the
-name or the art. See [TRADEMARKS.md](TRADEMARKS.md). The agents’ names and logos belong to their
-owners.
+name or the art. See [TRADEMARKS.md](TRADEMARKS.md). The names and logos of the AI models and
+agents belong to their owners.
 
 <br>
 

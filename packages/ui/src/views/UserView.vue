@@ -20,6 +20,7 @@ import LanguageMenu from '../components/base/LanguageMenu.vue'
 import ProgressPage from '../components/settings/ProgressPage.vue'
 import SettingsTitle from '../components/settings/SettingsTitle.vue'
 import { SETTINGS_ICONS } from '../components/settings/settingsIcons'
+import { useOfflineStore } from '../stores/offline'
 import { useBackend } from '../backend/types'
 import { useOpenExtras } from '../extras/open'
 import { matches } from '../composables/useShortcuts'
@@ -72,6 +73,7 @@ const pages = {
   EditorPrefs: () => import('../components/settings/EditorPrefs.vue'),
   AppearancePage: () => import('../components/settings/AppearancePage.vue'),
   PrivacyPage: () => import('../components/settings/PrivacyPage.vue'),
+  OfflinePage: () => import('../components/settings/OfflinePage.vue'),
   PenNamesPage: () => import('../components/settings/PenNamesPage.vue'),
   ReadersPage: () => import('../components/settings/ReadersPage.vue'),
   ShortcutsPage: () => import('../components/settings/ShortcutsPage.vue'),
@@ -98,6 +100,7 @@ const EncryptionPage = defineAsyncComponent(pages.EncryptionPage)
 const EditorPrefs = defineAsyncComponent(pages.EditorPrefs)
 const AppearancePage = defineAsyncComponent(pages.AppearancePage)
 const PrivacyPage = defineAsyncComponent(pages.PrivacyPage)
+const OfflinePage = defineAsyncComponent(pages.OfflinePage)
 const PenNamesPage = defineAsyncComponent(pages.PenNamesPage)
 const ReadersPage = defineAsyncComponent(pages.ReadersPage)
 const ShortcutsPage = defineAsyncComponent(pages.ShortcutsPage)
@@ -121,6 +124,7 @@ const device = [
   'shortcuts',
   'backups',
   'encryption',
+  'offline',
   'privacy',
   'about',
 ]
@@ -146,6 +150,8 @@ const groups = {
 // Gifts once signed in, outside phone store builds, which sell nothing.
 const encryption = useEncryptionStore()
 const account = useAccountStore()
+// Offline where the app opens without a connection (the Mac and iPhone apps), signed in.
+const offline = useOfflineStore()
 // With AI off everywhere, Shiro AI keeps only Overview, which holds the switch on and off, and
 // Requests while there are past requests to see or delete (picks A + E, then Overview,
 // 2026-11-25). The other pages return when AI is turned back on.
@@ -165,6 +171,7 @@ const listed = (s: string) =>
   (!ai.off || !AI_PAGES.includes(s) || s === 'ai' || (s === 'history' && hasHistory.value)) &&
   (s !== 'backups' || !!backend.backups) &&
   (s !== 'encryption' || encryption.available) &&
+  (s !== 'offline' || offline.opensOffline) &&
   (s !== 'gifts' || (!!account.account && !backend.store)) &&
   (s !== 'usage' || !!account.account)
 // The search above the list keeps the pages whose name, or a setting on them (settings.find.keywords),
@@ -504,6 +511,7 @@ async function setLocale(l: Locale) {
             <EncryptionPage v-else-if="section === 'encryption'" />
             <ShortcutsPage v-else-if="section === 'shortcuts'" />
             <PrivacyPage v-else-if="section === 'privacy'" :project="project" />
+            <OfflinePage v-else-if="section === 'offline'" />
             <AboutPage v-else-if="section === 'about'" />
             <ProvidersPage
               v-else-if="section === 'providers' || section === 'keys' || section === 'models'"

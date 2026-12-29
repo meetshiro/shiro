@@ -82,6 +82,7 @@ import { computed, markRaw, ref, shallowRef, watch } from 'vue'
 import { useBackend } from '../backend/types'
 import { pdfText, shrinkImage } from '../chatUploads'
 import { useAiStore } from './ai'
+import { useOfflineStore } from './offline'
 import { useMediaStore } from './media'
 import { useActionsStore } from './actions'
 import { useAgentsStore } from './agents'
@@ -252,6 +253,24 @@ export const useShiroStore = defineStore('shiro', () => {
    */
   const queues = shallowRef<ReadonlyMap<string, Waiting[]>>(new Map())
   const queued = computed(() => queues.value.get(conv.value.id) ?? [])
+  /** What waits in the open conversation waits for a connection, not for a reply. */
+  const heldOffline = computed(
+    () =>
+      queued.value.length > 0 &&
+      !active.value.has(conv.value) &&
+      ai.needsConnection('chat', conv.value.model),
+  )
+  // Back online: questions kept while offline go, conversation by conversation.
+  watch(
+    () => useOfflineStore().online,
+    (on) => {
+      if (!on) return
+      for (const id of queues.value.keys()) {
+        const c = conv.value.id === id ? conv.value : list.value.find((x) => x.id === id)
+        if (c && !active.value.has(c) && taskConv.value !== c) void runWaiting(c)
+      }
+    },
+  )
   function setQueue(c: Conversation, q: Waiting[]) {
     const next = new Map(queues.value)
     if (q.length) next.set(c.id, q)
@@ -1062,6 +1081,9 @@ export const useShiroStore = defineStore('shiro', () => {
       return steer(c, tk.task, { ...opts, text })
     // Shiro is writing a reply here: the message waits to be read at its next step.
     if (active.value.has(c) || taskConv.value === c) return wait(c, { ...opts, text })
+    // Offline, on a model that needs Shiro Cloud or a provider: the question is kept and goes by
+    // itself once the app is back online (the one rule for what needs a connection).
+    if (ai.needsConnection('chat', c.model)) return wait(c, { ...opts, text })
     // The writer speaks again: Shiro stops reading the reply before.
     voice.stop()
     // The message shows at once, before the model is ready; the engine's own turn replaces it.
@@ -2934,6 +2956,7 @@ export const useShiroStore = defineStore('shiro', () => {
     replying,
     unread,
     queued,
+    heldOffline,
     unqueue,
     editQueued,
     returned,
