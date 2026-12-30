@@ -503,7 +503,7 @@ test('the email field offers the passkey in its autofill', async ({ page }) => {
   await expect(page.getByTestId('device-via-passkey')).toHaveText('Signed in with a passkey')
 })
 
-test('the second step leads with the passkey, the code kept under it', async ({ page }) => {
+test('the second step asks for the code first, the passkey a link under it', async ({ page }) => {
   await authenticator(page)
   const { seen, held } = await cloud(page, { twoStep: true })
   await page.goto('/#/settings/profile')
@@ -534,19 +534,23 @@ test('the second step leads with the passkey, the code kept under it', async ({ 
   const asked = (await mediations(page)).length
   await page.getByTestId('sign-out').click()
 
-  // Signing in by email again: the second step leads with the passkey, never opened unpressed.
+  // Signing in by email again: the code first, the passkey a link under it, never opened unpressed.
   await page.getByTestId('sign-in-email').fill('ines@example.com')
   await page.getByTestId('sign-in-link').click()
   await page.getByTestId('sign-in-code-open').click()
   await page.getByTestId('sign-in-code-input').fill('654321')
   const passkey = page.getByTestId('sign-in-second-passkey')
-  await expect(passkey).toHaveText('Use a passkey')
-  await expect(passkey).toBeFocused()
-  await expect(page.getByTestId('sign-in-second-form')).toContainText(
-    'Or type the code from your authenticator app.',
+  await expect(passkey).toHaveText('Use a passkey instead')
+  await expect(page.getByTestId('sign-in-second-input')).toBeFocused()
+  await expect(page.getByTestId('sign-in-waiting')).toContainText(
+    'Enter the 6-digit code from your authenticator app.',
   )
   await expect(page.getByTestId('sign-in-second-recovery')).toBeVisible()
-  expect(seen.filter((s) => s.path === '/v1/auth/sign-in/second/options')).toHaveLength(0)
+  // Its options are fetched ahead, so the press opens the sheet with no network wait (Safari).
+  await expect
+    .poll(() => seen.filter((s) => s.path === '/v1/auth/sign-in/second/options').length)
+    .toBe(1)
+  expect((await mediations(page)).slice(asked)).toEqual([])
   await passkey.click()
   await expect(page.getByTestId('account-email')).toBeVisible({ timeout: 10000 })
   // The autofill's request had no options to wait with; the one sheet is the press's.
@@ -660,11 +664,10 @@ test('two-step sign-in goes on with a passkey, which is then the only second ste
   await page.getByTestId('sign-in-code-input').fill('654321')
   const passkey = page.getByTestId('sign-in-second-passkey')
   await expect(passkey).toBeFocused()
-  await expect(page.getByTestId('sign-in-second-form')).toContainText(
-    'Or enter one of your recovery codes.',
-  )
+  // One button: the recovery code waits behind its link.
+  await expect(page.getByTestId('sign-in-second-form')).toHaveCount(0)
   await expect(page.getByTestId('sign-in-waiting')).not.toContainText('authenticator app')
-  await expect(page.getByTestId('sign-in-second-recovery')).toHaveCount(0)
+  await expect(page.getByTestId('sign-in-second-recovery')).toBeVisible()
   await passkey.click()
   await expect(page.getByTestId('account-email')).toBeVisible({ timeout: 10000 })
   const second = seen.filter((s) => s.path === '/v1/auth/sign-in/second').at(-1)!.body as {

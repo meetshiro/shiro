@@ -9855,21 +9855,19 @@ const messages: typeof en = {
       secondHint: 'Saisissez le code à 6 chiffres de votre application d’authentification.',
       secondLabel: 'Code',
       secondGo: 'Continuer',
-      secondLost: 'Plus accès à votre application d’authentification ?',
       secondUseRecovery: 'Utiliser un code de secours',
       secondRecoveryTitle: 'Utiliser un code de secours',
       secondRecoveryHint:
         'Saisissez l’un des codes de secours que vous avez gardés. Chacun ne sert qu’une fois.',
       secondRecoveryLabel: 'Code de secours',
       secondUseApp: 'Utiliser plutôt votre application d’authentification',
-      secondOrRecovery: 'Ou saisissez l’un de vos codes de secours.',
       secondNoPasskey:
         'Votre deuxième étape est une clé d’accès, et cette application ne peut pas encore en utiliser. Saisissez l’un de vos codes de secours, ou connectez-vous avec Shiro sur le web.',
       passwordProve: 'Avant d’ajouter un mot de passe, confirmez que c’est vous.',
       passkeySignIn: 'Se connecter avec une clé d’accès',
       passwordSignIn: 'Se connecter avec un mot de passe',
       secondPasskey: 'Utiliser une clé d’accès',
-      secondOrCode: 'Ou saisissez le code de votre application d’authentification.',
+      secondPasskeyInstead: 'Utiliser plutôt une clé d’accès',
       passkeyUnknown:
         'Shiro ne connaît pas cette clé d’accès. Elle a peut-être été supprimée. Connectez-vous avec votre e-mail.',
       passkeyFailed: 'Cela n’a pas fonctionné. Réessayez, ou connectez-vous avec votre e-mail.',

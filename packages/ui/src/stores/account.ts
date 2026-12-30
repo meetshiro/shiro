@@ -30,7 +30,7 @@ import type {
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useBackend } from '../backend/types'
-import { ACCOUNT_KEY, type SyncStatus } from '../cloud/cloud'
+import { ACCOUNT_KEY, SECOND_OPTIONS_FRESH, type SyncStatus } from '../cloud/cloud'
 import { passkeyFailure, PasskeyAutofill } from '../cloud/passkeys'
 import { saveEverything } from '../composables/saving'
 import { useEncryptionStore } from './encryption'
@@ -347,6 +347,20 @@ export const useAccountStore = defineStore('account', () => {
    * sign-in by passkeys alone: a passkey, or a recovery code.
    */
   const secondAuthenticator = computed(() => cloud?.state.secondAuthenticator !== false)
+  /**
+   * While the second step may be a passkey this app runs, its options are fetched ahead and kept
+   * fresh, so a press opens the sheet with nothing to wait for: Safari opens none after a
+   * network round trip. `link`: the email's link opened in this browser, else the sign-in asked.
+   */
+  let preparing: ReturnType<typeof setInterval> | undefined
+  function keepSecondPasskeyReady(link?: string | null) {
+    clearInterval(preparing)
+    preparing = undefined
+    if (link === null || !cloud) return
+    void cloud.prepareSecondPasskey(link)
+    preparing = setInterval(() => void cloud.prepareSecondPasskey(link), SECOND_OPTIONS_FRESH / 2)
+  }
+  watch(secondPasskey, (on) => keepSecondPasskeyReady(on ? undefined : null), { immediate: true })
 
   /**
    * Signs in with a passkey alone: the button's sheet, or the email field's autofill. Says what
@@ -432,8 +446,10 @@ export const useAccountStore = defineStore('account', () => {
     error.value = null
     try {
       const r = await cloud.secondStepWithPasskey()
-      if (r && 'left' in r) error.value = 'secondPasskey'
-      else if (r) {
+      if (r && 'left' in r) {
+        error.value = 'secondPasskey'
+        void cloud.prepareSecondPasskey()
+      } else if (r) {
         await workspace.refresh()
         await loadDevices()
       } else {
@@ -442,6 +458,8 @@ export const useAccountStore = defineStore('account', () => {
       }
     } catch (e) {
       const why = passkeyFailure(e)
+      // Options for another press: those just used are spent.
+      if (secondPasskey.value) void cloud.prepareSecondPasskey()
       if (why === 'aborted' || why === 'notAllowed') return
       // The account no longer holds a passkey: the button is gone, and the code is still there.
       if (e instanceof CloudError && e.status === 409 && e.code === 'none') return
@@ -1429,6 +1447,7 @@ export const useAccountStore = defineStore('account', () => {
     secondPasskey,
     linkPasskey,
     secondAuthenticator,
+    keepSecondPasskeyReady,
     signInWithPasskey,
     passkeyAutofill,
     startAutofill,

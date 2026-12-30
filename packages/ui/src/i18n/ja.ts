@@ -9730,21 +9730,19 @@ const messages: typeof en = {
       secondHint: '認証アプリに表示された6桁のコードを入力してください。',
       secondLabel: 'コード',
       secondGo: '続ける',
-      secondLost: '認証アプリを使えませんか？',
       secondUseRecovery: 'リカバリーコードを使う',
       secondRecoveryTitle: 'リカバリーコードを使う',
       secondRecoveryHint:
         '保存したリカバリーコードを1つ入力してください。各コードは1回しか使えません。',
       secondRecoveryLabel: 'リカバリーコード',
       secondUseApp: '代わりに認証アプリを使う',
-      secondOrRecovery: 'または、リカバリーコードを1つ入力してください。',
       secondNoPasskey:
         '2段階目はパスキーですが、このアプリではまだパスキーを使えません。リカバリーコードを1つ入力するか、Web版のShiroでサインインしてください。',
       passwordProve: 'パスワードを追加する前に、本人確認をしてください。',
       passkeySignIn: 'パスキーでサインイン',
       passwordSignIn: 'パスワードでサインイン',
       secondPasskey: 'パスキーを使う',
-      secondOrCode: 'または、認証アプリのコードを入力してください。',
+      secondPasskeyInstead: '代わりにパスキーを使う',
       passkeyUnknown:
         'Shiroはこのパスキーを認識できません。削除された可能性があります。メールアドレスでサインインしてください。',
       passkeyFailed:
