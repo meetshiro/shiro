@@ -9861,7 +9861,6 @@ const messages: typeof en = {
         'Saisissez l’un des codes de secours que vous avez gardés. Chacun ne sert qu’une fois.',
       secondRecoveryLabel: 'Code de secours',
       secondUseApp: 'Utiliser plutôt votre application d’authentification',
-      secondOrRecovery: 'Ou saisissez l’un de vos codes de secours.',
       secondNoPasskey:
         'Votre deuxième étape est une clé d’accès, et cette application ne peut pas encore en utiliser. Saisissez l’un de vos codes de secours, ou connectez-vous avec Shiro sur le web.',
       passwordProve: 'Avant d’ajouter un mot de passe, confirmez que c’est vous.',

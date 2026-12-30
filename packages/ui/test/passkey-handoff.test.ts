@@ -462,9 +462,10 @@ describe('the sign-in panel of an app that hands passkeys over', () => {
     await testId(w, 'sign-in-code-input').setValue('654321')
     await flushPromises()
     expect(testId(w, 'sign-in-second-passkey').text()).toBe('Use a passkey')
-    expect(w.find('[data-testid="sign-in-second-form"] label').text()).toBe(
-      'Or enter one of your recovery codes.',
-    )
+    expect(testId(w, 'sign-in-second-form').exists()).toBe(false)
+    await testId(w, 'sign-in-second-recovery').trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid="sign-in-second-form"] label').text()).toBe('Recovery code')
     expect(testId(w, 'sign-in-waiting').text()).not.toContain('can’t use one yet')
   })
 

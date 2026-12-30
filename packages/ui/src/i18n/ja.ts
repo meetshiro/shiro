@@ -9736,7 +9736,6 @@ const messages: typeof en = {
         '保存したリカバリーコードを1つ入力してください。各コードは1回しか使えません。',
       secondRecoveryLabel: 'リカバリーコード',
       secondUseApp: '代わりに認証アプリを使う',
-      secondOrRecovery: 'または、リカバリーコードを1つ入力してください。',
       secondNoPasskey:
         '2段階目はパスキーですが、このアプリではまだパスキーを使えません。リカバリーコードを1つ入力するか、Web版のShiroでサインインしてください。',
       passwordProve: 'パスワードを追加する前に、本人確認をしてください。',

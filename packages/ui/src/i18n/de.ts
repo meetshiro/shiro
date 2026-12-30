@@ -9889,7 +9889,6 @@ const messages: typeof en = {
         'Gib einen der Wiederherstellungscodes ein, die du gespeichert hast. Jeder funktioniert nur einmal.',
       secondRecoveryLabel: 'Wiederherstellungscode',
       secondUseApp: 'Stattdessen deine Authenticator-App verwenden',
-      secondOrRecovery: 'Oder gib einen deiner Wiederherstellungscodes ein.',
       secondNoPasskey:
         'Dein zweiter Schritt ist ein Passkey, und diese App kann noch keinen verwenden. Gib einen deiner Wiederherstellungscodes ein oder melde dich bei Shiro im Web an.',
       passwordProve: 'Bestätige, dass du es bist, bevor du ein Passwort hinzufügst.',

@@ -664,11 +664,10 @@ test('two-step sign-in goes on with a passkey, which is then the only second ste
   await page.getByTestId('sign-in-code-input').fill('654321')
   const passkey = page.getByTestId('sign-in-second-passkey')
   await expect(passkey).toBeFocused()
-  await expect(page.getByTestId('sign-in-second-form')).toContainText(
-    'Or enter one of your recovery codes.',
-  )
+  // One button: the recovery code waits behind its link.
+  await expect(page.getByTestId('sign-in-second-form')).toHaveCount(0)
   await expect(page.getByTestId('sign-in-waiting')).not.toContainText('authenticator app')
-  await expect(page.getByTestId('sign-in-second-recovery')).toHaveCount(0)
+  await expect(page.getByTestId('sign-in-second-recovery')).toBeVisible()
   await passkey.click()
   await expect(page.getByTestId('account-email')).toBeVisible({ timeout: 10000 })
   const second = seen.filter((s) => s.path === '/v1/auth/sign-in/second').at(-1)!.body as {

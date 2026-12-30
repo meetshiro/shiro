@@ -9844,7 +9844,6 @@ const messages: typeof en = {
         'Introduce uno de los códigos de recuperación que guardaste. Cada uno funciona solo una vez.',
       secondRecoveryLabel: 'Código de recuperación',
       secondUseApp: 'Usar tu app de autenticación',
-      secondOrRecovery: 'O introduce uno de tus códigos de recuperación.',
       secondNoPasskey:
         'Tu segundo paso es una llave de acceso, y esta app todavía no puede usarla. Introduce uno de tus códigos de recuperación, o inicia sesión en Shiro en la web.',
       passwordProve: 'Antes de añadir una contraseña, confirma que eres tú.',

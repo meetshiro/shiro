@@ -60,7 +60,8 @@ async function useRecovery(on: boolean) {
   step.value = ''
   if (account.error === 'second' || account.error === 'secondPasskey') account.error = null
   await nextTick()
-  stepField.value?.focus()
+  if (passkeyLeads.value) passkeyButton.value?.focus()
+  else stepField.value?.focus()
 }
 const { mode, words, toggle, onPassword } = useSignInMode(
   route.query.mode === 'join' ? 'join' : route.query.mode === 'return' ? 'return' : undefined,
@@ -69,10 +70,11 @@ const { mode, words, toggle, onPassword } = useSignInMode(
 )
 /**
  * The account has a passkey and this browser can run one. With an authenticator app its code
- * comes first and the passkey is a small link under it; with passkeys alone the passkey leads.
+ * comes first and the passkey is a small link under it; with passkeys alone the passkey is the
+ * one button, and a recovery code waits behind a link.
  */
 const passkeyButton = ref<HTMLButtonElement | null>(null)
-const passkeyLeads = computed(() => account.linkPasskey && noApp.value)
+const passkeyLeads = computed(() => account.linkPasskey && noApp.value && !recovery.value)
 /** Its options fetched ahead while it is offered, so a press opens the sheet at once (Safari). */
 watch(
   () => (askingStep.value && account.linkPasskey && asking.value?.link) || null,
@@ -225,12 +227,10 @@ onBeforeUnmount(() => paneRo?.disconnect())
               </p>
             </template>
             <!-- An account with two-step sign-in: its second step, before this browser signs in. -->
-            <label v-if="askingStep" class="step">
+            <label v-if="askingStep && !passkeyLeads" class="step">
               <span>{{
-                noApp
-                  ? account.linkPasskey
-                    ? t('settings.account.secondOrRecovery')
-                    : t('settings.account.secondNoPasskey')
+                noApp && !account.linkPasskey
+                  ? t('settings.account.secondNoPasskey')
                   : recovery
                     ? t('settings.account.secondRecoveryHint')
                     : t('settings.account.secondHint')
@@ -264,11 +264,15 @@ onBeforeUnmount(() => paneRo?.disconnect())
               />
             </label>
             <p
-              v-if="askingStep && !noApp && account.error === 'secondPasskey'"
+              v-if="askingStep && !passkeyLeads && account.error === 'secondPasskey'"
               class="err"
               role="alert"
             >
-              {{ t('settings.account.errors.secondPasskey') }}
+              {{
+                noApp
+                  ? t('settings.account.errors.secondPasskeyRecovery')
+                  : t('settings.account.errors.secondPasskey')
+              }}
             </p>
             <p v-if="askingStep && account.error === 'second'" class="err" role="alert">
               {{
@@ -277,7 +281,9 @@ onBeforeUnmount(() => paneRo?.disconnect())
                   : t('settings.account.errors.second')
               }}
             </p>
+            <!-- The passkey's button is the way on: no second one beside it. -->
             <button
+              v-if="!(askingStep && passkeyLeads)"
               type="submit"
               class="shiro-button primary"
               :disabled="entering"
@@ -291,9 +297,9 @@ onBeforeUnmount(() => paneRo?.disconnect())
             <small v-if="!askingStep">{{ t('settings.account.page.confirmElsewhere') }}</small>
             <!-- The other ways, as small links: a passkey, then a recovery code (or back to the
                  app's). With no authenticator app there is no other code to switch to. -->
-            <small v-else-if="!noApp" class="step-ways">
+            <small v-else-if="!noApp || account.linkPasskey" class="step-ways">
               <button
-                v-if="account.linkPasskey"
+                v-if="account.linkPasskey && !passkeyLeads"
                 ref="passkeyButton"
                 type="button"
                 class="step-way"
@@ -313,7 +319,7 @@ onBeforeUnmount(() => paneRo?.disconnect())
                 {{ t('settings.account.secondUseRecovery') }}
               </button>
               <button
-                v-else
+                v-else-if="!noApp"
                 type="button"
                 class="step-way"
                 data-testid="sign-in-here-app"

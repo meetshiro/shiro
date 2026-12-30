@@ -233,9 +233,10 @@ const stepPasskey = computed(() => account.secondPasskey || account.secondHandof
 /**
  * With an authenticator app, its code comes first (the caret is already in the boxes) and the
  * passkey is a quiet link under them. With passkeys alone there is no code to type: the passkey
- * leads as the button, and the hint under the title gives way to it.
+ * is the one button, and a recovery code waits behind a link, so the screen never shows two
+ * buttons at once.
  */
-const passkeyLeads = computed(() => stepPasskey.value && noApp.value)
+const passkeyLeads = computed(() => stepPasskey.value && noApp.value && !recovery.value)
 /**
  * The passkey's button or link. It is never started without a press (Safari wants a gesture),
  * so where it leads the button takes the focus, not the sheet.
@@ -276,7 +277,8 @@ async function useRecovery(on: boolean) {
   step.value = ''
   if (account.error === 'second' || account.error === 'secondPasskey') account.error = null
   await nextTick()
-  stepField.value?.focus()
+  if (passkeyLeads.value) secondPasskeyButton.value?.focus()
+  else stepField.value?.focus()
 }
 /** Typing over a wrong code clears what was said about it. */
 function onStep() {
@@ -587,7 +589,7 @@ useEventListener(
           }}</b>
           <small v-if="!account.secondStep || !passkeyLeads">{{
             account.secondStep
-              ? noApp
+              ? noApp && !stepPasskey
                 ? t('settings.account.secondNoPasskey')
                 : recovery
                   ? t('settings.account.secondRecoveryHint')
@@ -634,14 +636,17 @@ useEventListener(
             {{ t('settings.account.errors.secondPasskeyRecovery') }}
           </p>
         </template>
-        <form class="code-form" data-testid="sign-in-second-form" @submit.prevent="enterSecondStep">
+        <form
+          v-if="!passkeyLeads"
+          class="code-form"
+          data-testid="sign-in-second-form"
+          @submit.prevent="enterSecondStep"
+        >
           <!-- Over the pond the hint above already says what goes in the boxes. -->
           <label :for="stepId" :class="{ 'sr-only': stacked && !noApp && !recovery }">{{
-            noApp && stepPasskey
-              ? t('settings.account.secondOrRecovery')
-              : byRecovery
-                ? t('settings.account.secondRecoveryLabel')
-                : t('settings.account.secondLabel')
+            byRecovery
+              ? t('settings.account.secondRecoveryLabel')
+              : t('settings.account.secondLabel')
           }}</label>
           <!-- The app's code: six boxes, like the email's, and it sends itself when full. -->
           <template v-if="!byRecovery">
@@ -691,11 +696,11 @@ useEventListener(
             </button>
           </template>
         </form>
-        <!-- The other ways, as small links under the code: a passkey, then a recovery code (or
-             back to the app's). With no authenticator app there is no other code to switch to. -->
-        <p v-if="!noApp" class="ways">
+        <!-- The other ways, as small links: a passkey, then a recovery code (or back to the
+             app's). With passkeys alone, the recovery code is the only other way. -->
+        <p v-if="!noApp || stepPasskey" class="ways">
           <button
-            v-if="stepPasskey"
+            v-if="stepPasskey && !passkeyLeads"
             ref="secondPasskeyButton"
             type="button"
             class="link"
@@ -715,7 +720,7 @@ useEventListener(
             {{ t('settings.account.secondUseRecovery') }}
           </button>
           <button
-            v-else
+            v-else-if="!noApp"
             type="button"
             class="link"
             data-testid="sign-in-second-app"
@@ -724,7 +729,7 @@ useEventListener(
             {{ t('settings.account.secondUseApp') }}
           </button>
         </p>
-        <template v-if="stepPasskey && !noApp">
+        <template v-if="stepPasskey && !passkeyLeads">
           <template v-if="account.handoff === 'second'">
             <p class="live" role="status" data-testid="sign-in-second-browser">
               <i aria-hidden="true" />{{ t('settings.account.finishInBrowser') }}
@@ -739,7 +744,11 @@ useEventListener(
             </button>
           </template>
           <p v-if="account.error === 'secondPasskey'" class="err" role="alert">
-            {{ t('settings.account.errors.secondPasskey') }}
+            {{
+              noApp
+                ? t('settings.account.errors.secondPasskeyRecovery')
+                : t('settings.account.errors.secondPasskey')
+            }}
           </p>
         </template>
         <div class="waiting-foot">

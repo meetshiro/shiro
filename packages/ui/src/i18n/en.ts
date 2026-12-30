@@ -9633,7 +9633,6 @@ export default {
       secondRecoveryHint: 'Enter one of the recovery codes you saved. Each one works only once.',
       secondRecoveryLabel: 'Recovery code',
       secondUseApp: 'Use your authenticator app instead',
-      secondOrRecovery: 'Or enter one of your recovery codes.',
       secondNoPasskey:
         'Your second step is a passkey, and this app can’t use one yet. Enter one of your recovery codes, or sign in with Shiro on the web.',
       passwordProve: 'Before you add a password, confirm it’s you.',
