@@ -39,6 +39,26 @@ const pose = (page: Page, title: string) =>
     }
   })
 
+type Watched = Window & { margins?: [left: number, right: number][] }
+/**
+ * Keeps the flying page's margins at each frame, until it fades onto Write's sheet. Read from its
+ * style, in fractions of a pixel: it settles through them, and whole pixels (`offsetLeft`) round
+ * each side on its own, one apart.
+ */
+const watchMargins = (page: Page) =>
+  page.evaluate(() => {
+    const margins: [number, number][] = ((window as Watched).margins = [])
+    const look = () => {
+      const e = document.querySelector<HTMLElement>('.book-open-page')
+      if (e && e.style.opacity !== '0') {
+        const { left, width } = getComputedStyle(e)
+        margins.push([parseFloat(left), innerWidth - parseFloat(left) - parseFloat(width)])
+      } else if (margins.length) return
+      requestAnimationFrame(look)
+    }
+    look()
+  })
+
 test('a cover opens a crack when near and swings open into Write', async ({ page }) => {
   await book(page, 'Paper Lanterns')
   const cover = shelf(page, 'Paper Lanterns')
@@ -49,16 +69,16 @@ test('a cover opens a crack when near and swings open into Write', async ({ page
   // drew the page over the cover for a frame.
   await page.mouse.move(0, 0)
   await expect.poll(() => pose(page, 'Paper Lanterns')).toEqual({ angle: 0, ahead: 2 })
+  await watchMargins(page)
   await cover.click()
   await expect(cover.locator('.cover')).toHaveClass(/opening/)
   await expect(page.locator('.book-open-page')).toBeVisible()
   await expect(page).toHaveURL(/\/write/)
-  // In flight the page keeps the rail's margin on the right too: centred on the desk.
-  const margins = await page
-    .locator('.book-open-page')
-    .evaluate((e: HTMLElement) => [e.offsetLeft, innerWidth - e.offsetLeft - e.offsetWidth])
-  expect(margins[1]).toBe(margins[0])
   await expect(page.locator('.book-open-page')).toHaveCount(0)
+  // In flight the page keeps the rail's margin on the right too: centred on the desk.
+  const margins = await page.evaluate(() => (window as Watched).margins!)
+  expect(margins.length).toBeGreaterThan(0)
+  expect(margins.filter(([left, right]) => Math.abs(left - right) > 0.5)).toEqual([])
   await expect(page.locator('.write')).toBeVisible()
   // Back on Home, the book that was opened shuts on the shelf.
   await page.goto('/#/')
