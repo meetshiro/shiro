@@ -29,17 +29,17 @@ test('on a phone, the Board chapter star and a card status take a finger beside 
   const box = (await star.boundingBox())!
   // Above the star, past its own box, still lands on it.
   const hit = await page.evaluate(
-    ([x, y]) =>
+    ({ x, y }) =>
       document.elementFromPoint(x, y)?.closest('[data-testid]')?.getAttribute('data-testid'),
-    [box.x + box.width / 2, box.y - 4],
+    { x: box.x + box.width / 2, y: box.y - 4 },
   )
   expect(hit).toBe('bookmark-chapter')
   const status = page.getByTestId('card-status').first()
   const s = (await status.boundingBox())!
   const onStatus = await page.evaluate(
-    ([x, y]) =>
+    ({ x, y }) =>
       document.elementFromPoint(x, y)?.closest('[data-testid]')?.getAttribute('data-testid'),
-    [s.x + s.width / 2, s.y + s.height + 8],
+    { x: s.x + s.width / 2, y: s.y + s.height + 8 },
   )
   expect(onStatus).toBe('card-status')
 })
