@@ -159,7 +159,8 @@ function control(file: string, action: 'pause' | 'cancel') {
   })
 }
 function resume(d: Dl) {
-  if (d.url) return act(d.file, () => ai.download(d.url!, d.file, d.sha256 ?? undefined))
+  if (!d.url) return openHf()
+  return act(d.file, () => ai.download(d.url!, d.file, d.sha256 ?? undefined))
 }
 function has(m: LocalModel) {
   return installed.value.some((f) => f.file === fileOf(m).file)

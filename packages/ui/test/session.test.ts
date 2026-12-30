@@ -48,6 +48,25 @@ describe('scene session', () => {
     expect((await v.listSnapshots('S1')).some((x) => x.name === 'Before recovered text')).toBe(true)
   })
 
+  it('restores a checkpoint when the renderer disappears before autosave', async () => {
+    const v = await vaultWithScene()
+    const original = useSceneSession(() => v)
+    await original.load('S1')
+    original.change('Text typed during a long model download.')
+    await vi.advanceTimersByTimeAsync(300)
+    expect((await v.readScene('S1')).body.trim()).toBe('First words.')
+    // No unload handlers or flush. Losing the web process also loses its timers.
+    vi.clearAllTimers()
+    const reopened = useSceneSession(() => v)
+    expect(await reopened.load('S1')).toEqual({
+      body: 'Text typed during a long model download.',
+      recovered: true,
+    })
+    await reopened.flush()
+    expect((await v.readScene('S1')).body.trim()).toBe('Text typed during a long model download.')
+    expect(await v.readRecovery('S1')).toBeNull()
+  })
+
   it('saves a scene into its own project after another project opens', async () => {
     const make = (text: string) =>
       Vault.open(new MemoryFs({ 'Manuscript/01 Scene.md': `${text}\n` }))

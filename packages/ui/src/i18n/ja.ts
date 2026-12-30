@@ -11005,6 +11005,7 @@ const messages: typeof en = {
         context: 'コンテキスト{k}K',
         size: '{gb}GB',
         progress: '{done}/{total}GB',
+        waitingConnection: '接続を待っています…',
         leftSoon: '残り1分未満',
         leftMinutes: '残り約{n}分 | 残り約{n}分',
         leftHours: '残り約{n}時間 | 残り約{n}時間',

@@ -169,7 +169,13 @@ if (backend instanceof MemoryBackend) {
   // ...and read a project's files, to see what was written where.
   ;(window as unknown as { __shiroFs: unknown }).__shiroFs = (id: string) => backend.fs(id)
 }
-router.isReady().then(() => app.mount('#app'))
+router.isReady().then(() => {
+  app.mount('#app')
+  if (info?.os === 'linux' && !deskWindow)
+    void import('@tauri-apps/api/core')
+      .then(({ invoke }) => invoke('renderer_ready'))
+      .catch(() => {})
+})
 
 // Closing a window, or quitting (the app closes each window), first saves every open scene. If
 // the text cannot be saved (a disk gone, full or read-only), the window stays open and says so;

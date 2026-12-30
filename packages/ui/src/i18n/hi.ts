@@ -11026,6 +11026,7 @@ const messages: typeof en = {
         context: '{k}K संदर्भ',
         size: '{gb} GB',
         progress: '{total} में से {done} GB',
+        waitingConnection: 'कनेक्शन का इंतज़ार है…',
         leftSoon: 'एक मिनट से कम बचा है',
         leftMinutes: 'लगभग {n} मिनट बचा है | लगभग {n} मिनट बचे हैं',
         leftHours: 'लगभग {n} घंटा बचा है | लगभग {n} घंटे बचे हैं',

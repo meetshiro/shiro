@@ -1,9 +1,22 @@
-import { onScopeDispose, ref } from 'vue'
+import { onScopeDispose, ref, shallowRef } from 'vue'
 import type { Download, LocalModels } from '../backend/types'
+
+function same(a: Download, b: Download) {
+  return (
+    a.file === b.file &&
+    a.state === b.state &&
+    a.waiting === b.waiting &&
+    a.done === b.done &&
+    a.total === b.total &&
+    a.error === b.error &&
+    a.url === b.url &&
+    a.sha256 === b.sha256
+  )
+}
 
 /** Keep the menus up to date even if Settings closes before the transfer finishes. */
 export function localDownloads(local: LocalModels | undefined, refresh: () => Promise<void>) {
-  const downloads = ref<Download[]>([])
+  const downloads = shallowRef<Download[]>([])
   const error = ref('')
   let timer: ReturnType<typeof setTimeout> | undefined
   const started = new Set<string>()
@@ -27,7 +40,11 @@ export function localDownloads(local: LocalModels | undefined, refresh: () => Pr
       if ([...started].some(gone) || downloads.value.some((d) => gone(d.file))) await refresh()
       if (id !== generation || disposed) return
       started.clear()
-      downloads.value = list
+      // A stalled connection or a long prefix check can return the same snapshot
+      // for minutes. Leave the model list and its component tree untouched.
+      const previous = downloads.value
+      if (list.length !== previous.length || list.some((d, i) => !same(d, previous[i]!)))
+        downloads.value = list
       error.value = ''
     } catch (e) {
       if (id !== generation || disposed) return

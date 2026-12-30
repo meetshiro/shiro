@@ -28,7 +28,14 @@ watch(
     const now = Date.now()
     const seconds = (now - at) / 1000
     at = now
-    if (d.state !== 'running' || prev.state !== 'running' || d.done < prev.done || seconds <= 0) {
+    if (
+      d.waiting ||
+      prev.waiting ||
+      d.state !== 'running' ||
+      prev.state !== 'running' ||
+      d.done < prev.done ||
+      seconds <= 0
+    ) {
       rate.value = 0
       return
     }
@@ -51,9 +58,10 @@ const progress = computed(() => {
   const d = props.transfer
   if (d.state === 'error') return [t(labels.error), d.error].filter(Boolean).join(' · ')
   return [
-    t(labels[d.state]),
+    d.waiting ? t('settings.ai.models.waitingConnection') : t(labels[d.state]),
+    d.error,
     total.value && t('settings.ai.models.progress', { done: gb(d.done), total: gb(total.value) }),
-    timeLeft(),
+    !d.waiting && timeLeft(),
   ]
     .filter(Boolean)
     .join(' · ')
@@ -67,7 +75,7 @@ const progress = computed(() => {
     </template>
     <template #end>
       <button
-        v-if="transfer.state === 'running'"
+        v-if="transfer.state === 'running' || transfer.state === 'checking'"
         type="button"
         class="icon"
         :aria-label="t('settings.ai.models.pause')"

@@ -157,6 +157,65 @@ describe('Local models in Settings', () => {
     ai.$dispose()
   })
 
+  it('resumes a legacy partial from the catalogue without a saved URL', async () => {
+    const name = 'gemma-4-E4B-it-Q4_0.gguf'
+    const { panel, ai, local } = setup([
+      { file: name, state: 'paused', done: 2894401043, total: 0 },
+    ])
+    await flushPromises()
+    expect(panel.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('62')
+    await panel.get('[aria-label="Resume"]').trigger('click')
+    expect(local.download).toHaveBeenCalledWith(
+      expect.stringContaining('huggingface.co/ggml-org/'),
+      name,
+      expect.stringMatching(/^[a-f0-9]{64}$/),
+    )
+    panel.unmount()
+    ai.$dispose()
+  })
+
+  it('shows network backoff and reattaches after the window reopens at 63%', async () => {
+    const transfers: Download[] = [
+      { file: 'custom.gguf', url, state: 'running', waiting: true, done: 63, total: 100 },
+    ]
+    const first = setup(transfers)
+    await flushPromises()
+    expect(first.panel.text()).toContain('Waiting for connection')
+    expect(first.panel.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('63')
+    first.panel.unmount()
+    first.ai.$dispose()
+    const next = setup(transfers)
+    await flushPromises()
+    expect(next.panel.text()).toContain('Waiting for connection')
+    transfers[0]!.waiting = false
+    transfers[0]!.done = 75
+    await next.ai.refreshDownloads()
+    expect(next.panel.text()).not.toContain('Waiting for connection')
+    expect(next.panel.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('75')
+    expect(next.local.download).not.toHaveBeenCalled()
+    next.panel.unmount()
+    next.ai.$dispose()
+  })
+
+  it('shows how much disk space is missing and lets the user resume', async () => {
+    const { panel, ai, local } = setup([
+      {
+        file: 'custom.gguf',
+        url,
+        state: 'paused',
+        done: 63,
+        total: 100,
+        error: 'Free at least 40 more MiB and resume.',
+      },
+    ])
+    await flushPromises()
+    expect(panel.text()).toContain('40 more MiB')
+    await panel.get('[aria-label="Resume"]').trigger('click')
+    expect(local.download).toHaveBeenCalledWith(url, 'custom.gguf', undefined)
+    panel.unmount()
+    ai.$dispose()
+  })
+
   it('shows a custom transfer failure inline and retries with the original source and checksum', async () => {
     const { panel, local } = setup([
       {

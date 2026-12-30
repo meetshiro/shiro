@@ -10877,6 +10877,7 @@ export default {
         context: '{k}K context',
         size: '{gb} GB',
         progress: '{done} of {total} GB',
+        waitingConnection: 'Waiting for connection…',
         leftSoon: 'Less than a minute left',
         leftMinutes: 'About {n} minute left | About {n} minutes left',
         leftHours: 'About {n} hour left | About {n} hours left',
