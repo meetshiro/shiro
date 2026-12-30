@@ -23,6 +23,13 @@ import {
 } from './pricing'
 import { clientHeaders } from './client'
 import type { WelcomeDeck } from './welcome'
+import type {
+  AppStoreClaim,
+  AppStoreClaimed,
+  AppStoreOffer,
+  AppStoreSubscription,
+  BillingSource,
+} from './app-store'
 import {
   packCheckpoint,
   type E2ECheckpoint,
@@ -32,6 +39,7 @@ import {
 } from './e2e/protocol'
 
 export * from './pricing'
+export * from './app-store'
 
 /**
  * Shiro Cloud's account and project API (spec section 12), shared by every client and the
@@ -259,6 +267,16 @@ export interface Billing {
   interval: BillingInterval | null
   status: 'none' | 'active' | 'past_due' | 'canceled'
   /**
+   * Who bills the plan, and so where it is managed. Null without a plan. Older servers leave it
+   * out: they only know Stripe and gifts (`gift`).
+   */
+  source?: BillingSource | null
+  /**
+   * The account's App Store subscription, while Apple has one running for it: the plan itself, or
+   * one waiting behind another plan. Null or left out when there is none.
+   */
+  apple?: AppStoreSubscription | null
+  /**
    * This month's allowance and what is used of it, in credits. On a plan without hosted AI
    * (free, Core) it is the free allowance (`FREE_ALLOWANCE`), or 0 when the account has none.
    */
@@ -306,7 +324,7 @@ export interface Billing {
   /** The plan is cancelled and ends on this day, ISO, unless the writer keeps it. */
   cancelAt?: string | null
   /**
-   * A renewal failed: Stripe tries the card again, and the plan stays whole until this day, ISO.
+   * A renewal failed: Stripe (or Apple) tries again, and the plan stays whole until this day, ISO.
    * Only while `status` is `past_due`.
    */
   graceUntil?: string | null
@@ -931,6 +949,34 @@ export interface InviteForMe {
   from: { name: string; email: string }
   role: MemberRole
   chapters?: ChapterRoles
+  createdAt: string
+}
+
+/**
+ * Someone to block, named by where the writer meets them: a person in a book they share, whoever
+ * sent an invitation, the author of a gallery listing, an address (a reader, whoever wrote to
+ * them), or the author behind a reading link they were sent.
+ */
+export type BlockWho =
+  | { project: string; member: string }
+  | { invite: string }
+  | { listing: string }
+  | { email: string; name?: string }
+  | { review: string }
+
+/** Someone the writer blocked, by the name and address the writer saw. */
+export interface BlockedPerson {
+  id: string
+  name: string
+  email?: string
+  /** Known by a pen name only, from a reading link: blocks what they send, and nothing else. */
+  penName?: true
+  /**
+   * Their id in the cloud projects they and the writer are both in, while there are some, for the
+   * app to hide them there; and which projects.
+   */
+  member?: string
+  projects?: { id: string; title: string }[]
   createdAt: string
 }
 
@@ -1562,7 +1608,16 @@ export interface SignInProviders {
    * app offers them only where it can run one for this RP ID. Older servers leave it out.
    */
   passkey?: string
+  /**
+   * The phone apps whose passkeys Shiro Cloud takes, each once it is set up there. A phone app
+   * that is not named shows no passkeys: the system would make or use one, and Shiro Cloud would
+   * refuse it. Left out when there is none, and by older servers.
+   */
+  passkeyApps?: PasskeyApp[]
 }
+
+/** A phone app that runs passkeys through the system's own sheet. */
+export type PasskeyApp = 'ios' | 'android'
 
 /**
  * `second`: the address is proven, and the account has two-step sign-in: the app that asked now
@@ -2701,6 +2756,18 @@ export class CloudApi {
   receipt(id: string) {
     return this.call<{ url: string }>('GET', `/billing/receipt/${encodeURIComponent(id)}`)
   }
+  /** Whether this account can buy a plan in the iOS app, and the token its purchases carry. */
+  appStore() {
+    return this.call<AppStoreOffer>('GET', '/billing/app-store')
+  }
+  /**
+   * Hands Shiro Cloud what StoreKit signed (a purchase, a renewal, what Restore found). It checks
+   * Apple's signature itself and answers what became of each. Safe to send twice.
+   */
+  claimAppStore(transactions: string[]) {
+    const body: AppStoreClaim = { transactions }
+    return this.call<AppStoreClaimed>('POST', '/billing/app-store/transactions', body)
+  }
   /** The AI history, newest first; pass `next` from a page to read the one after it. */
   aiCalls(before?: string) {
     const q = before ? `?before=${encodeURIComponent(before)}` : ''
@@ -3008,6 +3075,17 @@ export class CloudApi {
   }
   declineInvite(id: string) {
     return this.call<void>('POST', `/invites/${encodeURIComponent(id)}/decline`)
+  }
+  /** The people the writer blocked, latest first. */
+  blocks() {
+    return this.call<BlockedPerson[]>('GET', '/blocks')
+  }
+  /** Blocks someone. They are not told, and leave the projects the writer owns. */
+  block(who: BlockWho) {
+    return this.call<BlockedPerson>('POST', '/blocks', who)
+  }
+  unblock(id: string) {
+    return this.call<void>('DELETE', `/blocks/${encodeURIComponent(id)}`)
   }
   webhooks() {
     return this.call<Webhook[]>('GET', '/webhooks')

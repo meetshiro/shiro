@@ -10,7 +10,7 @@ import { useDecksStore } from '../stores/decks'
 
 // Where the link printed in a deck's box lands (`#/decks/add?code=…`, docs/decks.md): the code
 // typed in already, one button to add the deck to the writer's shelf. Phone store builds unlock
-// nothing, so there the page only says where to add it.
+// nothing, so there the page only says so.
 const { t } = useI18n()
 const route = useRoute()
 const decks = useDecksStore()
@@ -29,7 +29,9 @@ const back = computed(() => route.fullPath)
     <div class="card">
       <BrandArt name="enso-draw" class="enso" />
       <h1>{{ t('decks.add.title') }}</h1>
-      <p v-if="store" data-testid="deck-add-store">{{ t('decks.add.store') }}</p>
+      <p v-if="store" data-testid="deck-add-store">
+        {{ t(decks.appStore ? 'appStore.codes' : 'decks.add.store') }}
+      </p>
       <template v-else>
         <p>{{ t('decks.add.body') }}</p>
         <DeckRedeem :initial="code" />

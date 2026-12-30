@@ -40,6 +40,7 @@ import {
 } from '../../composables/useHistoryList'
 import { useProjectRole } from '../../composables/useProjectRole'
 import { useAccountStore } from '../../stores/account'
+import { useAppStoreStore } from '../../stores/appStore'
 import { useRouter } from 'vue-router'
 import { useExactTime } from '../../composables/useRelativeTime'
 import { saveEverything } from '../../composables/saving'
@@ -103,8 +104,8 @@ const h = useHistoryList(
   scene,
   (e) => (!props.outline || isOutlineChange(e, isNote)) && inWindow(e.end),
 )
-/** A phone app from a store sells nothing, and says nothing of buying (decision B6). */
-const store = !!useBackend().store
+/** A phone app from a store that sells no plan says nothing of one (stores/appStore). */
+const shop = useAppStoreStore()
 const seePlans = () => void router.push({ name: 'settings', params: { section: 'plan' } })
 
 // ---------------------------------------------------------------- the scene's versions
@@ -795,8 +796,8 @@ const filters = computed<HistoryFilter[]>(() =>
       </ol>
       <p v-if="!timeline.length" class="empty">{{ t('versions.empty') }}</p>
       <p v-if="limited" class="plan-line" data-testid="versions-plan-line">
-        {{ t('versions.freeWindow') }}
-        <button v-if="!store" type="button" class="plan-link" @click="seePlans">
+        {{ t(shop.offersPlans ? 'versions.freeWindow' : 'versions.freeWindowStore') }}
+        <button v-if="shop.offersPlans" type="button" class="plan-link" @click="seePlans">
           {{ t('versions.seePlans') }}
         </button>
       </p>
@@ -948,8 +949,8 @@ const filters = computed<HistoryFilter[]>(() =>
         }}
       </p>
       <p v-if="limited" class="plan-line" data-testid="versions-plan-line">
-        {{ t('versions.freeWindow') }}
-        <button v-if="!store" type="button" class="plan-link" @click="seePlans">
+        {{ t(shop.offersPlans ? 'versions.freeWindow' : 'versions.freeWindowStore') }}
+        <button v-if="shop.offersPlans" type="button" class="plan-link" @click="seePlans">
           {{ t('versions.seePlans') }}
         </button>
       </p>

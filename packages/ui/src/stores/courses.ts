@@ -271,6 +271,8 @@ export const useCoursesStore = defineStore('courses', () => {
     state,
     signedIn: computed(() => !!accountId.value),
     store: !!backend.store,
+    /** The iPhone and iPad app: Shiro Cloud lists only the courses that open there. */
+    appStore: !!backend.appStore,
     refresh,
     listing,
     forDeck,

@@ -11,7 +11,7 @@ import { useRouter } from 'vue-router'
 import { useBackend } from '../../backend/types'
 import { useAiStore } from '../../stores/ai'
 import { useUiStore } from '../../stores/ui'
-import { useBuy } from '../../composables/useBuy'
+import { useCreditStop } from '../../composables/useCreditStop'
 import { useOpeningStore } from '../../stores/opening'
 import { useShiroStore } from '../../stores/shiro'
 import { useWorkspaceStore } from '../../stores/workspace'
@@ -141,11 +141,13 @@ const renews = computed(() =>
   ai.billing?.renewsAt ? d(new Date(ai.billing.renewsAt), { month: 'long', day: 'numeric' }) : '',
 )
 const ui = useUiStore()
-const pay = useBuy()
-// The way on from a used month: the plans sheet on the free allowance, a pack on a plan.
+const credit = useCreditStop()
+// The way on from a used month: the plans sheet on the free allowance, a pack on a plan. The iOS
+// app sells no pack: the plan above.
 function buy() {
   if (ai.freeAi) ui.plans = {}
-  else void pay.pack('small')
+  else if (backend.store) ui.plans = credit.next.value ? { pick: credit.next.value } : {}
+  else void credit.buy.pack('small')
 }
 
 // The month's credits are back after running out last period (pick 7A): said once a period, on
@@ -249,7 +251,7 @@ function onPickStart(e: Event) {
         <p class="headline">{{ t('cloudStop.free.usedTitle') }}</p>
         <p class="text" data-testid="shiro-refill-free">
           {{
-            backend.store
+            !credit.offers.value
               ? t('credit.store.back', { date: renews })
               : t('cloudStop.free.used', {
                   date: renews,
@@ -263,13 +265,26 @@ function onPickStart(e: Event) {
         <p class="headline">{{ t('shiro.start.refillTitle', { date: renews }) }}</p>
         <p class="text">
           {{
-            t(backend.store ? 'credit.store.back' : 'cloudStop.credits.noCredits', { date: renews })
+            t(
+              !credit.offers.value
+                ? 'credit.store.back'
+                : backend.store
+                  ? 'appStore.out'
+                  : 'cloudStop.credits.noCredits',
+              { date: renews },
+            )
           }}
         </p>
       </template>
       <div class="actions">
-        <button v-if="!backend.store" type="button" class="action primary" @click="buy">
-          {{ t(ai.freeAi ? 'settings.ai.tasks.sources.plan' : 'cloudStop.buy') }}
+        <button
+          v-if="credit.offers.value"
+          type="button"
+          class="action primary"
+          data-testid="shiro-refill-buy"
+          @click="buy"
+        >
+          {{ t(ai.freeAi || backend.store ? 'settings.ai.tasks.sources.plan' : 'cloudStop.buy') }}
         </button>
         <button type="button" class="action" @click="ownModel">
           {{ t('shiro.start.refillOwn') }}

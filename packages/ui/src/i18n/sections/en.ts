@@ -32,6 +32,7 @@ export default {
     'Nothing in the project uses these images any more: no section, note, World entry, snapshot or earlier draft. Tick the ones to move to the trash.',
   'comments.removedScene': 'A removed section',
   'palette.readScene': 'Read section aloud',
+  'palette.phonePlaceholder': 'Find a section, a name, a note',
   'palette.placeholderScope.scenes': 'Search sections and notes',
   'palette.replaceHint':
     'Opens the project’s find and replace with these words, to change them in every section that holds them.',
@@ -550,6 +551,8 @@ export default {
   'here.noFindings': 'No findings in this section.',
   'projectSnapshots.hint':
     'Shiro Cloud keeps the whole project as it was each hour and each day. Pick a day to bring everything back to it: sections, notes, World, files and settings. A free account goes back to yesterday, Shiro Cloud to 90 days.',
+  'projectSnapshots.hintStore':
+    'Shiro Cloud keeps the whole project as it was each hour and each day. Pick a day to bring everything back to it: sections, notes, World, files and settings.',
   'projectSnapshots.confirmMessage':
     'Every section, note, entry and file comes back as it was then, on every device. What was added since goes to the trash, and the project as it is now is kept, so you can come back to it.',
   'versions.outlineLede':
@@ -806,4 +809,5 @@ export default {
   'start.ledger.nothing':
     'No setups planned yet: Shiro plans them before the first section it drafts.',
   'japanese.site.scene': 'This section',
+  'offline.sync.scenes': '{n} section | {n} sections',
 } satisfies Record<string, string>

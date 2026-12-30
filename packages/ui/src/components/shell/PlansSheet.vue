@@ -22,20 +22,27 @@ import { useBackend } from '../../backend/types'
 import { useBuy } from '../../composables/useBuy'
 import { useAccountStore } from '../../stores/account'
 import { useAiStore } from '../../stores/ai'
+import { useAppStoreStore } from '../../stores/appStore'
+import { useCheckoutStore } from '../../stores/checkout'
 import { useUiStore } from '../../stores/ui'
+import AppStorePlans from '../settings/AppStorePlans.vue'
 import CreditPond from './CreditPond.vue'
 
 // The plans, over what the writer was doing (pick 2A): Plus, Pro and Max in words of Shiro a
 // month, Pro marked, yearly first, a price being what is paid (the year's or the month's). Continue goes to Stripe's page (a writer already on a plan
 // confirms the switch there), then the waiting sheet, then whatever waited for credits runs.
 // Not now puts the writer back where they were. Opened by the credit card (`ui.plans`).
+// In the iPhone and iPad app the plans are Apple's (AppStorePlans); a plan Apple bills is changed
+// with Apple only, which is all the sheet says of it elsewhere.
 const { t, n, locale } = useI18n()
 const ui = useUiStore()
 const ai = useAiStore()
 const account = useAccountStore()
 const backend = useBackend()
 const router = useRouter()
+const checkout = useCheckoutStore()
 const buy = useBuy()
+const shop = useAppStoreStore()
 
 const AI_PLANS: PaidPlan[] = ['cloud', 'cloud-pro', 'cloud-max']
 const current = computed(() => account.account?.plan ?? 'free')
@@ -75,9 +82,32 @@ const billed = computed(() =>
 )
 const switching = computed(() => current.value !== 'free')
 
+/** What this app can offer here: Shiro's own checkout, Apple's, or nothing. */
+const way = computed<'web' | 'apple' | 'none'>(() => {
+  // Not known yet: the plans' own place says so, and asks.
+  if (backend.store) return (shop.sells || shop.unsure) && offered.value.length ? 'apple' : 'none'
+  return shop.byApple || !offered.value.length ? 'none' : 'web'
+})
+const title = computed(() => {
+  if (!backend.store && shop.byApple) return t('appStore.billedBy')
+  return t(backend.store && way.value === 'none' ? 'credit.store.notTitle' : 'credit.sheet.title')
+})
+const lead = computed(() => {
+  if (!backend.store) return t(shop.byApple ? 'appStore.elsewhere' : 'credit.sheet.lead')
+  if (way.value === 'apple') return t('credit.sheet.lead')
+  if (shop.blocked) return t(`appStore.blocked.${shop.blocked}`)
+  if (backend.appStore) return t(shop.open ? 'appStore.creditsOnly' : 'appStore.notSold')
+  return t('settings.plan.store')
+})
+
 function close() {
   ui.plans = null
 }
+// Bought through Apple: the thank you takes over, and what waited runs.
+watch(
+  () => checkout.paid,
+  (p) => p && backend.store && close(),
+)
 async function go() {
   if (!account.account) {
     close()
@@ -102,13 +132,10 @@ function compare() {
           <CreditPond :level="1" mood="dawn" />
         </div>
         <div class="body">
-          <DialogTitle class="title">{{
-            t(backend.store ? 'credit.store.notTitle' : 'credit.sheet.title')
-          }}</DialogTitle>
-          <DialogDescription class="lead">{{
-            t(backend.store ? 'settings.plan.store' : 'credit.sheet.lead')
-          }}</DialogDescription>
-          <template v-if="!backend.store && offered.length">
+          <DialogTitle class="title">{{ title }}</DialogTitle>
+          <DialogDescription class="lead">{{ lead }}</DialogDescription>
+          <AppStorePlans v-if="way === 'apple'" :only="offered" :pick="pick" />
+          <template v-if="way === 'web'">
             <div class="plan-interval" role="radiogroup" :aria-label="t('settings.plan.billed')">
               <button
                 v-for="i in ['year', 'month'] as const"
@@ -153,7 +180,7 @@ function compare() {
           <p v-if="buy.failed.value" class="err" role="alert">{{ t('settings.plan.failed') }}</p>
           <div class="actions">
             <button
-              v-if="!backend.store"
+              v-if="!backend.store && !shop.byApple"
               type="button"
               class="compare"
               data-testid="plans-compare"
@@ -166,7 +193,16 @@ function compare() {
               {{ t('credit.notNow') }}
             </button>
             <button
-              v-if="!backend.store && offered.length"
+              v-if="!backend.store && shop.byApple"
+              type="button"
+              class="shiro-button primary"
+              data-testid="plans-apple"
+              @click="shop.manage()"
+            >
+              {{ t('appStore.open') }}
+            </button>
+            <button
+              v-if="way === 'web'"
               type="button"
               class="shiro-button primary"
               :disabled="buy.busy.value"

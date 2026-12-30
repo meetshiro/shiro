@@ -9,6 +9,7 @@ import {
   type Spot,
   type SprintShare,
 } from '../cloud/presence'
+import { useBlocksStore } from './blocks'
 import { useWorkspaceStore } from './workspace'
 
 /** Another writer in the open cloud project, with their name and colour from the members list. */
@@ -87,6 +88,7 @@ export const AGENT_KEY = 'agent:'
 export const usePresenceStore = defineStore('presence', () => {
   const cloud = useBackend().cloud ?? null
   const workspace = useWorkspaceStore()
+  const blocks = useBlocksStore()
 
   /** The open project, when it is a cloud project whose sync is open on this device. */
   const project = computed(() => {
@@ -165,7 +167,8 @@ export const usePresenceStore = defineStore('presence', () => {
   const peers = computed<PeerView[]>(() =>
     raw.value.flatMap((p) => {
       const who = people.value.get(p.user)
-      if (!who) return []
+      // Someone the writer blocked is not shown: not their face, their caret nor their typing.
+      if (!who || blocks.isMember(p.user)) return []
       const { self, ...rest } = p
       return [{ ...rest, ...who, key: peerKey(p), self: !!self }]
     }),

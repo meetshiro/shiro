@@ -8,7 +8,8 @@ with. All of these belong to Qualia LP.
 
 - The name "Shiro" and "Shiro Cloud", in any language or styling.
 - The logo: the heron seal, the lockup and the app icons (`packages/ui/src/assets/brand/`,
-  `apps/desktop/src-tauri/icons/`).
+  `apps/desktop/src-tauri/icons/`), and the README's pictures and buttons (`.github/readme/`, except
+  the logos in `agents/` and `models/`, which belong to their owners).
 - The app's pictures, illustrations, scenes and music: everything under `packages/ui/src/assets/`
   other than code, the focus nooks' art and sounds, the deck pictures, the What's new pictures and
   the music the app downloads. These are © Qualia LP, all rights reserved, unless a file next to

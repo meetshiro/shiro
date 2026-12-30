@@ -14,6 +14,7 @@ import { guardStrayDrops } from './dropGuard'
 import { dropKeylessKeys } from './keylessKeys'
 import { trackFileDrags } from './drop/fileDrag'
 import { trackItemDrags } from './drop/itemDrag'
+import { markSitePages } from './storeApp'
 import { savedLocale } from './stores/ui'
 import { keepPhoneScale } from './composables/useKeyboardInset'
 
@@ -55,7 +56,10 @@ export function createShiroApp(options: ShiroAppOptions = {}) {
     void router.isReady().then(() => whenIdle(() => void loadMessages('en').catch(() => {}), 5000))
   app.use(router)
   app.provide(PlatformKey, options.platform ?? detectPlatform())
-  app.provide(BackendKey, options.backend ?? new MemoryBackend())
+  const backend: Backend = options.backend ?? new MemoryBackend()
+  // From a store app, every page of the website opens without the links that sell.
+  if (backend.store) markSitePages(backend)
+  app.provide(BackendKey, backend)
   return { app, router }
 }
 
@@ -115,6 +119,7 @@ export {
 } from './secrets/gate'
 export { sampleVault } from './backend/sample'
 export type { NativeSpeech } from './speech'
+export type { AppStoreOutcome, AppStoreProduct, AppStorePurchases } from './appStore'
 export {
   DictationFailure,
   type DictationError,
@@ -125,6 +130,7 @@ export {
 } from './dictation'
 export { pcmBase64 } from './dictation/memo'
 export { Cloud, type CloudOptions, type SyncProvider, type SyncStatus } from './cloud/cloud'
+export type { NetworkState, NetworkWatch, UnsentMirror } from './cloud/offline'
 // Passkeys: what a host passes as `CloudOptions.passkeys`.
 export {
   browserPasskeys,

@@ -22,10 +22,14 @@ const others = computed(() => courses.list.filter((l) => !l.held))
     </header>
     <main class="page">
       <h1>{{ t('courses.title') }}</h1>
-      <p class="lede">{{ t('courses.lede') }}</p>
+      <p class="lede">{{ t(courses.store ? 'courses.ledeStore' : 'courses.lede') }}</p>
       <p v-if="!courses.signedIn" class="quiet">{{ t('courses.signIn') }}</p>
       <p v-else-if="!courses.list.length" class="quiet">
-        {{ courses.state === 'loading' ? t('courses.loading') : t('courses.none') }}
+        {{
+          courses.state === 'loading'
+            ? t('courses.loading')
+            : t(courses.appStore ? 'appStore.noCourses' : 'courses.none')
+        }}
       </p>
       <section v-if="courses.held.length" class="group">
         <h2 class="t-section-title">{{ t('courses.yours') }}</h2>

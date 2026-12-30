@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import type { Comment } from '@shiro/core'
+import type { Comment, CommentReply } from '@shiro/core'
 import {
   ArrowUp,
   ArrowUpRight,
+  Ban,
   Check,
   CircleAlert,
   Clock,
@@ -28,7 +29,10 @@ import { useProjectRole } from '../../composables/useProjectRole'
 import { useReferences } from '../../composables/useReferences'
 import { useReplyAfterShiro } from '../../composables/replyAfterShiro'
 import { useRelativeTime } from '../../composables/useRelativeTime'
+import { useBackend } from '../../backend/types'
 import { useAiStore } from '../../stores/ai'
+import { useBlocksStore } from '../../stores/blocks'
+import { useCommentWritersStore } from '../../stores/commentWriters'
 import { useCommentsStore } from '../../stores/comments'
 import { usePassesStore } from '../../stores/passes'
 import { peerName, usePresenceStore } from '../../stores/presence'
@@ -79,6 +83,32 @@ const role = useProjectRole()
 const { me, isCloud } = useCommentAuthor()
 
 const c = computed(() => props.comment)
+
+// Someone the writer blocked, in a project they are both in: what they wrote is folded, with a way
+// to read it, since the thread is about the writer's text too.
+const blocks = useBlocksStore()
+const writers = useCommentWritersStore()
+/** What the writer chose to read all the same: the comment's id, or `id#n` for a reply. */
+const read = ref(new Set<string>())
+const show = (key: string) => (read.value = new Set(read.value).add(key))
+const folded = computed(() => !read.value.has(c.value.id) && writers.hides(c.value))
+const foldedReply = (r: CommentReply, i: number) =>
+  !read.value.has(`${c.value.id}#${i}`) && writers.hides(c.value, r)
+/** The people who may be blocked from this thread: co-authors, and the reader of a review link. */
+const cloud = useBackend().cloud ?? null
+const blockable = computed(() => writers.blockable(c.value))
+function block(member: string, name: string) {
+  const project = presence.project
+  if (project) blocks.ask({ name, who: { project, member } })
+}
+/** A reader is known by their address, which their invitation holds, if they gave one. */
+async function blockReader() {
+  const { link, reader } = c.value.review ?? {}
+  const list = link && cloud ? await cloud.api.reviewReaders(link).catch(() => []) : []
+  const email = list.find((r) => r.id === reader)?.email
+  if (email) blocks.ask({ name: c.value.author, who: { email, name: c.value.author } })
+  else notices.say({ text: t('blocking.noAddress', { name: c.value.author }) })
+}
 /** This writer's role on the comment's scene: viewers only read the thread. */
 /** A Carnet's page a comment is on, when it is not on a scene. */
 const page = computed(() => {
@@ -326,6 +356,17 @@ defineExpose({ startReply })
 
 <template>
   <article
+    v-if="folded"
+    class="comment-card folded"
+    :aria-label="t('blocking.comment')"
+    :data-comment-card="comment.id"
+    data-testid="blocked-comment"
+  >
+    <span>{{ t('blocking.comment') }}</span>
+    <button type="button" class="link" @click="show(comment.id)">{{ t('blocking.show') }}</button>
+  </article>
+  <article
+    v-else
     ref="card"
     class="comment-card"
     :class="{ active, fresh: fresh.has(comment.id) }"
@@ -413,6 +454,21 @@ defineExpose({ startReply })
                 @select="comments.share([comment.id])"
               />
               <MenuRow
+                v-for="p in blockable"
+                :key="p.member"
+                :icon="Ban"
+                :label="t('blocking.blockName', { name: p.name })"
+                data-testid="comment-block"
+                @select="block(p.member, p.name)"
+              />
+              <MenuRow
+                v-if="comment.source === 'review' && comment.review?.reader && cloud?.state.account"
+                :icon="Ban"
+                :label="t('blocking.blockName', { name: comment.author })"
+                data-testid="comment-block"
+                @select="blockReader"
+              />
+              <MenuRow
                 v-if="mayDelete"
                 :icon="Trash2"
                 :label="t('comments.delete')"
@@ -478,10 +534,16 @@ defineExpose({ startReply })
           · {{ r.shiro.model }}</span
         >
       </p>
+      <p v-else-if="foldedReply(r, i)" class="folded" data-testid="blocked-reply">
+        <span>{{ t('blocking.reply') }}</span>
+        <button type="button" class="link" @click="show(`${comment.id}#${i}`)">
+          {{ t('blocking.show') }}
+        </button>
+      </p>
       <p v-else class="meta">
         <b>{{ r.author }}</b> · {{ ago(r.at) }}
       </p>
-      <MarkdownText class="text" :text="r.text" compact />
+      <MarkdownText v-if="r.shiro || !foldedReply(r, i)" class="text" :text="r.text" compact />
     </div>
     <p v-if="replyingLine" class="note replying" role="status" data-testid="comment-replying">
       {{ replyingLine }} <span class="dots" aria-hidden="true"><i /><i /><i /></span>

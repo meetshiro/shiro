@@ -20,6 +20,7 @@ import {
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { useBackend } from '../../backend/types'
 import { useOpenExtras } from '../../extras/open'
 import { impliedBeyond, layerCounts, permissionLabels } from '../plugins/summary'
 import { usePluginsStore, type InstalledPlugin, MY_TEMPLATES_PREFIX } from '../../stores/plugins'
@@ -33,6 +34,8 @@ import MyTemplates from '../templates/MyTemplates.vue'
 // and, for authors, installing from a link or a folder.
 const { t, locale, d } = useI18n()
 const { asking, askOpen, ask, confirmAsk } = useConfirm()
+// An app from a phone store runs only the plugins built into it: no link, no folder, no update.
+const store = !!useBackend().store
 // Before the watcher below: it reads the store as it is set up.
 const plugins = usePluginsStore()
 // A listing that would replace a plugin of the writer's own: asked, never done without a word.
@@ -171,12 +174,12 @@ const mine = computed(() => plugins.installed)
 const fromProject = computed(() =>
   plugins.inProject.filter((p) => !plugins.installed.some((x) => x.manifest.id === p.manifest.id)),
 )
-/** Plugins that ship with Shiro, unless a copy of the same id replaces them. */
+/** Plugins that ship with Shiro, unless a copy of the same id that runs here replaces them. */
 const builtins = computed(() =>
   plugins.builtins.filter(
     (p) =>
-      !plugins.installed.some((x) => x.manifest.id === p.manifest.id) &&
-      !plugins.inProject.some((x) => x.manifest.id === p.manifest.id),
+      !plugins.installed.some((x) => x.manifest.id === p.manifest.id && !x.held) &&
+      !plugins.inProject.some((x) => x.manifest.id === p.manifest.id && !x.held),
   ),
 )
 const updateOf = (id: string) => plugins.updates.find((u) => u.id === id)
@@ -193,8 +196,11 @@ const inProject = (p: InstalledPlugin) =>
 
 <template>
   <p class="intro">{{ t('settings.plugins.intro') }}</p>
+  <p v-if="store" class="intro" data-testid="plugins-store-only">
+    {{ t('settings.plugins.storeOnly') }}
+  </p>
   <p class="extras-way">
-    {{ t('extras.openHint') }}
+    {{ t(store ? 'extras.openHintStore' : 'extras.openHint') }}
     <button
       type="button"
       class="shiro-button small"
@@ -207,12 +213,12 @@ const inProject = (p: InstalledPlugin) =>
 
   <div class="shiro-islands">
     <section class="shiro-island">
-      <p v-if="!mine.length && !fromProject.length" class="none">
+      <p v-if="!store && !mine.length && !fromProject.length" class="none">
         {{ t('settings.plugins.noneInstalled') }}
       </p>
       <div
         v-for="p in [...mine, ...fromProject, ...builtins]"
-        :key="p.manifest.id"
+        :key="`${p.origin} ${p.manifest.id}`"
         class="plugin"
         :data-testid="p.origin === 'builtin' ? 'plugin-builtin' : 'plugin-installed'"
         :data-plugin="p.manifest.id"
@@ -230,9 +236,14 @@ const inProject = (p: InstalledPlugin) =>
           <p>{{ describe(p.manifest) }}</p>
           <p v-if="p.blocked" class="err" role="alert">{{ t('settings.plugins.blocked') }}</p>
           <p v-else-if="p.removed" class="warn">{{ t('settings.plugins.removedListing') }}</p>
+          <p v-if="p.held" class="note held" data-testid="plugin-held">
+            {{ t('settings.plugins.held') }}
+          </p>
           <p
             v-if="
-              plugins.projectUpdates.some((u) => u.id === p.manifest.id) && p.origin === 'project'
+              !p.held &&
+              plugins.projectUpdates.some((u) => u.id === p.manifest.id) &&
+              p.origin === 'project'
             "
             class="warn"
           >
@@ -268,7 +279,10 @@ const inProject = (p: InstalledPlugin) =>
             }}</a>
           </small>
           <small
-            v-if="p.manifest.permissions.includes('ai') || p.manifest.permissions.includes('media')"
+            v-if="
+              !p.held &&
+              (p.manifest.permissions.includes('ai') || p.manifest.permissions.includes('media'))
+            "
           >
             {{
               plugins.usage[p.manifest.id]?.cap
@@ -307,7 +321,7 @@ const inProject = (p: InstalledPlugin) =>
           </p>
         </div>
         <div class="controls">
-          <template v-if="p.origin === 'project' && !plugins.scriptAllowed(p)">
+          <template v-if="p.origin === 'project' && !p.held && !plugins.scriptAllowed(p)">
             <button
               type="button"
               class="shiro-button primary"
@@ -316,7 +330,7 @@ const inProject = (p: InstalledPlugin) =>
               {{ t('settings.plugins.turnOn') }}
             </button>
           </template>
-          <template v-else-if="p.origin !== 'project'">
+          <template v-else-if="p.origin !== 'project' && !p.held">
             <label class="toggle">
               <span>{{ t('settings.plugins.on') }}</span>
               <button
@@ -362,7 +376,11 @@ const inProject = (p: InstalledPlugin) =>
             </button>
             <button
               v-if="
-                workspace.vault && p.origin !== 'project' && p.origin !== 'builtin' && !inProject(p)
+                workspace.vault &&
+                !p.held &&
+                p.origin !== 'project' &&
+                p.origin !== 'builtin' &&
+                !inProject(p)
               "
               type="button"
               class="link"
@@ -379,7 +397,7 @@ const inProject = (p: InstalledPlugin) =>
               {{ t('settings.plugins.removeFromProject') }}
             </button>
             <button
-              v-if="p.origin === 'file' && p.cloudId"
+              v-if="p.origin === 'file' && p.cloudId && !p.held"
               type="button"
               class="link"
               @click="submit(p)"
@@ -409,7 +427,7 @@ const inProject = (p: InstalledPlugin) =>
 
     <MyTemplates />
 
-    <section class="shiro-island">
+    <section v-if="!store" class="shiro-island" data-testid="plugins-developers">
       <h3 class="t-section-title">{{ t('settings.plugins.developers') }}</h3>
       <div class="row">
         <div>

@@ -43,6 +43,8 @@ import BookBar from './BookBar.vue'
 import GoalFlight from './GoalFlight.vue'
 import PresenceStack from './PresenceStack.vue'
 import StarredButton from './StarredButton.vue'
+import SyncDot from './SyncDot.vue'
+import { useOfflineStore } from '../../stores/offline'
 import SearchButton from './SearchButton.vue'
 import ExtrasButton from './ExtrasButton.vue'
 import InboxButton from '../inbox/InboxButton.vue'
@@ -129,6 +131,7 @@ const platform = usePlatform()
 const shortcuts = useShortcutsStore()
 const narrow = useMediaQuery('(max-width: 1199px)')
 const phone = useMediaQuery('(max-width: 699px)')
+const offlineStore = useOfflineStore()
 
 const workspace = useWorkspaceStore()
 const account = useAccountStore()
@@ -859,6 +862,10 @@ const bookTitle = computed(() => props.project?.title ?? '')
               </DropdownMenuRoot>
             </div>
             <template v-if="phone && project">
+              <SyncDot
+                v-if="project.storage === 'cloud' && offlineStore.signedIn"
+                :project-id="project.id"
+              />
               <button
                 v-if="focusable || active === 'write'"
                 type="button"

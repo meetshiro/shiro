@@ -4,6 +4,7 @@ import {
   AppWindow,
   BookOpen,
   Check,
+  CloudDownload,
   Copy,
   Ellipsis,
   LibraryBig,
@@ -38,6 +39,7 @@ import { useBackend } from '../../backend/types'
 import { useAccountStore } from '../../stores/account'
 import { usePenNamesStore } from '../../stores/pennames'
 import { useShelfStore } from '../../stores/shelf'
+import { useOfflineStore } from '../../stores/offline'
 import { useWorkspaceStore } from '../../stores/workspace'
 import ItemMenu from '../menu/ItemMenu.vue'
 import MenuSubRow from '../menu/MenuSubRow.vue'
@@ -92,6 +94,19 @@ const canLeaveSeries = computed(
     props.project.sharedBy === undefined &&
     !!backend.cloud,
 )
+/**
+ * Keep on this device (the Mac and iPhone apps): a cloud book downloads with its files and stays
+ * up to date, so it opens without a connection. Books opened here stay anyway.
+ */
+const offline = useOfflineStore()
+const canKeep = computed(
+  () => offline.opensOffline && props.project.storage === 'cloud' && !props.project.e2e,
+)
+const kept = computed(() => !!offline.book(props.project.id)?.kept)
+function toggleKeep() {
+  if (kept.value) void offline.remove(props.project.id).catch(() => undefined)
+  else void offline.download(props.project.id).catch(() => undefined)
+}
 const account = useAccountStore()
 async function leaveSeries() {
   await run(() => account.leaveCloudSeries(props.project.id))
@@ -229,6 +244,23 @@ async function remove() {
       <PinOff v-if="pinned" :size="16" :stroke-width="1.8" aria-hidden="true" />
       <Pin v-else :size="16" :stroke-width="1.8" aria-hidden="true" />{{
         t(pinned ? 'home.menu.unpin' : 'home.menu.pin')
+      }}
+    </DropdownMenuItem>
+    <DropdownMenuItem
+      v-if="canKeep"
+      class="shiro-menu-item item"
+      data-testid="project-keep"
+      :disabled="!offline.online && !kept"
+      @select="toggleKeep"
+    >
+      <CloudDownload :size="16" :stroke-width="1.8" aria-hidden="true" />{{
+        t(
+          offline.downloading[project.id]
+            ? 'offline.menu.downloading'
+            : kept
+              ? 'offline.menu.unkeep'
+              : 'offline.menu.keep',
+        )
       }}
     </DropdownMenuItem>
     <DropdownMenuSeparator class="shiro-menu-sep" />

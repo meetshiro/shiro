@@ -7,7 +7,7 @@ import { forYou, type ForYouItem } from '../composables/forYou'
 import { useProjectRole } from '../composables/useProjectRole'
 import { useAgentsStore } from './agents'
 import { useAlternativesStore } from './alternatives'
-import { useCommentsStore } from './comments'
+import { useCommentWritersStore } from './commentWriters'
 import { useNotificationsStore } from './notifications'
 import { useOnboardingStore } from './onboarding'
 import { useWorkspaceStore } from './workspace'
@@ -30,7 +30,7 @@ interface Kept {
  */
 export const useForYouStore = defineStore('forYou', () => {
   const workspace = useWorkspaceStore()
-  const comments = useCommentsStore()
+  const writers = useCommentWritersStore()
   const agents = useAgentsStore()
   const alts = useAlternativesStore()
   const onboarding = useOnboardingStore()
@@ -104,10 +104,11 @@ export const useForYouStore = defineStore('forYou', () => {
     // You › Notifications: a kind the writer turned off is not listed, nor counted.
     return forYou({
       me: me.value,
-      comments: comments.list,
+      // Nothing a blocked person said asks for the writer.
+      comments: writers.seen,
       proposals: role.full.value
         ? agents.proposals
-            .filter((p) => p.change.opState.includes('waiting'))
+            .filter((p) => p.change.opState.includes('waiting') && !writers.hidesName(p.client))
             .map((p) => ({
               id: p.change.id,
               client: p.client,

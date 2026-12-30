@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ACCENTS } from '@shiro/core'
 import { useMediaQuery } from '@vueuse/core'
-import { ChevronLeft, Search, X } from 'lucide-vue-next'
+import { ChevronLeft, Search, Shapes, X } from 'lucide-vue-next'
 import {
   DialogClose,
   DialogContent,
@@ -20,7 +20,9 @@ import LanguageMenu from '../components/base/LanguageMenu.vue'
 import ProgressPage from '../components/settings/ProgressPage.vue'
 import SettingsTitle from '../components/settings/SettingsTitle.vue'
 import { SETTINGS_ICONS } from '../components/settings/settingsIcons'
+import { useOfflineStore } from '../stores/offline'
 import { useBackend } from '../backend/types'
+import { useOpenExtras } from '../extras/open'
 import { matches } from '../composables/useShortcuts'
 import { whenIdle } from '../composables/whenIdle'
 import type { Locale } from '../i18n/locale'
@@ -28,6 +30,7 @@ import { loadMessages } from '../i18n/messages'
 import { useAccountStore } from '../stores/account'
 import { useAiStore } from '../stores/ai'
 import { useAiHistoryStore } from '../stores/aiHistory'
+import { useAppStoreStore } from '../stores/appStore'
 import { useEncryptionStore } from '../stores/encryption'
 import { useShortcutsStore } from '../stores/shortcuts'
 import { usePlatform } from '../platform'
@@ -43,6 +46,7 @@ const router = useRouter()
 const { t, locale } = useI18n()
 const ui = useUiStore()
 const workspace = useWorkspaceStore()
+const openExtras = useOpenExtras()
 
 // Each page is its own chunk, so opening You loads only the page shown. Progress, where the avatar
 // opens it, comes with You; the others follow when the browser is idle, so moving between pages
@@ -69,6 +73,7 @@ const pages = {
   EditorPrefs: () => import('../components/settings/EditorPrefs.vue'),
   AppearancePage: () => import('../components/settings/AppearancePage.vue'),
   PrivacyPage: () => import('../components/settings/PrivacyPage.vue'),
+  OfflinePage: () => import('../components/settings/OfflinePage.vue'),
   PenNamesPage: () => import('../components/settings/PenNamesPage.vue'),
   ReadersPage: () => import('../components/settings/ReadersPage.vue'),
   ShortcutsPage: () => import('../components/settings/ShortcutsPage.vue'),
@@ -95,6 +100,7 @@ const EncryptionPage = defineAsyncComponent(pages.EncryptionPage)
 const EditorPrefs = defineAsyncComponent(pages.EditorPrefs)
 const AppearancePage = defineAsyncComponent(pages.AppearancePage)
 const PrivacyPage = defineAsyncComponent(pages.PrivacyPage)
+const OfflinePage = defineAsyncComponent(pages.OfflinePage)
 const PenNamesPage = defineAsyncComponent(pages.PenNamesPage)
 const ReadersPage = defineAsyncComponent(pages.ReadersPage)
 const ShortcutsPage = defineAsyncComponent(pages.ShortcutsPage)
@@ -118,6 +124,7 @@ const device = [
   'shortcuts',
   'backups',
   'encryption',
+  'offline',
   'privacy',
   'about',
 ]
@@ -143,10 +150,13 @@ const groups = {
 // Gifts once signed in, outside phone store builds, which sell nothing.
 const encryption = useEncryptionStore()
 const account = useAccountStore()
+// Offline where the app opens without a connection (the Mac and iPhone apps), signed in.
+const offline = useOfflineStore()
 // With AI off everywhere, Shiro AI keeps only Overview, which holds the switch on and off, and
 // Requests while there are past requests to see or delete (picks A + E, then Overview,
 // 2026-11-25). The other pages return when AI is turned back on.
 const ai = useAiStore()
+const shop = useAppStoreStore()
 const history = useAiHistoryStore()
 const AI_PAGES = ['ai', 'providers', 'tasks', 'keys', 'models', 'skills', 'history']
 const hasHistory = computed(() => history.calls.length > 0 || history.days.length > 0)
@@ -161,6 +171,7 @@ const listed = (s: string) =>
   (!ai.off || !AI_PAGES.includes(s) || s === 'ai' || (s === 'history' && hasHistory.value)) &&
   (s !== 'backups' || !!backend.backups) &&
   (s !== 'encryption' || encryption.available) &&
+  (s !== 'offline' || offline.opensOffline) &&
   (s !== 'gifts' || (!!account.account && !backend.store)) &&
   (s !== 'usage' || !!account.account)
 // The search above the list keeps the pages whose name, or a setting on them (settings.find.keywords),
@@ -188,8 +199,14 @@ const finds = (text: string) => {
   const own = fold(text).split(/[^\p{L}\p{M}\p{N}]+/u)
   return words.value.every((w) => own.some((o) => o.startsWith(w)))
 }
+/**
+ * No search in a store's app leads to buying what it does not sell: extra credits never, plans only
+ * where they are sold.
+ */
+const keywordKey = (s: string) =>
+  (s === 'usage' && backend.store) || (s === 'plan' && !shop.offersPlans) ? `${s}Store` : s
 const keywordsOf = (s: string) =>
-  t(`settings.find.keywords.${s}`)
+  t(`settings.find.keywords.${keywordKey(s)}`)
     .split(',')
     .map((k) => k.trim())
     .filter(Boolean)
@@ -348,18 +365,20 @@ async function setLocale(l: Locale) {
       <DialogOverlay class="shiro-overlay you-overlay" />
       <DialogContent
         class="you"
+        :class="{ phone }"
         :aria-describedby="undefined"
         data-testid="you"
         @pointer-down-outside="outside"
         @focus-outside.prevent
         @escape-key-down="escape"
+        @open-auto-focus="(e: Event) => phone && e.preventDefault()"
         @keydown="findKey"
       >
         <!-- No visible title or Esc hint: the list names each page, and only the close button
              shows. The title stays for screen readers. -->
         <header class="head">
           <DialogTitle class="sr-only">{{ t('settings.title') }}</DialogTitle>
-          <DialogClose class="close" :aria-label="t('settings.close')">
+          <DialogClose v-if="!phone" class="close" :aria-label="t('settings.close')">
             <X :size="20" :stroke-width="1.8" aria-hidden="true" />
           </DialogClose>
         </header>
@@ -378,6 +397,18 @@ async function setLocale(l: Locale) {
             @select="select"
           >
             <template #top>
+              <!-- Phone (Settings B, picked 2026-12-29): ‹ back to where You was opened from, then
+                   the page's name in the serif, as a book page names itself. -->
+              <div v-if="phone" class="phone-head">
+                <DialogClose
+                  class="phone-close"
+                  :aria-label="t('settings.close')"
+                  data-testid="settings-phone-close"
+                >
+                  <ChevronLeft :size="24" :stroke-width="1.8" aria-hidden="true" />
+                </DialogClose>
+                <h2 class="phone-title">{{ t('settings.title') }}</h2>
+              </div>
               <div class="find">
                 <label class="find-field">
                   <Search :size="15" :stroke-width="1.8" aria-hidden="true" />
@@ -423,13 +454,28 @@ async function setLocale(l: Locale) {
                   <span class="who-line">{{ who.line }}</span>
                 </span>
               </a>
+              <!-- A phone has no rail to hold Extras: its way in from Home is here. -->
+              <button
+                v-if="phone && !words.length"
+                type="button"
+                class="nav-row extras-row"
+                data-testid="you-extras"
+                @click="openExtras()"
+              >
+                <Shapes :size="16" :stroke-width="1.8" aria-hidden="true" />
+                <span>{{ t('extras.title') }}</span>
+              </button>
             </template>
           </SectionList>
           <div v-if="!listing" class="page settings-page page-in" :class="{ bleed }">
-            <button v-if="phone" type="button" class="nav-back" @click="toList">
-              <ChevronLeft :size="16" :stroke-width="1.8" aria-hidden="true" />{{
-                t('shell.backToList')
-              }}
+            <button
+              v-if="phone"
+              type="button"
+              class="nav-back phone-back"
+              :aria-label="t('shell.backToList')"
+              @click="toList"
+            >
+              <ChevronLeft :size="24" :stroke-width="1.8" aria-hidden="true" />
             </button>
             <!-- Progress has its own heading, with the period beside it; Profile's sits on its glass;
                  an open skill's page leads with its own crumb back to Skills. -->
@@ -465,6 +511,7 @@ async function setLocale(l: Locale) {
             <EncryptionPage v-else-if="section === 'encryption'" />
             <ShortcutsPage v-else-if="section === 'shortcuts'" />
             <PrivacyPage v-else-if="section === 'privacy'" :project="project" />
+            <OfflinePage v-else-if="section === 'offline'" />
             <AboutPage v-else-if="section === 'about'" />
             <ProvidersPage
               v-else-if="section === 'providers' || section === 'keys' || section === 'models'"
@@ -579,6 +626,10 @@ async function setLocale(l: Locale) {
 .who-line {
   font: var(--type-ui-meta);
   color: var(--ink-faint);
+}
+/* Under the account, apart from the groups: it opens a window of its own. */
+.extras-row {
+  margin: 0 0 14px;
 }
 /* A window over the page behind, wide enough for the list and a page side by side. */
 .you {
@@ -695,6 +746,109 @@ h2 {
   .page,
   .page.bleed {
     margin-left: 0;
+  }
+}
+/* Phone (Settings B, picked 2026-12-29): on the paper, named in the serif; the account as a card;
+   groups named in sentence case with no line under them; each page a tall row on a hairline with a
+   chevron, and a page slides in from the right as on a phone. */
+.you.phone {
+  background: var(--paper);
+}
+.you.phone .settings {
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--space-2));
+}
+.phone-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+.phone-close,
+.phone-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+}
+.phone-title {
+  margin: 0;
+  font: 500 34px/1.05 var(--font-serif);
+  color: var(--ink);
+}
+.you.phone .find {
+  position: static;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+}
+.you.phone .sections .who.nav-row {
+  --nav-h: 64px;
+  margin: 0 0 var(--space-2);
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper-raised);
+}
+.you.phone .sections .who-name {
+  font: 500 19px/1.2 var(--font-serif);
+}
+.you.phone .sections :deep(.nav-group) {
+  padding: 22px 0 4px;
+}
+.you.phone .sections :deep(.nav-group .t-section-title) {
+  text-transform: none;
+  letter-spacing: 0;
+  font: var(--type-ui-meta);
+  font-weight: 600;
+  color: var(--ink-faint);
+}
+.you.phone .sections :deep(.nav-group-hint) {
+  display: none;
+}
+.you.phone .sections :deep(.nav-row) {
+  --nav-h: 50px;
+  gap: 14px;
+  padding-inline: 2px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--ink);
+  font: var(--type-ui-body);
+  font-size: 16px;
+}
+.you.phone .sections :deep(.nav-row:not(.who):not(.external))::after {
+  /* Drawn, not written: a written › would be read out as part of the row's name. */
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 14px;
+  margin-left: auto;
+  background: var(--ink-faint);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 14'%3E%3Cpath d='m1 1 6 6-6 6' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.you.phone .sections :deep(.nav-row:active) {
+  background: var(--hover);
+}
+.you.phone .sections :deep(.nav-row .icon) {
+  color: var(--ink-muted);
+}
+.you.phone .page {
+  animation: settings-push var(--dur-page, 0.28s) var(--ease-out, ease-out);
+}
+@keyframes settings-push {
+  from {
+    transform: translateX(14%);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .you.phone .page {
+    animation: none;
   }
 }
 </style>

@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronUp,
   Cloud,
+  CloudOff,
   Laptop,
   Minus,
   Pin,
@@ -44,6 +45,7 @@ import {
 } from './heronTakeoff'
 import { useBackend } from '../../backend/types'
 import { useShelfStore } from '../../stores/shelf'
+import { useOfflineStore } from '../../stores/offline'
 import { useWorkspaceStore } from '../../stores/workspace'
 import { useBookOpen } from '../../composables/useBookOpen'
 import { usePlatform } from '../../platform'
@@ -361,7 +363,28 @@ const titleOf = (p: HomeProject) =>
     : (retitled.value[p.summary.id] ?? p.summary.title)
 // A book opens from its cover (useBookOpen): it swings open and its page grows into Write.
 const { opening, open: openBook, back } = useBookOpen()
+// Offline, a cloud book with no copy on this device stays on the desk, faded with a cloud mark:
+// a tap says it needs a connection, in place, and goes nowhere.
+const offline = useOfflineStore()
+const farNote = ref<string | null>(null)
+let farTimer: ReturnType<typeof setTimeout> | undefined
+watch(
+  () => offline.online,
+  (on) => on && (farNote.value = null),
+)
+const onDeviceCount = computed(
+  () =>
+    props.items.filter((p) => p.summary.storage === 'cloud' && offline.onDevice(p.summary.id))
+      .length,
+)
+const anyCloud = computed(() => props.items.some((p) => p.summary.storage === 'cloud'))
 const open = async (p: HomeProject, cover?: EventTarget | null) => {
+  if (offline.far(p.summary)) {
+    farNote.value = p.summary.id
+    clearTimeout(farTimer)
+    farTimer = setTimeout(() => (farNote.value = null), 4000)
+    return
+  }
   const el = cover instanceof HTMLElement ? cover : undefined
   // A locked book asks for the passphrase here, before its cover moves.
   if (p.summary.locked && !(await encryption.ready())) return
@@ -811,6 +834,7 @@ function drop(target: { book: HomeProject } | { series: string }, e: DragEvent) 
     <DefineBook v-slot="{ book: b, k }">
       <div
         class="item"
+        :class="{ far: offline.far(b.summary) }"
         :data-flip="flipKey(b)"
         :data-sample="onboarding.isSample(b.summary.id) || undefined"
         :style="k === undefined ? undefined : { '--k': k }"
@@ -892,7 +916,18 @@ function drop(target: { book: HomeProject } | { series: string }, e: DragEvent) 
             {{ t('home.menu.failed') }}
           </p>
         </div>
-        <span class="meta">
+        <p
+          v-if="farNote === b.summary.id && offline.far(b.summary)"
+          class="far-note"
+          role="status"
+          data-testid="far-note"
+        >
+          {{ t('offline.home.farNote') }}
+        </p>
+        <span v-if="offline.far(b.summary)" class="meta far-meta" data-testid="far-meta">
+          <CloudOff :size="13" :stroke-width="1.8" aria-hidden="true" />{{ t('offline.needs') }}
+        </span>
+        <span v-else class="meta">
           <span class="tip" role="img" :aria-label="t(`home.storage.${storage(b)}`)">
             <component
               :is="STORAGE_ICON[storage(b)]"
@@ -946,6 +981,20 @@ function drop(target: { book: HomeProject } | { series: string }, e: DragEvent) 
         <slot name="actions" />
       </div>
     </div>
+    <p
+      v-if="!offline.online && anyCloud"
+      class="offline-line"
+      role="status"
+      data-testid="home-offline-line"
+    >
+      <CloudOff :size="14" :stroke-width="1.8" aria-hidden="true" />{{
+        t(
+          offline.reach === 'away' ? 'offline.home.away' : 'offline.home.line',
+          { n: n(onDeviceCount, 'count') },
+          onDeviceCount,
+        )
+      }}
+    </p>
     <div
       ref="gridEl"
       class="grid"
@@ -1341,6 +1390,28 @@ h2 {
   font: var(--type-ui-meta);
   color: var(--ink-faint);
   white-space: nowrap;
+}
+/* Offline: a cloud book not on this device. Faded, its cover a little grey, marked by a cloud. */
+.item.far :is(.cover-btn, .title) {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+  transition:
+    opacity 0.2s ease,
+    filter 0.2s ease;
+}
+.far-note {
+  margin: 4px 0 0;
+  font: var(--type-ui-meta);
+  color: var(--ink-muted);
+  white-space: normal;
+}
+.offline-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 14px;
+  font: var(--type-ui-meta);
+  color: var(--ink-muted);
 }
 /* A sample book from the first run: a quiet chip after the words, so it reads as one to explore. */
 .sample {

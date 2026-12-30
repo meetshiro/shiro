@@ -2,6 +2,7 @@
 import type { SetupQuestion } from '@shiro/core'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useAiStore } from '../../stores/ai'
 import {
   OWN_COVER,
   useStartCoverStore,
@@ -24,6 +25,7 @@ const props = defineProps<{ q?: SetupQuestion; picked?: string; pick?: (id: stri
 const emit = defineEmits<{ again: [] }>()
 const { t, locale } = useI18n()
 const cover = useStartCoverStore()
+const ai = useAiStore()
 
 const own = ref('')
 
@@ -77,14 +79,11 @@ const making = (c: CoverCard) => c.state === 'busy' || cover.revealing
 /** What a failure says: the chat's words for a provider's error, the step's own for the rest. */
 function why(f: CoverFailure | undefined) {
   if (!f) return t('start.cover.errors.other')
-  if (
-    f.kind === 'noModel' ||
-    f.kind === 'empty' ||
-    f.kind === 'plan' ||
-    f.kind === 'credits' ||
-    f.kind === 'paused'
-  )
+  if (f.kind === 'noModel' || f.kind === 'empty' || f.kind === 'plan' || f.kind === 'paused')
     return t(`start.cover.errors.${f.kind}`)
+  // An app that spends no extra credits does not name them.
+  if (f.kind === 'credits')
+    return t(ai.spendsExtra ? 'start.cover.errors.credits' : 'start.cover.errors.creditsStore')
   return t(`shiro.errors.${f.kind}`)
 }
 /** The cards that did not come, and why: said once under the row, the same reason once. */

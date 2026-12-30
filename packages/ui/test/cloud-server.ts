@@ -116,6 +116,8 @@ export function server() {
    */
   const passkeys = {
     rpId: 'localhost' as string | undefined,
+    /** The phone apps whose passkeys it takes (`passkeyApps`); null: it does not say. */
+    apps: null as ('ios' | 'android')[] | null,
     list: [] as (PasskeyInfo & { credentialId: string })[],
     most: 20,
     made: 0,
@@ -284,6 +286,7 @@ export function server() {
         google: true,
         apple: false,
         ...(passkeys.rpId ? { passkey: passkeys.rpId } : {}),
+        ...(passkeys.apps ? { passkeyApps: passkeys.apps } : {}),
       })
     if (path === '/auth/passkey/options') {
       if (!passkeys.rpId) return json({ code: 'not_set_up', message: 'No passkeys here' }, 503)

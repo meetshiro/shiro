@@ -6,6 +6,7 @@ import { MessageSquare, X } from 'lucide-vue-next'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { DRAFT_ANCHOR, useCommentsStore } from '../../stores/comments'
+import { useCommentWritersStore } from '../../stores/commentWriters'
 import { useUiStore } from '../../stores/ui'
 import { pageRect } from '../../uiZoom'
 import IconButton from '../base/IconButton.vue'
@@ -28,6 +29,7 @@ const props = defineProps<{
 const emit = defineEmits<{ back: [] }>()
 const { t } = useI18n()
 const comments = useCommentsStore()
+const writers = useCommentWritersStore()
 const ui = useUiStore()
 
 /** Room kept between the text and the notes, and between two notes. */
@@ -323,11 +325,18 @@ watch(
             type="button"
             class="peek"
             :class="{ shiro: byId.get(s.id)!.source === 'shiro' }"
-            :aria-label="t('comments.by', { name: byId.get(s.id)!.author })"
+            :aria-label="
+              writers.hides(byId.get(s.id)!)
+                ? t('blocking.comment')
+                : t('comments.by', { name: byId.get(s.id)!.author })
+            "
             data-testid="margin-note"
             @click="open(s.id)"
           >
-            <span class="peek-text">
+            <span v-if="writers.hides(byId.get(s.id)!)" class="peek-text">{{
+              t('blocking.comment')
+            }}</span>
+            <span v-else class="peek-text">
               <b>{{ byId.get(s.id)!.author }}</b>
               {{ plainMarkdown(byId.get(s.id)!.text) }}
             </span>

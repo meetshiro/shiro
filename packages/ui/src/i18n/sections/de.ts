@@ -32,6 +32,7 @@ export default {
     'Nichts im Projekt verwendet diese Bilder noch: kein Abschnitt, keine Notiz, kein Welt-Eintrag, kein Schnappschuss und kein früherer Entwurf. Hake die an, die in den Papierkorb sollen.',
   'comments.removedScene': 'Ein entfernter Abschnitt',
   'palette.readScene': 'Abschnitt vorlesen',
+  'palette.phonePlaceholder': 'Abschnitt, Name oder Notiz finden',
   'palette.placeholderScope.scenes': 'Abschnitte und Notizen durchsuchen',
   'palette.replaceHint':
     'Öffnet Suchen und Ersetzen des Projekts mit diesen Wörtern, um sie in jedem Abschnitt zu ändern, in dem sie vorkommen.',
@@ -577,6 +578,8 @@ export default {
   'here.noFindings': 'Keine Befunde in diesem Abschnitt.',
   'projectSnapshots.hint':
     'Shiro Cloud bewahrt das ganze Projekt so auf, wie es zu jeder Stunde und an jedem Tag war. Wähle einen Tag, um alles auf diesen Stand zurückzuholen: Abschnitte, Notizen, Welt, Dateien und Einstellungen. Ein kostenloses Konto reicht bis gestern zurück, Shiro Cloud bis zu 90 Tage.',
+  'projectSnapshots.hintStore':
+    'Shiro Cloud bewahrt das ganze Projekt so auf, wie es zu jeder Stunde und an jedem Tag war. Wähle einen Tag, um alles auf diesen Stand zurückzuholen: Abschnitte, Notizen, Welt, Dateien und Einstellungen.',
   'projectSnapshots.confirmMessage':
     'Jeder Abschnitt, jede Notiz, jeder Eintrag und jede Datei kehrt auf allen Geräten zu diesem Stand zurück. Was seitdem hinzukam, landet im Papierkorb, und das Projekt, wie es jetzt ist, bleibt erhalten, sodass du dahin zurückkannst.',
   'versions.outlineLede':
@@ -854,4 +857,5 @@ export default {
   'start.ledger.nothing':
     'Noch nichts geplant: Shiro plant es vor dem ersten Abschnitt, den es schreibt.',
   'japanese.site.scene': 'Dieser Abschnitt',
+  'offline.sync.scenes': '{n} Abschnitt | {n} Abschnitte',
 } satisfies Record<string, string>

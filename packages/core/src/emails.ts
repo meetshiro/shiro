@@ -41,15 +41,18 @@ export const EMAIL_KINDS = {
   passkey_removed: 'security',
   email_changed: 'security',
   account_deletion: 'security',
+  account_deletion_apple: 'security',
 
   welcome_core: 'plan',
   welcome_plus: 'plan',
   welcome_pro: 'plan',
   welcome_max: 'plan',
   welcome_people: 'plan',
+  welcome_apple: 'plan',
   card_declined: 'plan',
   plan_ending: 'plan',
   plan_ended: 'plan',
+  plan_twice: 'plan',
   refund_done: 'plan',
   calls_used: 'plan',
 

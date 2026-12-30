@@ -22,6 +22,7 @@ import {
   fromListing,
   item,
   mergeItems,
+  storeShelf,
   withOffers,
   type ExtraItem,
   type ExtrasContext,
@@ -439,7 +440,7 @@ export const useExtrasStore = defineStore('extras', () => {
         builtIn: p.origin === 'builtin',
         ai,
         languages: m.languages ?? [],
-        runsCode: !!m.main || !!m.contributes.panels?.length,
+        runsCode: !!p.held || !!m.main || !!m.contributes.panels?.length,
         localVersion: p.listing?.version ?? null,
         aliases: [`plugin:${m.id}`, ...(p.listing ? [`listing:${p.listing.id}`] : [])],
       })
@@ -498,15 +499,16 @@ export const useExtrasStore = defineStore('extras', () => {
   ])
 
   const ownedSet = computed(() => new Set(owned.value))
-  const items = computed(() =>
-    withOffers(
+  const items = computed(() => {
+    const all = withOffers(
       mergeItems(local.value, onlineItems.value),
       catalogue.value,
       ownedSet.value,
       locale.value,
       !!backend.store,
-    ),
-  )
+    )
+    return backend.store ? storeShelf(all) : all
+  })
 
   /** A nook can be tried when its scene is on this device, or its listing has a picture. */
   function tryable(x: ExtraItem) {

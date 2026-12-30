@@ -25,6 +25,8 @@ const chip = computed(() => {
   const l = props.listing
   if (l.held === 'free') return t('courses.held.free')
   if (l.held) return null
+  // A phone app from a store sells no deck, so what a course comes with is no way to it there.
+  if (courses.store) return null
   if (l.course.unlockedBy.some((s) => s.startsWith('deck-'))) return t('courses.card.withDeck')
   return courses.priceOf(l) || null
 })

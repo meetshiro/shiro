@@ -105,7 +105,7 @@ function toSignIn() {
       <DialogContent class="shiro-dialog redeem" data-testid="redeem-dialog">
         <DialogTitle class="shiro-dialog-title">{{ t('redeemCode.title') }}</DialogTitle>
         <DialogDescription v-if="backend.store" class="msg" data-testid="redeem-store">
-          {{ t('settings.plan.store') }}
+          {{ t(backend.appStore ? 'appStore.codes' : 'settings.plan.store') }}
         </DialogDescription>
         <template v-else-if="!account.account">
           <DialogDescription class="msg">{{ t('redeemCode.signIn') }}</DialogDescription>

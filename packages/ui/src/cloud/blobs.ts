@@ -1,4 +1,5 @@
 import { CLOUD_FILE_MAX_BYTES, CloudError, type BlobStore } from '@shiro/core'
+import type { FileCache } from './offline'
 
 /**
  * Files waiting to upload, kept on the device (IndexedDB) until Shiro Cloud has them. A project
@@ -126,6 +127,8 @@ export class CloudBlobs implements BlobStore {
     private spool: BlobSpool | null = null,
     private changed: () => void = () => {},
     private now: () => number = () => Date.now(),
+    /** Files kept on disk (offline.ts), so a book's pictures still show offline after a restart. */
+    private disk: FileCache | null = null,
   ) {
     // What waited when the app last closed goes first.
     this.restored = (spool?.list() ?? Promise.resolve([]))
@@ -144,10 +147,55 @@ export class CloudBlobs implements BlobStore {
     await this.restored
     const hit = this.cache.get(hash) ?? this.queue.get(hash)
     if (hit) return hit
+    const kept = await this.disk?.get(hash).catch(() => null)
+    if (kept) {
+      this.cache.set(hash, kept)
+      return kept
+    }
     const data = await this.remote.get(hash)
     this.cache.set(hash, data)
     this.known.set(hash, this.now())
+    void this.disk?.put(hash, data).catch(() => undefined)
     return data
+  }
+
+  /**
+   * Brings files onto this device's disk ahead of need, one at a time: a book downloaded for
+   * offline. Those already here are skipped; one that does not come is left for next time.
+   * Returns how many are on disk now.
+   */
+  async prefetch(hashes: Iterable<string>, signal?: AbortSignal): Promise<number> {
+    if (!this.disk) return 0
+    await this.restored
+    let n = 0
+    for (const hash of new Set(hashes)) {
+      if (signal?.aborted) break
+      if (await this.disk.has(hash).catch(() => false)) {
+        n++
+        continue
+      }
+      const here = this.queue.get(hash) ?? this.cache.get(hash)
+      try {
+        if (here) await this.disk.put(hash, here)
+        else if (this.online()) {
+          const data = await this.remote.get(hash)
+          this.known.set(hash, this.now())
+          await this.disk.put(hash, data)
+        } else continue
+        n++
+      } catch {
+        // Not there now: the next download tries again.
+      }
+    }
+    return n
+  }
+
+  /** What this book's files take on disk. */
+  stored(): Promise<{ files: number; bytes: number }> {
+    return (
+      this.disk?.size().catch(() => ({ files: 0, bytes: 0 })) ??
+      Promise.resolve({ files: 0, bytes: 0 })
+    )
   }
 
   async put(hash: string, data: Uint8Array) {
@@ -157,6 +205,7 @@ export class CloudBlobs implements BlobStore {
     this.queue.set(hash, data)
     // Kept on the device before the project lists it.
     await this.spool?.put(hash, data).catch(() => undefined)
+    void this.disk?.put(hash, data).catch(() => undefined)
     this.changed()
     await this.flush()
   }
@@ -250,6 +299,7 @@ export class CloudBlobs implements BlobStore {
   async discard() {
     await this.restored
     for (const hash of [...this.queue.keys()]) await this.forget(hash)
+    await this.disk?.clear().catch(() => undefined)
   }
 
   private async forget(hash: string) {

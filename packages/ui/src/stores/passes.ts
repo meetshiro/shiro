@@ -138,7 +138,9 @@ export const usePassesStore = defineStore('passes', () => {
     if (on) {
       const turned: string[] = []
       for (const id of d.plugins ?? []) {
-        const p = [...plugins.installed, ...plugins.builtins].find((x) => x.manifest.id === id)
+        const p = [...plugins.installed, ...plugins.builtins].find(
+          (x) => x.manifest.id === id && !x.held,
+        )
         if (!p || !p.enabled || p.blocked || !p.offIn.includes(project)) continue
         await plugins.setInProject(id, true)
         turned.push(id)

@@ -32,6 +32,7 @@ export default {
     'Plus rien dans le projet n’utilise ces images : ni section, ni note, ni fiche du Monde, ni instantané, ni brouillon. Cochez celles à mettre à la corbeille.',
   'comments.removedScene': 'Une section supprimée',
   'palette.readScene': 'Lire la section à voix haute',
+  'palette.phonePlaceholder': 'Trouver une section, un nom, une note',
   'palette.placeholderScope.scenes': 'Rechercher dans les sections et les notes',
   'palette.replaceHint':
     'Ouvre Rechercher et remplacer du projet avec ces mots, pour les changer dans chaque section qui les contient.',
@@ -570,6 +571,8 @@ export default {
   'here.noFindings': 'Rien à signaler dans cette section.',
   'projectSnapshots.hint':
     'Shiro Cloud garde le projet entier tel qu’il était chaque heure et chaque jour. Choisissez un jour pour tout y ramener : sections, notes, Monde, fichiers et réglages. Un compte gratuit remonte jusqu’à hier, Shiro Cloud jusqu’à 90 jours.',
+  'projectSnapshots.hintStore':
+    'Shiro Cloud garde le projet entier tel qu’il était chaque heure et chaque jour. Choisissez un jour pour tout y ramener : sections, notes, Monde, fichiers et réglages.',
   'projectSnapshots.confirmMessage':
     'Chaque section, note, fiche et fichier revient tel qu’il était, sur chaque appareil. Ce qui a été ajouté depuis va à la corbeille, et le projet tel qu’il est maintenant est gardé, pour pouvoir y revenir.',
   'versions.outlineLede':
@@ -843,4 +846,5 @@ export default {
   'start.ledger.nothing':
     'Rien de semé pour l’instant : Shiro le planifie avant la première section qu’il écrit.',
   'japanese.site.scene': 'Cette section',
+  'offline.sync.scenes': '{n} section | {n} sections',
 } satisfies Record<string, string>

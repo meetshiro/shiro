@@ -197,7 +197,7 @@ function onKey(e: KeyboardEvent) {
             ? t('courses.signIn')
             : courses.state === 'loading'
               ? t('courses.loading')
-              : t('courses.missing')
+              : t(courses.appStore ? 'appStore.course' : 'courses.missing')
         }}
       </p>
     </div>

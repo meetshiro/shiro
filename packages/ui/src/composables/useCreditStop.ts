@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useBackend } from '../backend/types'
 import { useAccountStore } from '../stores/account'
 import { useAiStore } from '../stores/ai'
+import { useAppStoreStore } from '../stores/appStore'
 import { useUiStore } from '../stores/ui'
 import { useBuy } from './useBuy'
 
@@ -29,11 +30,12 @@ export function useCreditStop(tile?: Ref<'pack' | 'plan'>) {
   const account = useAccountStore()
   const backend = useBackend()
   const buy = useBuy()
+  const shop = useAppStoreStore()
 
   const plan = computed(() => account.account?.plan ?? 'free')
   const b = computed(() => ai.billing)
   const left = computed(() => Math.max(0, (b.value?.allowance ?? 0) - (b.value?.used ?? 0)))
-  const extra = computed(() => (ai.paidAi ? (b.value?.credits ?? 0) : 0))
+  const extra = computed(() => (ai.paidAi ? ai.extraCredits : 0))
   const planName = (p: string) => t(`settings.plan.plans.${p}`)
 
   /** Which stop is up: also while it is folded away with Not now and its request still waits. */
@@ -63,13 +65,25 @@ export function useCreditStop(tile?: Ref<'pack' | 'plan'>) {
     return null
   })
 
-  /** The plan above the writer's, shown beside the pack whenever the month is used (Max has none). */
+  /**
+   * The plan above the writer's, shown beside the pack whenever the month is used. Max has none,
+   * nor has a plan Apple bills outside its own app: only Apple can change that one.
+   */
   const next = computed<PaidPlan | null>(() => {
+    if (shop.byApple && !shop.inApp) return null
     const p = plan.value as PaidPlan
     return hasHostedAi(p) ? (NEXT[p] ?? null) : null
   })
   /** The writer ran out last period too: the next plan is picked first, and the note says why. */
   const again = computed(() => b.value?.wall === 'last' && !!next.value)
+  /**
+   * Whether this app may name a plan to go on with. Always outside the stores' apps; in the iPhone
+   * and iPad app, while Shiro Cloud sells there and a plan above the writer's exists. Otherwise
+   * a store's app says what happened and no more.
+   */
+  const offers = computed(
+    () => !backend.store || (shop.sells && (!hasHostedAi(plan.value) || !!next.value)),
+  )
   const picked = computed(() => tile?.value ?? (again.value ? 'plan' : 'pack'))
 
   function seePlans(pick?: PaidPlan) {
@@ -86,12 +100,18 @@ export function useCreditStop(tile?: Ref<'pack' | 'plan'>) {
     if (k === 'continue') return ai.useCredits()
     if (k === 'core' || k === 'short') return seePlans(FIRST)
     if (k === 'out') {
+      // The iOS app sells plans through Apple, and never credits.
+      if (backend.store) return seePlans(next.value ?? undefined)
       if (picked.value === 'plan' && next.value)
         return void buy.plan(next.value, b.value?.interval ?? 'month')
       return addCredits()
     }
     if (k === 'paused')
-      return extra.value > 0 ? ai.useCredits() : ai.paidAi ? addCredits() : seePlans()
+      return extra.value > 0
+        ? ai.useCredits()
+        : ai.paidAi && !backend.store
+          ? addCredits()
+          : seePlans(next.value ?? undefined)
     return seePlans()
   }
   const primaryLabel = computed(() => {
@@ -99,6 +119,7 @@ export function useCreditStop(tile?: Ref<'pack' | 'plan'>) {
     if (k === 'continue') return t('credit.useCredits')
     if (k === 'core') return t('credit.switchTo', { plan: planName(FIRST) })
     if (k === 'short') return t('credit.upgradeTo', { plan: t(`settings.plan.short.${FIRST}`) })
+    if (k === 'out' && backend.store) return t('credit.seePlans')
     if (k === 'out')
       return picked.value === 'plan' && next.value
         ? t('credit.usePlan', { plan: planName(next.value) })
@@ -106,17 +127,17 @@ export function useCreditStop(tile?: Ref<'pack' | 'plan'>) {
     if (k === 'paused')
       return extra.value > 0
         ? t('credit.useCredits')
-        : ai.paidAi
+        : ai.paidAi && !backend.store
           ? t('credit.addCredits')
           : t('credit.seePlans')
     return t('credit.seePlans')
   })
-  /** A payment needs the app's own checkout: store builds sell nothing here. */
+  /** A payment needs a way to pay: the app's own checkout, or the App Store in the iOS app. */
   const sells = computed(() => {
     const k = kind.value
     if (k === 'continue') return true
     if (k === 'paused' && extra.value > 0) return true
-    return !backend.store
+    return offers.value
   })
 
   return {
@@ -126,6 +147,7 @@ export function useCreditStop(tile?: Ref<'pack' | 'plan'>) {
     extra,
     next,
     again,
+    offers,
     planName,
     seePlans,
     addCredits,

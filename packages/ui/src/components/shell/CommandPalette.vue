@@ -24,6 +24,7 @@ import {
   BookOpen,
   BookText,
   BookUser,
+  ChevronLeft,
   Columns2,
   Command as CommandIcon,
   CornerDownLeft,
@@ -34,6 +35,7 @@ import {
   FolderPlus,
   Globe,
   Highlighter,
+  Image as ImageIcon,
   History,
   House,
   ImageOff,
@@ -88,6 +90,7 @@ import { useReportStore } from '../../stores/report'
 import { useSprintStore } from '../../stores/sprint'
 import { useShortcutsStore } from '../../stores/shortcuts'
 import { useCommentsStore } from '../../stores/comments'
+import { useCommentWritersStore } from '../../stores/commentWriters'
 import { MANUSCRIPT_SIZES, useUiStore, type EditorFont } from '../../stores/ui'
 import { useFontsStore } from '../../stores/fonts'
 import { FONT_GROUPS, editorFontLabel } from '../../fonts/editor'
@@ -101,6 +104,7 @@ import { useOutlineDraftStore } from '../../stores/outlineDraft'
 import { useSettingUpStore } from '../../stores/settingUp'
 import { useStartStore } from '../../stores/start'
 import { helpUrl, matchHelp, type HelpPage } from '../../onboarding/help'
+import { PHONE } from '../../composables/phoneNav'
 
 // Cmd+K: search and commands in one list, and the project's only search (the header's Search the
 // project opens it). Inside a project it lists the bookmarks first, then searches every scene and
@@ -116,6 +120,7 @@ const ui = useUiStore()
 const hindiTyping = useHindiTyping()
 const inbox = useInboxStore()
 const comments = useCommentsStore()
+const writers = useCommentWritersStore()
 const route = useRoute()
 const router = useRouter()
 const platform = usePlatform()
@@ -230,6 +235,7 @@ interface Item {
     | 'replace'
     | 'ask'
     | 'help'
+    | 'inbox'
     | 'actions'
   label: string
   detail?: string
@@ -853,7 +859,8 @@ const commands = computed<Item[]>(() => {
       run: () => void backend.openWindow?.('/'),
     })
   // Shiro Courses (docs/courses.md): every course, and each one the writer holds to continue.
-  if (courses.signedIn) {
+  // The iPhone app lists only those that open there, so there may be none to go to.
+  if (courses.signedIn && (!courses.appStore || courses.list.length)) {
     list.push({
       id: 'courses',
       group: 'commands',
@@ -1082,6 +1089,10 @@ function meaningItems(textHits: number): Item[] {
 const recent = useRecentStore()
 const tabs = useDeskTabs()
 const wide = useMediaQuery('(min-width: 1000px)')
+// On a phone the palette is a page of its own that finds things (picked 2026-12-29, Search B): before
+// the writer types, what they opened last and their stars; then people, scenes with the sentence
+// found and the Inbox. Commands wait behind › (or >), so a search never starts with New pen name.
+const phone = useMediaQuery(PHONE)
 const mod = computed(() => (platform.mac ? '⌘' : 'Ctrl'))
 const thirdLens = computed(() => (workspace.world?.root === 'Research' ? 'research' : 'world'))
 
@@ -1108,6 +1119,7 @@ type Scope = 'commands' | 'world' | 'scenes' | 'comments' | 'shiro'
 /** A sign typed first narrows the list to one kind; it then shows as a chip in the field. */
 const SIGNS: Record<string, Scope> = {
   '>': 'commands',
+  '›': 'commands',
   '@': 'world',
   '#': 'scenes',
   '!': 'comments',
@@ -1151,6 +1163,8 @@ function clearScope() {
 /** The commands shown before the writer types, until they have run some of their own. */
 const TOP_COMMANDS = ['new-scene', 'snapshot', 'shiro', 'go-board', 'go-write']
 
+/** On a phone a scene, a book or a star is its serif title alone; a person is their initial. */
+const PLAIN_ON_PHONE: Item['group'][] = ['recent', 'bookmarks', 'results', 'projects', 'best']
 /** A row's icon: a lucide icon, or Shiro's ensō on what runs the AI. */
 type PaletteIcon = LucideIcon | typeof AiMark
 const COMMAND_ICONS: Record<string, PaletteIcon> = {
@@ -1330,7 +1344,25 @@ function restItems(marks: Item[], cmds: Item[]): Item[] {
       input.value?.focus()
     },
   }
-  return [...recents, ...marks, ...top, all]
+  return phone.value ? [...recents, ...marks] : [...recents, ...marks, ...top, all]
+}
+
+/** The Inbox's items whose words hold the search, for the phone's results. */
+function inboxItems(q: string): Item[] {
+  return [...inbox.unsorted, ...inbox.items]
+    .filter((i) => `${i.title} ${i.body}`.toLowerCase().includes(q))
+    .slice(0, 10)
+    .map<Item>((i) => ({
+      // A found item, not a command: no MCP tool stands for it (packages/ai/src/mcp/parity.ts).
+      id: ['inbox', i.path].join('-'),
+      group: 'inbox',
+      label: i.title || plainMarkdown(i.body).slice(0, 60),
+      detail: ago(new Date(i.at).getTime()),
+      icon: i.kind === 'voice' ? Mic : i.kind === 'photo' ? ImageIcon : StickyNote,
+      run: () => {
+        inbox.open = true
+      },
+    }))
 }
 
 /** Case and accents aside, for the best match. */
@@ -1526,9 +1558,9 @@ function projectResults(q: string, marks: Item[], cmds: Item[]): Item[] {
     (h) => !(h.hit?.match === 'title' && listed.has(`bookmark-doc-${h.hit.id}`)),
   )
   // Comment threads: their text (its Markdown read as plain words), their replies and the passage
-  // they quote.
+  // they quote. What someone the writer blocked said is not found.
   const shortLine = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s)
-  const said = comments.list
+  const said = writers.seen
     .filter((c) =>
       [c.text, c.quote, ...(c.replies ?? []).map((r) => r.text)].some((x) =>
         x.toLowerCase().includes(q),
@@ -1629,7 +1661,7 @@ function projectResults(q: string, marks: Item[], cmds: Item[]): Item[] {
     ...said,
     ...talked,
     ...(q ? meaningItems(hits.length + entries.length + said.length) : []),
-    ...cmds,
+    ...(phone.value ? inboxItems(q) : cmds),
     ...helpItems(q),
     ...replace,
     ...ask,
@@ -1662,7 +1694,18 @@ const listed = computed<Item[]>(() => {
           run: () => openBookmark(b),
         }))
     : []
-  if (!q && !s) return inProject.value ? restItems(marks, cmds) : cmds
+  if (!q && !s)
+    return inProject.value
+      ? restItems(marks, cmds)
+      : phone.value
+        ? workspace.projects.slice(0, 12).map<Item>((p) => ({
+            id: `p-${p.id}`,
+            group: 'projects',
+            label: p.title,
+            detail: p.series?.name,
+            run: () => router.push({ name: 'lens', params: { projectId: p.id, lens: 'write' } }),
+          }))
+        : cmds
   if (inProject.value && workspace.vault) {
     const all = projectResults(q, marks, cmds)
     return s ? all.filter((i) => SCOPE_GROUPS[s].includes(i.group)) : promoteBest(all, q)
@@ -1686,7 +1729,8 @@ const listed = computed<Item[]>(() => {
       run: () => ui.openLibrary('search', query.value.trim()),
     },
   ]
-  return [...promoteBest([...projects, ...cmds, ...helpItems(q)], q), ...everywhere]
+  const offeredCmds = phone.value ? [] : cmds
+  return [...promoteBest([...projects, ...offeredCmds, ...helpItems(q)], q), ...everywhere]
 })
 
 /** Every command is listed, alone: each kind of command gets its own heading. */
@@ -1721,6 +1765,7 @@ const placeholder = computed(() => {
   if (actionsFor.value) return t('palette.placeholderActions')
   if (scope.value)
     return t(`palette.placeholderScope.${scope.value}`, { lens: t(`lens.${thirdLens.value}`) })
+  if (phone.value && inProject.value) return t('palette.phonePlaceholder')
   return inProject.value ? t('palette.placeholder') : t('palette.placeholderHome')
 })
 
@@ -1921,13 +1966,15 @@ const groupName = (g: Item['group']): string =>
                       : t('palette.passages')
                     : g === 'projects'
                       ? t('palette.projects')
-                      : g === 'help'
-                        ? t('help.group')
-                        : g === 'actions'
-                          ? (actionsFor.value?.label ?? '')
-                          : g === 'ask' || g === 'replace'
-                            ? ''
-                            : t('palette.commands')
+                      : g === 'inbox'
+                        ? t('inbox.title')
+                        : g === 'help'
+                          ? t('help.group')
+                          : g === 'actions'
+                            ? (actionsFor.value?.label ?? '')
+                            : g === 'ask' || g === 'replace'
+                              ? ''
+                              : t('palette.commands')
 </script>
 
 <template>
@@ -1936,13 +1983,23 @@ const groupName = (g: Item['group']): string =>
       <DialogOverlay class="shiro-overlay palette-veil" />
       <DialogContent
         class="palette"
-        :class="{ wide: showPreview }"
+        :class="{ wide: showPreview, phone }"
         :aria-describedby="undefined"
         @escape-key-down="onEscape"
       >
         <DialogTitle class="sr-only">{{ t('palette.label') }}</DialogTitle>
         <div class="field">
-          <Search :size="16" :stroke-width="1.8" aria-hidden="true" />
+          <button
+            v-if="phone"
+            type="button"
+            class="back"
+            :aria-label="t('palette.close')"
+            data-testid="palette-back"
+            @click="close"
+          >
+            <ChevronLeft :size="22" :stroke-width="1.8" aria-hidden="true" />
+          </button>
+          <Search v-else :size="16" :stroke-width="1.8" aria-hidden="true" />
           <span v-if="actionsFor" class="chip" data-testid="palette-chip">{{
             actionsFor.label
           }}</span>
@@ -1993,8 +2050,12 @@ const groupName = (g: Item['group']): string =>
                 @mousemove="active = index"
                 @click="choose(index)"
               >
+                <span v-if="phone && item.entry" class="face" aria-hidden="true">{{
+                  item.label.trim().charAt(0).toUpperCase()
+                }}</span>
                 <component
                   :is="iconOf(item)"
+                  v-else-if="!phone || !PLAIN_ON_PHONE.includes(item.group)"
                   :size="16"
                   :stroke-width="1.8"
                   :fill="item.starred ? 'currentColor' : 'none'"
@@ -2024,7 +2085,14 @@ const groupName = (g: Item['group']): string =>
                 <kbd v-if="item.keys" class="keys-hint">{{ item.keys }}</kbd>
               </div>
             </div>
-            <p v-if="!items.length" class="none" role="status">
+            <p
+              v-if="phone && !query.trim() && !scope && !actionsFor"
+              class="phone-signs"
+              data-testid="palette-phone-commands"
+            >
+              {{ t('palette.phoneCommands') }}
+            </p>
+            <p v-if="!items.length && (query.trim() || scope)" class="none" role="status">
               {{ t('palette.empty', { q: `“${query}”` }) }}
             </p>
             <p v-if="inProject && meaning.progress" class="none" role="status">
@@ -2372,5 +2440,102 @@ mark {
   .hints {
     display: none;
   }
+}
+/* Phone (Search B): a page of its own on the paper, the words typed large in the book's serif on a
+   rule, results as serif titles with the sentence found under them, people by their initial. */
+.palette.phone {
+  inset: 0;
+  top: 0;
+  left: 0;
+  transform: none;
+  width: auto;
+  max-height: none;
+  height: calc(var(--viewport-height, calc(100 * var(--dvh))));
+  padding-top: env(safe-area-inset-top, 0px);
+  border-radius: 0;
+  background: var(--paper);
+  box-shadow: none;
+}
+.palette.phone .field {
+  gap: var(--space-2);
+  margin: var(--space-2) var(--space-5) var(--space-3) var(--space-3);
+  padding: 0 0 var(--space-2);
+  border-bottom: 1.5px solid var(--ink);
+}
+.palette.phone .field input {
+  font: 400 28px/1.2 var(--font-serif);
+}
+.palette.phone .field input::placeholder {
+  font-size: 20px;
+}
+.back {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 -6px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+}
+.palette.phone .list {
+  padding: 0 var(--space-3) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+}
+.palette.phone .group {
+  margin-top: var(--space-4);
+  text-transform: none;
+  letter-spacing: 0;
+  font: var(--type-ui-meta);
+  font-weight: 600;
+  color: var(--ink-faint);
+}
+.palette.phone .row {
+  min-height: 48px;
+  align-items: flex-start;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.palette.phone .row.on {
+  background: transparent;
+}
+.palette.phone .row:active {
+  background: var(--hover);
+}
+.palette.phone .label {
+  font: 400 19px/1.3 var(--font-serif);
+}
+.palette.phone .detail {
+  font: var(--type-ui-meta);
+}
+.palette.phone .snippet {
+  -webkit-line-clamp: 2;
+  font: italic 400 15px/1.45 var(--font-editor, var(--font-serif));
+  color: var(--ink-muted);
+  white-space: normal;
+}
+.palette.phone .keys-hint,
+.palette.phone .mono-count {
+  display: none;
+}
+.palette.phone .row .icon {
+  margin-top: 3px;
+}
+.face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--sheet-sunken);
+  font: 500 16px/1 var(--font-serif);
+  color: var(--ink);
+}
+.phone-signs {
+  margin: var(--space-5) var(--space-3) 0;
+  font: var(--type-ui-meta);
+  color: var(--ink-faint);
 }
 </style>

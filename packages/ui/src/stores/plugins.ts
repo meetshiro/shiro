@@ -65,6 +65,7 @@ import {
   pluginLayers,
   sandboxScript,
   STORAGE_BYTES,
+  holdsCode,
   type HostServices,
   type ImportFile,
   type PluginEvent,
@@ -82,6 +83,7 @@ import {
 import { defineStore } from 'pinia'
 import { computed, markRaw, ref, shallowRef, watch } from 'vue'
 import { useBackend } from '../backend/types'
+import { storeTakes } from '../extras/catalogue'
 import { BUILTIN_PLUGINS } from '../plugins/builtin'
 import { useActionsStore } from './actions'
 import { BUNDLED_PLUGINS } from '../plugins/bundled'
@@ -141,6 +143,11 @@ export interface InstalledPlugin {
   blocked?: boolean
   /** Projects where the writer turned it off. */
   offIn: string[]
+  /**
+   * In an app from a phone store: the plugin brings code Shiro did not ship with, so it does not
+   * run here and none of its files are kept on the device. The account keeps it whole.
+   */
+  held?: boolean
 }
 
 type Host = ReturnType<typeof createPluginHost>
@@ -165,6 +172,9 @@ export type OutsideInstall = {
   status: 'loaded' | 'waiting' | 'cancelled' | 'busy'
   name: string
 }
+
+/** Said to whatever asks a store app for a plugin that brings code: no screen offers one there. */
+const NOT_HERE = 'This app runs only the plugins built into it.'
 
 /** How long a request from outside waits for the writer before it hears "waiting". */
 const OUTSIDE_WAIT = 60_000
@@ -193,6 +203,7 @@ function load(raw = globalThis.localStorage?.getItem(KEY) ?? '[]'): InstalledPlu
           offIn: p.offIn ?? [],
           ...(p.removed ? { removed: true } : {}),
           ...(p.blocked ? { blocked: true } : {}),
+          ...(p.held ? { held: true } : {}),
         },
       ]
     })
@@ -229,17 +240,26 @@ export const usePluginsStore = defineStore('plugins', () => {
   // browser, this tab's storage. A library kept in storage by an older version moves to the file.
   const appData = backend.appData
   const LIBRARY_FILE = 'plugins.json'
-  const installed = ref<InstalledPlugin[]>(appData ? [] : load())
+  /**
+   * An app from a phone store runs only the plugins it ships with (Apple's guidelines 2.5.2 and
+   * 4.7, Google Play's device and network abuse policy): one that brings code, from the account or
+   * from a project, is listed without its files. What holds none (templates, structures, skills)
+   * works as anywhere.
+   */
+  const store = !!backend.store
+  const kept = (p: InstalledPlugin): InstalledPlugin =>
+    store && (p.held || holdsCode(p)) ? { ...p, files: {}, held: true } : p
+  const installed = ref<InstalledPlugin[]>(appData ? [] : load().map(kept))
   let libraryRead = !appData
   if (appData)
     void appData
       .read(LIBRARY_FILE)
       .then((text) => {
         const old = load()
-        installed.value = text !== null ? load(text) : old
+        installed.value = (text !== null ? load(text) : old).map(kept)
         if (old.length) globalThis.localStorage?.removeItem(KEY)
       })
-      .catch(() => (installed.value = load()))
+      .catch(() => (installed.value = load().map(kept)))
       .finally(() => (libraryRead = true))
   watch(
     installed,
@@ -368,29 +388,36 @@ export const usePluginsStore = defineStore('plugins', () => {
         const m = parseManifest(r.manifest)
         if (!m.ok) continue
         const here = local.get(m.manifest.id)
-        fromCloud.push({
-          manifest: m.manifest,
-          files: r.files,
-          origin: r.installed ? 'gallery' : (here?.origin ?? 'file'),
-          source: here?.source ?? (r.installed ? 'gallery' : 'cloud'),
-          ...(r.installed
-            ? {
-                listing: {
-                  id: r.installed.listing,
-                  version: r.installed.version,
-                  hash: r.installed.hash,
-                },
-              }
-            : {}),
-          cloudId: r.id,
-          installedAt: r.createdAt,
-          enabled: r.enabled,
-          offIn: r.offIn,
-        })
+        fromCloud.push(
+          kept({
+            manifest: m.manifest,
+            files: r.files,
+            origin: r.installed ? 'gallery' : (here?.origin ?? 'file'),
+            source: here?.source ?? (r.installed ? 'gallery' : 'cloud'),
+            ...(r.installed
+              ? {
+                  listing: {
+                    id: r.installed.listing,
+                    version: r.installed.version,
+                    hash: r.installed.hash,
+                  },
+                }
+              : {}),
+            cloudId: r.id,
+            installedAt: r.createdAt,
+            enabled: r.enabled,
+            offIn: r.offIn,
+          }),
+        )
         local.delete(m.manifest.id)
       }
       // Plugins installed on this device before signing in join the Cloud library.
       for (const p of local.values()) {
+        // Without its files here: never sent back in place of the whole one.
+        if (p.held) {
+          if (!p.cloudId) fromCloud.push(p)
+          continue
+        }
         const saved = await cloud!.api
           .savePlugin({
             manifest: { ...p.manifest },
@@ -414,6 +441,7 @@ export const usePluginsStore = defineStore('plugins', () => {
     source: string,
     listing?: InstalledPlugin['listing'],
   ) {
+    if (store && holdsCode(pkg)) throw new Error(NOT_HERE)
     const prev = installed.value.find((p) => p.manifest.id === pkg.manifest.id)
     const next: InstalledPlugin = {
       manifest: pkg.manifest,
@@ -443,6 +471,10 @@ export const usePluginsStore = defineStore('plugins', () => {
 
   /** Downloads a package from a link, for the writer to see before installing it. */
   async function preview(url: string): Promise<PluginPackage | null> {
+    if (store) {
+      error.value = { id: url, message: NOT_HERE }
+      return null
+    }
     busy.value = url
     error.value = null
     try {
@@ -493,7 +525,7 @@ export const usePluginsStore = defineStore('plugins', () => {
    */
   async function follow(id: string, listing: NonNullable<InstalledPlugin['listing']>) {
     const p = installed.value.find((x) => x.manifest.id === id)
-    if (!p) return
+    if (!p || p.held) return
     const next: InstalledPlugin = { ...p, origin: 'gallery', source: 'gallery', listing }
     if (signedIn.value) {
       const saved = await cloud!.api
@@ -583,6 +615,7 @@ export const usePluginsStore = defineStore('plugins', () => {
 
   async function install(pkg: PluginPackage, origin: 'link' | 'file', source: string) {
     const problems = [
+      ...(store ? [NOT_HERE] : []),
       ...checkPackage(pkg),
       // A plugin made for another version of Shiro's plugin API (plugins spec section 3.1).
       ...(pkg.manifest.shiro && !satisfies(pkg.manifest.shiro)
@@ -627,6 +660,7 @@ export const usePluginsStore = defineStore('plugins', () => {
     o: { wait?: number } = {},
   ): Promise<OutsideInstall> {
     const problems = [
+      ...(store ? [NOT_HERE] : []),
       ...checkPackage(pkg),
       ...(pkg.manifest.shiro && !satisfies(pkg.manifest.shiro)
         ? [`${pkg.manifest.name} needs Shiro ${pkg.manifest.shiro}`]
@@ -707,11 +741,14 @@ export const usePluginsStore = defineStore('plugins', () => {
     if (p?.cloudId && signedIn.value) await cloud!.api.deletePlugin(p.cloudId).catch(() => {})
   }
   async function patch(id: string, change: { enabled?: boolean; offIn?: string[] }) {
-    if (!installed.value.some((p) => p.manifest.id === id) && builtinIds.has(id)) {
+    const own = installed.value.find((p) => p.manifest.id === id)
+    if ((!own || own.held) && builtinIds.has(id)) {
       const was = builtinState.value[id] ?? { enabled: true, offIn: [] }
       builtinState.value = { ...builtinState.value, [id]: { ...was, ...change } }
       return
     }
+    // It does not run in this app: its switches here would only turn it off everywhere else.
+    if (own?.held) return
     installed.value = installed.value.map((p) => (p.manifest.id === id ? { ...p, ...change } : p))
     const p = installed.value.find((x) => x.manifest.id === id)
     if (p?.cloudId && signedIn.value) await cloud!.api.setPlugin(p.cloudId, change).catch(() => {})
@@ -722,7 +759,7 @@ export const usePluginsStore = defineStore('plugins', () => {
   function setInProject(id: string, on: boolean) {
     const project = workspace.currentId
     const p =
-      installed.value.find((x) => x.manifest.id === id) ??
+      installed.value.find((x) => x.manifest.id === id && !x.held) ??
       builtins.value.find((x) => x.manifest.id === id)
     if (!project || !p) return
     return patch(id, {
@@ -745,15 +782,17 @@ export const usePluginsStore = defineStore('plugins', () => {
       const pkg = packageFromFiles(files)
       if (typeof pkg === 'string') continue
       const whole = Object.entries(files).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-      out.push({
-        ...pkg,
-        mark: await textSha256(JSON.stringify(whole)),
-        origin: 'project',
-        source: `${PROJECT_PLUGINS}/${e.name}`,
-        installedAt: '',
-        enabled: true,
-        offIn: [],
-      })
+      out.push(
+        kept({
+          ...pkg,
+          mark: await textSha256(JSON.stringify(whole)),
+          origin: 'project',
+          source: `${PROJECT_PLUGINS}/${e.name}`,
+          installedAt: '',
+          enabled: true,
+          offIn: [],
+        }),
+      )
     }
     inProject.value = out
   }
@@ -766,7 +805,7 @@ export const usePluginsStore = defineStore('plugins', () => {
   async function addToProject(id: string) {
     const fs = workspace.vault?.fs
     const p = installed.value.find((x) => x.manifest.id === id)
-    if (!fs || !p) return
+    if (!fs || !p || p.held) return
     const dir = `${PROJECT_PLUGINS}/${p.manifest.id}`
     await fs.write(`${dir}/${MANIFEST}`, `${JSON.stringify(p.manifest, null, 2)}\n`)
     for (const [f, text] of Object.entries(p.files)) await fs.write(`${dir}/${f}`, text)
@@ -795,12 +834,14 @@ export const usePluginsStore = defineStore('plugins', () => {
    * only as long as its manifest and files are the ones they saw.
    */
   const scriptAllowed = (p: InstalledPlugin) =>
-    p.origin !== 'project' ||
-    !runsCode(p.manifest) ||
-    (!!p.mark && approved.value.includes(approvalKey(p)))
+    !p.held &&
+    (p.origin !== 'project' ||
+      !runsCode(p.manifest) ||
+      (!!p.mark && approved.value.includes(approvalKey(p))))
 
   const activeHere = (p: InstalledPlugin) =>
     p.enabled &&
+    !p.held &&
     !p.blocked &&
     !!workspace.currentId &&
     !p.offIn.includes(workspace.currentId) &&
@@ -892,6 +933,7 @@ export const usePluginsStore = defineStore('plugins', () => {
   const clash = ref<{ listing: SkillListing; message: string } | null>(null)
   /** Installs a plugin listing into the library, or a skill listing as a skill. */
   async function installListing(l: SkillListing, o: { replace?: boolean } = {}) {
+    if (store && !storeTakes(l)) return void (error.value = { id: l.id, message: NOT_HERE })
     busy.value = l.id
     error.value = null
     try {
@@ -938,7 +980,7 @@ export const usePluginsStore = defineStore('plugins', () => {
       })
       updates.value = from.flatMap((p) => {
         const n = v.find((x) => x.id === p.listing!.id)
-        return n && n.status !== 'removed' && n.hash !== p.listing!.hash
+        return n && !p.held && n.status !== 'removed' && n.hash !== p.listing!.hash
           ? [{ id: p.manifest.id, listing: n.id, morePermissions: false }]
           : []
       })
@@ -954,10 +996,12 @@ export const usePluginsStore = defineStore('plugins', () => {
   async function update(id: string, agree = false) {
     const u = updates.value.find((x) => x.id === id)
     const p = installed.value.find((x) => x.manifest.id === id)
-    if (!u || !p || !cloud) return
+    if (!u || !p || p.held || !cloud) return
     const d = await cloud.api.listing(u.listing)
     const m = parseManifest(JSON.parse(d.text))
     if (!m.ok) return
+    // The next version brings code: a store app stays on the one it has.
+    if (store && holdsCode({ manifest: m.manifest, files: d.files ?? {} })) return
     const more = m.manifest.permissions.filter((x) => !p.manifest.permissions.includes(x))
     if (more.length && !agree) {
       updates.value = updates.value.map((x) => (x.id === id ? { ...x, morePermissions: true } : x))
@@ -980,6 +1024,7 @@ export const usePluginsStore = defineStore('plugins', () => {
     }),
   )
   async function updateProjectCopy(id: string) {
+    if (installed.value.some((x) => x.manifest.id === id && x.held)) return
     await removeFromProject(id)
     await addToProject(id)
   }
@@ -2161,7 +2206,12 @@ export const usePluginsStore = defineStore('plugins', () => {
   const libraryImporters = computed(() =>
     installed.value
       .filter(
-        (p) => p.enabled && !p.blocked && p.manifest.main && !(ai.disabled && usesAi(p.manifest)),
+        (p) =>
+          p.enabled &&
+          !p.held &&
+          !p.blocked &&
+          p.manifest.main &&
+          !(ai.disabled && usesAi(p.manifest)),
       )
       .flatMap((p) =>
         (p.manifest.contributes.importers ?? []).map((x) => ({ plugin: p.manifest, ...x })),

@@ -31,9 +31,12 @@ import { useRoute, useRouter } from 'vue-router'
 import { useBackend } from '../../backend/types'
 import { useAccountStore } from '../../stores/account'
 import { useAiStore } from '../../stores/ai'
+import { useAppStoreStore } from '../../stores/appStore'
 import { useCheckoutStore, type Paid, type PaidKind } from '../../stores/checkout'
 import { useNoticesStore } from '../../stores/notices'
 import { CARD_PLANS, PLAN_PERKS, aiReach as reach, strokePath, wordsFor } from '../../plans/cards'
+import AppleBilling from './AppleBilling.vue'
+import AppStorePlans from './AppStorePlans.vue'
 import EndPlanDialog from './EndPlanDialog.vue'
 import PlanPayments from './PlanPayments.vue'
 import PlanScene from './PlanScene.vue'
@@ -61,10 +64,14 @@ import WelcomeOfferPlans from './WelcomeOfferPlans.vue'
 // Checkout and the billing portal open in the browser; Stripe adds tax there. Prices are set by
 // hand per currency (PLAN_PRICES); the first guess comes from the system's region, and once the
 // writer paid, their account's currency is the only one.
+// In the iPhone and iPad app, once Shiro Cloud sells there, the plans are Apple's (AppStorePlans).
+// A plan Apple bills has none of Stripe's actions in any app: only who bills it and the way to
+// Apple's subscriptions (AppleBilling).
 const { t, n, d, locale } = useI18n()
 const backend = useBackend()
 const account = useAccountStore()
 const ai = useAiStore()
+const shop = useAppStoreStore()
 
 const paid = computed(() => !!account.account && account.account.plan !== 'free')
 const hosted = computed(() => hasHostedAi(account.account?.plan))
@@ -217,9 +224,9 @@ async function go(get: () => Promise<{ url: string; id?: string }> | undefined) 
     const r = await get()
     if (r) at.go(r.url)
     else at.drop()
-  } catch {
+  } catch (e) {
     at.drop()
-    failed.value = true
+    failed.value = !shop.refusedForApple(e)
   } finally {
     busy.value = false
   }
@@ -240,9 +247,9 @@ async function start(
     const r = await get()
     if (r) pay.start({ kind, name, url: r.url, session: r.id, check }, at)
     else at.drop()
-  } catch {
+  } catch (e) {
     at.drop()
-    failed.value = true
+    failed.value = !shop.refusedForApple(e)
   } finally {
     busy.value = false
   }
@@ -321,7 +328,7 @@ const declined = computed(() =>
     : '',
 )
 onMounted(() => {
-  if (route.query.fix === 'card') void fixCard()
+  if (route.query.fix === 'card' && !backend.store && !shop.byApple) void fixCard()
 })
 
 // Ending the plan (question 6): for the end of the paid time, with Keep.
@@ -353,8 +360,8 @@ async function endPlan(end: boolean) {
         : t('pay.end.kept', { plan: name }),
       colour: end ? 'slate' : 'moss',
     })
-  } catch {
-    notices.say({ text: t('pay.end.failed'), colour: 'vermilion' })
+  } catch (e) {
+    if (!shop.refusedForApple(e)) notices.say({ text: t('pay.end.failed'), colour: 'vermilion' })
   } finally {
     busy.value = false
   }
@@ -411,7 +418,7 @@ const glanceAi = computed(() => {
               date: d(new Date(bill.renewsAt), { month: 'long', day: 'numeric' }),
             })
           : '',
-        bill.credits > 0 ? t('settings.plan.glance.extra', { n: n(bill.credits) }) : '',
+        ai.extraCredits > 0 ? t('settings.plan.glance.extra', { n: n(ai.extraCredits) }) : '',
       ]
         .filter(Boolean)
         .join(' · '),
@@ -462,7 +469,7 @@ function toUsage() {
       </span>
       <p>{{ t('pay.declined.banner', { plan: planName, date: declined }) }}</p>
       <button
-        v-if="!backend.store"
+        v-if="!backend.store && !shop.byApple"
         type="button"
         class="shiro-button small primary"
         :disabled="busy"
@@ -509,7 +516,8 @@ function toUsage() {
               })
             : t('settings.plan.giftUntil', { date: giftEnds })
         }}</small>
-        <div v-if="!signedFree" class="tile-actions">
+        <AppleBilling />
+        <div v-if="!signedFree && !shop.byApple" class="tile-actions">
           <button
             v-if="!backend.store"
             type="button"
@@ -539,7 +547,14 @@ function toUsage() {
           </button>
         </div>
         <button
-          v-if="!signedFree && !backend.store && !b?.gift && !ends && b?.status !== 'canceled'"
+          v-if="
+            !signedFree &&
+            !backend.store &&
+            !shop.byApple &&
+            !b?.gift &&
+            !ends &&
+            b?.status !== 'canceled'
+          "
           type="button"
           class="end-link"
           data-testid="plan-end"
@@ -610,11 +625,16 @@ function toUsage() {
       </div>
     </div>
 
-    <!-- A phone app from a store shows no plan to buy and no price (decision B6). -->
-    <p v-if="backend.store" class="fine" data-testid="plan-store">
-      {{ t('settings.plan.store') }}
+    <!-- The iPhone and iPad app sells the plans through Apple, at Apple's prices. -->
+    <AppStorePlans
+      v-if="account.account && (shop.open || shop.unsure)"
+      :pick="wanted ?? undefined"
+    />
+    <!-- Any other phone app from a store shows no plan to buy and no price (decision B6). -->
+    <p v-else-if="backend.store" class="fine" data-testid="plan-store">
+      {{ t(backend.appStore ? 'appStore.notSold' : 'settings.plan.store') }}
     </p>
-    <template v-else-if="!paid || showPlans">
+    <template v-else-if="(!paid || showPlans) && !shop.byApple">
       <div v-if="!account.account" class="head">
         <h3 class="t-book-title">{{ t('settings.plan.headline') }}</h3>
         <p class="lede">{{ t('settings.plan.pitch') }}</p>

@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useBackend } from '../../backend/types'
 import { saveEverything } from '../../composables/saving'
 import { useProjectRole } from '../../composables/useProjectRole'
+import { useAppStoreStore } from '../../stores/appStore'
 import { useWorkspaceStore } from '../../stores/workspace'
 import ConfirmDialog from '../base/ConfirmDialog.vue'
 import ShiroSelect from '../base/ShiroSelect.vue'
@@ -17,6 +18,7 @@ import ShiroSelect from '../base/ShiroSelect.vue'
 const { t, d, n } = useI18n()
 const cloud = useBackend().cloud ?? null
 const workspace = useWorkspaceStore()
+const shop = useAppStoreStore()
 const role = useProjectRole()
 
 const project = computed(() => workspace.currentId)
@@ -84,7 +86,11 @@ async function bringBack() {
 <template>
   <section v-if="shown && days.length" class="snapshots" data-testid="project-snapshots">
     <b>{{ t('projectSnapshots.title') }}</b>
-    <small>{{ sealed ? t('encryption.days.hint') : t('projectSnapshots.hint') }}</small>
+    <small>{{
+      t(
+        `${sealed ? 'encryption.days' : 'projectSnapshots'}.${shop.offersPlans ? 'hint' : 'hintStore'}`,
+      )
+    }}</small>
     <div class="pick">
       <ShiroSelect
         v-model="chosen"

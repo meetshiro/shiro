@@ -209,6 +209,7 @@ const messages: typeof en = {
       maxVia: 'Maxは{model}を使います。',
       maxModels: 'Maxはサギのマークが付いたモデルでのみ動作します。',
       maxNeeds: 'Maxには長いタスクを計画できるモデルが必要です：Shiro Cloudをお試しください',
+      maxNeedsStore: 'Maxには長いタスクを計画できるモデルが必要です：自分のキーで追加してください',
     },
     model: 'モデル',
     models: {
@@ -376,6 +377,7 @@ const messages: typeof en = {
       reviewing: '最終確認を実行中',
       paused: '一時停止中（{total}件中{done}件完了）。',
       pausedCredits: '一時停止中：利用枠を使い切りました。続けるにはクレジットで続行してください。',
+      pausedCreditsStore: '一時停止中：利用枠を使い切りました。更新されたら再開してください。',
       resume: '再開',
       stop: '停止',
       stopped: '停止しました（{total}件中{done}件完了）。',
@@ -392,6 +394,7 @@ const messages: typeof en = {
     },
     stopped: {
       plan: 'ホスト型AIはShiro Cloudに含まれています。',
+      planStore: 'このアカウントにホスト型AIは含まれていません。',
       free: '無料のAIクレジットが足りません。',
       credits: 'クレジットが必要です。',
       paused: '利用枠が更新されるまで一時停止中です。',
@@ -887,6 +890,7 @@ const messages: typeof en = {
       extra: '+追加{n}',
       renews: '{date}に更新',
       label: 'AIクレジット：今月の残り{left}、追加{extra}。使用状況を開く',
+      labelMonth: 'AIクレジット：今月の残り{left}。使用状況を開く',
     },
     places: {
       page: '執筆と{notebook}',
@@ -932,6 +936,9 @@ const messages: typeof en = {
     },
   },
   palette: {
+    phonePlaceholder: 'シーン・名前・メモを探す',
+    close: '検索を閉じる',
+    phoneCommands: 'コマンドは › を入力',
     manuscriptReport: '作品を読む（原稿レポート）',
     manuscriptReportOpen: '前回の原稿レポートを開く',
     adaptBook: '作品を脚本に脚色',
@@ -1076,6 +1083,7 @@ const messages: typeof en = {
       unready: '{who}が接続されていません。',
       locked: '{who}がロックされたままでした。',
       plan: '{who}はShiro Cloudのプランで利用できます。',
+      planStore: '{who}はこのアカウントに含まれていません。',
       other: '{who}を開始できませんでした。',
     },
   },
@@ -1438,7 +1446,10 @@ const messages: typeof en = {
     clipped: '「{title}」をクリップしました。リサーチに振り分けると出典になります。',
     shared: 'インボックスに共有しました。 | {n}件をインボックスに共有しました。',
     photo: '写真を撮る',
+    photoShort: '写真',
+    waiting: '整理待ち',
     memo: {
+      voice: '音声',
       record: 'ボイスメモを録音',
       recording: '録音中（{time}）',
       stop: '停止',
@@ -1949,6 +1960,11 @@ const messages: typeof en = {
     /** No goal yet and the first words not reached: the ring fills toward them. */
     todayFirst: '語（今日）· 最初の{of}語のうち{n}語',
     todayWords: '語（今日）',
+    line: {
+      sessions: 'セッション{done}/{n} | セッション{done}/{n}',
+      wordsOf: '{done}/{target}語',
+      words: '{n}語 | {n}語',
+    },
     streakDays: '{n}日 | {n}日',
     streak: '連続',
     deadlines: '締め切り',
@@ -4543,6 +4559,8 @@ const messages: typeof en = {
         'このドロップのサイズは{size}です。Shiroが一度に受け取れるのは最大{max}です。小さいフォルダをドロップしてください。',
       noRoom:
         'クラウドストレージが足りません。このドロップには{size}が必要ですが、残りは{room}です。空き容量を作るか、より大きなプランに移行してから、もう一度ドロップしてください。',
+      noRoomStore:
+        'クラウドストレージが足りません。このドロップには{size}が必要ですが、残りは{room}です。空き容量を作ってから、もう一度ドロップしてください。',
       askTitle: '{n}個のファイルを追加しますか？ | {n}個のファイルを追加しますか？',
       askText:
         '{n}個のファイル（合計{size}）が{where}に入ります。元に戻すと取り消せます。 | {n}個のファイル（合計{size}）が{where}に入り、それぞれが項目になります。元に戻すとすべて取り消せます。',
@@ -6336,6 +6354,8 @@ const messages: typeof en = {
       invite: '招待する',
       planHint:
         '閲覧者とコメント者はどのプランでも招待できます。編集者と共著者にはShiro Cloudが必要です。招待される側は無料アカウントだけで済みます。',
+      planHintStore:
+        'このアカウントから閲覧者とコメント者を招待できます。招待される側は無料アカウントだけで済みます。',
       role: '権限',
       roleOf: '{name}の権限',
       chapters: '章',
@@ -6359,7 +6379,10 @@ const messages: typeof en = {
         member: 'この人はすでにこのプロジェクトに参加しています。',
         limit: 'このプロジェクトでは、この権限の人数が上限に達しています。',
         plan: '編集者と共著者の招待にはShiro Cloudが必要です',
+        planStore: 'このアカウントでは編集者と共著者を招待できません',
         unconfirmed: '招待するには、メールアドレスを確認してください（設定、プロフィール）。',
+        blocked:
+          'この相手はブロック中です。招待するには「設定」の「プライバシー」でブロックを解除してください。',
         failed: '共著者の情報を取得できませんでした。もう一度お試しください。',
       },
       leaveTitle: '自分の参加',
@@ -6715,7 +6738,7 @@ const messages: typeof en = {
   clips: {
     store: 'お使いのアカウントにはクリップの作成は含まれていません。',
     title: 'クリップを作る',
-    none: 'クリップにはShiroプランの追加クレジットを使います。作り始めるにはプランを選んでください。',
+    none: 'クリップにはShiroプランのクレジットを使います。作り始めるにはプランを選んでください。',
     noImages: 'まず世界観で画像を追加または作成してください。クリップは画像から始まります。',
     from: '元にする画像',
     motion: '動き',
@@ -6849,7 +6872,7 @@ const messages: typeof en = {
     store: 'お使いのアカウントには画像の作成は含まれていません。',
     title: '{name}の画像を作成',
     coverTitle: '{name}の表紙を作成',
-    none: '画像の作成にはShiroのプランの追加クレジットを使います。作成を始めるにはプランを選んでください。',
+    none: '画像の作成にはShiroのプランのクレジットを使います。作成を始めるにはプランを選んでください。',
     seePlans: 'プランを見る',
     prompt: 'プロンプト',
     style: 'スタイル',
@@ -7220,6 +7243,8 @@ const messages: typeof en = {
     },
     app: '{source}のページ',
     appFailed: 'ページを表示できませんでした。',
+    appNotHere:
+      'このアプリでは、コネクタから送られたページは開きません。コンピューターまたはウェブのShiroで開けます。',
   },
   // The web app's connect screen (views/ConnectView.vue): a chat app asking to reach the books.
   connect: {
@@ -8486,6 +8511,7 @@ const messages: typeof en = {
       },
       alwaysHints: {
         security: 'サインイン用のリンクとコード、2段階サインイン、パスキー、アカウントの削除。',
+        planStore: 'プランの開始、お支払いの失敗、プランの終了。',
         plan: 'プランの開始、カードの決済失敗、プランの終了、返金、AIアプリの今月の無料の呼び出しを使い切ったとき。領収書はStripeから届きます。',
         gifts: '贈ったギフトや受け取ったギフト、そしてその終了前のお知らせ。',
         books: '作品への招待、共有作品の消去や譲渡、Send to Kindle、読者からの質問。',
@@ -8494,6 +8520,7 @@ const messages: typeof en = {
     usage: {
       seePlans: 'プランを見る',
       requests: 'すべてのリクエストを1件ずつ',
+      planLineStore: 'プランの確認先：',
       planLine: 'プラン、カード、領収書の確認先：',
       signedOut: 'サインインすると、AIクレジットとクラウドストレージがここに表示されます。',
     },
@@ -8511,7 +8538,10 @@ const messages: typeof en = {
         readers: 'ベータリーダー, 読者リスト, 献本, 透かし, 著者ページ, メーリングリスト',
         usage:
           'AIクレジット, クレジット, 残りのクレジット, 追加クレジット, クレジットを購入, チャージ, パック, クレジットパック, ストレージ, クラウドストレージ, 容量, クレジットの使い道',
+        usageStore:
+          'AIクレジット, クレジット, 残りのクレジット, ストレージ, クラウドストレージ, 容量, クレジットの使い道',
         plan: 'サブスクリプション, お支払い, 料金, アップグレード, プランを変更, プランを終了, カード, 支払い, 請求書, 領収書, Shiro Cloud, Core, Plus, Pro, Max',
+        planStore: 'サブスクリプション, プランを終了, Shiro Cloud',
         gifts: 'プランを贈る, ギフト, コードを使う, ギフトコード',
         start:
           'はじめに, オンボーディング, ヒント, レンズのツアー, ようこそチェックリスト, サンプル作品, 初回起動, 執筆経験',
@@ -8540,8 +8570,10 @@ const messages: typeof en = {
         shortcuts: 'キーボードショートカット, ショートカット, キー, ホットキー, キー割り当て',
         backups: '自動バックアップ, バックアップ, バックアップフォルダ, 復元, コピー, Zip',
         encryption: 'エンドツーエンド暗号化, 暗号化, 暗号化された作品, 回復キー, ロック',
+        offline:
+          'オフライン, Offline, ダウンロード, このデバイスに保存, 容量, ストレージ, Wi-Fi, 画像, 同期',
         privacy:
-          'AI利用記録, AI利用レポート, AIをオフ, AIなし, データ, テレメトリ, アナリティクス, トラッキング, プライバシー',
+          'AI利用記録, AI利用レポート, AIをオフ, AIなし, データ, テレメトリ, アナリティクス, トラッキング, プライバシー, ブロック, ブロックした相手, ブロックを解除',
         about: 'バージョン, アップデート, 新機能, リリースノート, ライセンス, オープンソース',
       },
     },
@@ -8625,6 +8657,7 @@ const messages: typeof en = {
       webhooks: 'Webhook',
       backups: 'バックアップ',
       encryption: '暗号化',
+      offline: 'オフライン',
     },
     appearance: {
       theme: 'テーマ',
@@ -9383,6 +9416,8 @@ const messages: typeof en = {
         noServer:
           'サインインするかクラッシュレポートを送信するまで、Shiroはサーバーに接続しません。',
         noTelemetry: 'Shiroは使用状況データを収集しません。',
+        counts:
+          'アカウントがある場合、Shiroはクラウドプロジェクトで1日に書いた語数とAIの使用量を記録しますが、本文そのものは記録しません。',
         noTraining: 'Shiroが原稿をモデルの学習に使うことはありません。',
       },
       record: 'AI利用記録',
@@ -9497,6 +9532,7 @@ const messages: typeof en = {
         signedOut:
           '著者ページにはShiro Cloudが必要です。作成するには「プロフィール」でサインインしてください。',
         plan: '著者ページはShiro Cloudのプランに含まれます。',
+        planStore: 'このアカウントに著者ページは含まれていません。',
         loadFailed: '著者ページを読み込めませんでした。しばらくしてからもう一度お試しください。',
         failed: 'ページを送信できませんでした。しばらくしてからもう一度お試しください。',
         notYet: '未公開',
@@ -9999,6 +10035,8 @@ const messages: typeof en = {
         hint: 'アカウントと、Shiro Cloud上のその内容をすべて消去します。コンピューター上のフォルダにあるプロジェクトは残ります。',
         button: 'アカウントを削除',
         confirmTitle: 'アカウントを削除しますか？',
+        confirmMessageApple:
+          'すべてのデバイスから即座にサインアウトされます。30日後に、クラウドプロジェクト、ファイル、バックアップ、ベータリード用リンク、著者ページ、クレジットが消去されます。共有しているプロジェクトは、選択に応じて共著者に引き継がれるか消去されます。気が変わった場合は、それまでにもう一度サインインしてください。',
         confirmMessage:
           'すべてのデバイスから即座にサインアウトされます。30日後に、クラウドプロジェクト、ファイル、バックアップ、ベータリード用リンク、著者ページ、クレジットが消去され、有料プランは更新されなくなります。共有しているプロジェクトは、選択に応じて共著者に引き継がれるか消去されます。気が変わった場合は、それまでにもう一度サインインしてください。',
         typeEmail: '確認のため{email}と入力してください',
@@ -10135,6 +10173,7 @@ const messages: typeof en = {
       },
       whyConfirm: 'メールアドレスを確認',
       whyKey: '自分のキーを追加',
+      freeCoversOnly: 'Maxを含むShiroのすべてのモデルでのテキストに使えます。',
       freeCovers:
         'Maxを含むShiroのすべてのモデルでのテキストに使えます。{cloud}ならクレジットが増え、画像やショート動画も使えます。',
       joinFree: '無料アカウントを作成',
@@ -10155,6 +10194,10 @@ const messages: typeof en = {
       ai: '今月のAI',
       aiUsed: '今月は{allowance}AIクレジットのうち{used}を使用しました。{date}に更新されます。',
       aiUsedNoDate: '今月は{allowance}AIクレジットのうち{used}を使用しました。',
+      aiNearStore:
+        '使い切ると、クレジットが更新されるまでShiroは待機します。その間も自分のキーは使えます。',
+      aiNearPlan:
+        '使い切ると、クレジットが更新されるか、上位のプランに移るか、自分のキーを使うまでShiroは待機します。',
       aiNear:
         '使い切ると、クレジットを追加するか、上位のプランに移るか、自分のキーを使うまでShiroは待機します。',
       credits: '追加クレジット',
@@ -10277,6 +10320,8 @@ const messages: typeof en = {
       intro:
         'クラウドプロジェクトで何かが起きると、Shiro Cloudが指定のURLにイベントを送信します。自作のスクリプト、Zapier、Makeなどで使えます。',
       cloud: 'WebhookはShiro Cloudで使えます',
+      cloudStore: 'このアカウントにWebhookは含まれていません',
+      signedOut: 'Webhookにはアカウントが必要です。',
       cloudHint: 'クラウドプロジェクトをほかのツールとつなぎます。',
       seePlan: 'プランを見る',
       none: 'Webhookはまだありません。',
@@ -10552,6 +10597,9 @@ const messages: typeof en = {
     plugins: {
       intro:
         'プラグインはShiroにスキル、アクション、ツール、パネル、コネクタを追加します。それぞれ本とは切り離されて動作し、求めた権限の範囲でしか動きません。どのプロジェクトで動かすかも選べます。',
+      storeOnly:
+        'このアプリで動くのは、アプリに組み込まれたプラグインだけです。ほかのプラグインはアカウントに残り、コンピューターまたはウェブのShiroで使えます。',
+      held: 'このプラグインはこのアプリでは動きません。コンピューターまたはウェブのShiroで使えます。',
       exists: {
         title: '自分の「{name}」を置き換えますか？',
         replace: '自分のものを置き換える',
@@ -11179,6 +11227,7 @@ const messages: typeof en = {
           creditsLeft: '残り{n}クレジット',
           freeLeft: '無料クレジット残り{n}',
           noPlan: 'AI付きのプランではありません',
+          noPlanStore: 'このアカウントにホスト型AIはありません',
           noKeys: 'キーはまだありません',
           noLocal: 'ダウンロード済みのモデルはありません',
           addKey: 'キーを追加',
@@ -11765,6 +11814,8 @@ const messages: typeof en = {
   projectSnapshots: {
     title: 'プロジェクト全体を復元',
     hint: 'Shiro Cloudは、毎時・毎日のプロジェクト全体の状態を保存しています。日を選ぶと、シーン、メモ、世界観、ファイル、設定のすべてをその日の状態に戻せます。無料アカウントは前日まで、Shiro Cloudは90日前まで戻せます。',
+    hintStore:
+      'Shiro Cloudは、毎時・毎日のプロジェクト全体の状態を保存しています。日を選ぶと、シーン、メモ、世界観、ファイル、設定のすべてをその日の状態に戻せます。',
     day: '復元する日',
     button: '復元…',
     confirmTitle: 'プロジェクトを{day}の状態に復元しますか？',
@@ -11776,6 +11827,7 @@ const messages: typeof en = {
   },
   versions: {
     title: '履歴',
+    freeWindowStore: 'このアカウントでは24時間分の履歴が保存されます。',
     freeWindow: '無料では24時間分の履歴が保存されます。Shiro Cloudでは90日分です。',
     seePlans: 'プランを見る',
     lede: 'Shiroは執筆中にスナップショットを作成します。その日最初の変更の前、執筆30分ごと、そして大きな変更の前です。',
@@ -14052,6 +14104,9 @@ const messages: typeof en = {
     browseStyles: 'スタイルを見る',
     shareStyle: '自分のものを共有',
     openHint: 'エクストラでテンプレート、構成、スタイル、プラグイン、スキルを探して追加できます。',
+    openHintStore: 'エクストラでテンプレート、構成、スタイル、スキルを探して追加できます。',
+    builtInOnly:
+      'このアプリで使えるのは、アプリに組み込まれたプラグインだけです。ほかのプラグインはコンピューターまたはウェブのShiro用です。',
   },
   languages: {
     en: 'English',
@@ -15063,6 +15118,7 @@ const messages: typeof en = {
   },
   courses: {
     title: 'コース',
+    ledeStore: 'Shiroのデッキを司る古典作家たちと一緒に作る映像コースです。',
     lede: 'Shiroのデッキを司る古典作家たちと一緒に作る映像コースです。コースはデッキに付いてくるほか、単体でも購入できます。',
     all: 'すべてのコース',
     yours: '自分のコース',
@@ -15247,6 +15303,8 @@ const messages: typeof en = {
     },
     days: {
       hint: '自分のデバイスは、執筆した日の1時間ごとと1日ごとに、作品全体の復元ポイントを暗号化してShiro Cloudに保存します。日付を選ぶと、すべてをその日の状態に戻せます。無料アカウントでは昨日まで、Shiro Cloudでは90日前までさかのぼれます。',
+      hintStore:
+        '自分のデバイスは、執筆した日の1時間ごとと1日ごとに、作品全体の復元ポイントを暗号化してShiro Cloudに保存します。日付を選ぶと、すべてをその日の状態に戻せます。',
       confirmMessage:
         'このデバイスが復元ポイントをダウンロードして開き、本文を当時の状態に戻します。今日だけにあるものはゴミ箱へ移ります。先に今日の状態を保存するので、元に戻ることもできます。',
     },
@@ -15353,6 +15411,75 @@ const messages: typeof en = {
     take: '1年分を購入',
     recommended: 'おすすめ',
     letter: '手紙を読む',
+  },
+  appStore: {
+    loading: 'プランを読み込んでいます…',
+    unreachable: 'App Storeに接続できません。',
+    cloudUnreachable: 'Shiro Cloudに接続できないため、プランを表示できません。',
+    notAllowed: 'このデバイスでは購入がオフになっています。',
+    yearly: '年払い（年1回）',
+    buying: 'App Storeの応答を待っています…',
+    charge:
+      '確認すると、お使いのAppleアカウントに請求されます。プランは、期間終了の24時間前までに解約しないかぎり、同じ価格と期間で更新されます。',
+    terms: '利用規約',
+    privacy: 'プライバシーポリシー',
+    restore: '購入を復元',
+    manage: 'サブスクリプションを管理',
+    billedBy: 'Appleによる請求',
+    elsewhere: 'このプランの変更や解約は、Appleアカウントの「サブスクリプション」で行えます。',
+    open: 'Appleのサブスクリプションを開く',
+    next: {
+      month: '{plan}（月払い）は{date}に始まります。',
+      year: '{plan}（年払い）は{date}に始まります。',
+    },
+    waiting:
+      'Appleからは{plan}の料金も請求されています。このプランは、現在のプランが終わると始まります。二重の支払いを止めるには、どちらかを解約してください。',
+    blocked: {
+      plan: 'お使いのアカウントにはすでにプランがあります。管理は、そのプランを始めた場所で行えます。',
+      gift: 'お使いのアカウントには、ギフトで受け取ったプランがすでにあります。',
+    },
+    note: {
+      pending: 'この購入には承認が必要です。承認されるとプランが始まります。',
+      unreached:
+        'Appleでのお支払いは完了しています。Shiro Cloudに接続でき次第、プランが始まります。',
+      later: '変更を受け付けました。プランの更新時に切り替わります。',
+      cloudOffline:
+        'Shiro Cloudに接続できませんでした。何も変更されていません。もう一度お試しください。',
+      offline: 'App Storeに接続できませんでした。請求は発生していません。もう一度お試しください。',
+      notAllowed: 'このデバイスでは購入がオフになっています。請求は発生していません。',
+      unavailable:
+        'お使いのApp Storeでは、このプランはまだ提供されていません。請求は発生していません。',
+      failed: '購入が完了しませんでした。もう一度お試しください。',
+      refused:
+        'Shiro Cloudでこの購入を確認できませんでした。解決するには{email}までご連絡ください。',
+      other:
+        'このAppleアカウントは、すでに別のShiroアカウントのプランを支払っています。そのアカウントでサインインするか、{email}までご連絡ください。',
+      otherApple:
+        'お使いのプランは別のAppleアカウントで支払われています。そのアカウントでサインインしているデバイスで変更してください。このデバイスのアカウントの場合は、「購入を復元」をタップしてください。',
+      twice:
+        'Appleから2つのプランの料金が請求されており、上位のプランが有効です。二重の支払いを止めるには、もう一方を、支払っているAppleアカウントで解約してください。',
+      back: 'プランが復元されました。',
+      nothing: 'このAppleアカウントに復元できるプランはありません。',
+    },
+    declined: {
+      title: 'お支払いが完了しませんでした',
+      body: 'Appleが請求を再試行する間、=={date}まで{plan}はそのまま==です。',
+      after:
+        '途切れずに使い続けるには、それまでにAppleでお支払い方法を更新してください。**作品には一切影響しません。**',
+    },
+    deletion:
+      'プランの請求はAppleが行っており、解約できるのはご本人だけです。アカウントを削除してもプランは止まりません。',
+    creditsOnly:
+      'このアプリでは、Shiroはプランの毎月のクレジットを使います。月が更新されると元に戻ります。',
+    deck: 'このデッキはこのアプリでは開けません。すでにお持ちの場合は、アカウントに残っています。',
+    course:
+      'このコースはこのアプリでは開けません。すでにお持ちの場合は、アカウントに残っています。',
+    noCourses: 'このアプリで見られるコースはまだありません。',
+    codes: 'このアプリではコードを使えません。',
+    notSold: 'このアプリではプランやクレジットを販売していません。お持ちのプランはここで使えます。',
+    out: '今すぐ続けるには、上位のプランに移行してください。クレジットは{date}に戻ります。',
+    outMedia: '今月の残りのクレジットでは足りません。上位のプランならもっと使えます。',
+    core: '{current}は自分のキーで使えます。{plan}なら毎月{monthly}クレジット分のShiroが加わります。',
   },
   pay: {
     wait: {
@@ -15993,6 +16120,8 @@ const messages: typeof en = {
         plan: '今月の無料クレジットでは、これ以上画像を作れません。スキップするか、後から「出版」で表紙を作成してください。',
         credits:
           '今月のクレジットを使い切りました。表紙だけを作る場合、追加クレジットは使われません。スキップするか、後から「出版」で作成してください。',
+        creditsStore:
+          '今月のクレジットを使い切りました。スキップするか、後から「出版」で表紙を作成してください。',
         paused:
           '表紙の作成は、無料クレジットが更新されるまで待機します。スキップするか、後から「出版」で作成してください。',
         other: 'Shiroは最後まで完了できませんでした。',
@@ -16106,6 +16235,106 @@ const messages: typeof en = {
     keep: '{n}件の変更を採用 | {n}件の変更を採用',
     close: '閉じる',
     added: '「{name}」を{n}件の変更で更新しました。 | 「{name}」を{n}件の変更で更新しました。',
+  },
+  // Blocking a person, from where the writer meets them, and the list in Settings, Privacy.
+  blocking: {
+    block: 'ブロック',
+    blockName: '{name}をブロック',
+    author: 'この作者をブロック',
+    blocked: 'ブロック中',
+    ask: '{name}をブロックしますか？',
+    what: 'この相手からの招待、メール、ギャラリーの公開物は届かなくなります。相手には通知されません。',
+    shared:
+      '自分が所有するプロジェクトに相手がいる場合、相手はそこから外れ、書いた内容は残ります。後でブロックを解除しても相手は戻らないため、もう一度招待する必要があります。自分のものではないプロジェクトでは二人とも残り、このアプリが相手のコメントと居場所を隠します。',
+    done: '{name}をブロックしました。「設定」の「プライバシー」で解除できます。',
+    comment: 'ブロックした相手のコメント',
+    reply: 'ブロックした相手の返信',
+    show: '表示',
+    noAddress:
+      '{name}さんはブロックできるメールアドレスを登録していません。「出版」の「フィードバック」でリンクをオフにしてください。',
+    title: 'ブロックした相手',
+    hint: 'ブロックした相手は、招待を送ること、Shiro経由でメールを送ること、ギャラリーの公開物を見せることができなくなります。相手には通知されません。',
+    none: 'ブロックした相手はいません。',
+    penName: 'ペンネームのみ',
+    inProjects: '{titles}で一緒に参加中',
+    since: '{date}にブロック',
+    unblock: 'ブロックを解除',
+    unblockName: '{name}のブロックを解除',
+    add: 'メールアドレスまたは閲覧リンク',
+    linkAuthor: 'このリンクの作者',
+    errors: {
+      self: 'これは自分のアカウントです。',
+      email: 'メールアドレスまたは閲覧リンクを入力してください。',
+      official: 'これはShiroの公開物です。',
+      too_many: '今日はブロックの上限に達しました。明日もう一度お試しください。',
+      review: 'このアドレスの閲覧リンクは見つかりませんでした。',
+      failed: 'この相手をブロックできませんでした。もう一度お試しください。',
+      unblock: 'ブロックを解除できませんでした。もう一度お試しください。',
+      load: 'ブロックした相手の一覧を読み込めませんでした。しばらくしてからもう一度お試しください。',
+    },
+  },
+  offline: {
+    needs: '接続が必要です',
+    home: {
+      farNote: 'この本を開くには接続が必要です。オンラインに戻るとここで開きます。',
+      line: 'オフラインです。このデバイスに{n}冊の本があります。 | オフラインです。このデバイスに{n}冊の本があります。',
+      away: 'このネットワークはShiro Cloudに届きません。このデバイスに{n}冊の本があります。 | このネットワークはShiro Cloudに届きません。このデバイスに{n}冊の本があります。',
+    },
+    menu: {
+      keep: 'このデバイスに保存',
+      unkeep: 'このデバイスへの保存をやめる',
+      downloading: 'ダウンロード中',
+    },
+    sync: {
+      labelSent: 'すべてShiro Cloudにあります',
+      labelWaiting: '送信を待つ変更があります',
+      title: 'Shiro Cloud',
+      offline: 'オフラインです',
+      away: 'このネットワークはShiro Cloudに届きません',
+      sending: '送信中',
+      upToDate: '最新',
+      lastSent: 'Shiro Cloudへの最終送信',
+      notYet: 'まだありません',
+      waitingTitle: '送信待ち',
+      nothing: 'なし',
+      scenes: '{n}シーン | {n}シーン',
+      other: 'ほかの変更{n}件 | ほかの変更{n}件',
+      changes: 'いくつかの変更',
+      since: '{time}から',
+      sendsAlone: 'オンラインに戻ると自動で送信されます。アプリを閉じても大丈夫です。',
+      kept: '本はこのデバイスとShiro Cloudにあります。',
+      retry: '再試行',
+      justNow: 'たった今',
+    },
+    settings: {
+      intro:
+        '開いたことのある本はこのデバイスに残り、接続なしで開けます。ほかの本もダウンロードすればここに残せます。',
+      books: 'Shiro Cloudの本',
+      empty: 'Shiro Cloudにはまだ本がありません。',
+      here: 'このデバイスにあります',
+      notHere: 'このデバイスにはありません',
+      waiting: '送信を待つ変更があります',
+      sent: '{time}に送信',
+      download: 'ダウンロード',
+      keep: '最新に保つ',
+      remove: '削除',
+      refused: {
+        waiting: 'この本にはまだShiro Cloudにない変更があります。送信後に削除できます。',
+        open: 'この本は開いています。閉じてから削除してください。',
+      },
+      files: '画像とファイル',
+      filesHint: 'ダウンロードした本が画像やPDFを取り込むタイミング。',
+      filesOver: {
+        wifi: 'Wi-Fiのみ',
+        always: '常に',
+      },
+      space: '使用容量',
+      spaceHint: 'Shiroがこのデバイスに保存しているすべて。',
+    },
+    ask: {
+      queued: 'オンラインに戻ると送信されます',
+      hint: 'アプリがオンラインに戻るとShiroが答えます。',
+    },
   },
 }
 

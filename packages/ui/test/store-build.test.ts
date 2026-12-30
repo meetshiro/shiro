@@ -6,6 +6,7 @@ import { defineComponent, reactive } from 'vue'
 import { MemoryBackend } from '../src/backend/memory'
 import { BackendKey, type Backend } from '../src/backend/types'
 import AiSwitch from '../src/components/settings/AiSwitch.vue'
+import PrivacyPage from '../src/components/settings/PrivacyPage.vue'
 import { createShiroI18n } from '../src/i18n'
 import { useAiStore } from '../src/stores/ai'
 import { useCoursesStore } from '../src/stores/courses'
@@ -27,6 +28,7 @@ function app(store = true) {
   }
   const w = mount(AiSwitch, { global })
   let courses!: ReturnType<typeof useCoursesStore>
+  const privacy = () => mount(PrivacyPage, { global, props: { project: null } }).text()
   const Reads = defineComponent({
     setup() {
       courses = useCoursesStore()
@@ -34,7 +36,7 @@ function app(store = true) {
     },
   })
   mount(Reads, { global })
-  return { w, ai: useAiStore(), courses }
+  return { w, ai: useAiStore(), courses, privacy }
 }
 
 beforeEach(() => {
@@ -85,6 +87,13 @@ describe('the consent to hosted AI in a phone app from a store', () => {
 })
 
 describe('a phone app from a store', () => {
+  // As docs/app-store/privacy-answers.md declares it in the private repository.
+  it('says that an account’s words and AI use are counted', () => {
+    const said = app().privacy()
+    expect(said).toContain('counts the words written each day')
+    expect(said).not.toContain('no usage data')
+  })
+
   it('shows what a course is, never its price', () => {
     const listing = { prices: { cad: 4900, usd: 3900, eur: 3900 } } as unknown as CourseListing
     expect(app().courses.priceOf(listing)).toBe('')

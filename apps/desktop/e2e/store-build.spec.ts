@@ -124,3 +124,16 @@ test('the iPhone app lists an encrypted book and says where it opens', async ({ 
   await page.goto('/#/settings/encryption')
   await expect(page.getByTestId('encryption-page')).toHaveCount(0)
 })
+
+test('offers only the plugins built into it, and says so', async ({ page }) => {
+  await page.goto('/#/settings/plugins')
+  await expect(page.getByTestId('plugins-store-only')).toContainText(
+    'runs only the plugins built into it',
+  )
+  await expect(page.getByTestId('plugin-builtin').first()).toBeVisible()
+  // No link, no folder: nothing brings code from outside.
+  await expect(page.getByTestId('plugins-developers')).toHaveCount(0)
+  await expect(page.getByTestId('plugin-folder')).toHaveCount(0)
+  await page.goto('/#/?extras=tools')
+  await expect(page.getByTestId('extras-built-in-only')).toBeVisible()
+})

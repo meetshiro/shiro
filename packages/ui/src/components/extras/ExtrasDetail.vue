@@ -21,6 +21,7 @@ import type { ExtraAction, Scope } from '../../extras/actions'
 import { shareLines, subtemplateLines, type ExtraItem } from '../../extras/catalogue'
 import { say } from '../../focus/collection'
 import { sizeOf } from '../../focus/gallery'
+import { useBlocksStore } from '../../stores/blocks'
 import { useExtrasStore } from '../../stores/extras'
 import { useFocusStore } from '../../stores/focus'
 import { usePluginsStore } from '../../stores/plugins'
@@ -51,6 +52,7 @@ const { t, locale, d } = useI18n()
 const backend = useBackend()
 const cloud = backend.cloud ?? null
 const extras = useExtrasStore()
+const blocks = useBlocksStore()
 const workspace = useWorkspaceStore()
 
 const lang = computed<'en' | 'fr' | 'de' | 'es' | 'hi' | 'ja'>(
@@ -219,6 +221,18 @@ async function report(reason: GalleryReportReason) {
   await cloud.api.reportSkill(props.item.listing.id, reason, '').catch(() => {})
   reported.value = true
   reporting.value = false
+}
+/** Blocking its author: their items leave the shelves, this one with them. */
+function block() {
+  if (!props.item.listing) return
+  blocks.ask({
+    name: props.item.maker || props.item.title,
+    who: { listing: props.item.listing.id },
+    after: async () => {
+      emit('back')
+      await extras.load(true)
+    },
+  })
 }
 </script>
 
@@ -467,6 +481,15 @@ async function report(reason: GalleryReportReason) {
             {{ t(`focus.gallery.reasons.${r}`) }}
           </button>
         </span>
+        <button
+          v-if="item.listing.status === 'community'"
+          type="button"
+          class="link"
+          data-testid="extras-block"
+          @click="block"
+        >
+          {{ t('blocking.author') }}
+        </button>
       </template>
     </footer>
   </article>

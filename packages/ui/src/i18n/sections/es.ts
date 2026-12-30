@@ -32,6 +32,7 @@ export default {
     'Nada en el proyecto usa ya estas imágenes: ninguna sección, nota, ficha del Mundo, instantánea ni borrador anterior. Marca las que quieras mover a la papelera.',
   'comments.removedScene': 'Una sección eliminada',
   'palette.readScene': 'Leer la sección en voz alta',
+  'palette.phonePlaceholder': 'Buscar una sección, un nombre, una nota',
   'palette.placeholderScope.scenes': 'Buscar secciones y notas',
   'palette.replaceHint':
     'Abre buscar y reemplazar del proyecto con estas palabras, para cambiarlas en todas las secciones que las contienen.',
@@ -571,6 +572,8 @@ export default {
   'here.noFindings': 'No hay hallazgos en esta sección.',
   'projectSnapshots.hint':
     'Shiro Cloud guarda el proyecto entero tal como estaba cada hora y cada día. Elige un día para devolverlo todo a ese momento: secciones, notas, Mundo, archivos y ajustes. Una cuenta gratis llega hasta ayer; Shiro Cloud, hasta 90 días atrás.',
+  'projectSnapshots.hintStore':
+    'Shiro Cloud guarda el proyecto entero tal como estaba cada hora y cada día. Elige un día para devolverlo todo a ese momento: secciones, notas, Mundo, archivos y ajustes.',
   'projectSnapshots.confirmMessage':
     'Cada sección, nota, ficha y archivo vuelve a como estaba entonces, en todos los dispositivos. Lo añadido desde entonces va a la papelera, y el proyecto tal como está ahora se conserva, para que puedas volver a él.',
   'versions.outlineLede':
@@ -841,4 +844,5 @@ export default {
   'start.ledger.nothing':
     'Aún no hay nada planificado: Shiro lo planifica antes de la primera sección que escribe.',
   'japanese.site.scene': 'Esta sección',
+  'offline.sync.scenes': '{n} sección | {n} secciones',
 } satisfies Record<string, string>

@@ -221,7 +221,9 @@ export const useAgentsStore = defineStore('agents', () => {
     const p = usePluginsStore()
     const every = () => {
       const seen = new Set<string>()
-      return [...p.inProject, ...p.installed, ...p.builtins].filter((x) => {
+      const all = [...p.inProject, ...p.installed, ...p.builtins]
+      // One that does not run in this app leaves its place to Shiro's own of the same id.
+      return [...all.filter((x) => !x.held), ...all.filter((x) => x.held)].filter((x) => {
         if (seen.has(x.manifest.id)) return false
         seen.add(x.manifest.id)
         return true
@@ -250,6 +252,10 @@ export const useAgentsStore = defineStore('agents', () => {
       async set(id, on) {
         const x = every().find((y) => y.manifest.id === id)
         if (!x) throw new Error(`No plugin ${id}.`)
+        if (x.held)
+          throw new Error(
+            `${x.manifest.name} does not run in this app, which runs only the plugins built into it. It works in Shiro on a computer or on the web.`,
+          )
         if (p.inProject.some((y) => y.manifest.id === id))
           throw new Error(
             `${x.manifest.name} comes with this project: it is on while the project carries it.`,
@@ -413,7 +419,8 @@ export const useAgentsStore = defineStore('agents', () => {
             credits: {
               allowance: billing.allowance,
               used: billing.used,
-              prepaid: billing.credits,
+              // Not named where it is not spent (the iPhone and iPad app).
+              ...(useAiStore().spendsExtra ? { prepaid: billing.credits } : {}),
               renewsAt: billing.renewsAt,
             },
           }
