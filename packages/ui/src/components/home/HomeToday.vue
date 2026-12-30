@@ -433,7 +433,7 @@ function open(p: HomeProject, lens: string) {
       <span class="dot" aria-hidden="true">·</span>
       <RouterLink
         :to="{ name: 'settings', params: { section: 'progress' } }"
-        class="today-line"
+        class="today-line tap-tall"
         :aria-label="summary"
         :title="summary"
         data-testid="home-today"

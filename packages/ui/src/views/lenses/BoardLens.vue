@@ -1803,7 +1803,7 @@ provide(BOARD_MOVE, {
               <button
                 v-if="!col.loose || (!!col.part && !col.total)"
                 type="button"
-                class="colstar"
+                class="colstar tap-tall"
                 :class="{ on: bookmarks.has({ kind: 'folder', id: col.folder.id }) }"
                 :aria-label="t('bookmarks.addItem', { title: col.title })"
                 :aria-pressed="bookmarks.has({ kind: 'folder', id: col.folder.id })"
@@ -1830,7 +1830,7 @@ provide(BOARD_MOVE, {
                 @update:open="(o: boolean) => (colMenuFor = o ? col.key : null)"
               >
                 <DropdownMenuTrigger
-                  class="colstar colmore"
+                  class="colstar colmore tap-tall"
                   :class="{ open: colMenuFor === col.key }"
                   :aria-label="t('itemMenu.chapterMenu', { title: col.title })"
                   :title="t('itemMenu.chapterMenu', { title: col.title })"
@@ -1993,7 +1993,7 @@ provide(BOARD_MOVE, {
                   />
                   <button
                     type="button"
-                    class="card-act"
+                    class="card-act tap"
                     tabindex="-1"
                     :aria-label="
                       t(s.node.words ? 'board.openScene' : 'board.startScene', {
@@ -2013,7 +2013,7 @@ provide(BOARD_MOVE, {
                     @update:open="(o) => (menuFor = o ? s.node.id : null)"
                   >
                     <DropdownMenuTrigger
-                      class="card-act"
+                      class="card-act tap"
                       tabindex="-1"
                       :aria-label="t('board.menu', { title: s.node.title })"
                       @keydown.stop
@@ -2105,7 +2105,7 @@ provide(BOARD_MOVE, {
               nudges && col.scenes.length && rights.folder(col.folder.path) && adding !== col.key
             "
             type="button"
-            class="nudge"
+            class="nudge tap-tall"
             :class="{ always: ci === shown.length - 1 }"
             :disabled="suggested.busy"
             :aria-label="t('board.nudge.nextIn', { chapter: col.title })"
@@ -2940,6 +2940,13 @@ provide(BOARD_MOVE, {
 }
 /* By touch there is no pointer to reveal them: the card's menu and the chapter's star stay in
    sight, quieter than when lit, and Peek and Open, which a tap on the card stands for, stay away. */
+@media (pointer: coarse) {
+  .colstar {
+    width: 32px;
+    height: 32px;
+    margin: -6px 0;
+  }
+}
 @media (hover: none) {
   .colstar,
   .card-acts {

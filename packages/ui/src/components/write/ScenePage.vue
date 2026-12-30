@@ -1033,7 +1033,7 @@ onBeforeUnmount(() => clearTimeout(rollTimer))
       </DropdownMenuRoot>
       <!-- On a phone the drawer is a bottom sheet, away from the button in the sheet's corner. -->
       <IconButton
-        class="sheet-close"
+        class="sheet-close tap"
         :label="t('scenePage.close')"
         :size="28"
         @click="emit('close')"

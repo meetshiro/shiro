@@ -208,7 +208,7 @@ const title = computed(() => notebookName.value)
               <span class="tile-count">{{ g.count }}</span>
               <button
                 type="button"
-                class="tile-add"
+                class="tile-add tap"
                 :aria-label="newLabel(g)"
                 :title="newLabel(g)"
                 @click="make(g)"

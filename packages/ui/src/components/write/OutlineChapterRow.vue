@@ -150,6 +150,18 @@ const workspace = useWorkspaceStore()
 .twist:hover .chev {
   color: var(--ink);
 }
+/* By touch the arrow takes the row's whole height and everything left of the name, out to the
+   sheet's edge, so a thumb that lands near it folds rather than opening the chapter's page. */
+@media (pointer: coarse) {
+  .twist::after {
+    content: '';
+    position: absolute;
+    top: calc((22px - var(--nav-row-dense)) / 2);
+    bottom: calc((22px - var(--nav-row-dense)) / 2);
+    left: calc(-6px - var(--inset) - 8px);
+    right: -8px;
+  }
+}
 .fold {
   flex: 1;
   min-width: 0;

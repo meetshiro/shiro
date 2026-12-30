@@ -118,6 +118,7 @@ function suggest() {
       <AiButton
         v-if="canSuggest"
         small
+        class="tap-tall"
         :busy="suggested.busy"
         data-testid="suggest-scenes"
         @click="suggest"

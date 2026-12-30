@@ -795,7 +795,7 @@ const bookTitle = computed(() => props.project?.title ?? '')
             <template v-else-if="phone && project" #lead>
               <button
                 type="button"
-                class="phone-back"
+                class="phone-back tap"
                 :aria-label="t('shell.phoneNav.book')"
                 data-testid="phone-back"
                 @click="openBook"
@@ -869,7 +869,7 @@ const bookTitle = computed(() => props.project?.title ?? '')
               <button
                 v-if="focusable || active === 'write'"
                 type="button"
-                class="phone-icon"
+                class="phone-icon tap"
                 :class="{ on: moreOpen }"
                 :aria-expanded="moreOpen"
                 :aria-label="t('shell.phoneNav.tools')"
@@ -881,7 +881,7 @@ const bookTitle = computed(() => props.project?.title ?? '')
               <button
                 v-if="hasChat && !ai.disabled"
                 type="button"
-                class="phone-shiro"
+                class="phone-shiro tap"
                 :class="{ on: panelOpen }"
                 :aria-pressed="panelOpen"
                 :aria-label="t('shell.showShiro')"
@@ -1012,7 +1012,7 @@ const bookTitle = computed(() => props.project?.title ?? '')
         <button
           v-if="pageToggle && !bookOpen"
           type="button"
-          class="page-toggle"
+          class="page-toggle tap"
           :class="{ on: pageOpen }"
           :aria-expanded="pageOpen"
           :aria-label="pageOpen ? t('scenePage.close') : t('scenePage.openPanel')"

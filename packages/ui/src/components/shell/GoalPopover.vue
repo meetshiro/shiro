@@ -98,7 +98,7 @@ function edit() {
 
 <template>
   <PopoverRoot v-model:open="open">
-    <PopoverTrigger class="goal-trigger" :aria-label="`${ringLabel}. ${tip}`">
+    <PopoverTrigger class="goal-trigger tap" :aria-label="`${ringLabel}. ${tip}`">
       <GoalRing
         :done="ring.done"
         :target="ring.target"

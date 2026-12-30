@@ -299,7 +299,7 @@ async function remove(c: Collection) {
       >
         <DropdownMenuRoot>
           <DropdownMenuTrigger
-            class="qb"
+            class="qb tap-tall"
             :class="{ on: activeCount || board.collection.value }"
             data-filter="menu"
             :title="t('board.filter')"
@@ -441,7 +441,11 @@ async function remove(c: Collection) {
         </DropdownMenuRoot>
       </FieldFilter>
       <DropdownMenuRoot v-if="store.mode === 'cards' || store.mode === 'list'">
-        <DropdownMenuTrigger class="qb" data-testid="cards-menu" :title="t('board.display')">
+        <DropdownMenuTrigger
+          class="qb tap-tall"
+          data-testid="cards-menu"
+          :title="t('board.display')"
+        >
           <LayoutPanelTop :size="16" :stroke-width="1.8" aria-hidden="true" />
           <span class="lbl">{{ t('board.display') }}</span>
         </DropdownMenuTrigger>
@@ -589,6 +593,7 @@ async function remove(c: Collection) {
           :key="m.id"
           type="button"
           role="radio"
+          class="tap-tall"
           :aria-checked="store.mode === m.id"
           :class="{ on: store.mode === m.id }"
           :data-mode="m.id"
@@ -600,7 +605,7 @@ async function remove(c: Collection) {
     </div>
     <DropdownMenuRoot>
       <DropdownMenuTrigger
-        class="tools-button"
+        class="tools-button tap-tall"
         :class="{ on: toolShown }"
         :aria-label="toolShown ? t('board.toolsShowing', { view: toolShown.label }) : undefined"
         data-testid="board-more"
