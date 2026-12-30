@@ -9855,7 +9855,6 @@ const messages: typeof en = {
       secondHint: 'Saisissez le code à 6 chiffres de votre application d’authentification.',
       secondLabel: 'Code',
       secondGo: 'Continuer',
-      secondLost: 'Plus accès à votre application d’authentification ?',
       secondUseRecovery: 'Utiliser un code de secours',
       secondRecoveryTitle: 'Utiliser un code de secours',
       secondRecoveryHint:
@@ -9869,7 +9868,7 @@ const messages: typeof en = {
       passkeySignIn: 'Se connecter avec une clé d’accès',
       passwordSignIn: 'Se connecter avec un mot de passe',
       secondPasskey: 'Utiliser une clé d’accès',
-      secondOrCode: 'Ou saisissez le code de votre application d’authentification.',
+      secondPasskeyInstead: 'Utiliser plutôt une clé d’accès',
       passkeyUnknown:
         'Shiro ne connaît pas cette clé d’accès. Elle a peut-être été supprimée. Connectez-vous avec votre e-mail.',
       passkeyFailed: 'Cela n’a pas fonctionné. Réessayez, ou connectez-vous avec votre e-mail.',

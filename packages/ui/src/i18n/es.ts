@@ -9838,7 +9838,6 @@ const messages: typeof en = {
       secondHint: 'Introduce el código de 6 dígitos de tu app de autenticación.',
       secondLabel: 'Código',
       secondGo: 'Continuar',
-      secondLost: '¿No tienes acceso a tu app de autenticación?',
       secondUseRecovery: 'Usar un código de recuperación',
       secondRecoveryTitle: 'Usar un código de recuperación',
       secondRecoveryHint:
@@ -9852,7 +9851,7 @@ const messages: typeof en = {
       passkeySignIn: 'Iniciar sesión con una llave de acceso',
       passwordSignIn: 'Iniciar sesión con contraseña',
       secondPasskey: 'Usar una llave de acceso',
-      secondOrCode: 'O escribe el código de tu app de autenticación.',
+      secondPasskeyInstead: 'Usar una llave de acceso en su lugar',
       passkeyUnknown:
         'Shiro no conoce esta llave de acceso. Puede que se haya eliminado. Inicia sesión con tu correo.',
       passkeyFailed: 'No ha funcionado. Inténtalo de nuevo o inicia sesión con tu correo.',

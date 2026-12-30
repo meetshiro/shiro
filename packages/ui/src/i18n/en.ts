@@ -9628,7 +9628,6 @@ export default {
       secondHint: 'Enter the 6-digit code from your authenticator app.',
       secondLabel: 'Code',
       secondGo: 'Continue',
-      secondLost: 'No access to your authenticator app?',
       secondUseRecovery: 'Use a recovery code',
       secondRecoveryTitle: 'Use a recovery code',
       secondRecoveryHint: 'Enter one of the recovery codes you saved. Each one works only once.',
@@ -9641,7 +9640,7 @@ export default {
       passkeySignIn: 'Sign in with a passkey',
       passwordSignIn: 'Sign in with password',
       secondPasskey: 'Use a passkey',
-      secondOrCode: 'Or type the code from your authenticator app.',
+      secondPasskeyInstead: 'Use a passkey instead',
       passkeyUnknown:
         'Shiro doesn’t know this passkey. It may have been removed. Sign in with your email.',
       passkeyFailed: 'That didn’t work. Try again, or sign in with your email.',

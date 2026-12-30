@@ -446,7 +446,7 @@ describe('the sign-in panel with passkeys', () => {
     expect(older.fake.signals.map((x) => x.kind)).toEqual(['details'])
   })
 
-  it('leads the second step with the passkey, the code kept under it', async () => {
+  it('asks for the code first, the passkey a link under it whose sheet opens in the press', async () => {
     const { s, cloud, fake, show } = app({ held: true })
     s.signIn.twoStep = true
     s.signIn.pollsToWait = Infinity
@@ -459,16 +459,17 @@ describe('the sign-in panel with passkeys', () => {
     await testId(w, 'sign-in-code-input').setValue('654321')
     await flushPromises()
     const button = testId(w, 'sign-in-second-passkey')
-    expect(button.text()).toBe('Use a passkey')
-    // Never started without a press: the button has the focus, the sheet is not open.
-    expect(document.activeElement).toBe(button.element)
-    const asked = fake.calls.filter((c) => c === 'get').length
-    expect(asked).toBe(0)
-    expect(w.find('[data-testid="sign-in-second-form"] label').text()).toBe(
-      'Or type the code from your authenticator app.',
-    )
+    expect(button.text()).toBe('Use a passkey instead')
+    // The code first: the caret is in its boxes, and the sheet is never opened unpressed.
+    expect(document.activeElement).toBe(testId(w, 'sign-in-second-input').element)
+    expect(fake.calls.filter((c) => c === 'get')).toHaveLength(0)
+    expect(w.find('[data-testid="sign-in-second-form"] label').text()).toBe('Code')
     expect(testId(w, 'sign-in-second-recovery').exists()).toBe(true)
+    // The options were fetched ahead: the press asks the browser at once, with no network wait
+    // before it (Safari opens no sheet after one).
+    expect(s.calls.filter((c) => c === 'POST /auth/sign-in/second/options')).toHaveLength(1)
     await button.trigger('click')
+    expect(fake.calls.filter((c) => c === 'get')).toHaveLength(1)
     await flushPromises()
     expect(cloud.signedIn).toBe(true)
   })

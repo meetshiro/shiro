@@ -415,7 +415,7 @@ describe('the sign-in panel of an app that hands passkeys over', () => {
     expect(testId(w, 'sign-in-waiting').exists()).toBe(false)
   })
 
-  it('leads the second step with the passkey handed to the browser, the code kept under it', async () => {
+  it('asks for the code first, the passkey handed to the browser a link under it', async () => {
     const { s, app, fake, browser, idOf } = setup()
     s.signIn.twoStep = true
     s.signIn.pollsToWait = Infinity
@@ -428,11 +428,9 @@ describe('the sign-in panel of an app that hands passkeys over', () => {
     await testId(w, 'sign-in-code-input').setValue('654321')
     await flushPromises()
     const button = testId(w, 'sign-in-second-passkey')
-    expect(button.text()).toBe('Use a passkey')
-    expect(document.activeElement).toBe(button.element)
-    expect(w.find('[data-testid="sign-in-second-form"] label').text()).toBe(
-      'Or type the code from your authenticator app.',
-    )
+    expect(button.text()).toBe('Use a passkey instead')
+    expect(document.activeElement).toBe(testId(w, 'sign-in-second-input').element)
+    expect(w.find('[data-testid="sign-in-second-form"] label').text()).toBe('Code')
     expect(s.calls.filter((c) => c.includes('/handoff'))).toEqual([])
     await button.trigger('click')
     await vi.waitFor(() => expect(fake.opened).toHaveLength(1))

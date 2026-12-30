@@ -476,9 +476,30 @@ describe('on with a passkey alone, at sign-in', () => {
     s.signIn.authenticator = true
     const w = await show(SignInPanel)
     await toSecondStep(w)
-    expect(w.find('[data-testid="sign-in-second-form"] label').text()).toBe(
-      'Or type the code from your authenticator app.',
-    )
+    expect(w.find('[data-testid="sign-in-second-form"] label').text()).toBe('Code')
+    expect(document.activeElement).toBe(testId(w, 'sign-in-second-input').element)
+    expect(testId(w, 'sign-in-second-passkey').text()).toBe('Use a passkey instead')
     expect(testId(w, 'sign-in-second-recovery').exists()).toBe(true)
+  })
+
+  it('asks the email’s link for the code first, the passkey a link under it', async () => {
+    const { s, cloud, router, show } = onByPasskey()
+    s.signIn.authenticator = true
+    await router.push('/?link=l1')
+    const w = await show(SignInView)
+    await testId(w, 'sign-in-here-go').trigger('click')
+    await flushPromises()
+    expect(testId(w, 'sign-in-here').text()).toContain(
+      'Enter the 6-digit code from your authenticator app.',
+    )
+    const passkey = testId(w, 'sign-in-here-passkey')
+    expect(passkey.text()).toBe('Use a passkey instead')
+    expect(passkey.classes()).toContain('step-way')
+    expect(testId(w, 'sign-in-here-recovery').exists()).toBe(true)
+    // Its options were fetched ahead, so the press asks the browser with nothing to wait for.
+    expect(s.calls.filter((c) => c === 'POST /auth/sign-in/second/options')).toHaveLength(1)
+    await passkey.trigger('click')
+    await flushPromises()
+    expect(cloud.signedIn).toBe(true)
   })
 })

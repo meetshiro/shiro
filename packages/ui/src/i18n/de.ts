@@ -9883,7 +9883,6 @@ const messages: typeof en = {
       secondHint: 'Gib den 6-stelligen Code aus deiner Authenticator-App ein.',
       secondLabel: 'Code',
       secondGo: 'Weiter',
-      secondLost: 'Kein Zugriff auf deine Authenticator-App?',
       secondUseRecovery: 'Wiederherstellungscode verwenden',
       secondRecoveryTitle: 'Wiederherstellungscode verwenden',
       secondRecoveryHint:
@@ -9897,7 +9896,7 @@ const messages: typeof en = {
       passkeySignIn: 'Mit Passkey anmelden',
       passwordSignIn: 'Mit Passwort anmelden',
       secondPasskey: 'Passkey verwenden',
-      secondOrCode: 'Oder gib den Code aus deiner Authenticator-App ein.',
+      secondPasskeyInstead: 'Stattdessen einen Passkey verwenden',
       passkeyUnknown:
         'Shiro kennt diesen Passkey nicht. Vielleicht wurde er entfernt. Melde dich mit deiner E-Mail an.',
       passkeyFailed:

@@ -9757,7 +9757,6 @@ const messages: typeof en = {
       secondHint: 'अपने ऑथेंटिकेटर ऐप का 6 अंकों का कोड डालें।',
       secondLabel: 'कोड',
       secondGo: 'जारी रखें',
-      secondLost: 'आपके पास ऑथेंटिकेटर ऐप नहीं है?',
       secondUseRecovery: 'रिकवरी कोड इस्तेमाल करें',
       secondRecoveryTitle: 'रिकवरी कोड इस्तेमाल करें',
       secondRecoveryHint:
@@ -9771,7 +9770,7 @@ const messages: typeof en = {
       passkeySignIn: 'पासकी से साइन इन करें',
       passwordSignIn: 'पासवर्ड से साइन इन करें',
       secondPasskey: 'पासकी इस्तेमाल करें',
-      secondOrCode: 'या अपने ऑथेंटिकेटर ऐप का कोड टाइप करें।',
+      secondPasskeyInstead: 'इसके बजाय पासकी इस्तेमाल करें',
       passkeyUnknown:
         'Shiro इस पासकी को नहीं पहचानता। हो सकता है इसे हटा दिया गया हो। अपने ईमेल से साइन इन करें।',
       passkeyFailed: 'यह काम नहीं किया। फिर कोशिश करें, या अपने ईमेल से साइन इन करें।',

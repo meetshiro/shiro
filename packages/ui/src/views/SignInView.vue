@@ -67,8 +67,18 @@ const { mode, words, toggle, onPassword } = useSignInMode(
   opening,
   asking,
 )
-/** The account has a passkey and this browser can run one: the second step leads with it. */
+/**
+ * The account has a passkey and this browser can run one. With an authenticator app its code
+ * comes first and the passkey is a small link under it; with passkeys alone the passkey leads.
+ */
 const passkeyButton = ref<HTMLButtonElement | null>(null)
+const passkeyLeads = computed(() => account.linkPasskey && noApp.value)
+/** Its options fetched ahead while it is offered, so a press opens the sheet at once (Safari). */
+watch(
+  () => (askingStep.value && account.linkPasskey && asking.value?.link) || null,
+  (from) => account.keepSecondPasskeyReady(from),
+)
+onBeforeUnmount(() => account.keepSecondPasskeyReady(null))
 onMounted(async () => {
   // Whether this page offers passkeys, asked once: the second step may lead with one.
   void account.checkPasskeys()
@@ -97,12 +107,14 @@ async function enterHere(passkey = false) {
       passkey ? { passkey: true } : askingStep.value ? step.value : undefined,
     )
     if (r === 'second') {
+      // The options just used are spent: fresh ones for another press.
+      if (passkey && account.linkPasskey) account.keepSecondPasskeyReady(asking.value.link)
       askingStep.value = true
       if (!passkey) step.value = ''
       await nextTick()
       // Asked again after a passkey the account no longer holds: its button is gone.
       if (!first && !(passkey && !account.linkPasskey)) return
-      if (account.linkPasskey) passkeyButton.value?.focus()
+      if (passkeyLeads.value) passkeyButton.value?.focus()
       else stepField.value?.focus()
     } else if (!r) {
       asking.value = null
@@ -194,8 +206,8 @@ onBeforeUnmount(() => paneRo?.disconnect())
             data-testid="sign-in-here"
             @submit.prevent="enterHere()"
           >
-            <!-- The account has a passkey: it leads, and the code stays under it. -->
-            <template v-if="askingStep && account.linkPasskey && (!recovery || noApp)">
+            <!-- Passkeys alone: the passkey leads, and a recovery code stays under it. -->
+            <template v-if="askingStep && passkeyLeads">
               <button
                 ref="passkeyButton"
                 type="button"
@@ -209,11 +221,7 @@ onBeforeUnmount(() => paneRo?.disconnect())
                 {{ t('settings.account.secondPasskey') }}
               </button>
               <p v-if="account.error === 'secondPasskey'" class="err" role="alert">
-                {{
-                  noApp
-                    ? t('settings.account.errors.secondPasskeyRecovery')
-                    : t('settings.account.errors.secondPasskey')
-                }}
+                {{ t('settings.account.errors.secondPasskeyRecovery') }}
               </p>
             </template>
             <!-- An account with two-step sign-in: its second step, before this browser signs in. -->
@@ -225,9 +233,7 @@ onBeforeUnmount(() => paneRo?.disconnect())
                     : t('settings.account.secondNoPasskey')
                   : recovery
                     ? t('settings.account.secondRecoveryHint')
-                    : account.linkPasskey
-                      ? t('settings.account.secondOrCode')
-                      : t('settings.account.secondHint')
+                    : t('settings.account.secondHint')
               }}</span>
               <!-- The app's code: six boxes, like the email's, and it sends itself when full. -->
               <CodeInput
@@ -257,6 +263,13 @@ onBeforeUnmount(() => paneRo?.disconnect())
                 data-testid="sign-in-here-step"
               />
             </label>
+            <p
+              v-if="askingStep && !noApp && account.error === 'secondPasskey'"
+              class="err"
+              role="alert"
+            >
+              {{ t('settings.account.errors.secondPasskey') }}
+            </p>
             <p v-if="askingStep && account.error === 'second'" class="err" role="alert">
               {{
                 byRecovery
@@ -276,10 +289,22 @@ onBeforeUnmount(() => paneRo?.disconnect())
               {{ t('settings.account.page.confirmNo') }}
             </button>
             <small v-if="!askingStep">{{ t('settings.account.page.confirmElsewhere') }}</small>
-            <!-- With no authenticator app, there is no other code to switch to. -->
-            <small v-else-if="!noApp && !recovery">
-              {{ t('settings.account.secondLost') }}
+            <!-- The other ways, as small links: a passkey, then a recovery code (or back to the
+                 app's). With no authenticator app there is no other code to switch to. -->
+            <small v-else-if="!noApp" class="step-ways">
               <button
+                v-if="account.linkPasskey"
+                ref="passkeyButton"
+                type="button"
+                class="step-way"
+                :disabled="entering"
+                data-testid="sign-in-here-passkey"
+                @click="enterHere(true)"
+              >
+                {{ t('settings.account.secondPasskeyInstead') }}
+              </button>
+              <button
+                v-if="!recovery"
                 type="button"
                 class="step-way"
                 data-testid="sign-in-here-recovery"
@@ -287,9 +312,8 @@ onBeforeUnmount(() => paneRo?.disconnect())
               >
                 {{ t('settings.account.secondUseRecovery') }}
               </button>
-            </small>
-            <small v-else-if="!noApp">
               <button
+                v-else
                 type="button"
                 class="step-way"
                 data-testid="sign-in-here-app"
@@ -483,6 +507,16 @@ onBeforeUnmount(() => paneRo?.disconnect())
   color: var(--ink-muted);
   text-align: center;
   text-wrap: balance;
+}
+.here .step-ways {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-4);
+}
+.here .step-way:disabled {
+  color: var(--ink-faint);
+  cursor: default;
 }
 /* The switch between creating an account and signing in, on its own pane under the glass. */
 .swap {

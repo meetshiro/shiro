@@ -9730,7 +9730,6 @@ const messages: typeof en = {
       secondHint: '認証アプリに表示された6桁のコードを入力してください。',
       secondLabel: 'コード',
       secondGo: '続ける',
-      secondLost: '認証アプリを使えませんか？',
       secondUseRecovery: 'リカバリーコードを使う',
       secondRecoveryTitle: 'リカバリーコードを使う',
       secondRecoveryHint:
@@ -9744,7 +9743,7 @@ const messages: typeof en = {
       passkeySignIn: 'パスキーでサインイン',
       passwordSignIn: 'パスワードでサインイン',
       secondPasskey: 'パスキーを使う',
-      secondOrCode: 'または、認証アプリのコードを入力してください。',
+      secondPasskeyInstead: '代わりにパスキーを使う',
       passkeyUnknown:
         'Shiroはこのパスキーを認識できません。削除された可能性があります。メールアドレスでサインインしてください。',
       passkeyFailed:

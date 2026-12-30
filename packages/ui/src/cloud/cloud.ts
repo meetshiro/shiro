@@ -121,6 +121,11 @@ const ACCOUNT = ACCOUNT_KEY
 const SIGN_IN = 'shiro.signIn'
 /** How long Shiro Cloud lets a sign-in be finished. */
 const SIGN_IN_MS = 15 * 60_000
+/**
+ * How long second-step passkey options fetched ahead are used: under the five minutes Shiro Cloud
+ * keeps their challenge, with room for the sheet.
+ */
+export const SECOND_OPTIONS_FRESH = 4 * 60_000
 const PROJECTS = 'shiro.cloudProjects'
 const OFFLINE = 'shiro.offline'
 /**
@@ -489,6 +494,10 @@ export class Cloud {
   /** The encryption of the writer's encrypted books on this device (docs/sync/e2e.md). */
   readonly e2e: E2EKeys
   private _token: string | null = null
+  /** The second step's passkey options, fetched before the press (`prepareSecondPasskey`). */
+  private secondReady: { key: string; at: number; options: PasskeyRequestOptions } | null = null
+  /** Counts fetches and uses of those options: a fetch that lands after another is stale. */
+  private secondRound = 0
   private unsent = new Set<string>(load<string[]>(E2E_UNSENT) ?? [])
   /** The encrypted books this device has known (E2E_KNOWN): never opened readable. */
   private pinned = new Set<string>([
@@ -1297,9 +1306,14 @@ export class Cloud {
   ): Promise<Account | { left: number } | 'second' | null> {
     let given: SecondStep | undefined = typeof step === 'string' ? step : undefined
     if (typeof step === 'object') {
-      const o = await this.secondPasskeyOptions({ link })
-      if ('state' in o) return null
-      given = { passkey: await this.passkeyRunner().get(o.options) }
+      // Fetched ahead where it could be, so the sheet opens in the press (Safari).
+      let options = this.takeSecondOptions(`l:${link}`)
+      if (!options) {
+        const o = await this.secondPasskeyOptions({ link })
+        if ('state' in o) return null
+        options = o.options
+      }
+      given = { passkey: await this.passkeyRunner().get(options) }
     }
     const r = await this.api.enterWithLink(link, given)
     if (r.state === 'done') return this.signedInAs(r.token, r.account)
@@ -1418,13 +1432,49 @@ export class Cloud {
   async secondStepWithPasskey(): Promise<Account | { left: number } | null> {
     const p = this.pendingSignIn
     if (!p) return null
-    const o = await this.secondPasskeyOptions({ request: p.request })
-    if ('state' in o) {
-      this.forgetSignIn()
-      return null
+    // Fetched ahead (`prepareSecondPasskey`), the sheet opens in the press itself: Safari opens
+    // none after a network wait. Without them, asked now, and the browser may still open it.
+    let options = this.takeSecondOptions(`r:${p.request}`)
+    if (!options) {
+      const o = await this.secondPasskeyOptions({ request: p.request })
+      if ('state' in o) {
+        this.forgetSignIn()
+        return null
+      }
+      options = o.options
     }
-    const passkey = await this.passkeyRunner().get(o.options)
+    const passkey = await this.passkeyRunner().get(options)
     return this.signInSecondStep({ passkey })
+  }
+
+  /**
+   * The second step's passkey options, fetched before the press that uses them, for the sign-in
+   * asked here or the email's link opened in this browser. Each fetch stores a new challenge on
+   * the sign-in, replacing the one before, so only the latest fetch is kept, and one taken or
+   * asked meanwhile makes an earlier one stale. Failures say nothing: the press asks again.
+   */
+  async prepareSecondPasskey(link?: string): Promise<void> {
+    const p = this.pendingSignIn
+    const from = link ? { link } : p ? { request: p.request } : null
+    if (!from) return
+    const key = 'link' in from ? `l:${from.link}` : `r:${from.request}`
+    const round = ++this.secondRound
+    try {
+      const o = await this.secondPasskeyOptions(from)
+      if (round === this.secondRound && 'options' in o)
+        this.secondReady = { key, at: Date.now(), options: o.options }
+    } catch {
+      // The press asks again, and says what went wrong then.
+    }
+  }
+  /** Options fetched ahead for this sign-in, still fresh, used once. */
+  private takeSecondOptions(key: string): PasskeyRequestOptions | null {
+    const ready = this.secondReady
+    this.secondReady = null
+    this.secondRound++
+    return ready && ready.key === key && Date.now() - ready.at < SECOND_OPTIONS_FRESH
+      ? ready.options
+      : null
   }
 
   /**
