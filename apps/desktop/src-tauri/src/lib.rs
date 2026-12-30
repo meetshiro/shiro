@@ -8,6 +8,7 @@ mod crash;
 mod desk;
 mod dictation;
 mod files;
+mod health;
 mod localapi;
 mod mcp;
 mod panels;
@@ -477,13 +478,14 @@ async fn window_open(app: tauri::AppHandle, route: String) -> Result<(), String>
     }
     let label = format!("window-{}", NEXT.fetch_add(1, Ordering::Relaxed));
     let url = tauri::WebviewUrl::App(format!("index.html#{route}").into());
-    tauri::WebviewWindowBuilder::new(&app, label, url)
+    let window = tauri::WebviewWindowBuilder::new(&app, label, url)
         .title("Shiro")
         .inner_size(1440.0, 900.0)
         .min_inner_size(900.0, 600.0)
         .disable_drag_drop_handler()
         .build()
         .map_err(|e| e.to_string())?;
+    health::watch(&window);
     Ok(())
 }
 
@@ -1154,7 +1156,9 @@ pub fn run() {
             // A panic from here on is kept for the next start to offer as a crash report.
             if let Ok(dir) = handle.path().app_data_dir() {
                 crash::install(crash::folder(&dir));
+                health::start(dir.join("diagnostics"));
             }
+            ai::restore(&handle);
             #[cfg(target_os = "macos")]
             add_new_window_to_file_menu(&handle)?;
             // Secrets: nothing is read here; the store is only chosen.
@@ -1221,6 +1225,7 @@ pub fn run() {
             app_info,
             clip::page_get,
             crash::crash_reports_take,
+            health::renderer_ready,
             quit_cancelled,
             projects_list,
             projects_open_folder,

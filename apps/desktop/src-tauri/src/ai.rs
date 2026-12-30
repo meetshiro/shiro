@@ -71,6 +71,7 @@ pub struct Download {
     done: u64,
     total: u64,
     state: String,
+    waiting: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     error: Option<String>,
     #[serde(skip)]
@@ -113,7 +114,7 @@ impl Server {
 
 #[derive(Default)]
 pub struct Models {
-    downloads: Arc<Mutex<HashMap<String, Download>>>,
+    downloads: Arc<Transfers>,
     server: Server,
     search: Server,
 }
@@ -239,11 +240,184 @@ fn free_space(dir: &Path) -> Option<u64> {
         .map(|d| d.available_space())
 }
 
+// A restart always leaves work paused until the writer asks to continue.
+// Only identity and length are persisted. The partial's actual length wins.
+#[derive(serde::Deserialize, Serialize)]
+struct Source {
+    url: String,
+    sha256: Option<String>,
+    total: u64,
+}
+
+fn remember(dir: &Path, name: &str, source: &Source) -> std::io::Result<()> {
+    let mut tmp = tempfile::NamedTempFile::new_in(dir)?;
+    serde_json::to_writer(tmp.as_file_mut(), source)?;
+    tmp.as_file().sync_all()?;
+    tmp.persist(dir.join(format!("{name}.part.json")))
+        .map_err(|e| e.error)?;
+    Ok(())
+}
+
+fn forget(dir: &Path, name: &str) {
+    let _ = std::fs::remove_file(dir.join(format!("{name}.part.json")));
+}
+
+fn partial_len(dir: &Path, name: &str) -> u64 {
+    std::fs::metadata(dir.join(format!("{name}.part")))
+        .map(|m| m.len())
+        .unwrap_or(0)
+}
+
+fn recovered(dir: &Path) -> HashMap<String, Download> {
+    let mut map = HashMap::new();
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return map;
+    };
+    for entry in entries.flatten() {
+        let file = entry.file_name();
+        let Some(name) = file.to_str().and_then(|s| {
+            s.strip_suffix(".part").or_else(|| s.strip_suffix(".part.json"))
+        }) else {
+            continue;
+        };
+        if map.contains_key(name)
+            || safe_name(name).ok() != Some(name)
+            || dir.join(name).exists()
+            || !entry.file_type().is_ok_and(|t| t.is_file())
+        {
+            continue;
+        }
+        if dir.join(format!("{name}.part")).is_symlink() {
+            continue;
+        }
+        let done = partial_len(dir, name);
+        let metadata = dir.join(format!("{name}.part.json"));
+        let source = std::fs::File::open(metadata)
+            .ok()
+            .and_then(|file| serde_json::from_reader::<_, Source>(file.take(16384)).ok())
+            .filter(|s| allowed_url(&s.url));
+        // Legacy catalogue entries have no sidecar. The UI supplies their known URL.
+        let source = source.unwrap_or(Source {
+            url: String::new(),
+            sha256: None,
+            total: 0,
+        });
+        if done == 0 && source.url.is_empty() {
+            continue;
+        }
+        map.insert(
+            name.to_owned(),
+            Download {
+                file: name.to_owned(),
+                url: source.url,
+                sha256: source.sha256,
+                done,
+                total: source.total,
+                state: "paused".into(),
+                error: None,
+                waiting: false,
+                flag: Arc::new(AtomicU8::new(PAUSE)),
+            },
+        );
+    }
+    map
+}
+
+pub fn restore(app: &tauri::AppHandle) {
+    if let Ok(dir) = models_dir(app) {
+        let state = app.state::<Models>();
+        if let Ok(mut map) = state.downloads.lock() {
+            *map = recovered(&dir);
+        };
+    }
+}
+
+#[derive(Debug)]
+enum TransferError {
+    Network(String),
+    Space(u64),
+    Other(String),
+}
+
+impl From<String> for TransferError {
+    fn from(message: String) -> Self {
+        Self::Other(message)
+    }
+}
+
+impl From<&str> for TransferError {
+    fn from(message: &str) -> Self {
+        Self::Other(message.into())
+    }
+}
+
+impl TransferError {
+    fn disk(e: std::io::Error) -> Self {
+        if e.kind() == std::io::ErrorKind::StorageFull {
+            Self::Space(0)
+        } else {
+            Self::Other(e.to_string())
+        }
+    }
+
+    fn message(self) -> String {
+        match self {
+            Self::Network(message) | Self::Other(message) => message,
+            Self::Space(0) => "Disk full. Free space and resume.".into(),
+            Self::Space(bytes) => format!(
+                "Free at least {} more MiB and resume.",
+                bytes.div_ceil(1024 * 1024)
+            ),
+        }
+    }
+}
+
+type Transfers = Mutex<HashMap<String, Download>>;
+
+async fn retry_delay(flag: &AtomicU8, seconds: u64) -> Result<(), String> {
+    for _ in 0..seconds * 4 {
+        check_running(flag)?;
+        tokio::time::sleep(Duration::from_millis(250)).await;
+    }
+    check_running(flag)
+}
+
+async fn transfer(
+    downloads: &Transfers,
+    dir: &Path,
+    name: &str,
+    url: &str,
+    sha256: Option<&str>,
+    flag: &Arc<AtomicU8>,
+) -> Result<(), TransferError> {
+    let mut delays = [2, 4, 8, 16, 32, 60].into_iter();
+    loop {
+        check_running(flag)?;
+        crate::health::record("transfer-start", 0);
+        match fetch(downloads, dir, name, url, sha256, flag).await {
+            Err(TransferError::Network(message)) => {
+                let Some(delay) = delays.next() else {
+                    return Err(TransferError::Network(message));
+                };
+                let done = partial_len(dir, name);
+                set(downloads, name, |d| {
+                    d.done = done;
+                    d.waiting = true;
+                });
+                crate::health::record("transfer-wait", delay);
+                retry_delay(flag, delay).await?;
+                set(downloads, name, |d| d.waiting = false);
+            }
+            result => return result,
+        }
+    }
+}
+
 /// Starts or resumes a download in the background; `models_downloads` reports progress.
 #[tauri::command]
-pub fn models_download(
+pub async fn models_download(
     app: tauri::AppHandle,
-    state: State<Models>,
+    state: State<'_, Models>,
     url: String,
     file: String,
     sha256: Option<String>,
@@ -265,9 +439,26 @@ pub fn models_download(
         {
             return Ok(());
         }
-        let done = std::fs::metadata(dir.join(format!("{name}.part")))
-            .map(|m| m.len())
-            .unwrap_or(0);
+        if dir.join(format!("{name}.part")).is_symlink() {
+            return Err("The partial file is a symbolic link".into());
+        }
+        let done = partial_len(&dir, &name);
+        let total = map.get(&name).map_or(0, |d| d.total);
+        if let Some(old) = map.get(&name) {
+            if done > 0 && !old.url.is_empty() && (old.url != url || old.sha256 != sha256) {
+                return Err("A different download has this name. Cancel it first.".into());
+            }
+        }
+        remember(
+            &dir,
+            &name,
+            &Source {
+                url: url.clone(),
+                sha256: sha256.clone(),
+                total,
+            },
+        )
+        .map_err(|e| TransferError::disk(e).message())?;
         map.insert(
             name.clone(),
             Download {
@@ -275,8 +466,9 @@ pub fn models_download(
                 url: url.clone(),
                 sha256: sha256.clone(),
                 done,
-                total: 0,
+                total,
                 state: "running".into(),
+                waiting: false,
                 error: None,
                 flag: flag.clone(),
             },
@@ -284,7 +476,7 @@ pub fn models_download(
     }
     let downloads = state.downloads.clone();
     tauri::async_runtime::spawn(async move {
-        let result = fetch(&downloads, &dir, &name, &url, sha256.as_deref(), &flag).await;
+        let result = transfer(&downloads, &dir, &name, &url, sha256.as_deref(), &flag).await;
         let mut map = match downloads.lock() {
             Ok(m) => m,
             Err(_) => return,
@@ -292,21 +484,29 @@ pub fn models_download(
         match result {
             Ok(()) => {
                 map.remove(&name);
+                forget(&dir, &name);
+                crate::health::record("transfer-finished", 0);
             }
             Err(_) if flag.load(Ordering::SeqCst) == CANCEL => {
                 map.remove(&name);
                 let _ = std::fs::remove_file(dir.join(format!("{name}.part")));
+                forget(&dir, &name);
+                crate::health::record("transfer-cancelled", 0);
             }
             Err(e) => {
                 if let Some(d) = map.get_mut(&name) {
-                    d.done = std::fs::metadata(dir.join(format!("{name}.part")))
-                        .map(|m| m.len())
-                        .unwrap_or(0);
-                    if flag.load(Ordering::SeqCst) == PAUSE {
+                    d.done = partial_len(&dir, &name);
+                    d.waiting = false;
+                    let paused = flag.load(Ordering::SeqCst) == PAUSE;
+                    if paused || matches!(e, TransferError::Space(_)) {
                         d.state = "paused".into();
+                        crate::health::record("transfer-paused", 0);
                     } else {
                         d.state = "error".into();
-                        d.error = Some(e);
+                        crate::health::record("transfer-failed", 0);
+                    }
+                    if !paused {
+                        d.error = Some(e.message());
                     }
                 }
             }
@@ -347,12 +547,19 @@ fn check_running(flag: &AtomicU8) -> Result<(), String> {
 async fn receive<T>(
     request: impl std::future::Future<Output = reqwest::Result<T>>,
     flag: &AtomicU8,
-) -> Result<T, String> {
+) -> Result<T, TransferError> {
     let mut request = std::pin::pin!(request);
     loop {
         check_running(flag)?;
         if let Ok(result) = tokio::time::timeout(Duration::from_millis(250), &mut request).await {
-            return result.map_err(|e| e.without_url().to_string());
+            return result.map_err(|e| {
+                let e = e.without_url();
+                if e.is_timeout() || e.is_connect() || e.is_body() || e.is_decode() {
+                    TransferError::Network(e.to_string())
+                } else {
+                    TransferError::Other(e.to_string())
+                }
+            });
         }
     }
 }
@@ -391,7 +598,7 @@ async fn fetch(
     url: &str,
     sha256: Option<&str>,
     flag: &Arc<AtomicU8>,
-) -> Result<(), String> {
+) -> Result<(), TransferError> {
     let part = dir.join(format!("{name}.part"));
     let have = std::fs::metadata(&part).map(|m| m.len()).unwrap_or(0);
     let client = reqwest::Client::builder()
@@ -419,7 +626,7 @@ async fn save_response(
     sha256: Option<&str>,
     flag: &Arc<AtomicU8>,
     have: u64,
-) -> Result<(), String> {
+) -> Result<(), TransferError> {
     let part = dir.join(format!("{name}.part"));
     let (start, total) = match res.status() {
         reqwest::StatusCode::OK => (0, res.content_length().unwrap_or(0)),
@@ -432,10 +639,27 @@ async fn save_response(
                 .ok_or("The server returned the wrong part of the model")?;
             (have, total)
         }
-        status => return Err(format!("Download failed: {status}")),
+        status if status.is_server_error() || matches!(status.as_u16(), 408 | 429) => {
+            return Err(TransferError::Network(format!("Download failed: {status}")));
+        }
+        status => return Err(format!("Download failed: {status}").into()),
     };
-    if free_space(dir).is_some_and(|free| total.saturating_sub(have) > free) {
-        return Err("Not enough disk space for this model".into());
+    let needed = total.saturating_sub(start);
+    if let Some(free) = free_space(dir) {
+        if free < needed {
+            return Err(TransferError::Space(needed - free));
+        }
+    }
+    let source = {
+        let entries = downloads.lock().map_err(|e| e.to_string())?;
+        entries.get(name).filter(|d| d.total != total).map(|d| Source {
+            url: d.url.clone(),
+            sha256: d.sha256.clone(),
+            total,
+        })
+    };
+    if let Some(source) = source {
+        remember(dir, name, &source).map_err(TransferError::disk)?;
     }
     let expected = sha256.filter(|s| !s.is_empty());
     set(downloads, name, |d| {
@@ -457,18 +681,26 @@ async fn save_response(
         Sha256::new()
     };
     check_running(flag)?;
+    // A server can ignore Range. Keep the original until the whole replacement
+    // has been validated, even on a disconnect, pause or checksum failure.
+    let replacement = if have > 0 && start == 0 {
+        Some(tempfile::NamedTempFile::new_in(dir).map_err(TransferError::disk)?)
+    } else {
+        None
+    };
+    let target = replacement.as_ref().map_or(part.as_path(), |tmp| tmp.path());
     let file = std::fs::OpenOptions::new()
         .create(true)
         .append(start > 0)
         .write(true)
         .truncate(start == 0)
-        .open(&part)
-        .map_err(|e| e.to_string())?;
+        .open(target)
+        .map_err(TransferError::disk)?;
     let mut out = std::io::BufWriter::with_capacity(256 * 1024, file);
     let mut done = start;
     let mut reported = start;
     while let Some(chunk) = receive(res.chunk(), flag).await? {
-        out.write_all(&chunk).map_err(|e| e.to_string())?;
+        out.write_all(&chunk).map_err(TransferError::disk)?;
         if expected.is_some() {
             hash.update(&chunk);
         }
@@ -478,28 +710,32 @@ async fn save_response(
             reported = done;
         }
     }
-    out.flush().map_err(|e| e.to_string())?;
+    out.flush().map_err(TransferError::disk)?;
     drop(out);
     check_running(flag)?;
     if done == 0 || (total != 0 && done != total) {
-        return Err("Incomplete model download".into());
+        return Err(TransferError::Network("Incomplete model download".into()));
     }
     if let Some(expected) = expected {
         if !format!("{:x}", hash.finalize()).eq_ignore_ascii_case(expected) {
-            let _ = std::fs::remove_file(&part);
-            return Err("The file did not match its checksum and was removed".into());
+            let _ = std::fs::remove_file(target);
+            return Err("Checksum mismatch. Resume to retry the download.".into());
         }
     }
     if !is_speech_model(name) {
-        if let Err(e) = check_gguf(&part) {
-            let _ = std::fs::remove_file(&part);
-            return Err(e);
+        if let Err(e) = check_gguf(target) {
+            let _ = std::fs::remove_file(target);
+            return Err(e.into());
         }
     }
     // Commit under the same lock as Cancel so a stopped transfer cannot install.
     let _map = downloads.lock().map_err(|e| e.to_string())?;
     check_running(flag)?;
-    install(&part, &dir.join(name))
+    install(target, &dir.join(name))?;
+    if replacement.is_some() {
+        let _ = std::fs::remove_file(part);
+    }
+    Ok(())
 }
 
 /// Publish a complete file without ever replacing an installed (possibly loaded) model.
@@ -528,7 +764,8 @@ pub fn models_cancel(
     file: String,
 ) -> Result<(), String> {
     let name = safe_name(&file)?;
-    let part = models_dir(&app)?.join(format!("{name}.part"));
+    let dir = models_dir(&app)?;
+    let part = dir.join(format!("{name}.part"));
     let mut map = state.downloads.lock().map_err(|e| e.to_string())?;
     if let Some(d) = map.get(name) {
         if d.state == "running" || d.state == "checking" {
@@ -539,6 +776,8 @@ pub fn models_cancel(
     }
     map.remove(name);
     let _ = std::fs::remove_file(part);
+    forget(&dir, name);
+    crate::health::record("transfer-cancelled", 0);
     Ok(())
 }
 
@@ -962,6 +1201,7 @@ mod tests {
             &Arc::new(AtomicU8::new(flag)),
             have,
         ))
+        .map_err(TransferError::message)
     }
 
     #[test]
@@ -1028,6 +1268,106 @@ mod tests {
         assert!(save(dir.path(), MODEL, None, Some("wrong"), RUN).is_err());
         assert!(save(dir.path(), b"<html>File missing</html>", None, None, RUN).is_err());
         assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn restart_recovers_legacy_and_custom_downloads_without_starting_them() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path();
+        let source = Source {
+            url: "https://huggingface.co/org/model/resolve/main/test.gguf".into(),
+            sha256: Some(format!("{:x}", Sha256::digest(MODEL))),
+            total: MODEL.len() as u64,
+        };
+        remember(path, "test.gguf", &source).unwrap();
+        std::fs::write(path.join("test.gguf.part"), &MODEL[..21]).unwrap();
+        std::fs::write(path.join("legacy.gguf.part"), b"GGUF").unwrap();
+        std::fs::write(path.join("legacy.gguf.part.json"), b"{").unwrap();
+        std::fs::write(path.join("other.part"), b"ignore").unwrap();
+        let map = recovered(path);
+        assert_eq!(map.len(), 2);
+        let d = &map["test.gguf"];
+        assert_eq!((d.done, d.total), (21, 34));
+        assert_eq!(d.url, source.url);
+        assert_eq!(d.sha256, source.sha256);
+        assert_eq!(d.state, "paused");
+        assert!(map["legacy.gguf"].url.is_empty());
+        std::fs::write(path.join("test.gguf"), MODEL).unwrap();
+        assert!(!recovered(path).contains_key("test.gguf"));
+    }
+
+    #[test]
+    fn full_response_failing_validation_keeps_the_previous_prefix() {
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("test.gguf.part");
+        std::fs::write(&part, &MODEL[..12]).unwrap();
+        assert!(save(dir.path(), MODEL, None, Some("bad"), RUN).is_err());
+        assert_eq!(std::fs::read(&part).unwrap(), &MODEL[..12]);
+        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn disconnect_at_63_percent_retries_only_the_remaining_bytes() {
+        use std::io::{BufRead, BufReader};
+        use std::net::TcpListener;
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/model", listener.local_addr().unwrap());
+        let mut bytes = [b'x'; 100];
+        bytes[..4].copy_from_slice(b"GGUF");
+        let server = std::thread::spawn(move || {
+            for attempt in 0..2 {
+                let (mut stream, _) = listener.accept().unwrap();
+                stream.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+                let headers: Vec<_> = BufReader::new(&stream)
+                    .lines()
+                    .map_while(Result::ok)
+                    .take_while(|l| !l.is_empty())
+                    .map(|l| l.to_ascii_lowercase())
+                    .collect();
+                if attempt == 0 {
+                    stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\nConnection: close\r\n\r\n").unwrap();
+                    stream.write_all(&bytes[..63]).unwrap();
+                } else {
+                    assert!(headers.iter().any(|l| l == "range: bytes=63-"));
+                    stream.write_all(b"HTTP/1.1 206 Partial Content\r\nContent-Range: bytes 63-99/100\r\nContent-Length: 37\r\nConnection: close\r\n\r\n").unwrap();
+                    stream.write_all(&bytes[63..]).unwrap();
+                }
+            }
+        });
+        let dir = tempfile::tempdir().unwrap();
+        let hash = format!("{:x}", Sha256::digest(bytes));
+        tauri::async_runtime::block_on(async {
+            tokio::time::timeout(
+                Duration::from_secs(15),
+                transfer(
+                    &Mutex::default(),
+                    dir.path(),
+                    "test.gguf",
+                    &url,
+                    Some(&hash),
+                    &Arc::new(AtomicU8::new(RUN)),
+                ),
+            )
+            .await
+            .unwrap()
+            .unwrap();
+        });
+        server.join().unwrap();
+        assert_eq!(std::fs::read(dir.path().join("test.gguf")).unwrap(), bytes);
+    }
+
+    #[test]
+    fn repeated_pause_and_resume_keep_the_prefix() {
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("test.gguf.part");
+        std::fs::write(&part, &MODEL[..21]).unwrap();
+        for _ in 0..5 {
+            assert!(save(dir.path(), &MODEL[21..], Some("bytes 21-33/34"), None, PAUSE).is_err());
+            assert_eq!(std::fs::read(&part).unwrap(), &MODEL[..21]);
+        }
+        save(dir.path(), &MODEL[21..], Some("bytes 21-33/34"), None, RUN).unwrap();
+        assert_eq!(std::fs::read(dir.path().join("test.gguf")).unwrap(), MODEL);
     }
 
     #[test]

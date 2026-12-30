@@ -706,6 +706,7 @@ fn build_capture(app: &AppHandle) -> tauri::Result<WebviewWindow> {
             .visible(false)
             .disable_drag_drop_handler()
             .build()?;
+    crate::health::watch(&window);
     #[cfg(target_os = "macos")]
     {
         use tauri_nspanel::{CollectionBehavior, PanelLevel, StyleMask, WebviewWindowExt};
@@ -949,7 +950,9 @@ pub fn build_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .first()
         .cloned()
         .unwrap_or_default();
-    WebviewWindowBuilder::from_config(app, &config)?.build()
+    let window = WebviewWindowBuilder::from_config(app, &config)?.build()?;
+    crate::health::watch(&window);
+    Ok(window)
 }
 
 /// Asks an app window to do something (start a sprint), opening one if there is none. The page
@@ -1236,6 +1239,7 @@ fn build_pill(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .visible(false)
         .disable_drag_drop_handler()
         .build()?;
+    crate::health::watch(&window);
     match settings(app).pill_at {
         Some((x, y)) if on_a_screen(app, x, y) => {
             let _ = window.set_position(tauri::PhysicalPosition::new(x, y));

@@ -29,16 +29,23 @@ const installed = ref<{ file: string; size: number }[]>([])
 const downloads = ref<Dl[]>([])
 const recommended = ref<SpeechModel | null>(null)
 const island = ref<HTMLElement | null>(null)
-let timer: ReturnType<typeof setInterval> | undefined
+let timer: ReturnType<typeof setTimeout> | undefined
+let disposed = false
+let generation = 0
 
 async function refresh() {
-  if (!whisper || !backend.local) return
+  if (!whisper || !backend.local || disposed) return
+  clearTimeout(timer)
+  const id = ++generation
   const [have, all] = await Promise.all([
     whisper.models?.() ?? Promise.resolve([]),
     backend.local.downloads(),
   ])
+  if (disposed || id !== generation) return
   installed.value = have
   downloads.value = all.filter((d) => SPEECH_MODELS.some((m) => m.file === d.file))
+  if (downloads.value.some((d) => d.state === 'running' || d.state === 'checking'))
+    timer = setTimeout(() => void refresh(), 1000)
   // The first model downloaded is the one dictation listens with.
   if (!ui.dictation.model || !have.some((m) => m.file === ui.dictation.model))
     ui.setDictation({ model: have[0]?.file ?? null })
@@ -48,16 +55,17 @@ onMounted(async () => {
   const hw = await backend.hardware?.().catch(() => null)
   recommended.value = hw ? recommendedSpeechModel(hw) : SPEECH_MODELS[0]!
   await refresh()
-  timer = setInterval(() => {
-    if (downloads.value.some((d) => d.state === 'running' || d.state === 'checking')) void refresh()
-  }, 1000)
+  if (disposed) return
   // Editor › Dictation's "Local models" lands here.
   if (route.query.show === 'speech') {
     await nextTick()
     island.value?.scrollIntoView({ block: 'start' })
   }
 })
-onBeforeUnmount(() => clearInterval(timer))
+onBeforeUnmount(() => {
+  disposed = true
+  clearTimeout(timer)
+})
 
 const has = (m: SpeechModel) => installed.value.some((x) => x.file === m.file)
 const loading = (m: SpeechModel) => downloads.value.find((d) => d.file === m.file)
@@ -125,14 +133,21 @@ async function cancel(m: SpeechModel) {
       <template v-if="loading(m)" #below>
         <div class="progress" :class="{ failed: loading(m)!.state === 'error' }" role="status">
           <span class="bar"><i :style="{ width: `${percent(loading(m)!)}%` }" /></span>
-          <small>{{
-            loading(m)!.state === 'error'
-              ? t('settings.ai.models.failed')
-              : `${t('settings.ai.models.downloading')} · ${percent(loading(m)!)}%`
-          }}</small>
+          <small v-if="loading(m)!.waiting">{{ t('settings.ai.models.waitingConnection') }}</small>
+          <small v-else-if="loading(m)!.error">{{ loading(m)!.error }}</small>
+          <small v-else-if="loading(m)!.state === 'paused'">{{ t('settings.ai.models.paused') }}</small>
+          <small v-else>{{ t('settings.ai.models.downloading') }} · {{ percent(loading(m)!) }}%</small>
         </div>
       </template>
       <template #end>
+        <button
+          v-if="loading(m)?.state === 'paused' || loading(m)?.state === 'error'"
+          type="button"
+          class="action"
+          @click="download(m)"
+        >
+          {{ t('settings.ai.models.resume') }}
+        </button>
         <button
           v-if="loading(m)"
           type="button"

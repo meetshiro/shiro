@@ -34,3 +34,28 @@ pnpm --filter @shiro/desktop build              # the web view's files
 (cd apps/desktop/src-tauri && cargo build --features tauri/custom-protocol)
 apps/desktop/native-e2e/run.sh
 ```
+
+## Linux renderer recovery
+
+After the connector checks, `run.sh` starts a separate copy with a temporary home,
+a private D-Bus session and its own app data. The check terminates only WebKit web
+processes whose parent is that test copy. It requires a second successful Vue mount
+in the same Shiro process. No external model or account is required.
+
+Set `SHIRO_SOAK_MINUTES=180` when running `apps/desktop/native-e2e/run.sh` for a
+three-hour idle test after recovery. The test prints the largest renderer's resident
+memory each minute and fails on a further crash or growth above 512 MiB from the
+first sample. This is a regression threshold for the test, separate from WebKit's
+memory limit.
+
+For a real download, compare the shell and renderer samples in
+`$XDG_DATA_HOME/com.meetshiro.app/diagnostics/health.log` (by default under
+`~/.local/share`) before, during and after a disconnect. Each line contains a Unix
+timestamp, an event name and a number. Memory samples are in KiB. Transfer wait
+values are seconds until retry. WebKit termination codes 0, 1 and 2 indicate a
+crash, a memory limit and explicit termination respectively. The log rotates at
+256 KiB and keeps one previous file. It excludes URLs, model names and book text.
+
+The Rust test `disconnect_at_63_percent_retries_only_the_remaining_bytes` uses
+a loopback server that closes an incomplete response. The next request must
+start at byte 63 and the assembled file must match the original digest.

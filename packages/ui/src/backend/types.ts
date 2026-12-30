@@ -485,6 +485,7 @@ export interface Download {
   done: number
   total: number
   state: 'running' | 'paused' | 'checking' | 'error'
+  waiting?: boolean
   error?: string
 }
 

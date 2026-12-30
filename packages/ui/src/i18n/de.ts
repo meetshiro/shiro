@@ -11191,6 +11191,7 @@ const messages: typeof en = {
         context: '{k}K Kontext',
         size: '{gb} GB',
         progress: '{done} von {total} GB',
+        waitingConnection: 'Warten auf Verbindung…',
         leftSoon: 'Weniger als eine Minute übrig',
         leftMinutes: 'Noch etwa {n} Minute | Noch etwa {n} Minuten',
         leftHours: 'Noch etwa {n} Stunde | Noch etwa {n} Stunden',

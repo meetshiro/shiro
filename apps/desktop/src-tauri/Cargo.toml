@@ -65,6 +65,8 @@ tauri-nspanel = "2.1"
 # Hyprland). And the tray's library, looked for before the tray is built: without it the tray
 # would stop the app.
 [target.'cfg(target_os = "linux")'.dependencies]
+glib = "0.18"
+webkit2gtk = { version = "2", features = ["v2_20"] }
 ashpd = { version = "0.12", default-features = false, features = ["async-std"] }
 futures-util = "0.3"
 libloading = "0.8"

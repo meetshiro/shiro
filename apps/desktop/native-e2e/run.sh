@@ -15,5 +15,9 @@ td=$!
 sleep 2
 node "$here/connectors.mjs" "$app" "$cli"
 status=$?
+if [ "$status" = 0 ]; then
+  dbus-run-session -- node "$here/renderer-recovery.mjs" "$app"
+  status=$?
+fi
 kill $td $xv 2>/dev/null
 exit $status
