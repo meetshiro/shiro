@@ -1,6 +1,6 @@
 {
   "name": "@shiro/desktop",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Shiro for macOS, Windows and Linux. The same client also builds for the web.",
   "license": "AGPL-3.0-only",
