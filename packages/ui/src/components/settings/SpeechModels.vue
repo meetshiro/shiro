@@ -135,8 +135,12 @@ async function cancel(m: SpeechModel) {
           <span class="bar"><i :style="{ width: `${percent(loading(m)!)}%` }" /></span>
           <small v-if="loading(m)!.waiting">{{ t('settings.ai.models.waitingConnection') }}</small>
           <small v-else-if="loading(m)!.error">{{ loading(m)!.error }}</small>
-          <small v-else-if="loading(m)!.state === 'paused'">{{ t('settings.ai.models.paused') }}</small>
-          <small v-else>{{ t('settings.ai.models.downloading') }} · {{ percent(loading(m)!) }}%</small>
+          <small v-else-if="loading(m)!.state === 'paused'">{{
+            t('settings.ai.models.paused')
+          }}</small>
+          <small v-else
+            >{{ t('settings.ai.models.downloading') }} · {{ percent(loading(m)!) }}%</small
+          >
         </div>
       </template>
       <template #end>

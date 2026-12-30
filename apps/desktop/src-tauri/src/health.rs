@@ -8,10 +8,13 @@ use std::time::{Duration, Instant};
 static LOG: OnceLock<Mutex<PathBuf>> = OnceLock::new();
 
 pub fn start(dir: PathBuf) {
-    if std::fs::create_dir_all(&dir).is_err() || LOG.set(Mutex::new(dir)).is_err() {
-        return;
+    if std::fs::create_dir_all(&dir).is_ok() && LOG.set(Mutex::new(dir)).is_ok() {
+        sample_memory();
     }
-    #[cfg(target_os = "linux")]
+}
+
+#[cfg(target_os = "linux")]
+fn sample_memory() {
     let _ = std::thread::Builder::new()
         .name("shiro-memory".into())
         .spawn(|| loop {
@@ -19,6 +22,9 @@ pub fn start(dir: PathBuf) {
             std::thread::sleep(Duration::from_secs(60));
         });
 }
+
+#[cfg(not(target_os = "linux"))]
+fn sample_memory() {}
 
 pub fn record(event: &'static str, value: u64) {
     if let Some(dir) = LOG.get().and_then(|d| d.lock().ok()) {
