@@ -54,6 +54,7 @@ export const EMAIL_KINDS = {
   plan_ended: 'plan',
   plan_twice: 'plan',
   refund_done: 'plan',
+  calls_used: 'plan',
 
   credits_back: 'credits',
 

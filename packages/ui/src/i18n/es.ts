@@ -8570,7 +8570,7 @@ const messages: typeof en = {
         security:
           'Enlaces y códigos de inicio de sesión, verificación en dos pasos, llaves de acceso, eliminar tu cuenta.',
         planStore: 'Bienvenida a un plan, un pago que no se completó, un plan que termina.',
-        plan: 'Bienvenida a un plan, una tarjeta rechazada, un plan que termina, un reembolso. Los recibos vienen de Stripe.',
+        plan: 'Bienvenida a un plan, una tarjeta rechazada, un plan que termina, un reembolso, las llamadas gratuitas del mes de tus apps de IA agotadas. Los recibos vienen de Stripe.',
         gifts: 'Un regalo que hiciste o recibiste, y antes de que termine.',
         books:
           'Invitaciones a un libro, un libro compartido que se borra o se traspasa, Enviar a Kindle, la pregunta de un lector.',
@@ -11081,6 +11081,10 @@ const messages: typeof en = {
         calls: 'Aún no hay llamadas | Su última llamada | Sus últimas {n} llamadas',
         callsOf: 'Últimas llamadas de {name}',
         noCalls: 'Aún no ha usado Shiro.',
+        freeCalls: '{used} de {limit} llamadas gratuitas usadas este mes.',
+        renews: 'Se renuevan el {date}.',
+        callsLeft: 'Quedan {n} llamadas | Queda {n} llamada | Quedan {n} llamadas',
+        seePlans: 'Ver los planes',
         ok: 'Hecho',
         error: 'Falló: {error}',
         failedCall: 'Falló',

@@ -20,7 +20,13 @@ import {
   type Proposal,
   type SeriesAdmin,
 } from '@shiro/ai'
-import { GENRES, localDay, type AgentRole, type ConnectedAgent } from '@shiro/core'
+import {
+  GENRES,
+  localDay,
+  type AgentAllowance,
+  type AgentRole,
+  type ConnectedAgent,
+} from '@shiro/core'
 import { defineStore } from 'pinia'
 import { ref, shallowRef, watch } from 'vue'
 import type { Router } from 'vue-router'
@@ -392,6 +398,7 @@ export const useAgentsStore = defineStore('agents', () => {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
     const days = (await cloud.api.aiCallDays(zone).catch(() => null))?.days ?? []
     const agents = await cloud.api.agents().catch(() => [] as ConnectedAgent[])
+    const toolCalls = await cloud.api.agentAllowance().catch(() => null)
     const today = localDay()
     const calls = agents.flatMap((x) => x.calls).filter((c) => localDay(new Date(c.at)) === today)
     const byDay = new Map<string, { day: string; calls: number; credits: number; usd: number }>()
@@ -418,6 +425,7 @@ export const useAgentsStore = defineStore('agents', () => {
             },
           }
         : {}),
+      ...(toolCalls ? { toolCalls } : {}),
       today: {
         day: today,
         toolCalls: calls.length,
@@ -746,13 +754,21 @@ export const useAgentsStore = defineStore('agents', () => {
   /** The agents connected to the writer's Shiro Cloud account; null until read or signed out. */
   const cloudAgents = shallowRef<ConnectedAgent[] | null>(null)
   const cloudError = ref(false)
+  /** The calls they have made and what is left; null when not read, or a server without it. */
+  const allowance = shallowRef<AgentAllowance | null>(null)
 
   async function loadCloud() {
     const cloud = signedIn()
     if (!cloud) {
       cloudAgents.value = null
+      allowance.value = null
       return
     }
+    // Beside the agents: failing to read it never hides them.
+    void cloud.api.agentAllowance().then(
+      (a) => (allowance.value = a),
+      () => (allowance.value = null),
+    )
     try {
       cloudAgents.value = await cloud.api.agents()
       cloudError.value = false
@@ -809,6 +825,7 @@ export const useAgentsStore = defineStore('agents', () => {
     reject,
     cloudAgents,
     cloudError,
+    allowance,
     loadCloud,
     setCloudAgent,
     disconnectCloud,

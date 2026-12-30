@@ -8627,7 +8627,7 @@ const messages: typeof en = {
         security:
           'Anmeldelinks und Codes, Zwei-Schritt-Anmeldung, Passkeys, Löschen deines Kontos.',
         planStore: 'Willkommen in einem Tarif, eine fehlgeschlagene Zahlung, ein endender Tarif.',
-        plan: 'Willkommen in einem Tarif, eine abgelehnte Karte, ein endender Tarif, eine Erstattung. Belege kommen von Stripe.',
+        plan: 'Willkommen in einem Tarif, eine abgelehnte Karte, ein endender Tarif, eine Erstattung, aufgebrauchte kostenlose Aufrufe deiner KI-Apps. Belege kommen von Stripe.',
         gifts: 'Ein Geschenk, das du gemacht oder bekommen hast, und bevor es endet.',
         books:
           'Einladungen zu einem Buch, ein geteiltes Buch, das gelöscht oder übergeben wird, An Kindle senden, die Frage eines Lesers.',
@@ -11144,6 +11144,10 @@ const messages: typeof en = {
         calls: 'Noch keine Aufrufe | Sein letzter Aufruf | Seine letzten {n} Aufrufe',
         callsOf: 'Letzte Aufrufe von {name}',
         noCalls: 'Er hat Shiro noch nicht verwendet.',
+        freeCalls: '{used} von {limit} kostenlosen Aufrufen in diesem Monat genutzt.',
+        renews: 'Sie erneuern sich am {date}.',
+        callsLeft: 'Noch {n} Aufrufe übrig | Noch {n} Aufruf übrig | Noch {n} Aufrufe übrig',
+        seePlans: 'Tarife ansehen',
         ok: 'Fertig',
         error: 'Fehlgeschlagen: {error}',
         failedCall: 'Fehlgeschlagen',

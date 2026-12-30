@@ -37,7 +37,7 @@ const feedback = appTool({
 const account = appTool({
   name: 'account',
   description:
-    'The writer’s Shiro Cloud account: plan, storage used and the limit, credits, today’s tool calls against the fair-use limit, and AI spending by day. Read only: plans and credits are managed by the writer on the web.',
+    'The writer’s Shiro Cloud account: plan, storage used and the limit, credits, tool calls used and left, and AI spending by day. Read only: plans and credits are managed by the writer on the web.',
   schema: z.object({ action: z.enum(['get']).default('get') }),
   offered: (h) => !!h.account,
   async run(_i, { host }) {

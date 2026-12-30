@@ -8610,7 +8610,7 @@ const messages: typeof en = {
           'Liens et codes de connexion, validation en deux étapes, clés d’accès, suppression du compte.',
         planStore:
           'Bienvenue dans une offre, un paiement qui n’est pas passé, une offre qui se termine.',
-        plan: 'Bienvenue dans une offre, une carte refusée, une offre qui se termine, un remboursement. Les reçus viennent de Stripe.',
+        plan: 'Bienvenue dans une offre, une carte refusée, une offre qui se termine, un remboursement, les appels gratuits du mois épuisés pour vos apps d’IA. Les reçus viennent de Stripe.',
         gifts: 'Un cadeau offert ou reçu, et avant qu’il se termine.',
         books:
           'Invitations à un livre, un livre partagé effacé ou transmis, l’envoi vers Kindle, la question d’un lecteur.',
@@ -11112,6 +11112,10 @@ const messages: typeof en = {
         calls: 'Aucun appel | Son dernier appel | Ses {n} derniers appels',
         callsOf: 'Derniers appels de {name}',
         noCalls: 'Il n’a pas encore utilisé Shiro.',
+        freeCalls: 'Appels gratuits utilisés ce mois-ci\u00a0: {used} sur {limit}.',
+        renews: 'Ils se renouvellent le {date}.',
+        callsLeft: 'Plus aucun appel | Plus que {n} appel | Plus que {n} appels',
+        seePlans: 'Voir les offres',
         ok: 'Fait',
         error: 'Échec : {error}',
         failedCall: 'Échec',

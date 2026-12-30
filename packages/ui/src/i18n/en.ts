@@ -8441,7 +8441,7 @@ export default {
       alwaysHints: {
         security: 'Sign-in links and codes, two-step sign-in, passkeys, deleting your account.',
         planStore: 'Welcome to a plan, a payment that failed, a plan ending.',
-        plan: 'Welcome to a plan, a declined card, a plan ending, a refund. Receipts come from Stripe.',
+        plan: 'Welcome to a plan, a declined card, a plan ending, a refund, the month’s free calls for your AI apps used up. Receipts come from Stripe.',
         gifts: 'A gift you gave or got, and before one ends.',
         books:
           'Invitations to a book, a shared book being erased or handed over, Send to Kindle, a reader’s question.',
@@ -10831,6 +10831,10 @@ export default {
         calls: 'No calls yet | Its last call | Its last {n} calls',
         callsOf: 'Last calls of {name}',
         noCalls: 'It has not used Shiro yet.',
+        freeCalls: '{used} of {limit} free calls used this month.',
+        renews: 'They renew on {date}.',
+        callsLeft: '{n} calls left | {n} call left | {n} calls left',
+        seePlans: 'See the plans',
         ok: 'Done',
         error: 'Failed: {error}',
         failedCall: 'Failed',

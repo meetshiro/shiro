@@ -24,6 +24,22 @@ const agents = useAgentsStore()
 const workspace = useWorkspaceStore()
 const now = ref(Date.now())
 
+/**
+ * The free account's calls this month, with the day they renew (in UTC, as the server counts).
+ * From 80% used, what is left and the way to the plans, which an app from a store does not sell.
+ */
+const free = computed(() => {
+  const a = agents.allowance
+  if (a?.period !== 'month') return null
+  const date = d(new Date(a.renewsAt), { key: 'dayMonth', timeZone: 'UTC' })
+  return {
+    ...a,
+    // Always the first of a month, which French writes “1er”.
+    date: locale.value === 'fr' ? date.replace(/^1(?= )/, '1er') : date,
+    low: a.used >= a.limit * 0.8,
+  }
+})
+
 /** The writer's cloud projects, for the project an agent works on. */
 const projects = computed(() => workspace.projects.filter((p) => p.storage === 'cloud'))
 /** An agent's project, kept as an option even when it is not in the list (not loaded yet). */
@@ -77,6 +93,20 @@ watch(
   <section class="shiro-island" data-testid="cloud-agents">
     <h3 class="t-section-title">{{ t('settings.agents.account.title') }}</h3>
     <p class="note lede">{{ t('settings.agents.account.hint') }}</p>
+
+    <p v-if="free" class="note allowance" data-testid="agent-allowance">
+      {{ t('settings.agents.account.freeCalls', { used: free.used, limit: free.limit }) }}
+      {{ t('settings.agents.account.renews', { date: free.date }) }}
+      <template v-if="free.low">
+        <b>{{ t('settings.agents.account.callsLeft', { n: free.left }, free.left) }}</b>
+        <RouterLink
+          v-if="!backend.store"
+          :to="{ name: 'settings', params: { section: 'plan' } }"
+          class="action"
+          >{{ t('settings.agents.account.seePlans') }}</RouterLink
+        >
+      </template>
+    </p>
 
     <p v-if="agents.cloudError" class="warn" role="alert">
       {{ t('settings.agents.account.failed') }}
@@ -200,6 +230,16 @@ p {
 }
 .lede {
   margin: 0 0 14px;
+}
+.allowance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0 0 10px;
+}
+.allowance b {
+  color: var(--ink);
 }
 .note,
 .none {
