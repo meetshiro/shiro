@@ -13,7 +13,16 @@ test('on a phone, a tap near an outline chevron folds the chapter instead of ope
   const fold = page.getByTestId('outline-fold').first()
   await expect(fold).toBeVisible()
   const was = await fold.getAttribute('aria-expanded')
-  const box = (await fold.boundingBox())!
+  // The sheet slides up as it opens: tap once the arrow has stopped moving.
+  let box = (await fold.boundingBox())!
+  await expect
+    .poll(async () => {
+      const now = (await fold.boundingBox())!
+      const still = now.y === box.y
+      box = now
+      return still
+    })
+    .toBe(true)
   const url = page.url()
   // Off the 22px arrow: to its left, near the sheet's edge, and below it, in the row's height.
   await page.touchscreen.tap(box.x - 6, box.y + box.height / 2 + 10)
