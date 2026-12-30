@@ -11,6 +11,8 @@ import { onBeforeUnmount, reactive, watch, type Ref } from 'vue'
  */
 export function useScrollEdges(el: Ref<HTMLElement | undefined>, stuck?: string) {
   const edges = reactive({ above: false, below: false })
+  /** The inset last set, so a look that finds the same one leaves the list's style alone. */
+  let inset = ''
   const measure = () => {
     const e = el.value
     if (!e) return
@@ -21,13 +23,17 @@ export function useScrollEdges(el: Ref<HTMLElement | undefined>, stuck?: string)
       // book's name) has scrolled away, the row is not stuck yet and sits lower, and a fade starting
       // at its height alone would cut across it.
       const s = e.querySelector<HTMLElement>(stuck)
-      const inset = s
+      const at = s
         ? s.getBoundingClientRect().bottom -
           e.getBoundingClientRect().top -
           e.clientTop +
           parseFloat(getComputedStyle(s).marginBottom || '0')
         : 0
-      e.style.setProperty('--fade-inset', `${Math.max(0, Math.round(inset))}px`)
+      const next = `${Math.max(0, Math.round(at))}px`
+      if (next !== inset || e.style.getPropertyValue('--fade-inset') !== next) {
+        inset = next
+        e.style.setProperty('--fade-inset', next)
+      }
     }
   }
   let frame = 0
