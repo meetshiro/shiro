@@ -34,7 +34,7 @@ function openEntry() {
 <template>
   <PopoverRoot v-model:open="open">
     <PopoverTrigger
-      class="knows-trigger"
+      class="knows-trigger tap"
       :class="{ fresh: learnedHere > 0 }"
       :aria-label="t('here.knowsTitle', { name })"
       data-testid="knows-trigger"

@@ -99,7 +99,7 @@ const create = (shelf = '') =>
   <div class="world-folder" data-testid="world-folder">
     <header class="top">
       <nav class="crumb" :aria-label="t('lens.world')">
-        <a href="#" class="back" @click.prevent="w.openHome">{{ notebookName }}</a>
+        <a href="#" class="back tap-tall" @click.prevent="w.openHome">{{ notebookName }}</a>
         <ChevronRight :size="16" :stroke-width="1.8" aria-hidden="true" />
         <span aria-current="page">{{ name }}</span>
       </nav>
@@ -134,6 +134,7 @@ const create = (shelf = '') =>
           <button
             type="button"
             role="radio"
+            class="tap-tall"
             :aria-checked="view === 'grid'"
             :aria-label="t('world.folderPage.grid')"
             :title="t('world.folderPage.grid')"
@@ -145,6 +146,7 @@ const create = (shelf = '') =>
           <button
             type="button"
             role="radio"
+            class="tap-tall"
             :aria-checked="view === 'list'"
             :aria-label="t('world.folderPage.list')"
             :title="t('world.folderPage.list')"
@@ -154,7 +156,7 @@ const create = (shelf = '') =>
             <List :size="16" :stroke-width="1.8" aria-hidden="true" />
           </button>
         </div>
-        <button type="button" class="new" data-testid="folder-new" @click="create()">
+        <button type="button" class="new tap-tall" data-testid="folder-new" @click="create()">
           <Plus :size="16" :stroke-width="1.8" aria-hidden="true" />{{
             group.own ? t('world.folderPage.new') : t(`world.kind.${group.kind}`)
           }}

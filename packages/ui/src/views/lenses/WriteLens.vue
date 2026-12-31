@@ -3259,7 +3259,7 @@ onBeforeUnmount(() => saveStatus.publish(null))
             <span class="title-tools">
               <DropdownMenuRoot>
                 <DropdownMenuTrigger
-                  class="scene-menu"
+                  class="scene-menu tap"
                   :aria-label="t('write.menu')"
                   :title="t('write.menu')"
                   data-testid="book-scene-menu"
@@ -3372,7 +3372,7 @@ onBeforeUnmount(() => saveStatus.publish(null))
                     <span class="title-tools">
                       <DropdownMenuRoot>
                         <DropdownMenuTrigger
-                          class="scene-menu"
+                          class="scene-menu tap"
                           :aria-label="t('write.menu')"
                           :title="t('write.menu')"
                         >

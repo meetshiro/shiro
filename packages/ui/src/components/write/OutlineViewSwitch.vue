@@ -22,7 +22,7 @@ function flip() {
 <template>
   <button
     type="button"
-    class="outline-switch"
+    class="outline-switch tap"
     :aria-label="label"
     :aria-describedby="tip.anchor.value ? tip.id : undefined"
     data-testid="outline-switch"

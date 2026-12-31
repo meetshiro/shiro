@@ -246,7 +246,7 @@ const showField = computed(() => !props.readOnly && (!props.single || !props.mod
         <button
           v-if="!readOnly && !entryOf(name) && workspace.world"
           type="button"
-          class="tag-btn"
+          class="tag-btn tap-tall"
           :aria-label="t('scene.picker.createFor', { name })"
           :title="t('scene.picker.createFor', { name })"
           @click="createFor(name)"
@@ -256,7 +256,7 @@ const showField = computed(() => !props.readOnly && (!props.single || !props.mod
         <button
           v-if="!readOnly"
           type="button"
-          class="tag-btn"
+          class="tag-btn tap-tall"
           :aria-label="t('scene.removeKeyword', { name })"
           @click="remove(name)"
         >
@@ -411,6 +411,12 @@ const showField = computed(() => !props.readOnly && (!props.single || !props.mod
 .tag-btn:hover {
   background: var(--hover);
   color: var(--ink);
+}
+/* By touch, wider (the mark keeps its size) and a finger's height (.tap-tall). */
+@media (pointer: coarse) {
+  .tag-btn {
+    width: 28px;
+  }
 }
 .field {
   flex: 1;

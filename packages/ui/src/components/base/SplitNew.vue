@@ -176,7 +176,7 @@ function focusSearch(e: Event) {
       <button
         v-if="here"
         type="button"
-        class="shiro-button primary new-main"
+        class="shiro-button primary new-main tap-tall"
         :data-testid="ids.main"
         :data-makes="here.testid"
         :aria-label="here.label"
@@ -192,7 +192,7 @@ function focusSearch(e: Event) {
       </button>
       <DropdownMenuRoot :open="open" @update:open="opened">
         <DropdownMenuTrigger
-          class="shiro-button primary new-more"
+          class="shiro-button primary new-more tap-tall"
           :class="{ alone: !here }"
           :aria-label="t('newMenu.more')"
           :title="t('newMenu.more')"

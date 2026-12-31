@@ -15,7 +15,7 @@ const tip = useTooltip()
   <span class="home-crumb">
     <RouterLink
       to="/"
-      class="home-link"
+      class="home-link tap"
       :aria-label="t('app.backHome')"
       :aria-describedby="tip.anchor.value ? tip.id : undefined"
       data-testid="home-crumb"

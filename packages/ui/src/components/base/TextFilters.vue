@@ -73,6 +73,22 @@ function onKey(e: KeyboardEvent) {
   height: 12px;
   background: var(--line-strong);
 }
+/* By touch, each filter takes a finger's height and the gap to its neighbours (a layer before it,
+   as the divider is after it). */
+@media (pointer: coarse) {
+  .text-filters button {
+    position: relative;
+  }
+  .text-filters button::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -9px;
+    right: -9px;
+    height: var(--touch-target);
+    transform: translateY(-50%);
+  }
+}
 .text-filters button:hover {
   color: var(--ink);
 }

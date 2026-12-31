@@ -671,7 +671,7 @@ const aiFilled = computed(() => {
         <!-- On the Board the chip sets the status from a menu of the book's statuses. -->
         <DropdownMenuRoot v-if="status && statusMenu">
           <DropdownMenuTrigger
-            class="status pick"
+            class="status pick tap-tall"
             :style="{ '--status': status.tone }"
             :aria-label="t('board.statusMenu', { status: status.name })"
             tabindex="-1"
@@ -1091,6 +1091,14 @@ const aiFilled = computed(() => {
 .meta > span {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* By touch the status chip takes a finger's height (.tap-tall): the line it sits on, which crops
+   what does not fit, leaves it the room above and below. */
+@media (pointer: coarse) {
+  .meta:has(.status.pick) {
+    padding-block: 14px;
+    margin-block: -14px;
+  }
 }
 .meta > span:last-child {
   flex: none;

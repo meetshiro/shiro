@@ -234,6 +234,33 @@ input[type='radio'] {
     --nav-row-dense: var(--touch-target);
   }
 }
+/* By touch, a small control answers a finger anywhere in a touch target around it (44px, the floor
+   Apple and Material both set) without growing: an invisible layer over it, centred on it, takes the
+   tap. Put .tap on any control smaller than that; it must not clip its own overflow or use its own
+   ::after. For controls packed side by side, .tap-tall grows only in height; for ones stacked close,
+   .tap-wide grows only in width. */
+@media (pointer: coarse) {
+  :where(.tap, .tap-tall, .tap-wide) {
+    position: relative;
+  }
+  .tap::after,
+  .tap-tall::after,
+  .tap-wide::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--touch-target));
+    height: max(100%, var(--touch-target));
+    transform: translate(-50%, -50%);
+  }
+  .tap-tall::after {
+    width: 100%;
+  }
+  .tap-wide::after {
+    height: 100%;
+  }
+}
 /* Where a list does not fit beside its page: one button, in one place, that shows it over the page. */
 .nav-fold {
   position: absolute;
@@ -777,6 +804,18 @@ textarea.shiro-input {
 .switch:disabled {
   opacity: 0.5;
   cursor: default;
+}
+/* By touch a switch takes a finger anywhere in a touch target around it (the knob is its ::after). */
+@media (pointer: coarse) {
+  .switch::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--touch-target));
+    height: var(--touch-target);
+    transform: translate(-50%, -50%);
+  }
 }
 
 /* The select (ShiroSelect), a soft fill that opens a lifted list. */

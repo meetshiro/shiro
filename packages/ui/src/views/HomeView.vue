@@ -287,7 +287,7 @@ watch(
       <span class="spacer" />
       <InboxButton v-if="phone && account.account" class="phone-search" />
       <SearchButton v-if="phone" home class="phone-search" />
-      <RouterLink :to="you" class="avatar" :aria-label="t('shell.account')">
+      <RouterLink :to="you" class="avatar tap" :aria-label="t('shell.account')">
         <template v-if="account.initials">{{ account.initials }}</template>
         <UserRound v-else :size="16" :stroke-width="1.8" aria-hidden="true" />
       </RouterLink>

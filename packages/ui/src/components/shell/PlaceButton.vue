@@ -22,7 +22,7 @@ defineEmits<{ toggle: [] }>()
     <button
       v-if="shown"
       type="button"
-      class="place"
+      class="place tap-tall"
       :aria-label="label"
       :aria-expanded="open"
       aria-haspopup="dialog"

@@ -61,7 +61,7 @@ function focus(e: FocusEvent) {
   <button
     v-if="props.help"
     type="button"
-    class="help-dot"
+    class="help-dot tap"
     :class="{ open: !!tip.anchor.value }"
     :aria-label="t('fields.helpAbout', { name: props.name })"
     :aria-description="props.help"

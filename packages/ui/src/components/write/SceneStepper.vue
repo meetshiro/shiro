@@ -261,7 +261,7 @@ function label(dir: 'prev' | 'next', s: Step) {
     <button
       v-if="model.prev"
       type="button"
-      class="step prev"
+      class="step prev tap-tall"
       :class="{ tight: tight.prev }"
       :aria-label="label('prev', model.prev)"
       :title="keys('previous-scene') || undefined"
@@ -343,7 +343,7 @@ function label(dir: 'prev' | 'next', s: Step) {
     <button
       v-if="model.next"
       type="button"
-      class="step next"
+      class="step next tap-tall"
       :class="{ tight: tight.next }"
       :aria-label="label('next', model.next)"
       :title="keys('next-scene') || undefined"
