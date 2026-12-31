@@ -100,3 +100,34 @@ test('offline on a phone: Home, the sync dot and Settings › Offline', async ({
   await shot(page, '6-settings-offline')
   await context.close()
 })
+
+test('pull down from the top of Home to refresh it', async ({ browser }) => {
+  test.setTimeout(60_000)
+  const sync = new TestSync()
+  await sync.seed('The ferry left at six.\n')
+  const { context, page } = await sync.open(browser, QUENTIN, { ai: { off: true } })
+  let lists = 0
+  await page.route(/api\.meetshiro\.com\/v1\/projects(\?.*)?$/, (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
+    lists++
+    return route.fallback()
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#/')
+  await expect(page.locator(`[data-project="${PROJECT.id}"]`)).toBeVisible()
+  const before = lists
+  const cdp = await context.newCDPSession(page)
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 })
+  const at = (y: number) => [{ x: 195, y }]
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(200) })
+  for (let y = 210; y <= 400; y += 20)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(y) })
+  await expect(page.getByTestId('home-pull')).toBeVisible()
+  await shot(page, '7-home-pull')
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(page.getByTestId('home-pull')).toHaveClass(/spinning/)
+  await shot(page, '8-home-refreshing')
+  await expect(page.getByTestId('home-pull')).toBeHidden()
+  expect(lists).toBeGreaterThan(before)
+  await context.close()
+})

@@ -126,22 +126,23 @@ export function browserNetwork(): NetworkWatch {
 }
 
 /**
- * Asks Shiro Cloud whether it answers: its `/health`, which needs no account. A network with a
- * sign-in page in the way answers with that page, not with Shiro Cloud's JSON, so it does not
- * count. Too many asks (429) still means Shiro Cloud is there.
+ * Asks Shiro Cloud whether it answers, at `/v1/health`, which needs no account. It sits under
+ * `/v1` so the API's CORS lets the app read the answer: the webview (`tauri://localhost`) and the
+ * web app (app.meetshiro.com) both call from another origin, and a bare `/health` sends no CORS
+ * headers, so the webview reported every working network as "doesn't reach Shiro Cloud".
+ * Over HTTPS a sign-in page in the way cannot answer as Shiro Cloud: the request fails instead.
+ * So any answer the browser lets through, short of a server error, means Shiro Cloud is there,
+ * even 401 or 404 from a server that has no `/v1/health` yet.
  */
 export async function pingCloud(base: string, f: typeof fetch, ms = 6000): Promise<boolean> {
   const stop = new AbortController()
   const timer = setTimeout(() => stop.abort(), ms)
   try {
-    const r = await f(`${base.replace(/\/+$/, '')}/health`, {
+    const r = await f(`${base.replace(/\/+$/, '')}/v1/health`, {
       signal: stop.signal,
       cache: 'no-store',
     })
-    if (r.status === 429) return true
-    if (!r.ok) return false
-    const body = (await r.json().catch(() => null)) as { ok?: unknown } | null
-    return body?.ok === true
+    return r.status < 500
   } catch {
     return false
   } finally {

@@ -1742,6 +1742,7 @@ const messages: typeof en = {
     againLeft: 'Otro sprint, falta {n} palabra | Otro sprint, faltan {n} palabras',
   },
   home: {
+    refreshing: 'Actualizando…',
     sample: 'Ejemplo',
     settingUp: { step: 'Preparándose · {step}', plain: 'Preparándose' },
     title: 'Inicio',

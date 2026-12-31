@@ -1751,6 +1751,7 @@ const messages: typeof en = {
     againLeft: 'Noch ein Sprint, {n} Wort fehlt | Noch ein Sprint, {n} Wörter fehlen',
   },
   home: {
+    refreshing: 'Wird aktualisiert…',
     sample: 'Beispiel',
     settingUp: { step: 'Wird eingerichtet · {step}', plain: 'Wird eingerichtet' },
     title: 'Start',

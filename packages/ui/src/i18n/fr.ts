@@ -1744,6 +1744,7 @@ const messages: typeof en = {
     againLeft: 'Encore un sprint, {n} mot restant | Encore un sprint, {n} mots restants',
   },
   home: {
+    refreshing: 'Actualisation…',
     sample: 'Exemple',
     settingUp: { step: 'En préparation · {step}', plain: 'En préparation' },
     title: 'Accueil',

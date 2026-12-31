@@ -305,7 +305,7 @@ export interface CloudOptions {
    */
   network?: NetworkWatch
   /**
-   * Whether the app asks Shiro Cloud's `/health` when the network comes back or a connection
+   * Whether the app asks Shiro Cloud's `/v1/health` when the network comes back or a connection
    * drops, so a network that does not lead to it (a hotel's sign-in page) counts as offline. The
    * web and phone apps; off in tests, whose servers have no such page.
    */
@@ -517,7 +517,7 @@ export class Cloud {
   private known = new Set<string>((load<CloudProject[]>(PROJECTS) ?? []).map((p) => p.id))
   private opened = new Map<string, Open>()
   private readonly o: CloudOptions
-  /** The fetch the app was given, for the reach check (`/health`), which goes outside the API. */
+  /** The fetch the app was given, for the reach check (`/v1/health`), sent without the session. */
   private readonly rawFetch: typeof fetch
   /** The network itself is up, by the shell's watch or the browser's events. */
   private netUp = typeof navigator === 'undefined' ? true : navigator.onLine
@@ -663,7 +663,7 @@ export class Cloud {
   }
 
   /**
-   * Asks Shiro Cloud whether it answers (`/health`). While it does not, the app counts as
+   * Asks Shiro Cloud whether it answers (`/v1/health`). While it does not, the app counts as
    * offline (`reach` away) and asks again, less and less often; once it answers, it is online
    * and what waited goes. Resolves with the answer.
    */
