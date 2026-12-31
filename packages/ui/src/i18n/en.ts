@@ -1723,6 +1723,7 @@ export default {
     againLeft: 'Another sprint, {n} word to go | Another sprint, {n} words to go',
   },
   home: {
+    refreshing: 'Refreshing…',
     sample: 'Sample',
     settingUp: { step: 'Setting up · {step}', plain: 'Setting up' },
     title: 'Home',

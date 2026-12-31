@@ -1740,6 +1740,7 @@ const messages: typeof en = {
     againLeft: 'एक और स्प्रिंट, {n} शब्द बाकी | एक और स्प्रिंट, {n} शब्द बाकी',
   },
   home: {
+    refreshing: 'ताज़ा हो रहा है…',
     sample: 'नमूना',
     settingUp: { step: 'तैयार हो रहा है · {step}', plain: 'तैयार हो रहा है' },
     title: 'होम',

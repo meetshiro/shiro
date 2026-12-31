@@ -1737,6 +1737,7 @@ const messages: typeof en = {
     againLeft: 'もう1回スプリント、残り{n}語 | もう1回スプリント、残り{n}語',
   },
   home: {
+    refreshing: '更新中…',
     sample: 'サンプル',
     settingUp: { step: '準備中 · {step}', plain: '準備中' },
     title: 'ホーム',

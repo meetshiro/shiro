@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { langOf } from '@shiro/core'
-import { FileInput, FolderOpen, LayoutTemplate, Library, Plus, UserRound } from 'lucide-vue-next'
+import {
+  FileInput,
+  FolderOpen,
+  LayoutTemplate,
+  Library,
+  Plus,
+  RefreshCw,
+  UserRound,
+} from 'lucide-vue-next'
 import { useMediaQuery } from '@vueuse/core'
 import { defaultSpelling } from '@shiro/core'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -38,6 +46,8 @@ import { useOnboardingStore } from '../stores/onboarding'
 import { useShortcutsStore } from '../stores/shortcuts'
 import { useUiStore } from '../stores/ui'
 import { useWorkspaceStore } from '../stores/workspace'
+import { useOfflineStore } from '../stores/offline'
+import { PULL_AT, pullEase, usePullRefresh } from '../composables/usePullRefresh'
 import { importHandoff } from '../composables/importHandoff'
 
 // Home sits on the grey desk. No rail, no sheet and no AI here. Progress is in You, which the
@@ -84,6 +94,13 @@ const rise = computed(() => helloH.value + 22 + 36)
 // On a phone the pond fills the top of the screen (2026-12-03, "A"): it reaches up behind
 // the header and the greeting to the top edge, by as much as the desk sits below Home's top.
 const homeEl = ref<HTMLElement | null>(null)
+// Pull down from the top of Home to refresh on a touch screen: the book list, whether Shiro
+// Cloud answers, and today's words.
+const offline = useOfflineStore()
+const { pulled, busy: refreshing } = usePullRefresh(homeEl, () =>
+  Promise.all([workspace.refresh(), offline.retry(), workspace.refreshToday()]),
+)
+const pullTurn = computed(() => Math.min(1, pulled.value / pullEase(PULL_AT)))
 const deskEl = ref<HTMLElement | null>(null)
 const heroRise = ref(0)
 function measureHero() {
@@ -276,6 +293,22 @@ watch(
 
 <template>
   <div ref="homeEl" class="home">
+    <div
+      v-if="pulled > 0 || refreshing"
+      class="pull-mark"
+      :class="{ spinning: refreshing }"
+      role="status"
+      :aria-label="refreshing ? t('home.refreshing') : undefined"
+      data-testid="home-pull"
+      :style="{ transform: `translate(-50%, ${pulled}px)`, opacity: refreshing ? 1 : pullTurn }"
+    >
+      <RefreshCw
+        :size="18"
+        :stroke-width="1.8"
+        aria-hidden="true"
+        :style="{ transform: refreshing ? undefined : `rotate(${pullTurn * 270}deg)` }"
+      />
+    </div>
     <header>
       <!-- Laid out like the top of the rail, so the mark stays put between Home and a project. -->
       <div class="mark-slot">
@@ -422,6 +455,34 @@ watch(
   width: 72px;
   height: 72px;
   color: var(--ink-faint);
+}
+.pull-mark {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 4px);
+  left: 50%;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--sheet);
+  color: var(--ink-soft);
+  box-shadow: var(--shadow-sm, 0 1px 3px rgb(0 0 0 / 0.12));
+  pointer-events: none;
+}
+.pull-mark.spinning svg {
+  animation: pull-spin 0.9s linear infinite;
+}
+@keyframes pull-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pull-mark.spinning svg {
+    animation-duration: 2.4s;
+  }
 }
 .home {
   min-height: 100%;

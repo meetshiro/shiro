@@ -205,12 +205,13 @@ describe('a cloud book offline', () => {
     const s = server()
     let answers = false
     const fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
-      if (String(url).endsWith('/health'))
-        return answers
-          ? new Response(JSON.stringify({ ok: true }), {
-              headers: { 'content-type': 'application/json' },
-            })
-          : new Response('<html>Sign in to the hotel Wi-Fi</html>', { status: 200 })
+      if (String(url).endsWith('/v1/health')) {
+        // What WebKit says when the request goes nowhere, or the browser won't let it be read.
+        if (!answers) throw new TypeError('Load failed')
+        return new Response(JSON.stringify({ ok: true }), {
+          headers: { 'content-type': 'application/json' },
+        })
+      }
       return s.fetch(url, init)
     }) as typeof globalThis.fetch
     let say: (n: NetworkState) => void = () => {}
@@ -253,11 +254,19 @@ describe('offline helpers', () => {
     })
   })
 
-  it('takes only Shiro Cloud’s own answer for a sign of it', async () => {
+  it('takes any answer Shiro Cloud lets through for a sign of it', async () => {
+    const asked: string[] = []
     const answer = (body: string, status = 200) =>
-      (async () => new Response(body, { status })) as unknown as typeof fetch
-    expect(await pingCloud('https://api', answer('{"ok":true}'))).toBe(true)
-    expect(await pingCloud('https://api', answer('<html>portal</html>'))).toBe(false)
+      (async (u: string) => {
+        asked.push(u)
+        return new Response(body, { status })
+      }) as unknown as typeof fetch
+    expect(await pingCloud('https://api/', answer('{"ok":true}'))).toBe(true)
+    // Under /v1, where the API's CORS lets a webview read the answer.
+    expect(asked[0]).toBe('https://api/v1/health')
+    // A server without /v1/health yet still answered.
+    expect(await pingCloud('https://api', answer('{"error":"sign in"}', 401))).toBe(true)
+    expect(await pingCloud('https://api', answer('', 404))).toBe(true)
     expect(await pingCloud('https://api', answer('', 429))).toBe(true)
     expect(await pingCloud('https://api', answer('', 502))).toBe(false)
     const fail = (async () => {
