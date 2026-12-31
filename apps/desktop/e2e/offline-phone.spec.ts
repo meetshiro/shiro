@@ -76,9 +76,16 @@ test('offline on a phone: Home, the sync dot and Settings › Offline', async ({
 
   // Home: the book not on this device fades, and a tap says why it does not open.
   await page.goto('/#/')
-  await expect(page.getByTestId('home-offline-line')).toContainText('1 book is on this device')
+  // One word in the header (pick 1B); a tap gives the reason and the count (2A).
+  await expect(page.getByTestId('offline-chip')).toHaveText('Offline')
   await expect(page.getByTestId('far-meta')).toHaveCount(1)
   await shot(page, '3-home-offline')
+  await page.getByTestId('offline-chip').click()
+  await expect(page.getByTestId('offline-card')).toContainText('1 book on this device')
+  await expect(page.getByTestId('offline-card')).toContainText('No connection')
+  await shot(page, '3b-home-offline-card')
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('offline-card')).toBeHidden()
   await page.locator(`[data-project="${FAR.id}"]`).click()
   await expect(page.getByTestId('far-note')).toBeVisible()
   await shot(page, '4-home-far-tap')

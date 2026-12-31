@@ -16549,11 +16549,16 @@ const messages: typeof en = {
   },
   offline: {
     needs: 'Verbindung nötig',
+    chip: {
+      label: 'Offline',
+      none: 'Keine Verbindung. Bücher auf diesem Gerät öffnen und speichern wie gewohnt und werden gesendet, sobald du wieder online bist.',
+      away: 'Dieses WLAN erreicht Shiro Cloud nicht. Vielleicht musst du dich dort anmelden.',
+      count: '{n} Buch auf diesem Gerät | {n} Bücher auf diesem Gerät',
+      retry: 'Erneut versuchen',
+    },
     home: {
       farNote:
         'Dieses Buch braucht zum Öffnen eine Verbindung. Es öffnet sich hier, sobald du wieder online bist.',
-      line: 'Du bist offline. {n} Buch ist auf diesem Gerät. | Du bist offline. {n} Bücher sind auf diesem Gerät.',
-      away: 'Dieses Netz erreicht Shiro Cloud nicht. {n} Buch ist auf diesem Gerät. | Dieses Netz erreicht Shiro Cloud nicht. {n} Bücher sind auf diesem Gerät.',
     },
     menu: {
       keep: 'Auf diesem Gerät behalten',
