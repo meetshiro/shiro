@@ -5,15 +5,20 @@ import { onBeforeUnmount, onMounted, type Ref } from 'vue'
 // from the row to its own menu. Rows come and go as folders fold, so this follows the list's DOM
 // rather than each list keeping its own count of what shows.
 export function useRovingList(root: Ref<HTMLElement | undefined>, selector = '.nav-row, .fold') {
-  const shown = () =>
-    [...(root.value?.querySelectorAll<HTMLElement>(selector) ?? [])].filter(
-      (el) => el.offsetParent !== null,
-    )
+  /**
+   * Whether a row shows. `checkVisibility` needs the styles only; `offsetParent`, where it is
+   * missing, lays the page out. Either is asked of as few rows as it takes: this runs at every
+   * change to the list, and asking every row laid the page out while a phone opened the outline.
+   */
+  const showing = (el: HTMLElement) =>
+    typeof el.checkVisibility === 'function' ? el.checkVisibility() : el.offsetParent !== null
+  const all = () => [...(root.value?.querySelectorAll<HTMLElement>(selector) ?? [])]
+  const shown = () => all().filter(showing)
 
   function sync() {
     const box = root.value
     if (!box) return
-    const rows = shown()
+    const rows = all()
     const active = document.activeElement
     const fromMenu = active?.matches('.more')
       ? active.parentElement?.querySelector<HTMLElement>(selector)
@@ -21,9 +26,11 @@ export function useRovingList(root: Ref<HTMLElement | undefined>, selector = '.n
     const stop =
       fromMenu ??
       rows.find((el) => el === active) ??
-      rows.find((el) => el.matches('[aria-current="page"], [aria-pressed="true"]')) ??
-      rows[0]
-    for (const el of box.querySelectorAll<HTMLElement>(selector)) el.tabIndex = el === stop ? 0 : -1
+      rows.find(
+        (el) => el.matches('[aria-current="page"], [aria-pressed="true"]') && showing(el),
+      ) ??
+      rows.find(showing)
+    for (const el of rows) el.tabIndex = el === stop ? 0 : -1
     for (const el of box.querySelectorAll<HTMLElement>('.more'))
       el.tabIndex = stop && el.parentElement?.contains(stop) ? 0 : -1
     for (const el of box.querySelectorAll<HTMLElement>('.twist')) el.tabIndex = -1

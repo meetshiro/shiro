@@ -154,6 +154,18 @@ input[type='radio'] {
   inherits: false;
   initial-value: 0;
 }
+/* The mask and the stuck row's inset belong to the list alone. Left to inherit, every row took a
+   new copy of the mask each frame of the edges' 200ms ease and at each look at the stuck row, and
+   a long outline worked out the style of all its rows again: on a phone, a frame lost each time. */
+@property --edge-mask {
+  syntax: '*';
+  inherits: false;
+}
+@property --fade-inset {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
 .edge-fade {
   --fade-top: 40px;
   --fade-bottom: 56px;

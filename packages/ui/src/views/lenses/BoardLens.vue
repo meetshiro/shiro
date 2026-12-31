@@ -1032,9 +1032,17 @@ async function onDragEnd(e: DragEvent) {
 // ---------------------------------------------------------------- keyboard
 
 const cardEls = new Map<string, HTMLElement>()
+/**
+ * Keeps a map of elements by id from a template ref. A card moved to another column is a new
+ * element there, and its old one can let go after the new one took its place (its menu is built
+ * only when asked for, ItemMenu.vue): the id is forgotten only once no element of its shows.
+ */
+function keepEl(map: Map<string, HTMLElement>, id: string, el: unknown) {
+  if (el instanceof HTMLElement) map.set(id, el)
+  else queueMicrotask(() => map.get(id)?.isConnected || map.delete(id))
+}
 function setCardEl(id: string, el: unknown) {
-  if (el instanceof HTMLElement) cardEls.set(id, el)
-  else cardEls.delete(id)
+  keepEl(cardEls, id, el)
 }
 /**
  * A co-author moving cards (or this writer's other device): each card glides from where it was to
@@ -1084,8 +1092,7 @@ watch(
 )
 const headEls = new Map<string, HTMLElement>()
 function setHeadEl(id: string, el: unknown) {
-  if (el instanceof HTMLElement) headEls.set(`head:${id}`, el)
-  else headEls.delete(`head:${id}`)
+  keepEl(headEls, `head:${id}`, el)
 }
 // Cards glide out of the way of the one being moved, and to their places after a drop, a sort,
 // a filter or the bird's-eye view, rather than jumping (composables/useFlip.ts). The headings
