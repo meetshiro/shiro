@@ -372,12 +372,6 @@ watch(
   () => offline.online,
   (on) => on && (farNote.value = null),
 )
-const onDeviceCount = computed(
-  () =>
-    props.items.filter((p) => p.summary.storage === 'cloud' && offline.onDevice(p.summary.id))
-      .length,
-)
-const anyCloud = computed(() => props.items.some((p) => p.summary.storage === 'cloud'))
 const open = async (p: HomeProject, cover?: EventTarget | null) => {
   if (offline.far(p.summary)) {
     farNote.value = p.summary.id
@@ -981,20 +975,6 @@ function drop(target: { book: HomeProject } | { series: string }, e: DragEvent) 
         <slot name="actions" />
       </div>
     </div>
-    <p
-      v-if="!offline.online && anyCloud"
-      class="offline-line"
-      role="status"
-      data-testid="home-offline-line"
-    >
-      <CloudOff :size="14" :stroke-width="1.8" aria-hidden="true" />{{
-        t(
-          offline.reach === 'away' ? 'offline.home.away' : 'offline.home.line',
-          { n: n(onDeviceCount, 'count') },
-          onDeviceCount,
-        )
-      }}
-    </p>
     <div
       ref="gridEl"
       class="grid"
@@ -1404,14 +1384,6 @@ h2 {
   font: var(--type-ui-meta);
   color: var(--ink-muted);
   white-space: normal;
-}
-.offline-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 6px 0 14px;
-  font: var(--type-ui-meta);
-  color: var(--ink-muted);
 }
 /* A sample book from the first run: a quiet chip after the words, so it reads as one to explore. */
 .sample {

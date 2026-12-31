@@ -16506,11 +16506,16 @@ const messages: typeof en = {
   },
   offline: {
     needs: 'Connexion nécessaire',
+    chip: {
+      label: 'Hors ligne',
+      none: 'Pas de connexion. Les livres sur cet appareil s’ouvrent et s’enregistrent comme d’habitude, et partent à votre retour.',
+      away: 'Ce Wi-Fi n’atteint pas Shiro Cloud. Il faut peut-être vous y connecter.',
+      count: '{n} livre sur cet appareil | {n} livres sur cet appareil',
+      retry: 'Réessayer',
+    },
     home: {
       farNote:
         'Ce livre a besoin d’une connexion pour s’ouvrir. Il s’ouvrira ici dès votre retour en ligne.',
-      line: 'Vous êtes hors ligne. {n} livre est sur cet appareil. | Vous êtes hors ligne. {n} livres sont sur cet appareil.',
-      away: 'Ce réseau n’atteint pas Shiro Cloud. {n} livre est sur cet appareil. | Ce réseau n’atteint pas Shiro Cloud. {n} livres sont sur cet appareil.',
     },
     menu: {
       keep: 'Garder sur cet appareil',

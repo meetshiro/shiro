@@ -30,6 +30,7 @@ import HomeInvites from '../components/home/HomeInvites.vue'
 import HomeProjects from '../components/home/HomeProjects.vue'
 import HomeToday from '../components/home/HomeToday.vue'
 import HomeWelcome from '../components/home/HomeWelcome.vue'
+import OfflineChip from '../components/home/OfflineChip.vue'
 import LibrarySearch from '../components/home/LibrarySearch.vue'
 import { useChecklist } from '../onboarding/checklist'
 import ImportDialog from '../components/home/ImportDialog.vue'
@@ -318,6 +319,7 @@ watch(
            shiro-lockup.svg), so it never reads as a book's title. -->
       <h1 class="wordmark">{{ t('app.name') }}</h1>
       <span class="spacer" />
+      <OfflineChip />
       <InboxButton v-if="phone && account.account" class="phone-search" />
       <SearchButton v-if="phone" home class="phone-search" />
       <RouterLink :to="you" class="avatar tap" :aria-label="t('shell.account')">
@@ -671,7 +673,8 @@ main {
 @media (max-width: 699px) {
   header {
     padding: 0 var(--space-4);
-    flex-wrap: wrap;
+    /* One line, with the Offline chip too: the touch targets sit close together. */
+    gap: 4px;
     height: auto;
     padding-top: 12px;
   }
@@ -684,7 +687,7 @@ main {
   }
   .wordmark {
     position: static;
-    margin-left: -2px;
+    margin-left: 6px;
   }
   .account-foot {
     display: none;

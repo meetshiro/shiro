@@ -16104,10 +16104,15 @@ export default {
   },
   offline: {
     needs: 'Needs a connection',
+    chip: {
+      label: 'Offline',
+      none: "No connection. Books on this device open and save as usual, and send once you're back.",
+      away: "This Wi-Fi doesn't reach Shiro Cloud. It may need you to sign in to it.",
+      count: '{n} book on this device | {n} books on this device',
+      retry: 'Try again',
+    },
     home: {
       farNote: 'This book needs a connection to open. It opens here once you are back online.',
-      line: "You're offline. {n} book is on this device. | You're offline. {n} books are on this device.",
-      away: "This network doesn't reach Shiro Cloud. {n} book is on this device. | This network doesn't reach Shiro Cloud. {n} books are on this device.",
     },
     menu: {
       keep: 'Keep on this device',

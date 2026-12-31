@@ -16446,11 +16446,16 @@ const messages: typeof en = {
   },
   offline: {
     needs: 'Necesita conexión',
+    chip: {
+      label: 'Sin conexión',
+      none: 'Sin conexión. Los libros de este dispositivo se abren y guardan como siempre, y se envían cuando vuelvas a estar en línea.',
+      away: 'Esta wifi no llega a Shiro Cloud. Puede que tengas que iniciar sesión en ella.',
+      count: '{n} libro en este dispositivo | {n} libros en este dispositivo',
+      retry: 'Reintentar',
+    },
     home: {
       farNote:
         'Este libro necesita conexión para abrirse. Se abrirá aquí en cuanto vuelvas a estar en línea.',
-      line: 'Estás sin conexión. {n} libro está en este dispositivo. | Estás sin conexión. {n} libros están en este dispositivo.',
-      away: 'Esta red no llega a Shiro Cloud. {n} libro está en este dispositivo. | Esta red no llega a Shiro Cloud. {n} libros están en este dispositivo.',
     },
     menu: {
       keep: 'Guardar en este dispositivo',
