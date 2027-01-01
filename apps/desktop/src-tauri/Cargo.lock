@@ -4601,6 +4601,8 @@ dependencies = [
  "keyring",
  "libloading 0.8.9",
  "notify",
+ "objc2",
+ "objc2-foundation",
  "reqwest",
  "security-framework 3.7.0",
  "serde",

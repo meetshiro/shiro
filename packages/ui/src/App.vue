@@ -63,6 +63,16 @@ import './uiZoom'
 import { useDocumentTitle } from './composables/useDocumentTitle'
 import { useDeskFeed } from './desk/feed'
 import { useCaptureLinks, useWidgetFeed } from './phone/feed'
+import {
+  useHandoff,
+  useNativeKeys,
+  useNativeLinks,
+  usePush,
+  useSpotlight,
+  useGoalHaptic,
+  useSprintActivity,
+} from './native/feed'
+import { useNativeHaptics } from './native/haptics'
 
 // You is its own chunk, fetched once the app is idle so the first click on the avatar opens it at
 // once rather than waiting on the download.
@@ -148,6 +158,15 @@ if (!desk) useDeskFeed(router)
 // The phone: capture links (its home-screen widgets, Shortcuts), and the widgets' line.
 useCaptureLinks(router)
 useWidgetFeed()
+// The iPhone and iPad app's own parts (native/): nothing anywhere else.
+useNativeHaptics(backend.native)
+useNativeLinks(router)
+useHandoff(router)
+useSpotlight()
+useSprintActivity()
+useGoalHaptic()
+useNativeKeys(router)
+usePush()
 
 // A gift email's link (`?redeem=CODE`, on Plan and usage in older emails): the code dialog opens
 // with the code typed in, over whatever page the link opened.

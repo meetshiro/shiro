@@ -43,7 +43,16 @@ test('Progress opens on this week, with today against the day’s goal', async (
   await expect(you.getByTestId('progress-made')).toContainText('typed by you')
 })
 
+/** Mid-June of this year, or now if later: the sample's recent days then fall in this year. */
+function midYear() {
+  const now = new Date()
+  const june = new Date(now.getFullYear(), 5, 15, 10)
+  return now > june ? now : june
+}
+
 test('the year is a grid, and a day in it says where its words went', async ({ page }) => {
+  // The year is the calendar year: on its first days the sample's recent words are last year's.
+  await page.clock.setSystemTime(midYear())
   await page.goto('/#/settings/progress')
   const you = page.getByTestId('you')
   await you.getByRole('radio', { name: 'Year' }).click()
@@ -61,6 +70,8 @@ test('the year is a grid, and a day in it says where its words went', async ({ p
 })
 
 test('the hours card says when in the week the writing happens', async ({ page }) => {
+  // The year is the calendar year: on its first days the sample's recent words are last year's.
+  await page.clock.setSystemTime(midYear())
   await page.goto('/#/settings/progress')
   const you = page.getByTestId('you')
   await you.getByRole('radio', { name: 'Year' }).click()

@@ -32,6 +32,8 @@ export default {
     'Nichts im Projekt verwendet diese Bilder noch: kein Abschnitt, keine Notiz, kein Welt-Eintrag, kein Schnappschuss und kein früherer Entwurf. Hake die an, die in den Papierkorb sollen.',
   'comments.removedScene': 'Ein entfernter Abschnitt',
   'palette.readScene': 'Abschnitt vorlesen',
+  'settings.privacy.spotlightHint':
+    'Deine Abschnitte und Figuren erscheinen, wenn du auf deinem iPhone oder iPad suchst. Sie bleiben nur auf diesem Gerät.',
   'palette.phonePlaceholder': 'Abschnitt, Name oder Notiz finden',
   'palette.placeholderScope.scenes': 'Abschnitte und Notizen durchsuchen',
   'palette.replaceHint':

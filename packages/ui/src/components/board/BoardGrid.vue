@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ItemMenu from '../menu/ItemMenu.vue'
+import { haptic } from '../../native/haptics'
 import SceneMenuItems from '../menu/SceneMenuItems.vue'
 import {
   LABEL_COLORS,
@@ -120,7 +121,10 @@ const dragging = ref<{ scene: string; plotline: string } | null>(null)
 function onDrop(scene: string, plotline: string) {
   const d = dragging.value
   dragging.value = null
-  if (d && d.plotline === plotline) void move(plotline, d.scene, scene)
+  if (d && d.plotline === plotline) {
+    haptic('drop')
+    void move(plotline, d.scene, scene)
+  }
 }
 
 async function addPlotline(name: string) {

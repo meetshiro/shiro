@@ -8,6 +8,7 @@ mod crash;
 mod desk;
 mod dictation;
 mod files;
+mod handoff;
 mod health;
 mod localapi;
 mod mcp;
@@ -1223,6 +1224,7 @@ pub fn run() {
         // on the disk (vaultio.rs); the rest run as they always did.
         .invoke_handler(vaultio::first(tauri::generate_handler![
             app_info,
+            handoff::handoff_set,
             clip::page_get,
             crash::crash_reports_take,
             health::renderer_ready,

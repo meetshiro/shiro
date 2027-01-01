@@ -1,3 +1,4 @@
+import { haptic } from '../native/haptics'
 import {
   COMMENTS_FILE,
   PRIVATE_COMMENTS_FILE,
@@ -192,6 +193,7 @@ export const useCommentsStore = defineStore('comments', () => {
     }
     await save([...list.value, c])
     active.value = c.id
+    haptic('light')
     return c
   }
   const patch = (id: string, p: Partial<Comment>) =>

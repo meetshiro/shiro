@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useBackend } from '../../backend/types'
 import { useDaysInWords } from '../../composables/useDaysInWords'
+import { notificationsAnswered } from '../../native/feed'
 import { useRemindersStore } from '../../stores/reminders'
 import { useRhythmStore } from '../../stores/rhythm'
 
@@ -18,10 +19,20 @@ const p = computed(() => store.prefs)
 const weekly = computed(() => rhythm.weekly)
 /** This device can show a system notice at all. */
 const canNotify = computed(() => !!backend.notify || 'Notification' in globalThis)
-const denied = computed(() => !backend.notify && globalThis.Notification?.permission === 'denied')
+/** The iPhone's answer to the system's question, once asked. */
+const nativeDenied = ref(false)
+onMounted(async () => {
+  nativeDenied.value = (await backend.native?.notifications.status()) === 'denied'
+})
+const denied = computed(
+  () => nativeDenied.value || (!backend.notify && globalThis.Notification?.permission === 'denied'),
+)
 
 async function setWritingTime(on: boolean) {
-  if (on && !backend.notify && globalThis.Notification?.permission === 'default')
+  if (on && backend.native) {
+    nativeDenied.value = !(await backend.native.notifications.ask().catch(() => false))
+    notificationsAnswered()
+  } else if (on && !backend.notify && globalThis.Notification?.permission === 'default')
     await globalThis.Notification.requestPermission().catch(() => 'denied')
   // A weekly writer with no days picked yet starts on the days the rhythm plans.
   const days =

@@ -32,6 +32,8 @@ export default {
     'प्रोजेक्ट में अब कहीं भी ये चित्र इस्तेमाल नहीं होते: न किसी खंड में, न नोट, कथा-संसार की एंट्री, स्नैपशॉट या पुराने ड्राफ़्ट में। जिन्हें ट्रैश में ले जाना है, उन पर निशान लगाएँ।',
   'comments.removedScene': 'हटाया गया खंड',
   'palette.readScene': 'खंड पढ़कर सुनाएँ',
+  'settings.privacy.spotlightHint':
+    'जब आप अपने iPhone या iPad पर खोजते हैं, तो आपके खंड और किरदार दिखते हैं। वे केवल इसी डिवाइस पर रहते हैं।',
   'palette.phonePlaceholder': 'खंड, नाम या नोट खोजें',
   'palette.placeholderScope.scenes': 'खंड और नोट खोजें',
   'palette.replaceHint':

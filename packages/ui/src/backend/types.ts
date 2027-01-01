@@ -23,6 +23,7 @@ import type { AppStorePurchases } from '../appStore'
 import type { Cloud } from '../cloud/cloud'
 import type { NativeDictation } from '../dictation'
 import type { NativeSpeech } from '../speech'
+import type { HandoffPlace, NativeApp } from '../native/types'
 
 /** Where projects live on this platform: vault folders on desktop, memory in the browser demo. */
 export interface Backend {
@@ -233,6 +234,12 @@ export interface Backend {
    */
   widgets?: { today(snapshot: WidgetToday): Promise<void> }
   /**
+   * The iPhone and iPad app's own parts from the system (native/types.ts): haptics, iPhone
+   * search, Handoff, the sprint on the Lock Screen, the keyboard's commands, the document camera,
+   * Pencil, notifications, the app icon. Absent everywhere else.
+   */
+  native?: NativeApp
+  /**
    * Dictation through the shell: Whisper on this computer (desktop), or the phone's own
    * recogniser kept on the phone (iOS and Android).
    */
@@ -242,6 +249,8 @@ export interface Backend {
    * the first, or a project.
    */
   openWindow?(route: string): Promise<void>
+  /** The Mac app: the Shiro Cloud place open here, for Handoff to the writer's iPhone or iPad. */
+  handoff?(place: HandoffPlace | null): void
   /** Closes this window (desktop), saving first as the window's own close button does. */
   closeWindow?(): Promise<void>
   /**

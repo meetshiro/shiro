@@ -119,6 +119,17 @@ export {
 } from './secrets/gate'
 export { sampleVault } from './backend/sample'
 export type { NativeSpeech } from './speech'
+export type {
+  HandoffPlace,
+  HapticKind,
+  NativeApp,
+  NativeHandwriting,
+  NativeKey,
+  NativeReminder,
+  NativeScan,
+  SpotlightEntry,
+  SprintActivity,
+} from './native/types'
 export type { AppStoreOutcome, AppStoreProduct, AppStorePurchases } from './appStore'
 export {
   DictationFailure,

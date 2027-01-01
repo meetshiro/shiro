@@ -80,6 +80,8 @@ export function withCloud(base: Backend | null, cloud: Cloud): Backend {
     shared: base?.shared,
     captureLinks: base?.captureLinks,
     widgets: base?.widgets,
+    native: base?.native,
+    handoff: base?.handoff?.bind(base),
     panelUrl: base?.panelUrl?.bind(base),
     openExternal: base?.openExternal?.bind(base),
     signInHere: base?.signInHere?.bind(base),

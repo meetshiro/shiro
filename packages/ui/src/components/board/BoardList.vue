@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AiMark from '../base/AiMark.vue'
+import { haptic } from '../../native/haptics'
 import {
   addKeywords,
   asLink,
@@ -1068,6 +1069,7 @@ function onDrop(e: DragEvent) {
   // A folded chapter opens to show where the scene went.
   const col = p ? props.columns[p.col] : null
   if (col && folded(col)) boardStore.fold(col.key, false)
+  if (p) haptic('drop')
   move.onDrop(e)
 }
 function onDragEnd(e: DragEvent) {

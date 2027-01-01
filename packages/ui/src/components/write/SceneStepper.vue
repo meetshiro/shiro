@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { haptic } from '../../native/haptics'
 import {
   chapterStartAt,
   type AvailableTemplate,
@@ -236,6 +237,7 @@ useResizeObserver(watched, measure)
 useEventListener(window, 'resize', measure)
 
 function go(s: Step, forward: boolean) {
+  haptic('tick')
   if (s.id === 'title') emit('title')
   else emit('open', s.id, forward)
 }

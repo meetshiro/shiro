@@ -141,7 +141,7 @@ test('a link in the Inbox is clipped, then filed as a source', async ({ page }) 
   await page.getByTestId('inbox-clip').click()
   await expect(sheet).toContainText('Clipped “The lamplighters’ strike”.')
   await expect(item).toContainText('The lamplighters’ strike')
-  await expect(item).toContainText('page 2026')
+  await expect(item).toContainText(`page ${new Date().getFullYear()}`)
 
   await item.getByTestId('inbox-move').click()
   await page.getByTestId('inbox-to-entry').hover({ position: { x: 4, y: 8 } })

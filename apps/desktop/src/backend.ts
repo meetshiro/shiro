@@ -611,6 +611,11 @@ export class TauriBackend implements Backend {
     void invoke('open_url', { url }).catch(() => undefined)
   }
 
+  /** The Shiro Cloud place open here, for Handoff to the writer's iPhone or iPad (handoff.rs). */
+  handoff(place: { title: string; url: string } | null) {
+    void invoke('handoff_set', place ? { ...place } : {}).catch(() => {})
+  }
+
   /** Another window: Rust builds it, so each window gets the same size and the app's policy. */
   async openWindow(route: string) {
     await invoke('window_open', { route })
