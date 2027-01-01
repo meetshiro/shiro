@@ -71,21 +71,25 @@ function placeOf(router: Router, vault: Vault | null, book: string): { title: st
 
 /** Handoff: the book and scene open here, for the writer's Mac to pick up (and back). */
 export function useHandoff(router: Router) {
-  const native = useBackend().native
-  if (!native) return
+  const backend = useBackend()
+  const native = backend.native
+  // The phone's app, or the Mac's (whose books on this computer alone are never handed off).
+  const set = native ? native.handoff.set : backend.handoff?.bind(backend)
+  if (!set) return
   const workspace = useWorkspaceStore()
   watch(
     () => [router.currentRoute.value.fullPath, workspace.currentId, workspace.version] as const,
     () => {
       const vault = workspace.vault
-      const place = placeOf(router, vault, vault?.project.title ?? '')
-      native.handoff.set(
-        place ? { title: place.title, url: placeUrl(router.currentRoute.value.fullPath) } : null,
-      )
+      const cloud =
+        !!native ||
+        workspace.projects.find((p) => p.id === workspace.currentId)?.storage === 'cloud'
+      const place = cloud ? placeOf(router, vault, vault?.project.title ?? '') : null
+      set(place ? { title: place.title, url: placeUrl(router.currentRoute.value.fullPath) } : null)
     },
     { immediate: true },
   )
-  onBeforeUnmount(() => native.handoff.set(null))
+  onBeforeUnmount(() => set(null))
 }
 
 const SPOTLIGHT_KEY = 'shiro.spotlight'

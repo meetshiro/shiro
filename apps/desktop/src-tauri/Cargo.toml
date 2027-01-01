@@ -60,6 +60,9 @@ security-framework = { version = "3", features = ["OSX_10_15"] }
 # The capture window as a panel that takes the keys without bringing Shiro's windows forward, over
 # full-screen apps too (docs/desk, section 8).
 tauri-nspanel = "2.1"
+# Handoff of the Shiro Cloud place open here to the writer's iPhone or iPad (src/handoff.rs).
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSUserActivity", "NSString", "NSURL"] }
 
 # The desk on Wayland: the GlobalShortcuts portal, where the desktop has one (KDE, GNOME 48+,
 # Hyprland). And the tray's library, looked for before the tray is built: without it the tray

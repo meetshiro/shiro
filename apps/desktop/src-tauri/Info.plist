@@ -2,6 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+  <!-- Handoff of a Shiro Cloud place to the iPhone and iPad app (src/handoff.rs). -->
+  <key>NSUserActivityTypes</key>
+  <array>
+    <string>com.meetshiro.app.mac-place</string>
+  </array>
   <key>NSMicrophoneUsageDescription</key>
   <string>Shiro listens while you dictate, on this Mac only. Your voice is never sent anywhere.</string>
   <key>NSAppleEventsUsageDescription</key>

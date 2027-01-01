@@ -23,7 +23,7 @@ import type { AppStorePurchases } from '../appStore'
 import type { Cloud } from '../cloud/cloud'
 import type { NativeDictation } from '../dictation'
 import type { NativeSpeech } from '../speech'
-import type { NativeApp } from '../native/types'
+import type { HandoffPlace, NativeApp } from '../native/types'
 
 /** Where projects live on this platform: vault folders on desktop, memory in the browser demo. */
 export interface Backend {
@@ -249,6 +249,8 @@ export interface Backend {
    * the first, or a project.
    */
   openWindow?(route: string): Promise<void>
+  /** The Mac app: the Shiro Cloud place open here, for Handoff to the writer's iPhone or iPad. */
+  handoff?(place: HandoffPlace | null): void
   /** Closes this window (desktop), saving first as the window's own close button does. */
   closeWindow?(): Promise<void>
   /**
