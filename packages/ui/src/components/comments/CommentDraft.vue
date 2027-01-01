@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { proposeFrom, proposeOps } from '@shiro/ai'
-import { ArrowUp } from 'lucide-vue-next'
+import { ArrowUp, PenLine } from 'lucide-vue-next'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useBackend } from '../../backend/types'
 import { useCommentAuthor } from '../../composables/useCommentAuthor'
 import { useRelativeTime } from '../../composables/useRelativeTime'
 import { useReferences } from '../../composables/useReferences'
@@ -148,6 +149,26 @@ async function add() {
   text.value = ''
   emit('done')
 }
+
+/**
+ * On iPad, a margin note written with Apple Pencil: what could be read of it joins the comment,
+ * for the writer to check and send.
+ */
+const native = useBackend().native
+const writing = ref(false)
+async function handwrite() {
+  if (!native || writing.value) return
+  writing.value = true
+  try {
+    const r = await native.handwrite()
+    const words = r?.text.trim()
+    if (words) text.value = [text.value.trim(), words].filter(Boolean).join(' ')
+    await nextTick()
+    focus()
+  } finally {
+    writing.value = false
+  }
+}
 defineExpose({ focus })
 </script>
 
@@ -200,6 +221,18 @@ defineExpose({ focus })
     <div class="foot">
       <span class="hint">{{ t('comments.sendHint') }}</span>
       <button
+        v-if="native?.device === 'tablet' && !comments.draft.suggest"
+        type="button"
+        class="pencil"
+        :aria-label="t('comments.handwrite')"
+        :title="t('comments.handwrite')"
+        :disabled="writing"
+        data-testid="comment-handwrite"
+        @click="handwrite"
+      >
+        <PenLine :size="15" :stroke-width="1.8" aria-hidden="true" />
+      </button>
+      <button
         type="submit"
         class="send"
         :aria-label="comments.draft.suggest ? t('comments.suggest') : t('comments.add')"
@@ -214,6 +247,22 @@ defineExpose({ focus })
 </template>
 
 <style scoped>
+.pencil {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.pencil:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
 .comment-draft {
   display: flex;
   flex-direction: column;

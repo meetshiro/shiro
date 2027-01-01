@@ -2042,6 +2042,25 @@ export const CRASH_LIMITS = { message: 500, stack: 8000, where: 120 } as const
  * as it does for its own. The web app and the phone send them unless the writer turns them off;
  * the desktop app asks first (Settings › Privacy).
  */
+/**
+ * A phone that takes push notifications (the iPhone app): its token from the system, and what
+ * the writer lets through, the same switches as You › Notifications. Shiro Cloud sends a
+ * notification when something in a shared book asks something of the writer (For you: a tag, a
+ * reply in their thread, a proposal) or readers leave notes, and forgets the phone when the
+ * system says its token no longer holds, when the writer signs out there, or turns them off.
+ */
+export interface PushDevice {
+  /** The token APNs gave this phone, in hex. */
+  token: string
+  platform: 'ios'
+  /** The APNs environment the build talks to: `sandbox` for a build run from Xcode. */
+  environment: 'production' | 'sandbox'
+  /** The app's language, which the notifications are written in. */
+  lang: string
+  /** Which of For you's kinds may come: `tags` (tags, replies, notes), `proposals`, `readers`. */
+  kinds: ('tags' | 'proposals' | 'readers')[]
+}
+
 export interface CrashReport {
   app: CrashApp
   kind: CrashKind
@@ -3012,6 +3031,14 @@ export class CloudApi {
     } catch {
       return false
     }
+  }
+  /** Lets this phone take push notifications, or changes what it takes (PushDevice). */
+  setPushDevice(device: PushDevice) {
+    return this.call<void>('PUT', '/devices/push', device)
+  }
+  /** This phone takes no more push notifications. */
+  removePushDevice(token: string) {
+    return this.call<void>('DELETE', `/devices/push/${encodeURIComponent(token)}`)
   }
   /** An agent's report from the desktop app's local server, for Shiro's team. */
   agentFeedback(report: AgentFeedbackNew) {

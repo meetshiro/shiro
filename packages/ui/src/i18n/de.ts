@@ -802,6 +802,7 @@ const messages: typeof en = {
     new: 'Neuer Kommentar',
     yours: 'Dein Kommentar',
     askOrComment: 'Kommentiere oder frag Shiro…',
+    handwrite: 'Von Hand schreiben',
     sendHint: '↵ zum Senden · Esc zum Abbrechen',
     stop: 'Stopp',
     continueInChat: 'Im Chat weitermachen',
@@ -1455,6 +1456,10 @@ const messages: typeof en = {
     clipped: '„{title}“ ausgeschnitten. Lege es in Recherche ab, um eine Quelle daraus zu machen.',
     shared: 'In deinen Eingang geteilt. | {n} Dinge in deinen Eingang geteilt.',
     photo: 'Foto aufnehmen',
+    scan: 'Seiten scannen: ihr Text, auf diesem Gerät gelesen',
+    scanShort: 'Scannen',
+    handwrite: 'Von Hand schreiben',
+    handwriteShort: 'Von Hand',
     photoShort: 'Foto',
     waiting: 'Wartet aufs Einordnen',
     memo: {
@@ -1675,6 +1680,7 @@ const messages: typeof en = {
     chartLabel: 'Wörter im Buch im Vergleich zum Plan, {target} bis {date} zu erreichen',
   },
   sprint: {
+    native: { words: 'Wörter', paused: 'Angehalten', break: 'Pause', done: 'Die Zeit ist um' },
     label: 'Schreibsprint',
     onScene: 'Sprint an dieser Szene, {minutes} Min.',
     note: 'Notiz fürs nächste Mal',
@@ -8815,6 +8821,16 @@ const messages: typeof en = {
       page: 'Seite',
       interface: 'Oberfläche',
       scale: 'Größe der Oberfläche',
+      icon: 'App-Symbol',
+      iconHint:
+        'Der Reiher auf deinem Home-Bildschirm, wie er ist oder in einer Jahreszeit des Teichs.',
+      icons: {
+        heron: 'Reiher',
+        spring: 'Frühling',
+        summer: 'Sommer',
+        autumn: 'Herbst',
+        winter: 'Winter',
+      },
       scaleHint:
         'Menüs, Seitenleisten und der Detailbereich. Das Manuskript behält seine eigene Größe.',
       scaleValue: '{n} %',
@@ -9578,6 +9594,9 @@ const messages: typeof en = {
         'Jede Passage KI-Text, die du behältst, wird in ihrem Projekt vermerkt, damit du die KI-Nutzung gegenüber einem Verlag oder KDP angeben kannst.',
       openReport: 'KI-Nutzungsbericht öffnen',
       crash: 'Absturzberichte',
+      spotlight: 'In der iPhone-Suche zeigen',
+      spotlightHint:
+        'Deine Szenen und Figuren erscheinen, wenn du auf deinem iPhone oder iPad suchst. Sie bleiben nur auf diesem Gerät.',
       crashHint:
         'Wenn etwas kaputtgeht: der Fehler und wo in der App er passiert ist, nie deine Texte oder dein Konto.',
       crashChoice: { ask: 'Fragen', always: 'Immer', never: 'Nie' },
@@ -12431,6 +12450,7 @@ const messages: typeof en = {
     chapterStarted: '{chapter} beginnt bei „{title}“.',
     openLens: '{lens} öffnen',
     open: 'Öffnen',
+    openInNewWindow: 'In neuem Fenster öffnen',
     openInNewTab: 'In neuem Tab öffnen',
     openBeside: 'Neben dem Text öffnen',
     clickHint: '{key}-Klick',

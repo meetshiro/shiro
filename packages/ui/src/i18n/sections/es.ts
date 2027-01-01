@@ -32,6 +32,8 @@ export default {
     'Nada en el proyecto usa ya estas imágenes: ninguna sección, nota, ficha del Mundo, instantánea ni borrador anterior. Marca las que quieras mover a la papelera.',
   'comments.removedScene': 'Una sección eliminada',
   'palette.readScene': 'Leer la sección en voz alta',
+  'settings.privacy.spotlightHint':
+    'Tus secciones y personajes aparecen cuando buscas en tu iPhone o iPad. Se guardan solo en este dispositivo.',
   'palette.phonePlaceholder': 'Buscar una sección, un nombre, una nota',
   'palette.placeholderScope.scenes': 'Buscar secciones y notas',
   'palette.replaceHint':

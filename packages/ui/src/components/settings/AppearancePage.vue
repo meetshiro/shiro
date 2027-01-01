@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppIconRow from './AppIconRow.vue'
 import { usePreferredDark } from '@vueuse/core'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -226,6 +227,7 @@ function onSize(e: Event) {
 
     <section class="shiro-island">
       <h3 class="t-section-title">{{ t('settings.appearance.interface') }}</h3>
+      <AppIconRow />
       <div class="row">
         <div>
           <b>{{ t('settings.appearance.scale') }}</b>

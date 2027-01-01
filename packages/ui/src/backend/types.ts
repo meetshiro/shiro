@@ -23,6 +23,7 @@ import type { AppStorePurchases } from '../appStore'
 import type { Cloud } from '../cloud/cloud'
 import type { NativeDictation } from '../dictation'
 import type { NativeSpeech } from '../speech'
+import type { NativeApp } from '../native/types'
 
 /** Where projects live on this platform: vault folders on desktop, memory in the browser demo. */
 export interface Backend {
@@ -232,6 +233,12 @@ export interface Backend {
    * by the widgets. It holds no book text.
    */
   widgets?: { today(snapshot: WidgetToday): Promise<void> }
+  /**
+   * The iPhone and iPad app's own parts from the system (native/types.ts): haptics, iPhone
+   * search, Handoff, the sprint on the Lock Screen, the keyboard's commands, the document camera,
+   * Pencil, notifications, the app icon. Absent everywhere else.
+   */
+  native?: NativeApp
   /**
    * Dictation through the shell: Whisper on this computer (desktop), or the phone's own
    * recogniser kept on the phone (iOS and Android).

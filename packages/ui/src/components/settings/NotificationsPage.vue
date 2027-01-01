@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ALWAYS_SENT, type EmailGroup } from '@shiro/core'
 import { Lock } from 'lucide-vue-next'
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useBackend } from '../../backend/types'
+import { notificationsAnswered } from '../../native/feed'
 import { useAccountStore } from '../../stores/account'
 import {
   PEOPLE_NOTICES,
@@ -37,8 +38,32 @@ const prefs = computed(() => notifications.prefs)
 
 /** This device can show a system notice at all, and the writer has not blocked it. */
 const canNotify = computed(() => !!backend.notify || 'Notification' in globalThis)
-const denied = computed(() => !backend.notify && globalThis.Notification?.permission === 'denied')
+/**
+ * The iPhone's answer to the system's question: until it is asked, system notices show off there,
+ * and turning them on asks it (push from Shiro Cloud then comes, native/feed.ts `usePush`).
+ */
+const nativeStatus = ref<'granted' | 'denied' | 'unasked' | null>(null)
+onMounted(async () => {
+  nativeStatus.value = (await backend.native?.notifications.status()) ?? null
+})
+const denied = computed(
+  () =>
+    nativeStatus.value === 'denied' ||
+    (!backend.notify && globalThis.Notification?.permission === 'denied'),
+)
+/** System notices on, as the switch shows them: on an iPhone, only once allowed there too. */
+const systemOn = computed(
+  () =>
+    prefs.value.system && canNotify.value && (!backend.native || nativeStatus.value === 'granted'),
+)
 async function setSystem(on: boolean) {
+  if (on && backend.native) {
+    const ok = await backend.native.notifications.ask().catch(() => false)
+    nativeStatus.value = ok ? 'granted' : 'denied'
+    notificationsAnswered()
+    notifications.setSystem(ok)
+    return
+  }
   if (on && !backend.notify && globalThis.Notification?.permission === 'default')
     await globalThis.Notification.requestPermission().catch(() => 'denied')
   notifications.setSystem(on)
@@ -143,9 +168,9 @@ const toProfile = () => router.replace({ name: 'settings', params: { section: 'p
           class="switch"
           data-testid="system-notices"
           :disabled="!canNotify"
-          :aria-checked="prefs.system && canNotify"
+          :aria-checked="systemOn"
           :aria-label="t('settings.notifications.system')"
-          @click="setSystem(!prefs.system)"
+          @click="setSystem(!systemOn)"
         />
       </div>
       <p v-if="denied && prefs.system" class="note">{{ t('rhythm.reminders.denied') }}</p>

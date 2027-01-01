@@ -111,9 +111,52 @@ function tick() {
   for (const r of plan) {
     if (r.day !== today || r.time > hm(now)) continue
     if (reminders.state.sent.some((x) => x.startsWith(`${r.day}:${r.kind}`))) continue
-    void send(r)
+    // The phone showed it itself at its minute (scheduled below): only its answer is kept here.
+    if (native) {
+      const s = reminders.state
+      s.sent = [
+        ...s.sent,
+        `${r.day}:${r.kind}:${scheduled.get(`${r.day}:${r.kind}`) ?? 'a'}`,
+      ].slice(-30)
+      s.waiting = r.day
+    } else void send(r)
   }
 }
+
+// ---------------------------------------------------------------- on the iPhone
+
+// The iPhone app is asleep at the writer's hour: the reminders of the week to come are scheduled
+// on the phone, each with its line, and again whenever the day's writing or the choices change. A
+// day that already counts has none, so reaching the goal takes today's away.
+const native = backend.native
+/** The line each scheduled reminder got, by day and kind, for the count of unanswered ones. */
+const scheduled = new Map<string, string>()
+if (native)
+  watch(
+    () =>
+      writer.loading
+        ? null
+        : JSON.stringify([reminders.prefs, rhythm.rhythm, writer.days[localDay()] ?? null]),
+    (now) => {
+      if (now === null) return
+      const plan = planReminders(reminders.prefs, rhythm.rhythm, writer.days, localDay(), hm(), 7)
+      scheduled.clear()
+      const list = plan.map((r) => {
+        const { pick, text } = lineFor(r.kind, where())
+        scheduled.set(`${r.day}:${r.kind}`, pick)
+        return {
+          id: `${r.day}:${r.kind}`,
+          title: 'Shiro',
+          body: text,
+          day: r.day,
+          time: r.time,
+          link: 'shiro://open?to=%2F',
+        }
+      })
+      void native.notifications.remind(list).catch(() => undefined)
+    },
+    { immediate: true },
+  )
 let timer: ReturnType<typeof setInterval> | undefined
 onMounted(() => {
   tick()

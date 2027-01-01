@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { ArrowRight, Columns2, ExternalLink } from 'lucide-vue-next'
+import { AppWindow, ArrowRight, Columns2, ExternalLink } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { besideOf, tabKey, useDeskTabs, type TabTarget } from '../../composables/useDeskTabs'
+import { useBackend } from '../../backend/types'
 import { usePlatform } from '../../platform'
+import { useWorkspaceStore } from '../../stores/workspace'
 import MenuRow from './MenuRow.vue'
 
 // The first rows of every menu of a thing that opens (docs/design, "Menus"): Open, Open in new tab
@@ -24,6 +26,20 @@ const platform = usePlatform()
 const key = computed(() => tabKey(props.target))
 const beside = computed(() => !props.noBeside && !!besideOf(key.value))
 const hint = computed(() => t('itemMenu.clickHint', { key: platform.mac ? '⌘' : 'Ctrl' }))
+/**
+ * On iPad, a scene or an entry in a window of its own, beside this one (Split View, Stage Manager):
+ * the same book at that place.
+ */
+const backend = useBackend()
+const workspace = useWorkspaceStore()
+const windowRoute = computed(() => {
+  const book = workspace.currentId
+  if (backend.native?.device !== 'tablet' || !backend.native.openWindow || !book) return null
+  const x = props.target
+  if (x.kind === 'doc') return `/p/${book}/write?scene=${encodeURIComponent(x.id)}`
+  if (x.kind === 'entry') return `/p/${book}/world?entry=${encodeURIComponent(x.id)}`
+  return null
+})
 function openHere() {
   if (props.open) void props.open()
   else void desk.open(key.value)
@@ -43,6 +59,13 @@ function openHere() {
     :hint="hint"
     data-testid="menu-new-tab"
     @select="desk.open(key, { newTab: true })"
+  />
+  <MenuRow
+    v-if="windowRoute"
+    :icon="AppWindow"
+    :label="t('itemMenu.openInNewWindow')"
+    data-testid="menu-new-window"
+    @select="backend.native?.openWindow?.(windowRoute)"
   />
   <MenuRow
     v-if="beside"

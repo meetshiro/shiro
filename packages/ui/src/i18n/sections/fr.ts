@@ -32,6 +32,8 @@ export default {
     'Plus rien dans le projet n’utilise ces images : ni section, ni note, ni fiche du Monde, ni instantané, ni brouillon. Cochez celles à mettre à la corbeille.',
   'comments.removedScene': 'Une section supprimée',
   'palette.readScene': 'Lire la section à voix haute',
+  'settings.privacy.spotlightHint':
+    'Vos sections et vos personnages apparaissent quand vous cherchez sur votre iPhone ou votre iPad. Ils restent sur cet appareil.',
   'palette.phonePlaceholder': 'Trouver une section, un nom, une note',
   'palette.placeholderScope.scenes': 'Rechercher dans les sections et les notes',
   'palette.replaceHint':

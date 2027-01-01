@@ -797,6 +797,7 @@ const messages: typeof en = {
     new: 'Nouveau commentaire',
     yours: 'Votre commentaire',
     askOrComment: 'Commentez, ou demandez à Shiro…',
+    handwrite: 'L’écrire à la main',
     sendHint: '↵ pour envoyer · Échap pour annuler',
     stop: 'Arrêter',
     continueInChat: 'Continuer dans le chat',
@@ -1450,6 +1451,10 @@ const messages: typeof en = {
     shared:
       'Partagé dans votre boîte de réception. | {n} éléments partagés dans votre boîte de réception.',
     photo: 'Prendre une photo',
+    scan: 'Numériser des pages : leur texte, lu sur cet appareil',
+    scanShort: 'Numériser',
+    handwrite: 'Écrire à la main',
+    handwriteShort: 'À la main',
     photoShort: 'Photo',
     waiting: 'En attente de rangement',
     memo: {
@@ -1668,6 +1673,7 @@ const messages: typeof en = {
     chartLabel: 'Mots du livre face au plan pour atteindre {target} le {date}',
   },
   sprint: {
+    native: { words: 'mots', paused: 'En pause', break: 'Pause', done: 'C’est l’heure' },
     label: 'Sprint d’écriture',
     onScene: 'Sprint sur cette scène, {minutes} min',
     note: 'Note pour la prochaine fois',
@@ -8791,6 +8797,15 @@ const messages: typeof en = {
       page: 'Page',
       interface: 'Interface',
       scale: 'Taille de l’interface',
+      icon: 'Icône de l’app',
+      iconHint: 'Le héron sur votre écran d’accueil, tel quel ou à une saison de l’étang.',
+      icons: {
+        heron: 'Héron',
+        spring: 'Printemps',
+        summer: 'Été',
+        autumn: 'Automne',
+        winter: 'Hiver',
+      },
       scaleHint: 'Menus, barres latérales et tiroir. Le manuscrit garde sa propre taille.',
       scaleValue: '{n} %',
       motion: 'Réduire les animations',
@@ -9545,6 +9560,9 @@ const messages: typeof en = {
         'Chaque passage écrit par l’IA que vous gardez est noté dans son projet, pour déclarer l’usage de l’IA à un éditeur ou à KDP.',
       openReport: 'Ouvrir le rapport d’usage de l’IA',
       crash: 'Rapports de plantage',
+      spotlight: 'Afficher dans la recherche de l’iPhone',
+      spotlightHint:
+        'Vos scènes et vos personnages apparaissent quand vous cherchez sur votre iPhone ou votre iPad. Ils restent sur cet appareil.',
       crashHint:
         'Quand quelque chose casse : l’erreur et l’endroit de l’application où elle s’est produite, jamais votre texte ni votre compte.',
       crashChoice: { ask: 'Demander', always: 'Toujours', never: 'Jamais' },
@@ -12401,6 +12419,7 @@ const messages: typeof en = {
     chapterStarted: '{chapter} commence à « {title} ».',
     openLens: 'Ouvrir « {lens} »',
     open: 'Ouvrir',
+    openInNewWindow: 'Ouvrir dans une nouvelle fenêtre',
     openInNewTab: 'Ouvrir dans un nouvel onglet',
     openBeside: 'Ouvrir à côté du texte',
     clickHint: '{key} clic',

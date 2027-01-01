@@ -32,6 +32,8 @@ export default {
     'Nothing in the project uses these images any more: no section, note, World entry, snapshot or earlier draft. Tick the ones to move to the trash.',
   'comments.removedScene': 'A removed section',
   'palette.readScene': 'Read section aloud',
+  'settings.privacy.spotlightHint':
+    'Your sections and characters appear when you search your iPhone or iPad. They are kept on this device only.',
   'palette.phonePlaceholder': 'Find a section, a name, a note',
   'palette.placeholderScope.scenes': 'Search sections and notes',
   'palette.replaceHint':

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { CaptureInput, InboxItem } from '@shiro/core'
-import { Camera, CornerDownLeft, Mic, Paperclip, Square } from 'lucide-vue-next'
+import { haptic } from '../../native/haptics'
+import { Camera, CornerDownLeft, Mic, Paperclip, PenLine, ScanText, Square } from 'lucide-vue-next'
 import { onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useBackend } from '../../backend/types'
 import { failureReason, type DictationError } from '../../dictation'
 import { canRecord, memoClock, memoName, recordMemo, type Recording } from '../../dictation/memo'
 import { droppedFiles } from '../../drop/scan'
@@ -46,6 +48,12 @@ const emit = defineEmits<{
 }>()
 const { t } = useI18n()
 
+/** Kept: felt in the hand on a phone, and said. */
+function kept(item: InboxItem, how: { memo?: number }) {
+  haptic('light')
+  emit('kept', item, how)
+}
+
 const field = ref<InstanceType<typeof RichField>>()
 
 async function save() {
@@ -54,7 +62,7 @@ async function save() {
   const item = await props.add({ text: v })
   if (item) {
     text.value = ''
-    emit('kept', item, {})
+    kept(item, {})
   }
 }
 
@@ -68,7 +76,7 @@ async function addFiles(list: FileList | File[] | null | undefined) {
     })
     if (!item) continue
     text.value = ''
-    emit('kept', item, {})
+    kept(item, {})
   }
 }
 async function onDrop(e: DragEvent) {
@@ -77,7 +85,7 @@ async function onDrop(e: DragEvent) {
   const s = e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain')
   if (!s.trim()) return
   const item = await props.add({ text: s.trim() })
-  if (item) emit('kept', item, {})
+  if (item) kept(item, {})
 }
 // Files pasted or dropped are captures of their own, taken before the field can paste them in.
 function onPaste(e: ClipboardEvent) {
@@ -90,6 +98,50 @@ function onPaste(e: ClipboardEvent) {
 }
 const picker = ref<HTMLInputElement>()
 const cameraInput = ref<HTMLInputElement>()
+
+// -------------------------------------------------------------------- the iPhone's own
+
+// Pages photographed with the document camera, their text read on the phone (handwriting too):
+// the text is the capture, the pages stay beside it. A note written with Apple Pencil (iPad) the
+// same way, its picture beside what could be read of it.
+const native = useBackend().native
+const scanning = ref(false)
+async function scan() {
+  if (!native || scanning.value) return
+  scanning.value = true
+  try {
+    const r = await native.scan()
+    if (!r || (!r.text.trim() && !r.pages.length)) return
+    const typed = text.value.trim()
+    const item = await props.add({
+      text: [typed, r.text.trim()].filter(Boolean).join('\n\n'),
+      files: r.pages,
+    })
+    if (!item) return
+    text.value = ''
+    kept(item, {})
+  } finally {
+    scanning.value = false
+  }
+}
+async function handwrite() {
+  if (!native || scanning.value) return
+  scanning.value = true
+  try {
+    const r = await native.handwrite()
+    if (!r) return
+    const typed = text.value.trim()
+    const item = await props.add({
+      text: [typed, r.text.trim()].filter(Boolean).join('\n\n'),
+      files: [r.image],
+    })
+    if (!item) return
+    text.value = ''
+    kept(item, {})
+  } finally {
+    scanning.value = false
+  }
+}
 
 // -------------------------------------------------------------------- voice memos
 
@@ -135,7 +187,7 @@ async function stopMemo() {
   })
   if (!item) return
   text.value = ''
-  emit('kept', item, { memo: memo.seconds })
+  kept(item, { memo: memo.seconds })
 }
 function cancelMemo() {
   if (!recording.value) return
@@ -226,6 +278,32 @@ defineExpose({
         data-testid="inbox-camera"
         @change="addFiles(($event.target as HTMLInputElement).files)"
       />
+      <button
+        v-if="native && !recording"
+        type="button"
+        class="tool"
+        :title="t('inbox.scan')"
+        :aria-label="t('inbox.scan')"
+        :disabled="scanning"
+        data-testid="inbox-scan"
+        @click="scan"
+      >
+        <ScanText :size="16" :stroke-width="1.8" aria-hidden="true" />
+        <span v-if="labelled">{{ t('inbox.scanShort') }}</span>
+      </button>
+      <button
+        v-if="native?.device === 'tablet' && !recording"
+        type="button"
+        class="tool"
+        :title="t('inbox.handwrite')"
+        :aria-label="t('inbox.handwrite')"
+        :disabled="scanning"
+        data-testid="inbox-handwrite"
+        @click="handwrite"
+      >
+        <PenLine :size="16" :stroke-width="1.8" aria-hidden="true" />
+        <span v-if="labelled">{{ t('inbox.handwriteShort') }}</span>
+      </button>
       <button
         v-if="recordable && !recording"
         type="button"
@@ -372,6 +450,8 @@ defineExpose({
 }
 .catch.labelled .catch-foot {
   gap: var(--space-2);
+  /* Keep, Voice, Photo and Scan: a narrow phone takes them on two lines. */
+  flex-wrap: wrap;
 }
 .catch.labelled .keep {
   order: -2;

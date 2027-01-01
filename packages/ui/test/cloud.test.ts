@@ -713,6 +713,7 @@ describe('Shiro Cloud in the app', () => {
       shared: true,
       captureLinks: true,
       widgets: true,
+      native: true,
       backups: true,
       updates: true,
       storeUrl: true,

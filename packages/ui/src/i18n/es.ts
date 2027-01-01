@@ -798,6 +798,7 @@ const messages: typeof en = {
     new: 'Nuevo comentario',
     yours: 'Tu comentario',
     askOrComment: 'Comenta o pregunta a Shiro…',
+    handwrite: 'Escribirlo a mano',
     sendHint: '↵ para enviar · Esc para cancelar',
     stop: 'Detener',
     continueInChat: 'Seguir en el chat',
@@ -1450,6 +1451,10 @@ const messages: typeof en = {
     shared:
       'Compartido en tu Bandeja de entrada. | {n} cosas compartidas en tu Bandeja de entrada.',
     photo: 'Hacer una foto',
+    scan: 'Escanear páginas: su texto, leído en este dispositivo',
+    scanShort: 'Escanear',
+    handwrite: 'Escribir a mano',
+    handwriteShort: 'A mano',
     photoShort: 'Foto',
     waiting: 'Por ordenar',
     memo: {
@@ -1667,6 +1672,12 @@ const messages: typeof en = {
     chartLabel: 'Palabras en el libro frente al plan para llegar a {target} antes del {date}',
   },
   sprint: {
+    native: {
+      words: 'palabras',
+      paused: 'En pausa',
+      break: 'Descanso',
+      done: 'Se acabó el tiempo',
+    },
     label: 'Sprint de escritura',
     onScene: 'Sprint en esta escena, {minutes} min',
     note: 'Nota para la próxima vez',
@@ -8763,6 +8774,15 @@ const messages: typeof en = {
       page: 'Página',
       interface: 'Interfaz',
       scale: 'Tamaño de la interfaz',
+      icon: 'Icono de la app',
+      iconHint: 'La garza en tu pantalla de inicio, tal cual o en una estación del estanque.',
+      icons: {
+        heron: 'Garza',
+        spring: 'Primavera',
+        summer: 'Verano',
+        autumn: 'Otoño',
+        winter: 'Invierno',
+      },
       scaleHint:
         'Menús, barras laterales y el panel de detalles. El manuscrito conserva su propio tamaño.',
       scaleValue: '{n} %',
@@ -9531,6 +9551,9 @@ const messages: typeof en = {
         'Cada fragmento de texto de IA que conservas queda anotado en su proyecto, para que puedas declarar el uso de IA a una editorial o a KDP.',
       openReport: 'Abrir el informe de uso de IA',
       crash: 'Informes de errores',
+      spotlight: 'Mostrar en la búsqueda del iPhone',
+      spotlightHint:
+        'Tus escenas y personajes aparecen cuando buscas en tu iPhone o iPad. Se guardan solo en este dispositivo.',
       crashHint:
         'Cuando algo falla: el error y dónde ocurrió en la app, nunca lo que escribes ni tu cuenta.',
       crashChoice: { ask: 'Preguntar', always: 'Siempre', never: 'Nunca' },
@@ -12370,6 +12393,7 @@ const messages: typeof en = {
     chapterStarted: '{chapter} empieza en «{title}».',
     openLens: 'Abrir {lens}',
     open: 'Abrir',
+    openInNewWindow: 'Abrir en una ventana nueva',
     openInNewTab: 'Abrir en una pestaña nueva',
     openBeside: 'Abrir junto al texto',
     clickHint: '{key} + clic',

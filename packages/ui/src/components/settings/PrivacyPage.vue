@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { langOf, type ProjectSummary } from '@shiro/core'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useBackend } from '../../backend/types'
 import { LEGAL_PAGES } from '../../legal'
 import { CRASH_CHOICES, crashReports, setCrashChoice } from '../../crash/reports'
 import { useAccountStore } from '../../stores/account'
+import { setSpotlight, spotlightOn } from '../../native/feed'
 import AiSwitch from './AiSwitch.vue'
 import BlockedPeople from './BlockedPeople.vue'
 
@@ -18,6 +19,12 @@ const backend = useBackend()
 const account = useAccountStore()
 
 const desktop = backend.kind === 'desktop'
+/** iPhone search (the iPhone and iPad app): the books' scenes and characters, on this device. */
+const spotlight = ref(spotlightOn())
+function toggleSpotlight() {
+  spotlight.value = !spotlight.value
+  setSpotlight(spotlight.value, backend.native)
+}
 const facts = computed(() => [
   ...(desktop ? ['local', 'noServer'] : []),
   // Shiro Cloud counts words and AI use for an account: without one, nothing is counted.
@@ -68,6 +75,21 @@ function openReport() {
           :aria-checked="account.offlineMode"
           :aria-label="t('settings.account.offline')"
           @click="account.setOfflineMode(!account.offlineMode)"
+        />
+      </div>
+      <div v-if="backend.native" class="row">
+        <div>
+          <b>{{ t('settings.privacy.spotlight') }}</b>
+          <small>{{ t('settings.privacy.spotlightHint') }}</small>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          class="switch"
+          data-testid="privacy-spotlight"
+          :aria-checked="spotlight"
+          :aria-label="t('settings.privacy.spotlight')"
+          @click="toggleSpotlight"
         />
       </div>
       <!-- Crash reports (crash/reports.ts): this device's choice; the desktop app asks by default. -->

@@ -5,6 +5,7 @@ const renamed: { focus: string | null } = { focus: null }
 
 <script setup lang="ts">
 import { canFile, type AvailableTemplate, type ChapterTemplate } from '@shiro/core'
+import { haptic } from '../../native/haptics'
 import { EyeOff } from 'lucide-vue-next'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -432,6 +433,7 @@ async function land(e: DragEvent, m: Mark | null) {
   dragEnd()
   if (!m || !d) return
   e.preventDefault()
+  haptic('drop')
   if (d.id === CAPTURE) {
     if (item) await inbox.file(item, { to: 'scene', parent: m.spot.parent.id, index: m.spot.index })
     return
