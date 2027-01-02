@@ -6648,7 +6648,7 @@ defineExpose({
   background: var(--sheet);
   box-shadow: 0 -1px 0 var(--line);
 }
-:global(html:not(.keyboard-open)) .shiro-bar.docked {
+:global(html:not(.keyboard-open) .shiro-bar.docked) {
   padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
 }
 .shiro-bar.docked > button {

@@ -17,11 +17,13 @@ import {
   type LucideIcon,
 } from 'lucide-vue-next'
 import { FREE_ALLOWANCE, hasHostedAi } from '@shiro/core'
+import { useMediaQuery } from '@vueuse/core'
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from 'reka-ui'
 import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useBackend } from '../../backend/types'
+import { ONE_PANE } from '../../composables/phoneNav'
 import { useNotebookName } from '../../composables/useNotebookName'
 import { editorFontCss, editorFontLabel } from '../../fonts/editor'
 import { chatFont, manuscriptFont } from '../../manuscript'
@@ -192,11 +194,13 @@ function toggleText(place: TextPlace) {
   ui.textCard = ui.textCard === place ? null : place
 }
 
+/** Where Settings shows its list and its pages in turn, All settings opens the list. */
+const onePane = useMediaQuery(ONE_PANE)
 function go(section?: string) {
   ui.accountMenuOpen = false
   void router.push({
     name: 'settings',
-    params: section ? { section } : props.phone ? {} : { section: 'appearance' },
+    params: section ? { section } : onePane.value ? {} : { section: 'appearance' },
   })
 }
 
