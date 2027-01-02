@@ -4,7 +4,9 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Headphones,
   Inbox,
+  Layers,
   Search,
   Settings,
   Shapes,
@@ -14,6 +16,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useBookmarks } from '../../composables/useBookmarks'
+import { useWaitingReview } from '../../composables/useWaitingReview'
 import { useAccountStore } from '../../stores/account'
 import { useForYouStore } from '../../stores/forYou'
 import { useInboxStore } from '../../stores/inbox'
@@ -43,7 +46,14 @@ const props = defineProps<{
   /** The lens a tap is opening: its row shows it while the lens loads. */
   going?: Lens | null
 }>()
-const emit = defineEmits<{ go: [lens: Lens]; extras: [] }>()
+const emit = defineEmits<{
+  go: [lens: Lens]
+  extras: []
+  /** Read aloud, from Write: the open scene, its chapter or the book. */
+  listen: [what: 'read-scene' | 'read-chapter' | 'read-book']
+  /** What waits, one card at a time. */
+  review: []
+}>()
 const { t, n } = useI18n()
 const router = useRouter()
 const ui = useUiStore()
@@ -90,6 +100,16 @@ const streakLine = computed(() => {
     : ''
 })
 const nameOf = (l: Lens) => (l === 'world' || l === 'research' ? props.notebook : t(`lens.${l}`))
+
+// What asks for a yes or a no: counted as the review would show it.
+const { cards: waitingCards } = useWaitingReview()
+
+const listenOpen = ref(false)
+const LISTEN = [
+  ['read-scene', 'read.readScene'],
+  ['read-chapter', 'read.readChapter'],
+  ['read-book', 'read.readBook'],
+] as const
 
 /** Starred opens in place under its row, as the rail's star opens its list beside it. */
 const starredOpen = ref(false)
@@ -147,6 +167,49 @@ function openStarred(b: BookmarkItem) {
         <span class="aside">{{ lastScene }}</span>
         <span v-if="going === 'write'" class="spinner" aria-hidden="true" />
       </button>
+      <div v-if="waitingCards.length || lastScene" class="rows">
+        <button
+          v-if="waitingCards.length"
+          type="button"
+          class="place"
+          data-testid="phone-book-review"
+          @click="emit('review')"
+        >
+          <Layers :size="18" :stroke-width="1.6" aria-hidden="true" />
+          <span class="name">{{ t('waitingReview.title') }}</span>
+          <span class="aside waiting">{{ n(waitingCards.length) }}</span>
+          <ChevronRight :size="16" :stroke-width="1.8" aria-hidden="true" />
+        </button>
+        <template v-if="canWrite && lastScene">
+          <button
+            type="button"
+            class="place"
+            data-testid="phone-book-listen"
+            :aria-expanded="listenOpen"
+            @click="listenOpen = !listenOpen"
+          >
+            <Headphones :size="18" :stroke-width="1.6" aria-hidden="true" />
+            <span class="name">{{ t('read.listen') }}</span>
+            <span class="aside" />
+            <ChevronDown
+              class="turn"
+              :class="{ open: listenOpen }"
+              :size="16"
+              :stroke-width="1.8"
+              aria-hidden="true"
+            />
+          </button>
+          <button
+            v-for="[what, label] in listenOpen ? LISTEN : []"
+            :key="what"
+            type="button"
+            class="place under"
+            @click="emit('listen', what)"
+          >
+            <span class="name">{{ t(label) }}</span>
+          </button>
+        </template>
+      </div>
       <nav v-if="rows.length" class="rows" :aria-label="t('lens.label')">
         <button
           v-for="l in rows"
@@ -326,6 +389,10 @@ function openStarred(b: BookmarkItem) {
 }
 .continue > svg {
   flex: none;
+}
+.place.under {
+  padding-left: 42px;
+  color: var(--ink-muted);
 }
 .kicker {
   margin: 0;

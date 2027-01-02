@@ -21,7 +21,7 @@ import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
 } from 'reka-ui'
-import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { tabKey, useDeskTabs } from '../../composables/useDeskTabs'
@@ -65,6 +65,7 @@ import SheetHeader from './SheetHeader.vue'
 import { HEADER_ROOM, PAGE_FACES } from './headerRoom'
 import PhoneBook from './PhoneBook.vue'
 import PhoneTabs from './PhoneTabs.vue'
+import WaitingReview from '../waiting/WaitingReview.vue'
 import { loadLens, preloadLenses } from '../../views/lenses/load'
 import { usePhoneNav } from '../../composables/phoneNav'
 import ShiroPanel, { type Suggestion } from './ShiroPanel.vue'
@@ -493,6 +494,20 @@ async function phoneTo(l: Lens) {
     return void router.push({ query: rest })
   }
   go(l)
+}
+/** Listen, from the book's page: Write opens where the writer was, and reads. */
+async function phoneListen(what: 'read-scene' | 'read-chapter' | 'read-book') {
+  await phoneTo('write')
+  await nextTick()
+  ui.run(what)
+}
+/** What waits, one card at a time: an address of its own, so that Back closes it and a link opens it. */
+const reviewOpen = computed(() => !!props.project && route.query.review === '1')
+const openReview = () => router.push({ query: { ...route.query, review: '1' } })
+function closeReview() {
+  const rest = { ...route.query }
+  delete rest.review
+  return router.replace({ query: rest })
 }
 const tabsShown = computed(
   () =>
@@ -961,7 +976,10 @@ const bookTitle = computed(() => props.project?.title ?? '')
           :going="phoneGoing"
           @go="phoneTo"
           @extras="openExtras()"
+          @listen="phoneListen"
+          @review="openReview"
         />
+        <WaitingReview v-if="reviewOpen" @close="closeReview" />
         <DrawerNews v-if="pageToggle && !bookOpen && !pageOpen && newsScene" :scene="newsScene" />
         <button
           v-if="pageButton && !bookOpen"

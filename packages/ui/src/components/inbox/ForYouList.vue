@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import type { ForYouItem } from '../../composables/forYou'
 import { useForYouLine } from '../../composables/forYouLine'
+import { usePhoneNav } from '../../composables/phoneNav'
 import { useRelativeTime } from '../../composables/useRelativeTime'
 import { useAgentNewsStore } from '../../stores/agentNews'
 import { useCommentsStore } from '../../stores/comments'
@@ -47,6 +48,13 @@ function action(x: ForYouItem): string {
   return t('forYou.act.open')
 }
 
+/** On a phone, all that waits as a stack of cards (components/waiting). */
+const { phone } = usePhoneNav()
+function review() {
+  inbox.open = false
+  void router.push({ query: { ...router.currentRoute.value.query, review: '1' } })
+}
+
 /** Goes to it: the comment in its scene's Comments, the note, the take beside the text. */
 async function open(x: ForYouItem) {
   forYou.markRead([x.id])
@@ -74,6 +82,15 @@ async function open(x: ForYouItem) {
       <b>{{ t('forYou.none') }}</b>
       <span>{{ t('forYou.noneHint') }}</span>
     </p>
+    <button
+      v-if="phone && mine.length"
+      type="button"
+      class="shiro-button through"
+      data-testid="for-you-review"
+      @click="review"
+    >
+      {{ t('waitingReview.all') }}
+    </button>
     <template v-for="part in [mine, book]" :key="part === mine ? 'you' : 'book'">
       <h3 v-if="part === book && book.length" class="part">{{ t('forYou.inBook') }}</h3>
       <article
@@ -143,6 +160,12 @@ async function open(x: ForYouItem) {
 .empty b {
   color: var(--ink);
   font-weight: 500;
+}
+.through {
+  align-self: stretch;
+  justify-content: center;
+  min-height: var(--touch-target);
+  margin-bottom: 8px;
 }
 .part {
   margin: 10px 4px 2px;
