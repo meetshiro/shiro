@@ -877,6 +877,12 @@ const drawing = computed(() => {
   background: transparent;
   color: var(--ink);
 }
+@media (pointer: coarse) {
+  .zoom button {
+    width: var(--touch-target);
+    height: var(--touch-target);
+  }
+}
 .zoom button + button {
   border-top: 1px solid var(--line);
 }

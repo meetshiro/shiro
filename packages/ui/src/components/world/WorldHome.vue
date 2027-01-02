@@ -178,7 +178,7 @@ const title = computed(() => notebookName.value)
         v-for="p in pages"
         :key="p.view"
         href="#"
-        class="chip"
+        class="chip tap-tall"
         @click.prevent="pick($event, { kind: 'view', view: p.view }, p.open)"
         @auxclick.prevent="middle($event, { kind: 'view', view: p.view })"
       >

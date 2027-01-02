@@ -19,7 +19,7 @@ const { t } = useI18n()
 
 <template>
   <DropdownMenuRoot>
-    <DropdownMenuTrigger class="add-cover" data-testid="cover-add">
+    <DropdownMenuTrigger class="add-cover tap-tall" data-testid="cover-add">
       <PanelTop :size="14" :stroke-width="1.8" aria-hidden="true" />{{ t('world.media.addCover') }}
     </DropdownMenuTrigger>
     <DropdownMenuPortal>

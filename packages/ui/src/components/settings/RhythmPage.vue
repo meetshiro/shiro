@@ -145,7 +145,7 @@ function takeBreak() {
               v-for="i in WEEK"
               :key="i"
               type="button"
-              class="day"
+              class="day tap-tall"
               :aria-pressed="on(i)"
               :aria-label="name(i, 'long')"
               :data-testid="`goal-day-${i}`"

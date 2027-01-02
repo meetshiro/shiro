@@ -348,7 +348,7 @@ const sections = computed(() => [
               </button>
               <DropdownMenuRoot>
                 <DropdownMenuTrigger
-                  class="more"
+                  class="more tap"
                   :aria-label="t('settings.skills.more', { name: label.title(s) })"
                 >
                   <Ellipsis :size="16" :stroke-width="1.8" aria-hidden="true" />

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useElementSize, useMediaQuery } from '@vueuse/core'
-import { ChevronLeft, ListTree } from 'lucide-vue-next'
+import { ListTree } from 'lucide-vue-next'
 import { authorOf, extensionsOn, readPublish } from '@shiro/core'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -180,11 +180,6 @@ function toYou(id: 'readerList' | 'authorPage') {
 }
 const phone = useMediaQuery('(max-width: 699px)')
 const listing = computed(() => phone.value && typeof route.query.section !== 'string')
-function toList() {
-  const query = { ...route.query }
-  delete query.section
-  void router.replace({ query })
-}
 const root = ref<HTMLElement>()
 const { width } = useElementSize(root)
 const compact = computed(() => !phone.value && width.value > 0 && width.value < 640)
@@ -245,9 +240,6 @@ watch(section, () => (showList.value = false))
       class="body page-in"
       :class="{ ships: ['details', 'cover', 'kdp'].includes(section) }"
     >
-      <button v-if="phone" type="button" class="nav-back" @click="toList">
-        <ChevronLeft :size="16" :stroke-width="1.8" aria-hidden="true" />{{ t('shell.backToList') }}
-      </button>
       <div v-if="carnet && section === 'details'" class="settings-page"><CarnetDetails /></div>
       <PublishDetails v-else-if="section === 'details'" @go="go" />
       <PublishCover v-else-if="section === 'cover'" />

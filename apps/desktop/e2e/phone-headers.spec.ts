@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 // Nothing in a phone's header is cut, in the three longest languages and on the two narrow iPhones,
-// and no screen pans sideways.
+// no screen pans sideways, and no label is squeezed to a word a line beside its control.
 const SCREENS: [string, string][] = [
   ['home', '/#/'],
   ['board', '/#/p/sample/board'],
@@ -14,6 +14,15 @@ const SCREENS: [string, string][] = [
   ['settings', '/#/settings'],
   ['appearance', '/#/settings/appearance'],
   ['progress', '/#/settings/progress'],
+  ['privacy', '/#/settings/privacy'],
+  ['rhythm', '/#/settings/rhythm'],
+  ['models', '/#/settings/tasks'],
+  ['checks', '/#/p/sample/world?view=continuity'],
+  ['relationship map', '/#/p/sample/world?view=map'],
+  ['style sheet', '/#/p/sample/world?view=style'],
+  ['book reading', '/#/p/sample/publish?section=ai'],
+  ['grammar', '/#/p/sample/publish?section=grammar'],
+  ['translations', '/#/p/sample/publish?section=translate'],
 ]
 
 /** What sticks out of the screen, or of the header, on the page as it stands. */
@@ -30,6 +39,14 @@ const cut = (page: Page) =>
       if (r.left < -1 || r.right > wide + 1)
         out.push(`${el.textContent?.trim() || el.getAttribute('aria-label')}: ${r.left}–${r.right}`)
     }
+    for (const el of document.querySelectorAll<HTMLElement>('b, small, h2, p')) {
+      const r = el.getBoundingClientRect()
+      const words = el.textContent?.trim().split(/\s+/).length ?? 0
+      if (words > 3 && r.width && r.width < 74 && r.height > 75)
+        out.push(`squeezed: ${el.textContent?.trim().slice(0, 40)}`)
+    }
+    // World keeps its outline in a sheet, whatever page opens first.
+    if (document.querySelector('.world .outline-col')) out.push('the outline takes half the screen')
     return out
   })
 

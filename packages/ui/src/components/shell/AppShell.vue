@@ -450,6 +450,15 @@ const bookOpen = computed(() => phone.value && !!props.project && route.query.bo
 function openBook() {
   void router.push({ query: { ...route.query, book: '1' } })
 }
+/** On a page of Publish on a phone, which has its list a step behind it. */
+const publishPage = computed(
+  () => phone.value && props.active === 'publish' && typeof route.query.section === 'string',
+)
+function toPublishList() {
+  const query = { ...route.query }
+  delete query.section
+  void router.replace({ query })
+}
 /**
  * The lens a tap on the book's page or the tabs is opening. A phone takes a moment to fetch a lens
  * and lay it out, and while it does nothing would move: the row or tab shows it at once, and the
@@ -801,14 +810,14 @@ const bookTitle = computed(() => props.project?.title ?? '')
                 :switchable="!!project && !templateEdit.active"
               />
             </template>
-            <!-- On a phone: ‹ to the book's page, then where you are (Write's scene, or the lens). -->
+            <!-- On a phone: ‹ to the book's page (from a page of Publish, to its list first), then where you are (Write's scene, or the lens). -->
             <template v-else-if="phone && project" #lead>
               <button
                 type="button"
                 class="phone-back tap"
-                :aria-label="t('shell.phoneNav.book')"
+                :aria-label="publishPage ? t('shell.backToList') : t('shell.phoneNav.book')"
                 data-testid="phone-back"
-                @click="openBook"
+                @click="publishPage ? toPublishList() : openBook()"
               >
                 <ChevronLeft :size="22" :stroke-width="1.8" aria-hidden="true" />
               </button>

@@ -981,7 +981,7 @@ watch(
           <h3 class="ghead-wrap">
             <button
               type="button"
-              class="ghead"
+              class="ghead tap-tall"
               :aria-expanded="!isFolded(g.id)"
               :aria-controls="`${uid}-group-${g.id}`"
               :data-testid="`group-${g.id}`"

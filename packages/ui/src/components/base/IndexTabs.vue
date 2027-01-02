@@ -226,6 +226,11 @@ onBeforeUnmount(() => observer?.disconnect())
   white-space: nowrap;
   cursor: pointer;
 }
+@media (pointer: coarse) {
+  .index-tab {
+    height: var(--touch-target);
+  }
+}
 .index-tab:hover:not([aria-selected='true']) {
   color: var(--ink);
   background: var(--hover);

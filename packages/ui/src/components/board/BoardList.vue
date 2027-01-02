@@ -1485,7 +1485,7 @@ const groupKey = (g: Group) => g.col?.key ?? 'sorted'
             <td v-if="c.kind === 'number'" class="k-number" data-col="number">
               <button
                 type="button"
-                class="fold"
+                class="fold tap"
                 tabindex="-1"
                 :aria-label="
                   t(folded(g.col) ? 'board.table.unfold' : 'board.table.fold', {

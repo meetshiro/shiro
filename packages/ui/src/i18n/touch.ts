@@ -12,6 +12,9 @@ export const TOUCH = '(hover: none) and (pointer: coarse)'
 type Rule = [RegExp, string]
 const RULES: Record<Locale, Rule[]> = {
   en: [
+    // Keys a phone has not got.
+    [/, or press Alt with (the arrow keys|an arrow key),/g, ','],
+    [/ Enter opens it\.$/g, ''],
     [/Shift and right-click/g, 'Shift and a long press'],
     [/Right-click /g, 'Touch and hold '],
     [/right-click /g, 'touch and hold '],
@@ -24,6 +27,8 @@ const RULES: Record<Locale, Rule[]> = {
     [/\bThis computer/g, 'This device'],
   ],
   fr: [
+    [/, ou appuyez sur Alt (et les flèches|avec une flèche),/g, ''],
+    [/ Entrée l’ouvre\.$/g, ''],
     [/Clic droit/g, 'Appui long'],
     [/clic droit/g, 'appui long'],
     [/Double-cliquez (?=sur |pour )/g, 'Appuyez deux fois '],
@@ -42,6 +47,8 @@ const RULES: Record<Locale, Rule[]> = {
     [/\bCet ordinateur/g, 'Cet appareil'],
   ],
   de: [
+    [/ oder drück Alt mit (den Pfeiltasten|einer Pfeiltaste),/g, ','],
+    [/ Enter öffnet sie\.$/g, ''],
     [/Rechtsklick auf/g, 'Langer Druck auf'],
     [/Rechtsklick/g, 'langer Druck'],
     [/Doppelklicke auf/g, 'Tippe doppelt auf'],
@@ -65,6 +72,8 @@ const RULES: Record<Locale, Rule[]> = {
     [/\bDieser Computer/g, 'Dieses Gerät'],
   ],
   es: [
+    [/, o pulsa Alt con (las flechas|una tecla de flecha),/g, ','],
+    [/ Intro la abre\.$/g, ''],
     [/Clic derecho en una/g, 'Mantén pulsada una'],
     [/, en los recodos del camino y luego en la/g, ', los recodos del camino y luego la'],
     [/recodos y luego en la/g, 'recodos y luego la'],
@@ -95,12 +104,18 @@ const RULES: Record<Locale, Rule[]> = {
     [/\bEste (equipo|ordenador)\b/g, 'Este dispositivo'],
   ],
   hi: [
+    [/, या Alt के साथ (तीर वाली कुंजियाँ|ऐरो कुंजियाँ|कोई ऐरो कुंजी) दबाएँ/g, ''],
+    [/ Enter से वह खुलता है।$/g, ''],
     [/पर राइट-क्लिक करें/g, 'को देर तक दबाएँ'],
     [/राइट-क्लिक करने/g, 'देर तक दबाने'],
     [/क्लिक/g, 'टैप'],
     [/(इस|इसी|यह) कंप्यूटर/g, '$1 डिवाइस'],
   ],
   ja: [
+    [/ドラッグするか、Altと矢印キーを押すと、/g, 'ドラッグすると、'],
+    [/ドラッグするか、Altと矢印キーで/g, 'ドラッグして'],
+    [/ドラッグするか、Altを押しながら矢印キーを押してください/g, 'ドラッグしてください'],
+    [/Enterで開きます。$/g, ''],
     [/右クリック/g, '長押し'],
     [/クリック/g, 'タップ'],
     [/このコンピューター/g, 'このデバイス'],

@@ -358,7 +358,7 @@ onKeyStroke(['Backspace', 'Delete'], (e) => {
 <template>
   <div class="inbox-view" :class="{ reading: phone && reading }" data-testid="inbox-view">
     <header class="top">
-      <button type="button" class="back" data-testid="inbox-back" @click="back">
+      <button type="button" class="back tap-tall" data-testid="inbox-back" @click="back">
         <ArrowLeft :size="16" :stroke-width="1.8" aria-hidden="true" />
         {{ backLabel }}
       </button>
@@ -558,7 +558,7 @@ onKeyStroke(['Backspace', 'Delete'], (e) => {
         data-testid="inbox-reader"
         :aria-label="current.title"
       >
-        <button v-if="phone" type="button" class="back small" @click="reading = false">
+        <button v-if="phone" type="button" class="back small tap-tall" @click="reading = false">
           <ArrowLeft :size="16" :stroke-width="1.8" aria-hidden="true" />
           {{ placeTitle }}
         </button>

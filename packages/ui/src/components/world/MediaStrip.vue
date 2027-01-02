@@ -496,7 +496,7 @@ function moveKey(e: KeyboardEvent) {
       <span class="tools">
         <button
           type="button"
-          class="view"
+          class="view tap-tall"
           :aria-label="full ? t('world.media.portrait') : t('world.media.full')"
           :title="full ? t('world.media.portrait') : t('world.media.full')"
           data-testid="media-view"
@@ -508,7 +508,7 @@ function moveKey(e: KeyboardEvent) {
         <button
           v-if="!locked"
           type="button"
-          class="view remove"
+          class="view remove tap-tall"
           :aria-label="t('world.media.removeMain')"
           :title="t('world.media.removeMain')"
           data-testid="media-remove"

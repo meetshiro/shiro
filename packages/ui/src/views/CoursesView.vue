@@ -15,7 +15,7 @@ const others = computed(() => courses.list.filter((l) => !l.held))
 <template>
   <div class="courses-view" data-testid="courses-view">
     <header class="top">
-      <RouterLink :to="{ name: 'home' }" class="back">
+      <RouterLink :to="{ name: 'home' }" class="back tap-tall">
         <ArrowLeft :size="16" aria-hidden="true" />
         {{ t('decks.home') }}
       </RouterLink>
