@@ -102,6 +102,7 @@ describe('interface strings', () => {
     }
   })
 
+  // Every string of six languages is compiled: over 5 s on a busy CI machine.
   it("all compile: a literal @ is written {'@'}, never bare", () => {
     const bad: string[] = []
     for (const [lang, strings] of [
@@ -129,7 +130,7 @@ describe('interface strings', () => {
         }
     }
     expect(bad).toEqual([])
-  })
+  }, 30_000)
 
   it('detects the interface language from the system', () => {
     expect(detectLocale(['fr-CA', 'en'])).toBe('fr')
