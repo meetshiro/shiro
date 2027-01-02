@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useBesideAllowed } from '../../composables/phoneNav'
 import DropSpot from '../base/DropSpot.vue'
 import { fileExtension, isDocument, newMap, type MediaBoard, type MediaItem } from '@shiro/core'
 import {
@@ -52,6 +53,8 @@ const drops = useFileDrops()
 const bookmarks = useBookmarksStore()
 const starred = computed(() => bookmarks.has({ kind: 'board', id: props.board.id }))
 /** Keeps a file beside the text in Write: a PDF to quote from, a picture to describe. */
+/** No pane beside the text on a phone. */
+const paneOk = useBesideAllowed()
 function pin(item: { id: string; caption: string }) {
   if (!workspace.currentId) return
   ui.pin(workspace.currentId, { kind: 'media', board: props.board.id, item: item.id })
@@ -336,6 +339,7 @@ async function setLinks(text: string) {
           <BookPlus :size="14" :stroke-width="1.8" aria-hidden="true" />
         </button>
         <button
+          v-if="paneOk"
           type="button"
           class="x pin"
           :aria-label="t('beside.pinItem', { caption: item.caption })"

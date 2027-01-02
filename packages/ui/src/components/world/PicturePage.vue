@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useBesideAllowed } from '../../composables/phoneNav'
 import AiMark from '../base/AiMark.vue'
 import {
   pictureFile,
@@ -286,6 +287,8 @@ async function copyPicture() {
 const kinds = computed(() =>
   w.kinds.value.filter((k): k is EntryKind => k !== 'picture' && k !== 'source'),
 )
+/** No pane beside the text on a phone. */
+const paneOk = useBesideAllowed()
 function pinInWrite() {
   if (!workspace.currentId) return
   ui.pin(workspace.currentId, { kind: 'entry', id: props.entry.id })
@@ -484,7 +487,7 @@ async function keepBoth() {
                 />
               </MenuSubRow>
               <MenuRow
-                v-if="!inPane && !inDrawer"
+                v-if="!inPane && !inDrawer && paneOk"
                 :icon="PanelRight"
                 :label="t('beside.pinInWrite')"
                 @select="pinInWrite"

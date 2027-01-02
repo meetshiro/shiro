@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useBesideAllowed } from '../../composables/phoneNav'
 import { AppWindow, ArrowRight, Columns2, ExternalLink } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -24,7 +25,9 @@ const desk = useDeskTabs()
 const platform = usePlatform()
 
 const key = computed(() => tabKey(props.target))
-const beside = computed(() => !props.noBeside && !!besideOf(key.value))
+/** No pane beside the text on a phone. */
+const paneOk = useBesideAllowed()
+const beside = computed(() => paneOk.value && !props.noBeside && !!besideOf(key.value))
 const hint = computed(() => t('itemMenu.clickHint', { key: platform.mac ? '⌘' : 'Ctrl' }))
 /**
  * On iPad, a scene or an entry in a window of its own, beside this one (Split View, Stage Manager):

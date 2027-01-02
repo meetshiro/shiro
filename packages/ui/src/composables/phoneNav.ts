@@ -30,3 +30,13 @@ export function usePhoneNav() {
   const bare = computed(() => platform.kind === 'desktop' || standalone.value || homeScreen)
   return { phone, bare, tabs: computed(() => phone.value && bare.value) }
 }
+
+/**
+ * Whether something can open in a pane beside the text. Not on a phone: it has room for one text,
+ * so Open beside, Keep this scene beside, Pin beside the text and the like are not offered there,
+ * in the app or in a browser (2027-01-02). A tablet keeps them.
+ */
+export function useBesideAllowed() {
+  const phone = useMediaQuery(PHONE)
+  return computed(() => !phone.value)
+}

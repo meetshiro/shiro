@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useBesideAllowed } from '../../composables/phoneNav'
 import {
   CALENDAR_KEYS,
   LANGUAGE_KEYS,
@@ -134,6 +135,8 @@ import { useNotebookName } from '../../composables/useNotebookName'
 // notes as the page's body, and one line at the foot saying where it is named and what links to it,
 // each opening its tab in the entry's panel. No rules or section labels: spacing groups it.
 const props = defineProps<{ entry: Entry }>()
+/** No pane beside the text on a phone. */
+const paneOk = useBesideAllowed()
 const { t, te } = useI18n()
 const notebookName = useNotebookName()
 const workspace = useWorkspaceStore()
@@ -1240,7 +1243,7 @@ async function addMedia(files: File[], as?: 'portrait' | 'cover') {
               @select="moving = true"
             />
             <MenuRow
-              v-if="!inPane && !inDrawer"
+              v-if="!inPane && !inDrawer && paneOk"
               :icon="PanelRight"
               :label="t('beside.pinInWrite')"
               @select="pinInWrite"

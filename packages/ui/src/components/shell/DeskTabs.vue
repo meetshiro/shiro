@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useBesideAllowed } from '../../composables/phoneNav'
 import { thirdLens, type Bookmark, type Lens } from '@shiro/core'
 import { useMediaQuery } from '@vueuse/core'
 import {
@@ -221,7 +222,9 @@ function onMenu(key: string) {
   menuKey.value = key
   hidePreview()
 }
-const menuBeside = computed(() => (menuKey.value ? besideOf(menuKey.value) : null))
+/** No pane beside the text on a phone. */
+const paneOk = useBesideAllowed()
+const menuBeside = computed(() => (menuKey.value && paneOk.value ? besideOf(menuKey.value) : null))
 /** What the tab holds as a bookmark: a scene, a note, an entry or a board. */
 const menuMark = computed<Bookmark | null>(() => {
   const k = menuKey.value
