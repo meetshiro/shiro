@@ -626,6 +626,18 @@ const messages: typeof en = {
     hide: 'गिनती छिपाने के लिए क्लिक करें',
     target: 'दृश्य के लक्ष्य की ओर प्रगति',
   },
+  tray: {
+    back: 'वापस',
+    close: 'बंद करें',
+    options: 'विकल्प',
+    next: 'आगे क्या होता है? (वैकल्पिक)',
+    how: 'इसे कैसे बदलना है?',
+    takes: 'संस्करण',
+    writing: 'लिखा जा रहा है…',
+    of: '{total} में से {n}',
+    original: 'मूल',
+    again: 'फिर से लिखें',
+  },
   keyboardBar: {
     slash: 'कमांड',
     label: 'लेखन कुंजियाँ',

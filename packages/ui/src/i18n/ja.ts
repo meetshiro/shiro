@@ -624,6 +624,18 @@ const messages: typeof en = {
     hide: 'クリックしてカウントを隠す',
     target: 'シーンの目標への進捗',
   },
+  tray: {
+    back: '戻る',
+    close: '閉じる',
+    options: 'オプション',
+    next: '次に何が起こりますか？（任意）',
+    how: 'どう変えますか？',
+    takes: '案',
+    writing: '執筆中…',
+    of: '{total}件中{n}件目',
+    original: '原文',
+    again: 'もう一度',
+  },
   keyboardBar: {
     slash: 'コマンド',
     label: '執筆用キー',

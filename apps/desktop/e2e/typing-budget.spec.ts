@@ -26,7 +26,7 @@ test.beforeEach(async ({ page }) => {
 const text = (page: Page) => page.getByRole('textbox', { name: /^Text of/ }).first()
 
 /** The median key-to-frame time allowed at a quarter of the processor's speed, in ms. */
-const BUDGET = 200
+const BUDGET = 110
 const SLOWDOWN = 4
 const CHAPTERS = 12
 const SCENES = 5

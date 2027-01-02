@@ -63,6 +63,10 @@ import { checkInBook } from '../../onboarding/checklist'
 import { pageRect, pageWindow } from '../../uiZoom'
 import ActionForm from './ActionForm.vue'
 import BarStepper from './BarStepper.vue'
+import ShiroTray from './ShiroTray.vue'
+import { useKeyboardInset } from '../../composables/useKeyboardInset'
+import { PHONE } from '../../composables/phoneNav'
+import { haptic } from '../../native/haptics'
 import { filterCommands } from './slashCommands'
 import ModelNote from '../shell/ModelNote.vue'
 
@@ -116,7 +120,7 @@ const menuIndex = ref(0)
 /** The list was opened from the options (Backspace): Escape goes back to them. */
 let menuFromOptions = false
 const form = ref<Record<string, unknown>>({})
-const guideBox = ref<HTMLInputElement>()
+const guideBox = ref<HTMLInputElement | HTMLTextAreaElement>()
 /** The selection the bar rewrites, kept when focus moves to the bar. */
 let selection = ''
 
@@ -290,12 +294,39 @@ function ownWords() {
   void nextTick(() => guideBox.value?.focus())
 }
 
+// On a touch screen the bar is a tray at the foot of the screen (ShiroTray.vue), and so is what
+// Shiro wrote. A tablet with a keyboard of its own, used to open the bar, keeps the bar at the
+// caret: its writer has the keys the bar is made for.
+const keyboard = useKeyboardInset()
+const touchScreen =
+  typeof matchMedia === 'function' && matchMedia('(hover: none) and (pointer: coarse)').matches
+const byKeys = ref(false)
+const tray = computed(
+  () => touchScreen && (!byKeys.value || keyboard.value > 0 || matchMedia(PHONE).matches),
+)
+const trayEl = ref<InstanceType<typeof ShiroTray>>()
+watch(
+  () => trayEl.value?.field,
+  (el) => {
+    if (tray.value) guideBox.value = el
+  },
+)
+
 /** Opens the Write bar at the caret, in rewrite form when text is selected. */
 async function openBar(
-  opts: { action?: string; guide?: string; menu?: boolean; slash?: boolean; length?: Length } = {},
+  opts: {
+    action?: string
+    guide?: string
+    menu?: boolean
+    slash?: boolean
+    length?: Length
+    /** Opened with a key of a keyboard, not a tap. */
+    keys?: boolean
+  } = {},
 ) {
   const ed = props.editor
   if (!ed || props.locked || props.off || !props.scene) return
+  byKeys.value = !!opts.keys
   selection = selectedText(ed.state).trim()
   mode.value = selection ? 'rewrite' : 'write'
   const p = actions.writePrefs()
@@ -320,7 +351,8 @@ async function openBar(
   if (opts.guide !== undefined) guide.value = opts.guide
   form.value = {}
   fromSlash.value = !!opts.slash
-  menu.value = !!opts.menu
+  // The tray has its actions as chips, not a first step.
+  menu.value = !!opts.menu && !tray.value
   filter.value = ''
   menuIndex.value = 0
   menuFromOptions = false
@@ -328,7 +360,12 @@ async function openBar(
   allQuick.value = false
   followBeats.value = hasBeats.value
   mention.value = null
-  bar.value = mode.value === 'rewrite' && !menu.value ? await selectionBox() : caretBox()
+  if (tray.value) {
+    openPending.value = null
+    bar.value = { x: 0, y: 0 }
+    // With no keyboard up, the tray does not call it: a chip and Write need none.
+    if (!keyboard.value) return
+  } else bar.value = mode.value === 'rewrite' && !menu.value ? await selectionBox() : caretBox()
   await nextTick()
   guideBox.value?.focus()
 }
@@ -343,7 +380,7 @@ function pick(a: Action) {
   form.value = Object.fromEntries(
     a.form.filter((f) => f.default !== undefined).map((f) => [f.id, f.default]),
   )
-  void nextTick(() => guideBox.value?.focus())
+  if (!tray.value) void nextTick(() => guideBox.value?.focus())
 }
 /** Back from the options to the list of actions, the current one highlighted. */
 function backToMenu() {
@@ -410,8 +447,9 @@ function pickMention(name: string) {
 }
 function onGuideKey(e: KeyboardEvent) {
   // Backspace in an empty guide steps back to the actions, as in a command palette. The rewrite
-  // box has no list: there it drops the action named before the words.
+  // box has no list: there it drops the action named before the words. The tray shows its actions.
   const el = e.target as HTMLInputElement
+  if (e.key === 'Backspace' && tray.value) return
   if (e.key === 'Backspace' && !guide.value && !el.selectionEnd && mode.value === 'rewrite') {
     if (presetAction.value) {
       e.preventDefault()
@@ -909,7 +947,7 @@ const ghostBox = computed(() => {
   void viewport.value
   const g = ghost.value
   const ed = props.editor
-  if (!ed || !g || g.busy) return null
+  if (!ed || !g || g.busy || tray.value) return null
   const dom = ed.view.dom as HTMLElement
   const sheet = pageRect(scroller(dom) ?? dom)
   const text = pageRect(dom)
@@ -1118,6 +1156,12 @@ onBeforeUnmount(() => clearTimeout(saveTimer))
 
 /** Rewrites asked for and not yet answered: the room in the margin waits for them. */
 const asking = ref(0)
+/** Stops the rewrites being written, from the tray. */
+let rewriteStop = new AbortController()
+function stopRewrites() {
+  rewriteStop.abort()
+  rewriteStop = new AbortController()
+}
 async function rewrite(a: Action, instruction: string, text = selection, model?: ModelRef) {
   asking.value++
   try {
@@ -1149,6 +1193,7 @@ async function rewriteNow(a: Action, instruction: string, text = selection, mode
   const run = await actions.run(a, {
     place: { ...place(), selection: sel, ...(paragraph?.trim() ? { paragraph } : {}) },
     guide: instruction,
+    signal: rewriteStop.signal,
     // One rewrite at first; Change it… and Again add versions to it (AI spec section 4).
     variants: 1,
     model: model ?? modelRef.value,
@@ -1235,11 +1280,16 @@ async function showPending(id: string, focus = false, hover = false) {
   // A rewrite's card makes room for itself in the margin, as its box did; not on a hover, where
   // the lines moving would move the text under the pointer.
   const dom = editorDom()
-  if (p && inPlace(p) && !hover && dom) {
+  if (p && inPlace(p) && !hover && dom && !tray.value) {
     reserve(dom)
     await nextTick()
   }
   const el = editorDom()?.querySelector(`.ai-new[data-proposal="${id}"]`)
+  if (tray.value) {
+    openPending.value = { id, x: 0, y: 0 }
+    el?.scrollIntoView({ block: 'nearest' })
+    return
+  }
   const r = el ? pageRect(el) : null
   // A rewrite's card goes in the margin beside it, like the box that asked for it.
   const at = r && p && inPlace(p) ? besideText(r.top, r.bottom) : null
@@ -1408,6 +1458,7 @@ async function addVersion(p: Pending, a: Action, instruction: string, base: stri
     guide: instruction,
     variants: 1,
     model: modelRef.value,
+    signal: rewriteStop.signal,
     onRun: (r) => (inspect = r),
     onText: (i, t) => {
       if (i) return
@@ -1508,6 +1559,7 @@ watch(
     const at = open ? order.indexOf(open) : -1
     waiting.set(me, {
       ai: true,
+      tray: tray.value && !!openPending.value,
       count: ready.length,
       index: at < 0 ? null : at,
       step: (d) => void stepPending(d),
@@ -1535,7 +1587,7 @@ const hint = ref<{ x: number; y: number } | null>(null)
  * A touch screen has no hint: its row of writing keys over the keyboard has the Write key, and
  * there the keyboard coming and going moves the text under a hint fixed where the caret was.
  */
-const touchScreen = typeof matchMedia === 'function' && matchMedia('(hover: none)').matches
+const noHover = typeof matchMedia === 'function' && matchMedia('(hover: none)').matches
 // The hint is fixed at the caret, so a panel opening beside the text, a scroll, or the text losing
 // the focus (a menu opening) would leave it stranded, over whatever is there now. It goes then.
 let hintWatch: ResizeObserver | null = null
@@ -1593,7 +1645,7 @@ function onActivity() {
   }
   if (
     !ed ||
-    touchScreen ||
+    noHover ||
     props.locked ||
     props.off ||
     ghost.value ||
@@ -1665,7 +1717,7 @@ function onKey(e: KeyboardEvent): boolean {
   if (!ghost.value && matches(e, shortcuts.keys('write-again'), platform.mac) && bringBack())
     return true
   if (matches(e, shortcuts.keys('write-bar'), platform.mac)) {
-    void openBar()
+    void openBar({ keys: true })
     return true
   }
   return false
@@ -1697,7 +1749,83 @@ watch(
   { immediate: true },
 )
 
+// ---------------------------------------------------------------- the tray (touch screens)
+
+const trayStage = computed(() => {
+  if (!tray.value) return null
+  if (bar.value) return 'ask' as const
+  if (ghost.value) return ghost.value.busy ? ('writing' as const) : ('done' as const)
+  if (shown.value) return shown.value.busy ? ('writing' as const) : ('review' as const)
+  return asking.value ? ('writing' as const) : null
+})
+const trayActions = computed(() => {
+  const list = listed.value.map((a) => ({
+    key: a.key,
+    title: title(a),
+    description: actionDescription(a, loc.value),
+  }))
+  // The free rewrite, or Continue, first: what the tray opens on.
+  const lead = mode.value === 'rewrite' ? `${CORE}rewrite` : `${CORE}continue`
+  return [...list.filter((a) => a.key === lead), ...list.filter((a) => a.key !== lead)]
+})
+const noModel = computed(() => !!current.value && !actions.modelRef(current.value))
+const trayReady = computed(() => {
+  const a = current.value
+  if (!a || noModel.value) return false
+  if (a.kind === 'rewrite') return a.key !== `${CORE}rewrite` || !!guide.value.trim()
+  return a.kind !== 'write' || length.value !== 'scenes' || !!nextTicked.value
+})
+/** What a proposal says beside its words: why, for Proofread's fixes; flags, for new text. */
+const trayNote = computed(() =>
+  ghost.value
+    ? (ghostFindings.value.length && t('inline.flags', ghostFindings.value.length)) || undefined
+    : shown.value?.why,
+)
+function trayStop() {
+  if (ghost.value) stop()
+  else stopRewrites()
+}
+async function trayKeep() {
+  haptic('light')
+  if (ghost.value) await accept()
+  else if (shown.value) {
+    await acceptPending(shown.value)
+    nextFix()
+  }
+}
+function trayDiscard() {
+  if (ghost.value) dismiss()
+  else if (shown.value) {
+    rejectPending(shown.value)
+    nextFix()
+  }
+}
+/** Proofread's fixes are read one after the other: the next one comes up by itself. */
+function nextFix() {
+  if (pending.value.some((p) => !p.busy && !inPlace(p))) stepPending(1)
+}
+function trayAgain() {
+  if (ghost.value) void write(ghost.value.action, true)
+  else if (shown.value) againPending(shown.value)
+}
+function trayStep(by: 1 | -1) {
+  haptic('tick')
+  if (ghost.value) cycle(by)
+  else if (shown.value) cyclePending(shown.value, by)
+}
+function trayInspect() {
+  const id = ghost.value?.inspect ?? shown.value?.inspect
+  if (id) inspector.toggle(id)
+}
+function trayChange(words: string) {
+  if (!shown.value) return
+  changeNote.value = words
+  changePending(shown.value)
+}
+
 defineExpose({
+  /** The tray is up: the row of writing keys gives it its place. */
+  docked: computed(() => !!trayStage.value),
   openBar,
   onBeat: (n: number) => (hoverBeat.value = n),
   onKey,
@@ -1731,7 +1859,101 @@ defineExpose({
     </button>
   </Teleport>
 
-  <Teleport v-if="bar" to="body">
+  <ShiroTray
+    v-if="trayStage"
+    ref="trayEl"
+    v-model:guide="guide"
+    v-model:length="length"
+    v-model:variants="variants"
+    v-model:creativity="creativity"
+    v-model:model-key="modelKey"
+    v-model:follow-beats="followBeats"
+    :stage="trayStage"
+    :mode="mode"
+    :inset="keyboard"
+    :actions="trayActions"
+    :action-key="current?.key ?? ''"
+    :lengths="lengthOptions"
+    :sized="mode === 'write' && current?.kind === 'write'"
+    :takes="current?.kind === 'write'"
+    :has-beats="hasBeats"
+    :models="models"
+    :go="mode === 'rewrite' ? t('inline.rewriteGo') : goLabel"
+    :ready="trayReady"
+    :far="ai.needsConnection('chat', modelRef)"
+    :index="ghost?.index ?? shown?.index"
+    :count="ghost?.texts.length ?? shown?.texts.length"
+    :beat="hoverBeat"
+    :beats="ghost?.beats?.titles"
+    :note="trayNote"
+    :error="shown?.error"
+    :alternative="!!ghost && !!scene"
+    :inspect="ghost?.inspect ?? shown?.inspect"
+    :again="!!ghost || shown?.action.output.mode !== 'fixes'"
+    @close="closeBar()"
+    @pick="
+      (key) => {
+        const a = listed.find((x) => x.key === key)
+        if (a) pick(a)
+      }
+    "
+    @submit="submit"
+    @typed="onGuideInput"
+    @field-key="onGuideKey"
+    @stop="trayStop"
+    @keep="trayKeep"
+    @retry="trayAgain"
+    @discard="trayDiscard"
+    @step="trayStep"
+    @beat="(n) => (hoverBeat = n)"
+    @keep-to="(n) => accept({ beats: n })"
+    @retry-from="(n) => ghost && write(ghost.action, true, n)"
+    @as-alternative="keepAsAlternative"
+    @inspect="trayInspect"
+    @change="trayChange"
+    @peek="(on) => (peek = on)"
+  >
+    <template v-if="mention && mentions.length" #above>
+      <div class="tray-mentions" role="listbox" :aria-label="t('inline.mentions')">
+        <button
+          v-for="e in mentions"
+          :key="e.name"
+          type="button"
+          role="option"
+          :aria-selected="false"
+          @click="pickMention(e.name)"
+        >
+          {{ e.name }}
+        </button>
+      </div>
+    </template>
+    <template #below>
+      <div v-if="length === 'scenes' && nextScenes.choosing" class="next-list tray-next">
+        <p v-if="!nextScenes.choosing.scenes.length" class="note">{{ t('inline.next.none') }}</p>
+        <ul v-else :aria-label="t('inline.next.title')">
+          <li v-for="x in nextScenes.choosing.scenes" :key="x.id">
+            <label>
+              <input v-model="x.ticked" type="checkbox" />
+              <b>{{ x.title }}</b>
+              <span>{{ x.chapter }}</span>
+            </label>
+          </li>
+        </ul>
+      </div>
+      <ActionForm v-if="current?.form.length" v-model="form" :action="current" />
+      <p
+        v-if="mode === 'write' && length === 'scene' && !hasBeats && current?.kind === 'write'"
+        class="note tray-beats"
+      >
+        {{ t('inline.noBeats') }}
+        <button type="button" class="link" @click="planBeats">{{ t('inline.planBeats') }}</button>
+      </p>
+      <ModelNote v-if="ai.locked" kind="locked" />
+      <ModelNote v-else-if="noModel" kind="noModel" :text="t('inline.noModel')" />
+    </template>
+  </ShiroTray>
+
+  <Teleport v-if="bar && !tray" to="body">
     <div class="inline-backdrop" @mousedown="closeBar()" />
     <form
       class="write-bar"
@@ -2132,7 +2354,7 @@ defineExpose({
     </div>
   </Teleport>
 
-  <Teleport v-if="shown && openPending" to="body">
+  <Teleport v-if="shown && openPending && !tray" to="body">
     <div v-if="!openPending.hover" class="inline-backdrop" @mousedown="openPending = null" />
     <!-- A rewrite read in place: its card beside it, in the margin (AI spec section 4). -->
     <div
@@ -2292,6 +2514,34 @@ defineExpose({
 </template>
 
 <style scoped>
+.tray-mentions {
+  display: flex;
+  gap: 6px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tray-mentions button {
+  flex: none;
+  height: var(--touch-target);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font: var(--type-ui-body);
+  color: var(--ink);
+}
+.tray-next label {
+  align-items: center;
+  min-height: var(--touch-target);
+}
+.tray-beats {
+  margin: 0;
+}
+.tray-beats .link {
+  min-height: var(--touch-target);
+}
 .next-list ul {
   max-height: 200px;
   margin: 4px 0 0;

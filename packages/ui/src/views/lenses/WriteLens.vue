@@ -2955,7 +2955,7 @@ const pageLevel = computed(() => {
 const isPhone = useMediaQuery('(max-width: 699px)')
 // Where the outline does not fit beside the text (phones, tablets, narrow windows): the scene's place
 // at the left of the header, "Chapter 1 › Salt Flats", opens the outline as a sheet over the text.
-const outlineFolded = useMediaQuery('(max-width: 1199px)')
+const outlineFolded = useMediaQuery('(max-width: 1023px)')
 const placeShown = computed(
   () => !ui.focus && (outlineFolded.value || roomy.value['no-outline']) && !!workspace.vault,
 )
@@ -4170,7 +4170,7 @@ onBeforeUnmount(() => saveStatus.publish(null))
     <BesidePicker v-model:open="pickerOpen" :current="scope ? null : loadedId" @choose="setPin" />
     <UploadPreview />
     <ReviewPill
-      v-if="waiting.count"
+      v-if="waiting.pill"
       class="write-review"
       :count="waiting.count"
       :index="waiting.index"
@@ -4648,7 +4648,7 @@ onBeforeUnmount(() => saveStatus.publish(null))
   font: var(--type-ui-meta);
   color: var(--ink-muted);
 }
-@media (max-width: 1199px) {
+@media (max-width: 1023px) {
   .outline-ticks {
     display: none;
   }
@@ -4659,15 +4659,21 @@ onBeforeUnmount(() => saveStatus.publish(null))
     position: fixed;
     left: var(--space-4);
     right: var(--space-4);
-    bottom: calc(56px + env(safe-area-inset-bottom, 0) + var(--keyboard-inset, 0px));
+    bottom: calc(
+      56px + env(safe-area-inset-bottom, 0) + var(--keyboard-inset, 0px) + var(--dock-height, 0px)
+    );
     transform: none;
   }
   .au-dock {
     position: fixed;
-    bottom: calc(56px + env(safe-area-inset-bottom, 0) + var(--keyboard-inset, 0px));
+    bottom: calc(
+      56px + env(safe-area-inset-bottom, 0) + var(--keyboard-inset, 0px) + var(--dock-height, 0px)
+    );
   }
   .au-dock.raised {
-    bottom: calc(120px + env(safe-area-inset-bottom, 0) + var(--keyboard-inset, 0px));
+    bottom: calc(
+      120px + env(safe-area-inset-bottom, 0) + var(--keyboard-inset, 0px) + var(--dock-height, 0px)
+    );
   }
   /* On a phone, Notes cover the sheet, and the pane beside waits for a wider screen. */
   .beside-pane {

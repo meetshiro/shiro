@@ -27,12 +27,14 @@ import {
   DropdownMenuTrigger,
 } from 'reka-ui'
 import SubmenuTrigger from '../menu/SubmenuTrigger.vue'
+import { useMediaQuery } from '@vueuse/core'
 import { computed, inject, ref, watch } from 'vue'
 import { HEADER_ROOM } from '../shell/headerRoom'
 import { useI18n } from 'vue-i18n'
 import NameDialog from '../base/NameDialog.vue'
 import FieldFilter from './FieldFilter.vue'
 import FieldsDialog from './FieldsDialog.vue'
+import { PHONE } from '../../composables/phoneNav'
 import { useBoard } from '../../composables/useBoard'
 import { useBoardRights } from '../../composables/useBoardRights'
 import { useSceneDetails } from '../../composables/useSceneDetails'
@@ -76,6 +78,8 @@ interface Mode {
   label: string
 }
 const MAIN = ['cards', 'list'] as const
+/** On a phone every view is in one menu, named by the one that shows: the row then fits whole. */
+const phone = useMediaQuery(PHONE)
 const mainModes = computed<Mode[]>(() => MAIN.map((m) => ({ id: m, label: t(`board.${m}`) })))
 
 interface Tool extends Mode {
@@ -586,7 +590,7 @@ async function remove(c: Collection) {
       </DropdownMenuRoot>
     </template>
 
-    <div class="views shiro-segmented">
+    <div v-if="!phone" class="views shiro-segmented">
       <div class="modes" role="radiogroup" :aria-label="t('board.mode')">
         <button
           v-for="m in mainModes"
@@ -611,11 +615,29 @@ async function remove(c: Collection) {
         data-testid="board-more"
       >
         <ChartNoAxesGantt :size="15" :stroke-width="1.7" aria-hidden="true" />
-        {{ toolShown?.label ?? t('board.tools') }}
+        {{
+          toolShown?.label ??
+          (phone ? mainModes.find((m) => m.id === store.mode)?.label : t('board.tools'))
+        }}
         <ChevronDown :size="14" :stroke-width="1.8" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuPortal>
         <DropdownMenuContent class="shiro-menu tools-menu" align="end" :side-offset="6">
+          <DropdownMenuRadioGroup
+            v-if="phone"
+            :model-value="store.mode"
+            :aria-label="t('board.mode')"
+            @update:model-value="pickTool"
+          >
+            <DropdownMenuRadioItem
+              v-for="m in mainModes"
+              :key="m.id"
+              :value="m.id"
+              class="shiro-menu-item"
+              :data-mode="m.id"
+              >{{ m.label }}</DropdownMenuRadioItem
+            >
+          </DropdownMenuRadioGroup>
           <DropdownMenuLabel class="shiro-menu-label">{{
             t('board.toolsTitle')
           }}</DropdownMenuLabel>

@@ -624,6 +624,18 @@ const messages: typeof en = {
     hide: 'Haz clic para ocultar el recuento',
     target: 'Progreso hacia la meta de la escena',
   },
+  tray: {
+    back: 'Atrás',
+    close: 'Cerrar',
+    options: 'Opciones',
+    next: '¿Qué pasa después? (opcional)',
+    how: '¿Qué debe cambiar?',
+    takes: 'Versiones',
+    writing: 'Escribiendo…',
+    of: '{n} de {total}',
+    original: 'Original',
+    again: 'Otra vez',
+  },
   keyboardBar: {
     slash: 'Comandos',
     label: 'Teclas de escritura',

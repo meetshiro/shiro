@@ -2,6 +2,7 @@
 import { ChevronLeft, ChevronRight, X } from 'lucide-vue-next'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDock } from '../../composables/useDock'
 import { useMoreBelow } from '../../composables/useMoreBelow'
 import { pageRect, pageWindow } from '../../uiZoom'
 import {
@@ -130,6 +131,7 @@ const controls = computed(() => (openRow.value ? 'slash-menu slash-submenu' : 's
 
 const list = ref<HTMLElement>()
 const menu = ref<HTMLElement>()
+useDock(menu, docked)
 const sub = ref<HTMLElement>()
 /** Rows hidden below the fold: the foot fades the last ones out. */
 const more = useMoreBelow(list)

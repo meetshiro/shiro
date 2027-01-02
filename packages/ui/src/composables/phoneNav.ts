@@ -11,6 +11,13 @@ import { usePlatform } from '../platform'
 /** Where the phone layout starts and ends: the same 699px as the shell's. */
 export const PHONE = '(max-width: 699px)'
 
+/**
+ * A tablet held upright, or sharing its screen: a touch screen too narrow for two panes side by side
+ * in a window. Settings and the like open there as they do on a phone, the whole screen, one page
+ * at a time. A computer's window of that width keeps its own.
+ */
+export const ONE_PANE = `${PHONE}, (max-width: 1023px) and (hover: none) and (pointer: coarse)`
+
 export function usePhoneNav() {
   const phone = useMediaQuery(PHONE)
   const standalone = useMediaQuery('(display-mode: standalone)')

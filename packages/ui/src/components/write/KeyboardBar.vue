@@ -12,7 +12,9 @@ import {
   SeparatorHorizontal,
   Undo2,
 } from 'lucide-vue-next'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDock } from '../../composables/useDock'
 
 // The row above a phone's or tablet's keyboard: the slash menu (the / key is a layer away on a
 // phone), undo and redo, italics and bold, dialogue and
@@ -30,6 +32,8 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ write: []; comment: []; slash: [] }>()
 const { t } = useI18n()
+const root = ref<HTMLElement>()
+useDock(root)
 
 const run = (f: (e: Editor) => void) => () => f(props.editor)
 const insert = (text: string, back = 0) =>
@@ -54,6 +58,7 @@ const keep = (ev: MouseEvent) => ev.preventDefault()
 
 <template>
   <div
+    ref="root"
     class="keyboard-bar"
     role="toolbar"
     :aria-label="t('keyboardBar.label')"

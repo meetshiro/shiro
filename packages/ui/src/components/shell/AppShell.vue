@@ -98,7 +98,8 @@ import { canOf, useProjectRole } from '../../composables/useProjectRole'
 // open in World or Research, or the whole project's in the other lenses. One button in the sheet's corner opens and closes it; on the Board it
 // only closes it, since a card opens it. The Shiro panel on the right follows the writer and
 // nothing replaces it.
-// Below 1200px the panel overlays the sheet; below 700px the phone layout takes over.
+// Below 1180px (a tablet; an 11-inch iPad on its side is 1194) the panel overlays the sheet, over a
+// light shade that closes it on a tablet; below 700px the phone layout takes over.
 const props = defineProps<{
   project: ProjectSummary | null
   active: Lens
@@ -129,8 +130,9 @@ const ui = useUiStore()
 const router = useRouter()
 const platform = usePlatform()
 const shortcuts = useShortcutsStore()
-const narrow = useMediaQuery('(max-width: 1199px)')
+const narrow = useMediaQuery('(max-width: 1179px)')
 const phone = useMediaQuery('(max-width: 699px)')
+const touch = useMediaQuery('(hover: none) and (pointer: coarse)')
 const offlineStore = useOfflineStore()
 
 const workspace = useWorkspaceStore()
@@ -1052,6 +1054,14 @@ const bookTitle = computed(() => props.project?.title ?? '')
       @go="phoneTo"
     />
 
+    <!-- A tablet: the page under the panel steps back, and a tap on it closes the panel. -->
+    <div
+      v-if="panelOpen && narrow && !phone && !bare && touch"
+      class="panel-shade"
+      data-testid="panel-shade"
+      aria-hidden="true"
+      @click="ui.shiroOpen = false"
+    />
     <Transition name="shiro-panel" :css="panelSlides">
       <ShiroPanel
         v-if="panelOpen"
@@ -1508,7 +1518,13 @@ const bookTitle = computed(() => props.project?.title ?? '')
   outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
-/* Below 1200px the Shiro panel overlays the sheet instead of pushing it. */
+/* Below 1180px the Shiro panel overlays the sheet instead of pushing it. */
+.panel-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background: color-mix(in srgb, var(--scrim) 45%, transparent);
+}
 .narrow .panel {
   position: absolute;
   top: var(--desk-gap);
@@ -1680,8 +1696,8 @@ const bookTitle = computed(() => props.project?.title ?? '')
   display: none;
 }
 /* With the on-screen keyboard up, the text and its keyboard row need the room: the top row goes,
-   and the sheet ends above the keyboard and its row of keys (KeyboardBar, 52px), so the line being
-   written is never under them. */
+   and the sheet ends at the top of whatever is docked there (useDock.ts: the row of keys, the slash
+   menu's tray, Shiro's), so the line being written is never under it and no desk shows between. */
 .keyboard-open .phone > .column > .top {
   display: none;
 }
@@ -1692,14 +1708,14 @@ const bookTitle = computed(() => props.project?.title ?? '')
   display: none;
 }
 .keyboard-open .phone {
-  padding-bottom: calc(var(--keyboard-inset, 0px) + var(--touch-target) + 8px);
+  padding-bottom: var(--keyboard-inset, 0px);
 }
-/* The slash menu docked on the keyboard, in the row of keys' place (SlashMenu.vue): the page ends
-   at its top, so the line with the slash can scroll up above it. */
-.keyboard-open.slash-tray .phone {
-  padding-bottom: calc(
-    var(--keyboard-inset, 0px) + min(264px, calc(var(--viewport-height, 100svh) * 0.5))
-  );
+.docked .shell {
+  padding-bottom: calc(var(--keyboard-inset, 0px) + var(--dock-height, 0px));
+}
+/* Nothing above the text in Write then: the strip under the status bar is the sheet's own paper. */
+.keyboard-open .phone:has(.sheet[data-lens='write']) {
+  background: var(--sheet);
 }
 .phone-shiro:focus-visible {
   outline: 2px solid var(--focus);

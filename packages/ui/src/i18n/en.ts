@@ -618,6 +618,18 @@ export default {
     hide: 'Click to hide the count',
     target: 'Progress to the scene’s target',
   },
+  tray: {
+    back: 'Back',
+    close: 'Close',
+    options: 'Options',
+    next: 'What happens next? (optional)',
+    how: 'How should it change?',
+    takes: 'Takes',
+    writing: 'Writing…',
+    of: '{n} of {total}',
+    original: 'Original',
+    again: 'Try again',
+  },
   keyboardBar: {
     slash: 'Commands',
     label: 'Writing keys',

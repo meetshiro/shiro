@@ -626,6 +626,18 @@ const messages: typeof en = {
     hide: 'Klicken, um die Zählung auszublenden',
     target: 'Fortschritt zum Ziel der Szene',
   },
+  tray: {
+    back: 'Zurück',
+    close: 'Schließen',
+    options: 'Optionen',
+    next: 'Was passiert als Nächstes? (optional)',
+    how: 'Was soll sich ändern?',
+    takes: 'Fassungen',
+    writing: 'Schreibt …',
+    of: '{n} von {total}',
+    original: 'Original',
+    again: 'Noch einmal',
+  },
   keyboardBar: {
     slash: 'Befehle',
     label: 'Schreibtasten',

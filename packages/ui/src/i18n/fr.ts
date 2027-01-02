@@ -622,6 +622,18 @@ const messages: typeof en = {
     hide: 'Cliquer pour masquer le décompte',
     target: 'Progression vers l’objectif de la scène',
   },
+  tray: {
+    back: 'Retour',
+    close: 'Fermer',
+    options: 'Options',
+    next: 'Que se passe-t-il ensuite ? (facultatif)',
+    how: 'Que faut-il changer ?',
+    takes: 'Versions',
+    writing: 'Écriture en cours…',
+    of: '{n} sur {total}',
+    original: 'Original',
+    again: 'Réessayer',
+  },
   keyboardBar: {
     slash: 'Commandes',
     label: 'Touches d’écriture',
