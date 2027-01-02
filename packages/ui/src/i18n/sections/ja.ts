@@ -787,4 +787,9 @@ export default {
     'まだ仕込みは計画されていません：Shiroが最初の節を下書きする前に計画します。',
   'japanese.site.scene': 'この節',
   'offline.sync.scenes': '{n}節 | {n}節',
+  'shareScene.menu': 'この節を共有…',
+  'shareScene.hint':
+    'リンクを知っている人は、アカウントなしでこの節をブラウザで読めます。コメントは Shiro パネルの該当箇所に届きます。',
+  'shareScene.needsPlan': '節へのリンクは Shiro Cloud の有料プランでホストされます。',
+  'shareScene.tooLarge': '1 つのリンクには文章が多すぎます。節を分割して一部を共有してください。',
 } satisfies Record<string, string>

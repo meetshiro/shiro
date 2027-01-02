@@ -809,4 +809,10 @@ export default {
     'अभी कोई सेटअप तय नहीं: Shiro उन्हें अपने लिखे पहले खंड से पहले तय करता है।',
   'japanese.site.scene': 'यह खंड',
   'offline.sync.scenes': '{n} खंड | {n} खंड',
+  'shareScene.menu': 'यह खंड साझा करें…',
+  'shareScene.hint':
+    'जिसके पास लिंक है, वह यह खंड ब्राउज़र में पढ़ सकता है, बिना खाते के। उनकी टिप्पणियाँ Shiro पैनल में, उसी अंश पर आती हैं।',
+  'shareScene.needsPlan': 'किसी खंड का लिंक Shiro Cloud पर, सशुल्क प्लान के साथ, होस्ट होता है।',
+  'shareScene.tooLarge':
+    'एक लिंक के लिए यह बहुत ज़्यादा पाठ है। खंड को बाँटें और एक हिस्सा साझा करें।',
 } satisfies Record<string, string>

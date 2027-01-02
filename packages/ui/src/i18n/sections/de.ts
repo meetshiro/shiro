@@ -860,4 +860,11 @@ export default {
     'Noch nichts geplant: Shiro plant es vor dem ersten Abschnitt, den es schreibt.',
   'japanese.site.scene': 'Dieser Abschnitt',
   'offline.sync.scenes': '{n} Abschnitt | {n} Abschnitte',
+  'shareScene.menu': 'Diesen Abschnitt teilen…',
+  'shareScene.hint':
+    'Wer den Link hat, liest diesen Abschnitt im Browser, ohne Konto. Die Kommentare kommen im Shiro-Bereich an, an der Stelle im Text.',
+  'shareScene.needsPlan':
+    'Ein Link zu einem Abschnitt wird von Shiro Cloud bereitgestellt, mit einem bezahlten Plan.',
+  'shareScene.tooLarge':
+    'Das ist viel Text für einen Link. Teile den Abschnitt und gib einen Teil weiter.',
 } satisfies Record<string, string>

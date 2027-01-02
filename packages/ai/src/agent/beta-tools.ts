@@ -10,6 +10,7 @@ import {
   REVIEW_READERS_MAX,
   REVIEW_IMAGE_MAX_BYTES,
   reviewableChapters,
+  reviewPick,
   reviewChapters,
   reviewImages,
   sha256,
@@ -109,7 +110,9 @@ const schema = z.object({
   chapters: z
     .array(z.string())
     .optional()
-    .describe('For share: chapter ids or titles, in any order. Left out: the whole book.'),
+    .describe(
+      'For share: chapter ids or titles, in any order; a scene id shares that scene alone. Left out: the whole book.',
+    ),
   released: z
     .number()
     .int()
@@ -159,10 +162,16 @@ async function share(i: Input, ctx: ToolCtx, api: BetaReads) {
   const b = ctx.book
   const v = b.vault
   const all = reviewableChapters(v)
+  // Chapters by id or title; a scene's id shares that scene on its own.
   const wanted = i.chapters?.length
-    ? all.filter((c) =>
-        i.chapters!.some((r) => r === c.id || r.trim().toLowerCase() === c.title.toLowerCase()),
-      )
+    ? reviewPick(v, [
+        ...all
+          .filter((c) =>
+            i.chapters!.some((r) => r === c.id || r.trim().toLowerCase() === c.title.toLowerCase()),
+          )
+          .map((c) => c.id),
+        ...i.chapters,
+      ])
     : all
   if (!wanted.length) return fail('No such chapters. Read the outline for ids.')
   const scenesOf = (id: string) => {

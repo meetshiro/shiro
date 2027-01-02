@@ -71,6 +71,36 @@ describe('review links', () => {
       scenes: [{ title: 'Night', blocks: [{ t: 'p', runs: [{ text: 'A lamp.' }] }] }],
     })
   })
+
+  it('shares one scene of a chapter on its own, under its title', async () => {
+    const v = await Vault.create(new MemoryFs(), {
+      title: 'T',
+      type: 'novel',
+      language: 'en',
+      starter: { chapter: 'The Harbour', scene: 'Dusk' },
+    })
+    const chapter = v.manuscript.children[0]!
+    await v.saveScene(chapter.children[0]!.id, 'Salt on the rail.')
+    const night = await v.createScene(chapter.id, 'Night', undefined, 'A lamp.')
+    const shared = await reviewChapters(v, [night.id])
+    expect(shared).toEqual([
+      {
+        id: night.id,
+        title: 'Night',
+        scenes: [
+          { id: night.id, title: 'Night', blocks: [{ t: 'p', runs: [{ text: 'A lamp.' }] }] },
+        ],
+      },
+    ])
+    // A new version of the link reads the same scene again, and no more of its chapter.
+    await v.saveScene(night.id, 'A lamp, lit.')
+    const again = await reviewChapters(
+      v,
+      shared.map((c) => c.id),
+    )
+    expect(again[0]!.scenes).toHaveLength(1)
+    expect(again[0]!.scenes[0]!.blocks).toEqual([{ t: 'p', runs: [{ text: 'A lamp, lit.' }] }])
+  })
 })
 
 describe('comments', () => {
