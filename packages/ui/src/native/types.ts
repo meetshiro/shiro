@@ -55,6 +55,8 @@ export interface NativeApp {
     /** The token for push, once allowed: null before, and on a simulator. */
     pushToken(): Promise<{ token: string; environment: 'production' | 'sandbox' } | null>
   }
+  /** Read aloud by the system's own voice, which goes on with the screen locked. */
+  listen?: NativeListen
   /** Another window of the app at a route (iPad): Split View, Stage Manager. */
   openWindow?(route: string): Promise<void>
 }
@@ -138,3 +140,47 @@ export interface NativeHandwriting {
   /** The note as a picture. */
   image: { name: string; data: Uint8Array }
 }
+
+/**
+ * Read aloud outside the page: a web view's voice stops with the screen, the app's does not. The
+ * shell takes the passages and speaks them in turn, with the Lock Screen's, Control Center's and
+ * the earphones' buttons; the page follows by what it hears (composables/useReadAloud.ts).
+ */
+export interface NativeListen {
+  voices(): Promise<{ id: string; name: string; lang: string; default?: boolean }[]>
+  /** Speaks a reading from its first passage, in place of any before it. */
+  start(reading: NativeReading): Promise<void>
+  /** Holds the reading: the Lock Screen's button can carry it on. */
+  pause(): Promise<void>
+  stop(): Promise<void>
+  on(heard: (e: NativeListenEvent) => void): () => void
+}
+
+export interface NativeReading {
+  /** Said back with every event, so one from the reading before is not taken for this one's. */
+  id: number
+  book: string
+  voice: string
+  /** 1 is the voice's normal speed. */
+  rate: number
+  passages: NativePassage[]
+}
+
+export interface NativePassage {
+  /** One sentence; empty for a break in the scene, which is a silence. */
+  text: string
+  /** Its scene, and that scene's title for the Lock Screen. */
+  scene: string
+  title: string
+}
+
+export type NativeListenEvent = { id: number } & (
+  | { kind: 'passage'; index: number }
+  | { kind: 'word'; index: number; at: number; length: number }
+  /** Held or carried on from outside the page: a button, a call, the earphones taken out. */
+  | { kind: 'paused' }
+  | { kind: 'playing' }
+  /** Read to its end, or taken away before it: stopped, or another reading in its place. */
+  | { kind: 'ended' }
+  | { kind: 'stopped' }
+)

@@ -35,6 +35,7 @@ import {
   markColor,
   markName,
   marksIn,
+  plainProse,
 } from '@shiro/core'
 import {
   applyRules,
@@ -1602,6 +1603,27 @@ const reading = useReadAloud({
     return i >= 0 ? (all[i + 1] ?? null) : null
   },
   open: openScene,
+  book: () => workspace.vault?.project.title ?? '',
+  title: () => scene.value?.title || t('write.untitled'),
+  after(kind) {
+    const v = workspace.vault
+    if (props.scope || !v) return []
+    const ids = kind === 'book' ? v.scenes().map((s) => s.id) : chapterOf(loadedId.value).scenes
+    // An hour or two of reading: what comes after is taken up when the app is next on screen.
+    let words = 0
+    const out: { id: string; title: string; paragraphs: string[] }[] = []
+    for (const id of ids.slice(ids.indexOf(loadedId.value ?? '') + 1)) {
+      const body = v.bodyOf(id) ?? ''
+      words += v.node(id)?.words ?? 0
+      if (words > 20_000) break
+      out.push({
+        id,
+        title: v.node(id)?.title || t('write.untitled'),
+        paragraphs: plainProse(body).split(/\n+/),
+      })
+    }
+    return out
+  },
   say,
   noVoice: (l) => {
     const name = languageName(l, locale.value)
