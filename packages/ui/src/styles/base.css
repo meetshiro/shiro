@@ -1405,6 +1405,25 @@ textarea.shiro-input {
 .shiro-menu-item.with-icon > .current {
   margin-left: auto;
 }
+/*
+ * A finger leaves no focus ring: the browser shows one on whatever a script focuses (a page's first
+ * button, as Settings opens), though no key was pressed. With a keyboard attached the ring is back at
+ * the first Tab or arrow (`data-keys`, composables/keysSeen.ts). Text fields always keep theirs.
+ */
+@media (hover: none) and (pointer: coarse) {
+  html:not([data-keys])
+    :is(button, a, summary, [role='button'], [role^='menuitem'], [role='tab'], [tabindex]):not(
+      input,
+      textarea,
+      [contenteditable='true']
+    ):focus-visible {
+    outline: none !important;
+  }
+  /* What Shiro offers in the chat is a touch target. */
+  .conversation .shiro-button {
+    min-height: var(--touch-target);
+  }
+}
 @media (hover: none) and (pointer: coarse) {
   .shiro-menu-item > .keys-hint {
     display: none;

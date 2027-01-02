@@ -53,6 +53,7 @@ import { useAiStore } from './stores/ai'
 import { useAgentsStore } from './stores/agents'
 import { useBackupsStore } from './stores/backups'
 import { followSealedLocks } from './stores/sealedTraces'
+import { watchKeys } from './composables/keysSeen'
 import { useBlocksStore } from './stores/blocks'
 import { useUiStore } from './stores/ui'
 import { useFontsStore } from './stores/fonts'
@@ -84,6 +85,7 @@ const EncryptionDialogs = defineAsyncComponent(
   () => import('./components/encryption/EncryptionDialogs.vue'),
 )
 const ui = useUiStore()
+watchKeys()
 const blocks = useBlocksStore()
 const { locale, t } = useI18n()
 // A book whose scenes are sections (non-fiction, or the writer's choice in Settings › Book ›

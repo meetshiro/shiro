@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Inbox,
   Search,
+  Settings,
   Shapes,
   Star,
 } from 'lucide-vue-next'
@@ -16,15 +17,18 @@ import { useBookmarks } from '../../composables/useBookmarks'
 import { useAccountStore } from '../../stores/account'
 import { useForYouStore } from '../../stores/forYou'
 import { useInboxStore } from '../../stores/inbox'
+import { usePlaceStore } from '../../stores/place'
 import { useUiStore } from '../../stores/ui'
 import { useWorkspaceStore } from '../../stores/workspace'
+import { useWriterStore } from '../../stores/writer'
 import BookmarkList from '../base/BookmarkList.vue'
 import LensIcon from '../base/LensIcon.vue'
+import ProjectCover from '../base/ProjectCover.vue'
 import AccountMenu from './AccountMenu.vue'
 
-// The book's page on a phone, behind the ‹ at the start of every lens's line: the book's name and
-// the desk's rail laid out as rows, in the rail's order and groups. First the lenses as the rail's
-// pill has them (Board, Write, World or Research, Publish), then what sits at the rail's foot
+// The book's page on a phone, behind the ‹ at the start of every lens's line: the book as it stands
+// (its cover, its words, today's toward the goal), the scene to go back to, then the desk's rail laid
+// out as rows, in the rail's order and groups. First the other lenses, then what sits at the rail's foot
 // (Starred, Inbox, Search), then Extras under the rule. Where the row of tabs is at the foot of the
 // screen (the installed app), the tabs lead to the lenses, the Inbox and the search, and this page
 // keeps what they do not: the scene to go back to, Publish, Starred, Extras.
@@ -47,6 +51,7 @@ const workspace = useWorkspaceStore()
 const inbox = useInboxStore()
 const forYou = useForYouStore()
 const account = useAccountStore()
+const place = usePlaceStore()
 const { store: bookmarks, open: openBookmark } = useBookmarks()
 
 const words = computed(() => {
@@ -56,7 +61,7 @@ const words = computed(() => {
 const kind = computed(() => t(`home.types.${props.project.type}`))
 const lastScene = computed(() => {
   void workspace.version
-  const id = workspace.lastScene
+  const id = workspace.lastScene ?? place.place?.scene
   const node = id ? workspace.vault?.node(id) : undefined
   return node?.kind === 'scene' ? node.title || t('write.untitled') : ''
 })
@@ -65,12 +70,29 @@ const waiting = computed(() => forYou.count || inbox.count)
 const places = computed(() =>
   props.tabs ? props.lenses.filter((l) => l === 'write' || l === 'publish') : props.lenses,
 )
+/** Continue is the button at the top: Write is not a row too. */
+const rows = computed(() => places.value.filter((l) => l !== 'write'))
+const canWrite = computed(() => props.lenses.includes('write'))
+
+// Today, in this book, toward its goal; the run is the writer's, across their books, as on Home.
+const writer = useWriterStore()
+const goal = computed(() => workspace.dailyGoal)
+const share = computed(() => (goal.value ? Math.min(1, workspace.today / goal.value) : 0))
+const todayLine = computed(() => {
+  const done = n(Math.max(0, workspace.today), 'count')
+  if (goal.value) return t('home.line.wordsOf', { done, target: n(goal.value, 'count') })
+  return workspace.today > 0 ? t('home.line.words', { n: done }, workspace.today) : ''
+})
+const streakLine = computed(() => {
+  const r = writer.run
+  return r.mode === 'daily' && r.days.days > 1
+    ? t('goals.streak', { n: r.days.days }, r.days.days)
+    : ''
+})
 const nameOf = (l: Lens) =>
   l === 'world' || l === 'research'
     ? props.notebook
-    : l === 'write' && props.tabs
-      ? t('shell.phoneNav.continue')
-      : t(`lens.${l}`)
+    : t(`lens.${l}`)
 
 /** Starred opens in place under its row, as the rail's star opens its list beside it. */
 const starredOpen = ref(false)
@@ -98,17 +120,39 @@ function openStarred(b: BookmarkItem) {
     </div>
     <div class="body">
       <header class="head">
-        <p class="kicker">
-          <template v-if="project.type === 'carnet'">{{ kind }}</template>
-          <template v-else>
-            {{ kind }} · {{ t('shell.bookMenu.words', { words: n(words, 'count') }) }}
-          </template>
-        </p>
-        <h1 class="title">{{ project.title }}</h1>
+        <ProjectCover :project="project" :width="84" />
+        <div class="about">
+          <p class="kicker">
+            <template v-if="project.type === 'carnet'">{{ kind }}</template>
+            <template v-else>
+              {{ kind }} · {{ t('shell.bookMenu.words', { words: n(words, 'count') }) }}
+            </template>
+          </p>
+          <h1 class="title">{{ project.title }}</h1>
+          <p v-if="todayLine || streakLine" class="today" data-testid="phone-book-today">
+            {{ [todayLine, streakLine].filter(Boolean).join(' · ') }}
+          </p>
+          <span v-if="goal" class="goal" aria-hidden="true"
+            ><i :style="{ width: `${share * 100}%` }"
+          /></span>
+        </div>
       </header>
-      <nav class="rows" :aria-label="t('lens.label')">
+      <button
+        v-if="canWrite"
+        type="button"
+        class="continue"
+        data-lens="write"
+        :aria-busy="going === 'write' || undefined"
+        @click="emit('go', 'write')"
+      >
+        <LensIcon name="write" />
+        <span class="name">{{ t('shell.phoneNav.continue') }}</span>
+        <span class="aside">{{ lastScene }}</span>
+        <span v-if="going === 'write'" class="spinner" aria-hidden="true" />
+      </button>
+      <nav v-if="rows.length" class="rows" :aria-label="t('lens.label')">
         <button
-          v-for="l in places"
+          v-for="l in rows"
           :key="l"
           type="button"
           class="place"
@@ -119,7 +163,7 @@ function openStarred(b: BookmarkItem) {
         >
           <LensIcon :name="l" />
           <span class="name">{{ nameOf(l) }}</span>
-          <span class="aside">{{ l === 'write' ? lastScene : '' }}</span>
+          <span class="aside" />
           <span v-if="going === l" class="spinner" aria-hidden="true" />
           <ChevronRight v-else :size="16" :stroke-width="1.8" aria-hidden="true" />
         </button>
@@ -147,30 +191,46 @@ function openStarred(b: BookmarkItem) {
           <BookmarkList v-if="bookmarks.items.length" @open="openStarred" />
           <p v-else class="empty">{{ t('bookmarks.empty') }}</p>
         </div>
-        <template v-if="!tabs">
-          <button type="button" class="place" data-lens="inbox" @click="inbox.open = true">
-            <Inbox :size="18" :stroke-width="1.6" aria-hidden="true" />
-            <span class="name">{{ t('inbox.title') }}</span>
-            <span class="aside" :class="{ waiting }">{{ waiting ? n(waiting) : '' }}</span>
-            <ChevronRight :size="16" :stroke-width="1.8" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            class="place"
-            data-testid="phone-book-search"
-            @click="ui.paletteOpen = true"
-          >
-            <Search :size="18" :stroke-width="1.6" aria-hidden="true" />
-            <span class="name">{{ t('shell.bookMenu.search') }}</span>
-            <span class="aside" />
-            <ChevronRight :size="16" :stroke-width="1.8" aria-hidden="true" />
-          </button>
-        </template>
+        <button
+          v-if="!tabs || waiting"
+          type="button"
+          class="place"
+          data-lens="inbox"
+          @click="inbox.open = true"
+        >
+          <Inbox :size="18" :stroke-width="1.6" aria-hidden="true" />
+          <span class="name">{{ t('inbox.title') }}</span>
+          <span class="aside" :class="{ waiting }">{{ waiting ? n(waiting) : '' }}</span>
+          <ChevronRight :size="16" :stroke-width="1.8" aria-hidden="true" />
+        </button>
+        <button
+          v-if="!tabs"
+          type="button"
+          class="place"
+          data-testid="phone-book-search"
+          @click="ui.paletteOpen = true"
+        >
+          <Search :size="18" :stroke-width="1.6" aria-hidden="true" />
+          <span class="name">{{ t('shell.bookMenu.search') }}</span>
+          <span class="aside" />
+          <ChevronRight :size="16" :stroke-width="1.8" aria-hidden="true" />
+        </button>
       </div>
       <div class="rows">
         <button type="button" class="place" data-testid="phone-book-extras" @click="emit('extras')">
           <Shapes :size="18" :stroke-width="1.6" aria-hidden="true" />
           <span class="name">{{ t('extras.title') }}</span>
+          <span class="aside" />
+          <ChevronRight :size="16" :stroke-width="1.8" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          class="place"
+          data-testid="phone-book-settings"
+          @click="router.push({ name: 'settings' })"
+        >
+          <Settings :size="18" :stroke-width="1.6" aria-hidden="true" />
+          <span class="name">{{ t('shell.phoneNav.settings') }}</span>
           <span class="aside" />
           <ChevronRight :size="16" :stroke-width="1.8" aria-hidden="true" />
         </button>
@@ -217,8 +277,58 @@ function openStarred(b: BookmarkItem) {
 }
 .head {
   display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.about {
+  flex: 1;
+  min-width: 0;
+  display: flex;
   flex-direction: column;
   gap: 4px;
+}
+.today {
+  margin: 4px 0 0;
+  font: var(--type-ui-body);
+  color: var(--ink-muted);
+}
+.goal {
+  height: 3px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.goal i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ink);
+}
+/* The one thing most visits are for. */
+.continue {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-lg, 14px);
+  background: var(--ink);
+  color: var(--on-ink);
+  font: var(--type-ui-body-strong);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.continue:active {
+  opacity: 0.85;
+}
+.continue .aside {
+  color: inherit;
+  opacity: 0.7;
+}
+.continue > svg {
+  flex: none;
 }
 .kicker {
   margin: 0;
@@ -227,7 +337,8 @@ function openStarred(b: BookmarkItem) {
 }
 .title {
   margin: 0;
-  font: 400 32px/1.15 var(--font-serif);
+  font: 400 28px/1.15 var(--font-serif);
+  overflow-wrap: anywhere;
   color: var(--ink);
   text-wrap: balance;
 }
@@ -328,6 +439,7 @@ function openStarred(b: BookmarkItem) {
   color: var(--ink-faint);
 }
 .back:focus-visible,
+.continue:focus-visible,
 .place:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: -2px;

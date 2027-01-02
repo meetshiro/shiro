@@ -62,10 +62,9 @@ export default {
     allBooks: 'All books',
     phoneNav: {
       book: "The book's page",
-      tools: 'Tools',
-      sprint: 'Sprint',
+      panel: 'Notes and comments',
+      settings: 'Settings',
       mode: 'Mode',
-      count: 'Count',
       continue: 'Continue',
     },
     goal: '{done} of {target} words today',
@@ -95,6 +94,7 @@ export default {
     resizeList: 'Width of the list',
   },
   shiro: {
+    signs: { commands: 'Commands', context: 'Scenes and entries', skills: 'Skills' },
     ask: {
       label: 'Ask Shiro',
       unread: 'Ask Shiro, a reply is waiting',

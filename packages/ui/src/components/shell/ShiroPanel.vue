@@ -49,6 +49,8 @@ import {
 } from 'reka-ui'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useMediaQuery } from '@vueuse/core'
+import { TOUCH } from '../../i18n/touch'
 import { useRouter } from 'vue-router'
 import { usePlatform } from '../../platform'
 import { useMediaUrls } from '../../composables/useMediaUrl'
@@ -226,6 +228,12 @@ const speech = useChatVoiceStore()
 /** Where the microphone's problem is fixed, when it is something to set up. */
 const voiceFix = computed(() => DICTATION_FIX[voice.problem.value ?? ''] ?? null)
 const composer = useComposer({ draft, input, picker, popup, beforeSend: () => voice.done() })
+const touch = useMediaQuery(TOUCH)
+const SIGNS = [
+  { sign: '/', name: 'commands' },
+  { sign: '@', name: 'context' },
+  { sign: '#', name: 'skills' },
+] as const
 const sendFromBox = () => (starting.value ? sendStart() : composer.send())
 /**
  * Sends the start the composer holds, or turns it into a conversation (Ask me instead). Files
@@ -299,6 +307,7 @@ const {
   draftRuns,
   shownPins,
   addContext,
+  addSign,
   pending,
   fileNote,
   dropRefused,
@@ -1431,6 +1440,20 @@ defineExpose({ focus: () => input.value?.focus() })
           />
         </div>
         <StartFields v-if="starting" :form="form" />
+        <!-- Over a touch keyboard, the signs the box understands: they are two boards away there. -->
+        <div v-if="touch && !starting && !running" class="signs" data-testid="composer-signs">
+          <button
+            v-for="s in SIGNS"
+            :key="s.sign"
+            type="button"
+            :disabled="ai.disabled || (s.sign !== '@' && !!draft.trim() && !openMenu)"
+            @mousedown.prevent
+            @click="addSign(s.sign)"
+          >
+            <b aria-hidden="true">{{ s.sign }}</b
+            >{{ t(`shiro.signs.${s.name}`) }}
+          </button>
+        </div>
         <div class="tools">
           <DropdownMenuRoot>
             <DropdownMenuTrigger
@@ -2575,6 +2598,33 @@ defineExpose({ focus: () => input.value?.focus() })
 }
 textarea::placeholder {
   color: var(--ink-faint);
+}
+/* Shown while the box has the keyboard: at rest the composer keeps its two lines. */
+.signs {
+  display: none;
+  gap: 6px;
+}
+.composer:has(textarea:focus) .signs {
+  display: flex;
+}
+.signs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--sheet-sunken);
+  color: var(--ink-muted);
+  font: var(--type-ui-meta);
+}
+.signs button:disabled {
+  opacity: 0.45;
+}
+.signs b {
+  color: var(--ink);
+  font-weight: 600;
 }
 .tools {
   display: flex;

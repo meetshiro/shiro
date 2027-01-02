@@ -267,6 +267,18 @@ export function useComposer(o: {
     input.value?.focus()
   }
 
+  /**
+   * A sign tapped on the row above a touch keyboard, where the signs are two boards away: it opens
+   * its menu as if it had been typed. `/` and `#` head a message, so a draft in the way stays put.
+   */
+  function addSign(sign: '/' | '@' | '#') {
+    if (sign === '@') return addContext()
+    if (draft.value.trim() && openMenu.value === null) return
+    draft.value = sign
+    dismissed.value = null
+    input.value?.focus()
+  }
+
   // ---------------------------------------------------------------- files
 
   /**
@@ -514,6 +526,7 @@ export function useComposer(o: {
     pickSkill,
     pickMention,
     addContext,
+    addSign,
     pending,
     fileNote,
     dropping,

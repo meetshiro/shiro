@@ -92,7 +92,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from 'reka-ui'
-import { useElementSize, useMediaQuery, usePreferredDark } from '@vueuse/core'
+import {
+  useDebounceFn,
+  useElementSize,
+  useEventListener,
+  useMediaQuery,
+  usePreferredDark,
+} from '@vueuse/core'
 import {
   computed,
   nextTick,
@@ -146,6 +152,8 @@ import BesidePane from '../../components/write/BesidePane.vue'
 import BesidePicker from '../../components/write/BesidePicker.vue'
 import SaveTemplateDialog from '../../components/templates/SaveTemplateDialog.vue'
 import MenuSubRow from '../../components/menu/MenuSubRow.vue'
+import PhoneWriteItems from '../../components/write/PhoneWriteItems.vue'
+import PhoneWriteMenu from '../../components/write/PhoneWriteMenu.vue'
 import TemplateMenuItems from '../../components/templates/TemplateMenuItems.vue'
 import SceneEditor, { type SceneCommand } from '../../components/write/SceneEditor.vue'
 import SceneStepper from '../../components/write/SceneStepper.vue'
@@ -212,6 +220,7 @@ import { checkInBook } from '../../onboarding/checklist'
 import { useSettingsAction, type SettingsPlace } from '../../composables/useOpenSettings'
 import { DICTATION_FIX } from '../../dictation/fix'
 import { PHONE } from '../../composables/phoneNav'
+import { usePlaceStore } from '../../stores/place'
 import { turnPage } from '../../composables/viewTransition'
 
 // Write: one scene on the sheet, its title above, the chapter outline at the left edge. Or a
@@ -413,6 +422,7 @@ const editorScene = ref<string | null>(null)
  * is open.
  */
 const scrollOf = new Map<string, number>()
+const placeStore = usePlaceStore()
 const phoneNow = () => typeof matchMedia === 'function' && matchMedia(PHONE).matches
 /** The scroll of the single scene's sheet (not the chapter page's, nor the continuous view's). */
 const sceneScroller = ref<HTMLElement>()
@@ -422,11 +432,45 @@ function keepScroll() {
   const box = sceneScroller.value
   if (id && box && phoneNow()) scrollOf.set(id, box.scrollTop)
 }
+/** The paragraphs of the scene on screen, as the page lays them out. */
+const blocksOf = (box: HTMLElement) =>
+  [...(box.querySelector('.ProseMirror')?.children ?? [])] as HTMLElement[]
+/**
+ * The first scene opened in a book on a phone opens where the writer stopped, on this device or
+ * another (stores/place.ts), else on the last sentence: most visits go on writing. Null for any
+ * scene after it, and for a text the screen holds whole.
+ */
+function resumeTop(id: string, box: HTMLElement): number | null {
+  if (!placeStore.take()) return null
+  const end = box.scrollHeight - box.clientHeight
+  const kept = placeStore.place
+  const el = kept?.scene === id && kept.block >= 0 ? blocksOf(box)[kept.block] : undefined
+  if (el) {
+    const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop
+    return Math.max(0, Math.min(end, top - 72))
+  }
+  const last = blocksOf(box).at(-1)
+  if (!last) return null
+  // The last line two thirds down, room to write under it.
+  const foot = last.getBoundingClientRect().bottom - box.getBoundingClientRect().top + box.scrollTop
+  return Math.max(0, Math.min(end, foot - box.clientHeight * 0.6))
+}
+/** Keeps the paragraph at the top of the screen with the book, as the page comes to rest. */
+function notePlace() {
+  const box = sceneScroller.value
+  const id = loadedId.value
+  if (!box || !id || props.scope) return
+  const edge = box.getBoundingClientRect().top + 72
+  const blocks = blocksOf(box)
+  const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 4
+  placeStore.set(id, atEnd ? -1 : blocks.findIndex((b) => b.getBoundingClientRect().bottom > edge))
+}
+useEventListener(sceneScroller, 'scroll', useDebounceFn(notePlace, 400), { passive: true })
 /** A scene just opened on a phone: back where the writer left it, or at its top. */
 function placeOpened(id: string | null) {
   const box = sceneScroller.value
   if (!box || !phoneNow()) return
-  const top = (id && scrollOf.get(id)) || 0
+  const top = (id && (scrollOf.get(id) ?? resumeTop(id, box))) || 0
   box.scrollTop = top
   // Again once the text is laid out: the sheet may not have its full height yet.
   requestAnimationFrame(() => {
@@ -576,7 +620,7 @@ async function load(id: string | null) {
   loadsRunning++
   let loaded: { body: string; recovered: boolean } | null = null
   try {
-    if (id) loaded = await session.load(id)
+    if (id) [loaded] = await Promise.all([session.load(id), phoneNow() ? placeStore.ready() : null])
     else await session.flush()
   } finally {
     loadsRunning--
@@ -3233,6 +3277,7 @@ onBeforeUnmount(() => saveStatus.publish(null))
           @new-part="newFromOutline('part')"
         />
         <template v-if="chapterId">
+          <PhoneWriteMenu panel />
           <div class="ms chapter-ms">
             <PartPage
               v-if="partId"
@@ -3255,6 +3300,7 @@ onBeforeUnmount(() => saveStatus.publish(null))
           </div>
         </template>
         <template v-else-if="scope">
+          <PhoneWriteMenu v-if="!bookMenuScene" panel />
           <Teleport v-if="bookMenuScene" to="#write-title-tools" defer>
             <span class="title-tools">
               <DropdownMenuRoot>
@@ -3273,6 +3319,7 @@ onBeforeUnmount(() => saveStatus.publish(null))
                     :side-offset="6"
                     @close-auto-focus="onMenuClosed"
                   >
+                    <PhoneWriteItems panel />
                     <DropdownMenuItem
                       class="shiro-menu-item with-icon"
                       data-testid="bookmark"
@@ -3385,6 +3432,7 @@ onBeforeUnmount(() => saveStatus.publish(null))
                             :side-offset="6"
                             @close-auto-focus="onMenuClosed"
                           >
+                            <PhoneWriteItems panel />
                             <DropdownMenuItem
                               v-if="loadedId"
                               class="shiro-menu-item with-icon"

@@ -65,10 +65,9 @@ const messages: typeof en = {
     allBooks: 'すべての作品',
     phoneNav: {
       book: '作品のページ',
-      tools: 'ツール',
-      sprint: 'スプリント',
+      panel: 'メモとコメント',
+      settings: '設定',
       mode: 'モード',
-      count: '語数',
       continue: '続ける',
     },
     goal: '今日は{done}/{target}語',
@@ -98,6 +97,7 @@ const messages: typeof en = {
     resizeList: 'リストの幅',
   },
   shiro: {
+    signs: { commands: 'コマンド', context: 'シーンと項目', skills: 'スキル' },
     ask: {
       label: 'Shiroに聞く',
       unread: 'Shiroに聞く（返信があります）',

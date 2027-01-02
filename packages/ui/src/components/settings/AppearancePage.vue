@@ -331,6 +331,10 @@ input[type='range'] {
 .row.wrap {
   flex-wrap: wrap;
 }
+/* The note keeps a readable line: the choices go under it rather than squeeze it. */
+.row.wrap > div:first-child {
+  flex: 1 1 220px;
+}
 .swatch {
   width: 12px;
   height: 12px;

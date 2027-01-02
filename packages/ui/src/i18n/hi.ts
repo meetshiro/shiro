@@ -66,10 +66,9 @@ const messages: typeof en = {
     allBooks: 'सभी किताबें',
     phoneNav: {
       book: 'किताब का पेज',
-      tools: 'टूल',
-      sprint: 'स्प्रिंट',
+      panel: 'नोट और टिप्पणियाँ',
+      settings: 'सेटिंग',
       mode: 'मोड',
-      count: 'गिनती',
       continue: 'जारी रखें',
     },
     goal: 'आज {target} में से {done} शब्द',
@@ -99,6 +98,7 @@ const messages: typeof en = {
     resizeList: 'सूची की चौड़ाई',
   },
   shiro: {
+    signs: { commands: 'कमांड', context: 'सीन और एंट्री', skills: 'स्किल' },
     ask: {
       label: 'Shiro से पूछें',
       unread: 'Shiro से पूछें, एक जवाब आपका इंतज़ार कर रहा है',

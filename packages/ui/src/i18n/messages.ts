@@ -2,6 +2,7 @@ import { createI18n } from 'vue-i18n'
 import { countCharacters } from './characters'
 import type en from './en'
 import { detectLocale, i18nOptions, LOCALES, type Locale } from './locale'
+import { TOUCH, touchWords } from './touch'
 
 // The interface's strings, one file per language, each loaded when it is first needed: the app
 // starts with the language it shows, and fetches a book's language when it writes names into that
@@ -43,6 +44,8 @@ const listeners = new Set<(locale: Locale, m: Messages) => void>()
 let sceneWord: 'scene' | 'section' = 'scene'
 /** What the open book's length is counted in: a Japanese one's is its characters. */
 let countUnit: 'words' | 'characters' = 'words'
+/** On a touch screen the strings say tap and device (touch.ts). Read once: a device keeps its kind. */
+const touch = typeof matchMedia === 'function' && matchMedia(TOUCH).matches
 /** The strings made for a book, by language and by what it asks for. */
 const made = new Map<string, Messages>()
 
@@ -54,7 +57,7 @@ function shown(locale: Locale): Messages | undefined {
   const m = messages[locale]
   const sections = sceneWord === 'section' ? sectionStrings[locale] : undefined
   const characters = locale === 'ja' && countUnit === 'characters'
-  if (!m || (!sections && !characters)) return m
+  if (!m || (!sections && !characters && !touch)) return m
   const id = `${locale} ${sections ? 'section' : 'scene'} ${characters ? 'characters' : 'words'}`
   let merged = made.get(id)
   if (!merged) {
@@ -71,6 +74,7 @@ function shown(locale: Locale): Messages | undefined {
       if (typeof at[last] === 'string') at[last] = text
     }
     if (characters) merged = countCharacters(merged)
+    if (touch) merged = touchWords(locale, merged)
     made.set(id, merged)
   }
   return merged

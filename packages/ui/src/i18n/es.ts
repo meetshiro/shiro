@@ -65,10 +65,9 @@ const messages: typeof en = {
     allBooks: 'Todos los libros',
     phoneNav: {
       book: 'Página del libro',
-      tools: 'Herramientas',
-      sprint: 'Sprint',
+      panel: 'Notas y comentarios',
+      settings: 'Ajustes',
       mode: 'Modo',
-      count: 'Recuento',
       continue: 'Seguir',
     },
     goal: '{done} de {target} palabras hoy',
@@ -98,6 +97,7 @@ const messages: typeof en = {
     resizeList: 'Ancho de la lista',
   },
   shiro: {
+    signs: { commands: 'Comandos', context: 'Escenas y fichas', skills: 'Habilidades' },
     ask: {
       label: 'Preguntar a Shiro',
       unread: 'Preguntar a Shiro, hay una respuesta esperando',
