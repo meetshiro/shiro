@@ -345,6 +345,12 @@ watch(
     // Beside the text, from whichever scene the drawer shows: in a view of several scenes it
     // follows the scroll, not the scene loaded first.
     if (r.kind === 'beside') {
+      // A phone has no pane: the take opens in place of the scene's text instead.
+      if (phoneNow()) {
+        if (!props.scope && loadedId.value !== r.scene) void desk.open(r.scene)
+        void altStore.open(r.scene, r.alternative)
+        return
+      }
       setPin({ kind: 'alternative', scene: r.scene, alternative: r.alternative })
       return
     }
@@ -2342,7 +2348,7 @@ useShortcuts(
     'split-here': () => (props.scope ? continuous.value : editor.value)?.split(),
     save: () => void flushAll(),
     snapshot: () => void takeSnapshot(here()),
-    beside: () => (picking.value = 'beside'),
+    beside: () => !phone.value && (picking.value = 'beside'),
     'read-aloud': () => reading.toggle(),
     dictate: () => toggleDictation(),
     'mode-suggest': () => writeWay.toggleSuggest(),
@@ -2386,9 +2392,12 @@ watch(
     else if (c?.name === 'read-book') void reading.read('book')
     else if (c?.name === 'clean-images') void findUnusedImages()
     else if (c?.name === 'dictate') toggleDictation()
-    else if (c?.name === 'open-beside') picking.value = 'beside'
-    else if (c?.name === 'beside-this') keepBeside()
-    else if (c?.name === 'close-beside') setPin(null)
+    else if (c?.name === 'open-beside' || c?.name === 'beside-this') {
+      // No pane on a phone.
+      if (phone.value) return
+      if (c.name === 'open-beside') picking.value = 'beside'
+      else keepBeside()
+    } else if (c?.name === 'close-beside') setPin(null)
     else if (c?.name === 'compare-pass') void comparePass()
     else if (c?.name === 'site-copy') void openSiteCopy()
     else if (c?.name === 'markers' || c?.name === 'stash') ui.openSection(c.name)
@@ -2556,7 +2565,7 @@ function openInTab(id: string) {
 }
 /** A tab dragged over the text: a scene, note or entry can drop into the pane. */
 const dropping = computed(() => {
-  if (ui.focus) return false
+  if (ui.focus || phone.value) return false
   if (itemDrag.active && itemDrag.item) return !!itemBeside(itemDrag.item)
   const key = desk.dragging.value
   return !!key && !!besideOf(key)
@@ -2946,7 +2955,7 @@ async function compareAlternatives(scene: string, picked: string) {
   else setPin({ kind: 'alternative', scene, alternative: take.id, compare: true })
 }
 /** No pane on a phone: Compare opens in a window there. */
-const phone = ref(false)
+const phone = ref(phoneNow())
 let phoneQuery: MediaQueryList | undefined
 const onPhone = () => (phone.value = !!phoneQuery?.matches)
 onMounted(() => {
@@ -3718,39 +3727,45 @@ onBeforeUnmount(() => saveStatus.publish(null))
                                 t('shiro.lock.book')
                               }}</DropdownMenuItem
                             >
-                            <DropdownMenuSeparator class="shiro-menu-sep" />
-                            <DropdownMenuLabel class="shiro-menu-label">{{
-                              t('write.menuGroups.pane')
-                            }}</DropdownMenuLabel>
-                            <DropdownMenuItem
-                              class="shiro-menu-item with-icon"
-                              data-testid="open-beside"
-                              @select="ui.run('open-beside')"
-                              ><IconColumns2 :size="16" :stroke-width="1.8" aria-hidden="true" />{{
-                                t('beside.openBeside')
-                              }}<span class="keys-hint">{{
-                                shortcuts.show('beside', platform.mac)
-                              }}</span></DropdownMenuItem
-                            >
-                            <DropdownMenuItem
-                              class="shiro-menu-item with-icon"
-                              @select="ui.run('beside-this')"
-                              ><IconPanelRight
-                                :size="16"
-                                :stroke-width="1.8"
-                                aria-hidden="true"
-                              />{{ t('beside.keepThis') }}</DropdownMenuItem
-                            >
-                            <DropdownMenuItem
-                              v-if="besideOpen"
-                              class="shiro-menu-item with-icon"
-                              @select="ui.run('close-beside')"
-                              ><IconPanelRightClose
-                                :size="16"
-                                :stroke-width="1.8"
-                                aria-hidden="true"
-                              />{{ t('beside.close') }}</DropdownMenuItem
-                            >
+                            <!-- No pane on a phone: it has room for one text. -->
+                            <template v-if="!phone">
+                              <DropdownMenuSeparator class="shiro-menu-sep" />
+                              <DropdownMenuLabel class="shiro-menu-label">{{
+                                t('write.menuGroups.pane')
+                              }}</DropdownMenuLabel>
+                              <DropdownMenuItem
+                                class="shiro-menu-item with-icon"
+                                data-testid="open-beside"
+                                @select="ui.run('open-beside')"
+                                ><IconColumns2
+                                  :size="16"
+                                  :stroke-width="1.8"
+                                  aria-hidden="true"
+                                />{{ t('beside.openBeside')
+                                }}<span class="keys-hint">{{
+                                  shortcuts.show('beside', platform.mac)
+                                }}</span></DropdownMenuItem
+                              >
+                              <DropdownMenuItem
+                                class="shiro-menu-item with-icon"
+                                @select="ui.run('beside-this')"
+                                ><IconPanelRight
+                                  :size="16"
+                                  :stroke-width="1.8"
+                                  aria-hidden="true"
+                                />{{ t('beside.keepThis') }}</DropdownMenuItem
+                              >
+                              <DropdownMenuItem
+                                v-if="besideOpen"
+                                class="shiro-menu-item with-icon"
+                                @select="ui.run('close-beside')"
+                                ><IconPanelRightClose
+                                  :size="16"
+                                  :stroke-width="1.8"
+                                  aria-hidden="true"
+                                />{{ t('beside.close') }}</DropdownMenuItem
+                              >
+                            </template>
                             <!-- Last, set apart, as on every scene's menu. -->
                             <template v-if="mayTrashHere(loadedId)">
                               <DropdownMenuSeparator class="shiro-menu-sep" />

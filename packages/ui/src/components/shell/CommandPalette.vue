@@ -446,13 +446,18 @@ const commands = computed<Item[]>(() => {
             },
           ]
         : []),
-      {
-        id: 'open-beside',
-        group: 'commands',
-        label: t('beside.openBeside'),
-        keys: k('beside'),
-        run: () => void inLens(['write'], 'open-beside'),
-      },
+      // No pane beside the text on a phone.
+      ...(phone.value
+        ? []
+        : [
+            {
+              id: 'open-beside',
+              group: 'commands' as const,
+              label: t('beside.openBeside'),
+              keys: k('beside'),
+              run: () => void inLens(['write'], 'open-beside'),
+            },
+          ]),
       {
         id: 'new-tab',
         group: 'commands',
@@ -1460,14 +1465,18 @@ function actionItems(item: Item, q: string): Item[] {
       icon: PanelTop,
       run: () => void tabs.open(key, { newTab: true }),
     },
-    {
-      id: 'act-beside',
-      group: 'actions',
-      label: t('palette.act.beside'),
-      icon: Columns2,
-      keys: `${mod.value} ↵`,
-      run: () => tabs.openBeside(key),
-    },
+    ...(phone.value
+      ? []
+      : [
+          {
+            id: 'act-beside',
+            group: 'actions' as const,
+            label: t('palette.act.beside'),
+            icon: Columns2,
+            keys: `${mod.value} ↵`,
+            run: () => tabs.openBeside(key),
+          },
+        ]),
     {
       id: 'act-star',
       group: 'actions',
@@ -1904,7 +1913,7 @@ function choose(i: number, beside = false) {
   // Offered when the list was drawn, refused now: the book began to be made or kept meanwhile.
   if (!item || !offered(item)) return
   if (item.stay) return item.run()
-  if (beside && item.target) {
+  if (beside && item.target && !phone.value) {
     close()
     tabs.openBeside(keyOf(item.target))
     return

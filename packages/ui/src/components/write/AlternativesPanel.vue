@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useBesideAllowed } from '../../composables/phoneNav'
 import CompareInDrawer from './CompareInDrawer.vue'
 import { ALTERNATIVES_LIMIT, type Alternative } from '@shiro/core'
 import {
@@ -48,6 +49,8 @@ const props = defineProps<{
   canSuggest?: boolean
 }>()
 const emit = defineEmits<{ open: [id: string]; say: [text: string] }>()
+/** No pane beside the text on a phone. */
+const paneOk = useBesideAllowed()
 const { t, n, d } = useI18n()
 const { asking, askOpen, ask, confirmAsk } = useConfirm()
 const alts = useAlternativesStore()
@@ -332,7 +335,7 @@ const when = (at: string) => d(new Date(at), 'short')
               <DropdownMenuPortal>
                 <DropdownMenuContent class="shiro-menu" align="end" :side-offset="4">
                   <MenuRow
-                    v-if="!a.inBook"
+                    v-if="!a.inBook && paneOk"
                     :icon="PanelRight"
                     :label="t('alternatives.openBeside')"
                     data-testid="alternative-beside"

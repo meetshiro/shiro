@@ -392,6 +392,8 @@ export function useDeskTabs() {
     const what = besideOf(key)
     const id = project.value
     if (!what || !id) return
+    // No pane on a phone: it opens in place instead.
+    if (phone.value) return void show(key)
     ui.pin(id, what)
     const c = current.value
     if (c && c !== key && lensOfTab(c) === 'write') return

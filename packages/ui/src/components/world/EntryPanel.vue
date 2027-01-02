@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useBesideAllowed } from '../../composables/phoneNav'
 import AiMark from '../base/AiMark.vue'
 import {
   factsOf,
@@ -83,6 +84,8 @@ const isPlace = computed(() => props.entry.kind === 'place')
 const starred = computed(() => bookmarks.has({ kind: 'entry', id: props.entry.id }))
 const locked = computed(() => props.entry.data.locked === true)
 const said = ref('')
+/** No pane beside the text on a phone. */
+const paneOk = useBesideAllowed()
 function pinInWrite() {
   if (!workspace.currentId) return
   ui.pin(workspace.currentId, { kind: 'entry', id: props.entry.id })
@@ -505,6 +508,7 @@ async function step(e: KeyboardEvent) {
           />
         </IconButton>
         <IconButton
+          v-if="paneOk"
           :label="t('beside.pinInWrite')"
           :size="28"
           data-testid="panel-pin"
