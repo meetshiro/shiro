@@ -86,14 +86,9 @@ const keys = (id: string) => shortcuts.show(id, platform.mac)
       </DropdownMenuRadioItem>
     </DropdownMenuRadioGroup>
     <DropdownMenuSeparator class="shiro-menu-sep" />
-    <DropdownMenuLabel class="mode-group">{{
-      t('revise.posture.outside')
-    }}</DropdownMenuLabel>
+    <DropdownMenuLabel class="mode-group">{{ t('revise.posture.outside') }}</DropdownMenuLabel>
   </template>
-  <DropdownMenuRadioGroup
-    :model-value="way"
-    @update:model-value="(v) => pick(v as WriteWay)"
-  >
+  <DropdownMenuRadioGroup :model-value="way" @update:model-value="(v) => pick(v as WriteWay)">
     <DropdownMenuRadioItem
       v-for="w in passes.active ? outside : ways"
       :key="w"

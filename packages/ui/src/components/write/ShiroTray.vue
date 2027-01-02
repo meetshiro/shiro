@@ -237,7 +237,7 @@ defineExpose({ field })
             <ChevronLeft :size="20" aria-hidden="true" />
           </button>
           <AiMark v-else :size="18" class="mark" aria-hidden="true" />
-          <h2>
+          <p class="title">
             {{
               page === 'actions'
                 ? t('inline.actions')
@@ -245,7 +245,7 @@ defineExpose({ field })
                   ? t('tray.options')
                   : title
             }}
-          </h2>
+          </p>
           <button
             v-if="page === 'main'"
             type="button"
@@ -575,7 +575,7 @@ defineExpose({ field })
 .head > .icon:first-child {
   margin-left: -12px;
 }
-.head h2 {
+.head .title {
   flex: 1;
   margin: 0;
   font: var(--type-ui-body);

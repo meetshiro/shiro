@@ -96,7 +96,7 @@ const messages: typeof en = {
     resizeList: 'Breite der Liste',
   },
   shiro: {
-    signs: { commands: 'Befehle', context: 'Szenen und Einträge', skills: 'Skills' },
+    signs: { commands: 'Befehle', context: 'Kontext', skills: 'Skills' },
     ask: {
       label: 'Shiro fragen',
       unread: 'Shiro fragen, eine Antwort wartet',

@@ -96,7 +96,7 @@ const messages: typeof en = {
     resizeList: 'Largeur de la liste',
   },
   shiro: {
-    signs: { commands: 'Commandes', context: 'Scènes et fiches', skills: 'Compétences' },
+    signs: { commands: 'Commandes', context: 'Contexte', skills: 'Compétences' },
     ask: {
       label: 'Demander à Shiro',
       unread: 'Demander à Shiro, une réponse vous attend',
@@ -626,8 +626,8 @@ const messages: typeof en = {
     back: 'Retour',
     close: 'Fermer',
     options: 'Options',
-    next: 'Que se passe-t-il ensuite ? (facultatif)',
-    how: 'Que faut-il changer ?',
+    next: 'Que se passe-t-il ensuite\u202f? (facultatif)',
+    how: 'Que faut-il changer\u202f?',
     takes: 'Versions',
     writing: 'Écriture en cours…',
     of: '{n} sur {total}',

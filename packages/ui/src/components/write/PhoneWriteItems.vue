@@ -42,8 +42,7 @@ function count(e: Event) {
       class="shiro-menu-item with-icon"
       data-testid="phone-panel"
       @select="ui.scenePage = true"
-      ><PanelRight :size="16" :stroke-width="1.8" aria-hidden="true" />{{
-        t('shell.phoneNav.panel')
+      ><PanelRight :size="16" :stroke-width="1.8" aria-hidden="true" />{{ t('shell.phoneNav.panel')
       }}<span v-if="open" class="mono-count">{{ n(open) }}</span></DropdownMenuItem
     >
     <DropdownMenuItem

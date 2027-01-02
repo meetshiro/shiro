@@ -23,7 +23,10 @@ test.describe('upright', () => {
     const sheet = (await page.locator('section.sheet').boundingBox())!
     expect(sheet.width).toBeGreaterThan(660)
     await shot(page, 'ipad-write')
-    await page.getByRole('button', { name: /Ask Shiro/ }).first().click()
+    await page
+      .getByRole('button', { name: /Ask Shiro/ })
+      .first()
+      .click()
     await expect(panel(page)).toBeVisible()
     expect((await panel(page).boundingBox())!.width).toBeLessThanOrEqual(420)
     await page.waitForTimeout(400)
@@ -31,7 +34,10 @@ test.describe('upright', () => {
     await page.getByTestId('panel-shade').click({ position: { x: 200, y: 600 } })
     await expect(panel(page)).toHaveCount(0)
     // Opened, it is there next time: the choice is this device's.
-    await page.getByRole('button', { name: /Ask Shiro/ }).first().click()
+    await page
+      .getByRole('button', { name: /Ask Shiro/ })
+      .first()
+      .click()
     await page.waitForTimeout(600)
     await page.reload()
     await expect(panel(page)).toBeVisible()

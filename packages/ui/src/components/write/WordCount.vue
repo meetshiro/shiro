@@ -90,9 +90,7 @@ const sprintStore = useSprintStore()
  * The sprint lives in Focus's menu (pick 3B): in the header only while one runs, or while its setup
  * is open (it anchors the setup's popover).
  */
-const sprintShown = computed(
-  () => sprintOpen.value || !!(sprintStore.here && sprintStore.run),
-)
+const sprintShown = computed(() => sprintOpen.value || !!(sprintStore.here && sprintStore.run))
 const phone = useMediaQuery('(max-width: 699px)')
 /**
  * On a phone the count is not under the text but in the header's ⋯ menu (phoneCount), with the

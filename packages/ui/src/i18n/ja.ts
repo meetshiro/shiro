@@ -97,7 +97,7 @@ const messages: typeof en = {
     resizeList: 'リストの幅',
   },
   shiro: {
-    signs: { commands: 'コマンド', context: 'シーンと項目', skills: 'スキル' },
+    signs: { commands: 'コマンド', context: 'コンテキスト', skills: 'スキル' },
     ask: {
       label: 'Shiroに聞く',
       unread: 'Shiroに聞く（返信があります）',

@@ -97,7 +97,7 @@ const messages: typeof en = {
     resizeList: 'Ancho de la lista',
   },
   shiro: {
-    signs: { commands: 'Comandos', context: 'Escenas y fichas', skills: 'Habilidades' },
+    signs: { commands: 'Comandos', context: 'Contexto', skills: 'Habilidades' },
     ask: {
       label: 'Preguntar a Shiro',
       unread: 'Preguntar a Shiro, hay una respuesta esperando',

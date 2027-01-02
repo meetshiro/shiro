@@ -94,7 +94,7 @@ export default {
     resizeList: 'Width of the list',
   },
   shiro: {
-    signs: { commands: 'Commands', context: 'Scenes and entries', skills: 'Skills' },
+    signs: { commands: 'Commands', context: 'Context', skills: 'Skills' },
     ask: {
       label: 'Ask Shiro',
       unread: 'Ask Shiro, a reply is waiting',

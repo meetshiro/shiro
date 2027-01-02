@@ -45,7 +45,11 @@ for (const width of [375, 393])
       await page.addInitScript((l) => {
         localStorage.setItem(
           'shiro.ui',
-          JSON.stringify({ locale: l, theme: 'paper', editor: { view: 'scene', viewChosen: true } }),
+          JSON.stringify({
+            locale: l,
+            theme: 'paper',
+            editor: { view: 'scene', viewChosen: true },
+          }),
         )
       }, locale)
       const bad: Record<string, string[]> = {}

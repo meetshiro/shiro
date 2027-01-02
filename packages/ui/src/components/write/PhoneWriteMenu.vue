@@ -26,7 +26,9 @@ const phone = useMediaQuery(PHONE)
       </DropdownMenuTrigger>
       <DropdownMenuPortal>
         <DropdownMenuContent class="shiro-menu" align="end" :side-offset="6">
-          <PhoneWriteItems :panel="panel"><template #end><span /></template></PhoneWriteItems>
+          <PhoneWriteItems :panel="panel"
+            ><template #end><span /></template
+          ></PhoneWriteItems>
         </DropdownMenuContent>
       </DropdownMenuPortal>
     </DropdownMenuRoot>

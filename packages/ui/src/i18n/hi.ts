@@ -98,7 +98,7 @@ const messages: typeof en = {
     resizeList: 'सूची की चौड़ाई',
   },
   shiro: {
-    signs: { commands: 'कमांड', context: 'सीन और एंट्री', skills: 'स्किल' },
+    signs: { commands: 'कमांड', context: 'संदर्भ', skills: 'स्किल' },
     ask: {
       label: 'Shiro से पूछें',
       unread: 'Shiro से पूछें, एक जवाब आपका इंतज़ार कर रहा है',

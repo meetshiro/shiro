@@ -185,10 +185,7 @@ test('below 700px one line heads the sheet, ‹ opens the book’s page, and not
   await expect(menu.getByTestId('posture-read')).toBeVisible()
   await menu.getByTestId('phone-panel').click()
   await expect(page.getByTestId('scene-page')).toBeVisible()
-  await page
-    .getByTestId('scene-page')
-    .getByRole('button', { name: 'Close the side panel' })
-    .click()
+  await page.getByTestId('scene-page').getByRole('button', { name: 'Close the side panel' }).click()
   await expect(page.getByTestId('scene-page')).toHaveCount(0)
 
   await back.click()

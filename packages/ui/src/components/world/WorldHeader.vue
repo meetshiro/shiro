@@ -84,7 +84,12 @@ function openSettings() {
         </DropdownMenuContent>
       </DropdownMenuPortal>
     </DropdownMenuRoot>
-    <div v-else-if="books.length > 1" class="asof" role="radiogroup" :aria-label="t('world.factsAsOf')">
+    <div
+      v-else-if="books.length > 1"
+      class="asof"
+      role="radiogroup"
+      :aria-label="t('world.factsAsOf')"
+    >
       <span class="label">{{ t('world.factsAsOf') }}</span>
       <button
         v-for="(b, i) in books"

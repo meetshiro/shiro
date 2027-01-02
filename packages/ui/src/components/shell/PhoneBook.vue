@@ -89,10 +89,7 @@ const streakLine = computed(() => {
     ? t('goals.streak', { n: r.days.days }, r.days.days)
     : ''
 })
-const nameOf = (l: Lens) =>
-  l === 'world' || l === 'research'
-    ? props.notebook
-    : t(`lens.${l}`)
+const nameOf = (l: Lens) => (l === 'world' || l === 'research' ? props.notebook : t(`lens.${l}`))
 
 /** Starred opens in place under its row, as the rail's star opens its list beside it. */
 const starredOpen = ref(false)
