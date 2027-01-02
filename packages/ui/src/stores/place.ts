@@ -46,6 +46,8 @@ export const usePlaceStore = defineStore('place', () => {
     taken = true
     return first
   }
+  /** The writer asked to go on writing (Continue): the next scene shown takes the caret, and the keys. */
+  const writing = ref(false)
   /** Resolves once the open book's file was read (or had none). */
   let read: Promise<void> = Promise.resolve()
   let timer: ReturnType<typeof setTimeout> | null = null
@@ -102,5 +104,5 @@ export const usePlaceStore = defineStore('place', () => {
     timer = setTimeout(() => void flush(), WRITE_AFTER)
   }
 
-  return { place, take, ready: () => read, set, flush }
+  return { place, writing, take, ready: () => read, set, flush }
 })

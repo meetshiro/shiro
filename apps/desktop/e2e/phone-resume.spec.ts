@@ -32,3 +32,25 @@ test('a book opens on the last sentence, then where the writer left it', async (
   await expect.poll(scroll).toBeGreaterThan(200)
   expect(await scroll()).toBeLessThan(400)
 })
+
+test('Continue opens the scene with its caret in, ready to type', async ({ page }) => {
+  await seedTouch(page)
+  const focused = () =>
+    page.evaluate(() => !!document.activeElement?.closest('.scene-editor .ProseMirror'))
+
+  // Opened from anywhere else, the text waits for a tap: no keyboard over what the writer reads.
+  await page.goto('/#/p/sample/write?scene=SAMPLE0101')
+  await expect(page.locator('.scene-editor .ProseMirror').first()).toBeVisible()
+  await page.waitForTimeout(600)
+  expect(await focused()).toBe(false)
+
+  await page.getByTestId('phone-back').click()
+  await page.locator('.phone-book .continue').click()
+  await expect.poll(focused).toBe(true)
+  await page.keyboard.insertText(' Typed at once.')
+  await expect(page.getByText('Typed at once.')).toBeVisible()
+
+  await page.goto('/#/')
+  await page.getByRole('button', { name: 'Continue writing', exact: true }).click()
+  await expect.poll(focused).toBe(true)
+})

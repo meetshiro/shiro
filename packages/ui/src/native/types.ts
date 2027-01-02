@@ -35,6 +35,13 @@ export interface NativeApp {
    * heard by its id, since the system takes its keys before the page sees them.
    */
   keys: { set(keys: NativeKey[]): void; listen(run: (id: string) => void): () => void }
+  /**
+   * What Shiro adds to the system's own menu over selected text (Copy, Look Up), each by the id of the
+   * shortcut it stands for, heard through `keys`. Empty when nothing of Shiro's is selected.
+   */
+  selectionMenu?(items: { id: string; title: string }[]): void
+  /** The next caret the page puts in a text may open the keyboard, as no finger tapped the text. */
+  keyboard?(): void
   /** Pages photographed with the document camera, and their text read on the phone. */
   scan(): Promise<NativeScan | null>
   /** A note written with Apple Pencil or a finger, and its text read on the phone. */

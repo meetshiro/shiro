@@ -1968,6 +1968,38 @@ function onSelection() {
   viewTimer = setTimeout(emitView, 120)
 }
 /**
+ * The phone's own menu over selected words (Copy, Look Up) has Shiro's two as well, while the words
+ * are this text's. A command picked there comes back by its id.
+ */
+const native = backend.native
+if (native?.selectionMenu) {
+  const offered = computed(() =>
+    bar.value
+      ? [
+          ...(props.noShiro || ui.focus
+            ? []
+            : [{ id: 'selection-ask', title: t('shiro.selection.ask') }]),
+          ...(canComment.value && !ui.focus
+            ? [{ id: 'selection-comment', title: t('comments.comment') }]
+            : []),
+        ]
+      : [],
+  )
+  watch(
+    () => offered.value.map((o) => o.id).join(),
+    () => native.selectionMenu!(offered.value),
+  )
+  const stop = native.keys.listen((id) => {
+    if (!bar.value) return
+    if (id === 'selection-ask') ask()
+    else if (id === 'selection-comment') comment()
+  })
+  onBeforeUnmount(() => {
+    stop()
+    if (offered.value.length) native.selectionMenu!([])
+  })
+}
+/**
  * The part of the window where the text shows: the scrolling column, less the sheet's floating
  * header (its scroll padding), inside the window.
  */
@@ -3960,6 +3992,16 @@ defineExpose({
   moveMoment: (section: string | null, from: number, to: number) =>
     !!editor.value && typable.value && moveMoment(editor.value.view, section, from, to),
   focus: (pos: 'start' | 'end' = 'end') => editor.value?.commands.focus(pos),
+  /** The caret at the end of a paragraph, counted from 0; of the text for -1. */
+  focusBlock(block: number) {
+    const ed = editor.value
+    if (!ed) return
+    const { doc } = ed.state
+    if (block < 0 || block >= doc.childCount) return void ed.commands.focus('end')
+    let end = 0
+    for (let i = 0; i <= block; i++) end += doc.child(i).nodeSize
+    ed.commands.focus(Math.max(1, end - 1))
+  },
   find,
   findStep,
   toggleIndex: () => (indexing.value = !indexing.value),

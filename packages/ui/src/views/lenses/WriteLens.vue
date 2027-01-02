@@ -479,6 +479,25 @@ function placeOpened(id: string | null) {
   })
 }
 /**
+ * Continue asked to go on writing: once the scene is there, the caret goes where the writer stopped.
+ * The app's shell lets that open the keyboard (native.keyboard); a browser shows it at the first tap.
+ */
+watch(
+  () => placeStore.writing && !!loadedId.value && !!editor.value && route.query.book !== '1',
+  (on) => {
+    if (!on) return
+    // After the page is laid out and back at its place, which the caret must not move.
+    setTimeout(() => {
+      if (!placeStore.writing) return
+      placeStore.writing = false
+      if (locked.value || props.scope || !phoneNow()) return
+      const kept = placeStore.place
+      editor.value?.focusBlock(kept?.scene === loadedId.value ? kept.block : -1)
+    }, 80)
+  },
+  { flush: 'post' },
+)
+/**
  * Which way a phone turns from one scene to another: forward when the new one comes later in the
  * book. None off a phone, in a chapter or the whole book, or for a scene not in the book's order.
  */

@@ -17,6 +17,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useBookmarks } from '../../composables/useBookmarks'
 import { useWaitingReview } from '../../composables/useWaitingReview'
+import { useBackend } from '../../backend/types'
 import { useAccountStore } from '../../stores/account'
 import { useForYouStore } from '../../stores/forYou'
 import { useInboxStore } from '../../stores/inbox'
@@ -62,6 +63,7 @@ const inbox = useInboxStore()
 const forYou = useForYouStore()
 const account = useAccountStore()
 const place = usePlaceStore()
+const native = useBackend().native
 const { store: bookmarks, open: openBookmark } = useBookmarks()
 
 const words = computed(() => {
@@ -110,6 +112,13 @@ const LISTEN = [
   ['read-chapter', 'read.readChapter'],
   ['read-book', 'read.readBook'],
 ] as const
+
+/** Continue opens the scene to write in it, its caret in and the keyboard up. */
+function goOn() {
+  place.writing = true
+  native?.keyboard?.()
+  emit('go', 'write')
+}
 
 /** Starred opens in place under its row, as the rail's star opens its list beside it. */
 const starredOpen = ref(false)
@@ -160,7 +169,7 @@ function openStarred(b: BookmarkItem) {
         class="continue"
         data-lens="write"
         :aria-busy="going === 'write' || undefined"
-        @click="emit('go', 'write')"
+        @click="goOn"
       >
         <LensIcon name="write" />
         <span class="name">{{ t('shell.phoneNav.continue') }}</span>

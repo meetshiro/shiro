@@ -24,6 +24,8 @@ import HomePond from './HomePond.vue'
 import HomeWelcomeOffer from './HomeWelcomeOffer.vue'
 import { useBookOpen } from '../../composables/useBookOpen'
 import type { HomeProject, WriterRun } from '../../composables/useHome'
+import { useBackend } from '../../backend/types'
+import { usePlaceStore } from '../../stores/place'
 import { useRhythmStore } from '../../stores/rhythm'
 import { useWelcomeStore } from '../../stores/welcome'
 import { useExactTime, useRelativeTime } from '../../composables/useRelativeTime'
@@ -252,6 +254,16 @@ const { opening, open: openBook, back } = useBookOpen()
 function write(p: HomeProject) {
   void openBook(p.summary.id, coverBtn.value, () => go(p, 'write', p.activity.summary?.last?.id))
 }
+const place = usePlaceStore()
+const native = useBackend().native
+/** Continue, on a phone: the scene opens to write in it, its caret in and the keyboard up. */
+function goOn(p: HomeProject) {
+  if (phone.value && p.summary.type !== 'carnet') {
+    place.writing = true
+    native?.keyboard?.()
+  }
+  write(p)
+}
 function open(p: HomeProject, lens: string) {
   void go(p, lens)
 }
@@ -311,7 +323,7 @@ function open(p: HomeProject, lens: string) {
             {{ t('sprint.lastTime', { note: note.note }) }}
           </p>
           <div class="actions">
-            <button type="button" class="shiro-button primary" @click="write(latest)">
+            <button type="button" class="shiro-button primary" @click="goOn(latest)">
               <LensIcon :name="latest.summary.type === 'carnet' ? 'world' : 'write'" :size="16" />{{
                 t('home.openWhereStopped')
               }}
