@@ -192,9 +192,10 @@ test('below 700px one line heads the sheet, ‹ opens the book’s page, and not
   const book = page.getByTestId('phone-book')
   await expect(book.getByRole('heading', { name: 'Salt and Silence' })).toBeVisible()
   await expect(page).toHaveURL(/book=1/)
-  // The scene to go back to, then the rail's order and groups.
+  // The scene to go back to, Listen, then the rail's order and groups.
   await expect(book.locator('.continue')).toContainText('Salt Flats')
   await expect(book.locator('.place .name')).toHaveText([
+    'Listen',
     'Board',
     'World',
     'Publish',

@@ -822,9 +822,6 @@ const bookTitle = computed(() => props.project?.title ?? '')
                 <ChevronLeft :size="22" :stroke-width="1.8" aria-hidden="true" />
               </button>
               <span v-if="active === 'publish'" class="phone-title">{{ lensLabel(active) }}</span>
-              <!-- A page can name itself here, so its own big title gives the screen back
-                   (the relationship map). -->
-              <span id="phone-lead" class="phone-lead" />
             </template>
             <slot name="header" />
             <PresenceStack v-if="project && !pageFaces" />
@@ -1740,16 +1737,6 @@ const bookTitle = computed(() => props.project?.title ?? '')
   white-space: nowrap;
   font: var(--type-ui-body-strong);
   color: var(--ink);
-}
-.phone-lead {
-  display: flex;
-  align-items: center;
-  flex: none;
-  max-width: 60%;
-  overflow: hidden;
-}
-.phone-lead:empty {
-  display: none;
 }
 .phone-back:focus-visible {
   outline: 2px solid var(--focus);

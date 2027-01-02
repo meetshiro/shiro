@@ -220,7 +220,7 @@ test.describe('on a phone', () => {
     await page.getByTestId('world-outline').getByRole('link', { name: 'Relationship map' }).click()
     const map = page.getByRole('region', { name: 'Relationship map' })
     // The big title gives its room to the map: the top bar names the page.
-    await expect(page.locator('#phone-lead')).toHaveText('Relationship map')
+    await expect(page.getByTestId('world-place').locator('.name')).toHaveText('Relationship map')
     await expect(map.getByRole('heading', { name: 'Relationship map', level: 1 })).toHaveCSS(
       'width',
       '1px',
