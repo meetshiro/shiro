@@ -78,7 +78,9 @@ function open(name: string) {
         {{ t('world.cast.title', { book: workspace.vault?.project.title }) }}
       </h2>
       <span class="more">{{ t('world.cast.more', { n: notIn }, notIn) }}</span>
-      <button type="button" class="edit" @click="editing = true">{{ t('world.cast.edit') }}</button>
+      <button type="button" class="edit tap-tall" @click="editing = true">
+        {{ t('world.cast.edit') }}
+      </button>
     </header>
     <p v-if="!members.length" class="none">{{ t('world.cast.none') }}</p>
     <ul v-else>
@@ -129,12 +131,14 @@ function open(name: string) {
 }
 header {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 12px;
 }
 h2 {
   margin: 0;
-  flex: 1;
+  /* On a phone the heading keeps a line to itself, the count and Edit under it. */
+  flex: 1 1 220px;
 }
 .more {
   font: var(--type-ui-body);

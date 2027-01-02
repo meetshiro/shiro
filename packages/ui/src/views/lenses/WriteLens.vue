@@ -35,6 +35,7 @@ import {
   markColor,
   markName,
   marksIn,
+  plainProse,
 } from '@shiro/core'
 import {
   applyRules,
@@ -92,7 +93,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from 'reka-ui'
-import { useElementSize, useMediaQuery, usePreferredDark } from '@vueuse/core'
+import {
+  useDebounceFn,
+  useElementSize,
+  useEventListener,
+  useMediaQuery,
+  usePreferredDark,
+} from '@vueuse/core'
 import {
   computed,
   nextTick,
@@ -146,6 +153,8 @@ import BesidePane from '../../components/write/BesidePane.vue'
 import BesidePicker from '../../components/write/BesidePicker.vue'
 import SaveTemplateDialog from '../../components/templates/SaveTemplateDialog.vue'
 import MenuSubRow from '../../components/menu/MenuSubRow.vue'
+import PhoneWriteItems from '../../components/write/PhoneWriteItems.vue'
+import PhoneWriteMenu from '../../components/write/PhoneWriteMenu.vue'
 import TemplateMenuItems from '../../components/templates/TemplateMenuItems.vue'
 import SceneEditor, { type SceneCommand } from '../../components/write/SceneEditor.vue'
 import SceneStepper from '../../components/write/SceneStepper.vue'
@@ -212,6 +221,7 @@ import { checkInBook } from '../../onboarding/checklist'
 import { useSettingsAction, type SettingsPlace } from '../../composables/useOpenSettings'
 import { DICTATION_FIX } from '../../dictation/fix'
 import { PHONE } from '../../composables/phoneNav'
+import { usePlaceStore } from '../../stores/place'
 import { turnPage } from '../../composables/viewTransition'
 
 // Write: one scene on the sheet, its title above, the chapter outline at the left edge. Or a
@@ -413,6 +423,7 @@ const editorScene = ref<string | null>(null)
  * is open.
  */
 const scrollOf = new Map<string, number>()
+const placeStore = usePlaceStore()
 const phoneNow = () => typeof matchMedia === 'function' && matchMedia(PHONE).matches
 /** The scroll of the single scene's sheet (not the chapter page's, nor the continuous view's). */
 const sceneScroller = ref<HTMLElement>()
@@ -422,17 +433,70 @@ function keepScroll() {
   const box = sceneScroller.value
   if (id && box && phoneNow()) scrollOf.set(id, box.scrollTop)
 }
+/** The paragraphs of the scene on screen, as the page lays them out. */
+const blocksOf = (box: HTMLElement) =>
+  [...(box.querySelector('.ProseMirror')?.children ?? [])] as HTMLElement[]
+/**
+ * The first scene opened in a book on a phone opens where the writer stopped, on this device or
+ * another (stores/place.ts), else on the last sentence: most visits go on writing. Null for any
+ * scene after it, and for a text the screen holds whole.
+ */
+function resumeTop(id: string, box: HTMLElement): number | null {
+  if (!placeStore.take()) return null
+  const end = box.scrollHeight - box.clientHeight
+  const kept = placeStore.place
+  const el = kept?.scene === id && kept.block >= 0 ? blocksOf(box)[kept.block] : undefined
+  if (el) {
+    const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop
+    return Math.max(0, Math.min(end, top - 72))
+  }
+  const last = blocksOf(box).at(-1)
+  if (!last) return null
+  // The last line two thirds down, room to write under it.
+  const foot = last.getBoundingClientRect().bottom - box.getBoundingClientRect().top + box.scrollTop
+  return Math.max(0, Math.min(end, foot - box.clientHeight * 0.6))
+}
+/** Keeps the paragraph at the top of the screen with the book, as the page comes to rest. */
+function notePlace() {
+  const box = sceneScroller.value
+  const id = loadedId.value
+  if (!box || !id || props.scope) return
+  const edge = box.getBoundingClientRect().top + 72
+  const blocks = blocksOf(box)
+  const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 4
+  placeStore.set(id, atEnd ? -1 : blocks.findIndex((b) => b.getBoundingClientRect().bottom > edge))
+}
+useEventListener(sceneScroller, 'scroll', useDebounceFn(notePlace, 400), { passive: true })
 /** A scene just opened on a phone: back where the writer left it, or at its top. */
 function placeOpened(id: string | null) {
   const box = sceneScroller.value
   if (!box || !phoneNow()) return
-  const top = (id && scrollOf.get(id)) || 0
+  const top = (id && (scrollOf.get(id) ?? resumeTop(id, box))) || 0
   box.scrollTop = top
   // Again once the text is laid out: the sheet may not have its full height yet.
   requestAnimationFrame(() => {
     if (sceneScroller.value === box) box.scrollTop = top
   })
 }
+/**
+ * Continue asked to go on writing: once the scene is there, the caret goes where the writer stopped.
+ * The app's shell lets that open the keyboard (native.keyboard); a browser shows it at the first tap.
+ */
+watch(
+  () => placeStore.writing && !!loadedId.value && !!editor.value && route.query.book !== '1',
+  (on) => {
+    if (!on) return
+    // After the page is laid out and back at its place, which the caret must not move.
+    setTimeout(() => {
+      if (!placeStore.writing) return
+      placeStore.writing = false
+      if (locked.value || props.scope || !phoneNow()) return
+      const kept = placeStore.place
+      editor.value?.focusBlock(kept?.scene === loadedId.value ? kept.block : -1)
+    }, 80)
+  },
+  { flush: 'post' },
+)
 /**
  * Which way a phone turns from one scene to another: forward when the new one comes later in the
  * book. None off a phone, in a chapter or the whole book, or for a scene not in the book's order.
@@ -576,7 +640,7 @@ async function load(id: string | null) {
   loadsRunning++
   let loaded: { body: string; recovered: boolean } | null = null
   try {
-    if (id) loaded = await session.load(id)
+    if (id) [loaded] = await Promise.all([session.load(id), phoneNow() ? placeStore.ready() : null])
     else await session.flush()
   } finally {
     loadsRunning--
@@ -1558,6 +1622,27 @@ const reading = useReadAloud({
     return i >= 0 ? (all[i + 1] ?? null) : null
   },
   open: openScene,
+  book: () => workspace.vault?.project.title ?? '',
+  title: () => scene.value?.title || t('write.untitled'),
+  after(kind) {
+    const v = workspace.vault
+    if (props.scope || !v) return []
+    const ids = kind === 'book' ? v.scenes().map((s) => s.id) : chapterOf(loadedId.value).scenes
+    // An hour or two of reading: what comes after is taken up when the app is next on screen.
+    let words = 0
+    const out: { id: string; title: string; paragraphs: string[] }[] = []
+    for (const id of ids.slice(ids.indexOf(loadedId.value ?? '') + 1)) {
+      const body = v.bodyOf(id) ?? ''
+      words += v.node(id)?.words ?? 0
+      if (words > 20_000) break
+      out.push({
+        id,
+        title: v.node(id)?.title || t('write.untitled'),
+        paragraphs: plainProse(body).split(/\n+/),
+      })
+    }
+    return out
+  },
   say,
   noVoice: (l) => {
     const name = languageName(l, locale.value)
@@ -2955,7 +3040,7 @@ const pageLevel = computed(() => {
 const isPhone = useMediaQuery('(max-width: 699px)')
 // Where the outline does not fit beside the text (phones, tablets, narrow windows): the scene's place
 // at the left of the header, "Chapter 1 › Salt Flats", opens the outline as a sheet over the text.
-const outlineFolded = useMediaQuery('(max-width: 1199px)')
+const outlineFolded = useMediaQuery('(max-width: 1023px)')
 const placeShown = computed(
   () => !ui.focus && (outlineFolded.value || roomy.value['no-outline']) && !!workspace.vault,
 )
@@ -3233,6 +3318,7 @@ onBeforeUnmount(() => saveStatus.publish(null))
           @new-part="newFromOutline('part')"
         />
         <template v-if="chapterId">
+          <PhoneWriteMenu panel />
           <div class="ms chapter-ms">
             <PartPage
               v-if="partId"
@@ -3255,6 +3341,7 @@ onBeforeUnmount(() => saveStatus.publish(null))
           </div>
         </template>
         <template v-else-if="scope">
+          <PhoneWriteMenu v-if="!bookMenuScene" panel />
           <Teleport v-if="bookMenuScene" to="#write-title-tools" defer>
             <span class="title-tools">
               <DropdownMenuRoot>
@@ -3273,6 +3360,7 @@ onBeforeUnmount(() => saveStatus.publish(null))
                     :side-offset="6"
                     @close-auto-focus="onMenuClosed"
                   >
+                    <PhoneWriteItems panel />
                     <DropdownMenuItem
                       class="shiro-menu-item with-icon"
                       data-testid="bookmark"
@@ -3385,6 +3473,7 @@ onBeforeUnmount(() => saveStatus.publish(null))
                             :side-offset="6"
                             @close-auto-focus="onMenuClosed"
                           >
+                            <PhoneWriteItems panel />
                             <DropdownMenuItem
                               v-if="loadedId"
                               class="shiro-menu-item with-icon"
@@ -4170,7 +4259,7 @@ onBeforeUnmount(() => saveStatus.publish(null))
     <BesidePicker v-model:open="pickerOpen" :current="scope ? null : loadedId" @choose="setPin" />
     <UploadPreview />
     <ReviewPill
-      v-if="waiting.count"
+      v-if="waiting.pill"
       class="write-review"
       :count="waiting.count"
       :index="waiting.index"
@@ -4648,7 +4737,7 @@ onBeforeUnmount(() => saveStatus.publish(null))
   font: var(--type-ui-meta);
   color: var(--ink-muted);
 }
-@media (max-width: 1199px) {
+@media (max-width: 1023px) {
   .outline-ticks {
     display: none;
   }
@@ -4659,15 +4748,21 @@ onBeforeUnmount(() => saveStatus.publish(null))
     position: fixed;
     left: var(--space-4);
     right: var(--space-4);
-    bottom: calc(56px + env(safe-area-inset-bottom, 0) + var(--keyboard-inset, 0px));
+    bottom: calc(
+      56px + env(safe-area-inset-bottom, 0) + var(--keyboard-inset, 0px) + var(--dock-height, 0px)
+    );
     transform: none;
   }
   .au-dock {
     position: fixed;
-    bottom: calc(56px + env(safe-area-inset-bottom, 0) + var(--keyboard-inset, 0px));
+    bottom: calc(
+      56px + env(safe-area-inset-bottom, 0) + var(--keyboard-inset, 0px) + var(--dock-height, 0px)
+    );
   }
   .au-dock.raised {
-    bottom: calc(120px + env(safe-area-inset-bottom, 0) + var(--keyboard-inset, 0px));
+    bottom: calc(
+      120px + env(safe-area-inset-bottom, 0) + var(--keyboard-inset, 0px) + var(--dock-height, 0px)
+    );
   }
   /* On a phone, Notes cover the sheet, and the pane beside waits for a wider screen. */
   .beside-pane {

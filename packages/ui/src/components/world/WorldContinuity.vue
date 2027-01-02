@@ -540,6 +540,7 @@ h2 {
 }
 .tools {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   font: var(--type-ui-body);
@@ -601,6 +602,15 @@ h2 {
   flex: 1;
   font: var(--type-ui-body);
   color: var(--ink-faint);
+}
+/* On a phone each check's name keeps a line to itself, its count and settings under it. */
+@media (max-width: 699px) {
+  .head {
+    flex-wrap: wrap;
+  }
+  .head h2 {
+    flex: 1 0 100%;
+  }
 }
 .severity {
   width: auto;

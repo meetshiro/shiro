@@ -206,7 +206,7 @@ const notes = computed(() => {
                 <button
                   :ref="(el) => setButton(c.id, el)"
                   type="button"
-                  class="keys"
+                  class="keys tap-tall"
                   :class="{ recording: recording === c.id }"
                   :aria-label="
                     recording === c.id

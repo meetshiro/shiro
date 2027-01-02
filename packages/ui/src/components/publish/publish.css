@@ -22,6 +22,15 @@
   flex: 1;
   min-width: 0;
 }
+/* The label keeps room for its words: a wide control goes to a line of its own (base.css, .settings-page). */
+@media (max-width: 699px) {
+  .row {
+    flex-wrap: wrap;
+  }
+  .row > .what:not(:only-child) {
+    flex: 1 1 170px;
+  }
+}
 .row b {
   display: block;
   font: var(--type-ui-body-strong);

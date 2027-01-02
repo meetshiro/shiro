@@ -1455,7 +1455,7 @@ defineExpose({
         <button
           v-if="!book.subtitle && !subtitleOpen"
           type="button"
-          class="add"
+          class="add tap-tall"
           data-testid="title-page-add-subtitle"
           @click="addSubtitle"
         >
@@ -1466,7 +1466,7 @@ defineExpose({
         <button
           v-if="!book.author"
           type="button"
-          class="add"
+          class="add tap-tall"
           data-testid="title-page-add-author"
           @click="toAuthor"
         >

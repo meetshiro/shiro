@@ -818,6 +818,38 @@ textarea.shiro-input {
   }
 }
 
+/* So do the buttons, the selects and the choices of a segmented control: in height only, since they
+   sit side by side. Choices that wrap stay in one rounded track, each line tall enough for a thumb. */
+@media (pointer: coarse) {
+  :where(
+    .shiro-button,
+    .shiro-select,
+    .shiro-segmented button,
+    .ai-action,
+    .model-chip,
+    .lang-pill,
+    .settings-page .action,
+    button.link,
+    a.link
+  ) {
+    position: relative;
+  }
+  .shiro-button:not(.tap, .tap-tall, .tap-wide)::after,
+  .shiro-select::after,
+  .shiro-segmented button::after,
+  :is(.ai-action, .model-chip, .lang-pill, .settings-page .action, button.link, a.link):not(
+      .tap,
+      .tap-tall,
+      .tap-wide
+    )::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: max(100%, var(--touch-target));
+    transform: translateY(-50%);
+  }
+}
+
 /* The select (ShiroSelect), a soft fill that opens a lifted list. */
 .shiro-select {
   display: inline-flex;
@@ -1206,6 +1238,11 @@ textarea.shiro-input {
   :where(.settings-page) .row {
     flex-wrap: wrap;
   }
+  /* The label keeps room for its words: a wide control (three choices) goes to a line of its own
+     under them, a switch stays beside them. */
+  :where(.settings-page) .row > div:first-child:not(:only-child) {
+    flex: 1 1 170px;
+  }
 }
 
 /* Menus (reka-ui dropdowns and the spelling menu). */
@@ -1405,6 +1442,25 @@ textarea.shiro-input {
 .shiro-menu-item.with-icon > .current {
   margin-left: auto;
 }
+/*
+ * A finger leaves no focus ring: the browser shows one on whatever a script focuses (a page's first
+ * button, as Settings opens), though no key was pressed. With a keyboard attached the ring is back at
+ * the first Tab or arrow (`data-keys`, composables/keysSeen.ts). Text fields always keep theirs.
+ */
+@media (hover: none) and (pointer: coarse) {
+  html:not([data-keys])
+    :is(button, a, summary, [role='button'], [role^='menuitem'], [role='tab'], [tabindex]):not(
+      input,
+      textarea,
+      [contenteditable='true']
+    ):focus-visible {
+    outline: none !important;
+  }
+  /* What Shiro offers in the chat is a touch target. */
+  .conversation .shiro-button {
+    min-height: var(--touch-target);
+  }
+}
 @media (hover: none) and (pointer: coarse) {
   .shiro-menu-item > .keys-hint {
     display: none;
@@ -1547,6 +1603,14 @@ textarea.shiro-input {
 .shiro-segmented.small button {
   height: 24px;
   padding: 0 10px;
+}
+@media (pointer: coarse) {
+  .shiro-segmented {
+    border-radius: 20px;
+  }
+  .shiro-segmented:not(.small) button {
+    height: 36px;
+  }
 }
 [data-contrast='high'] .shiro-segmented {
   box-shadow: inset 0 0 0 1px var(--line-control);

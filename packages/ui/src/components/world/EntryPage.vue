@@ -1169,7 +1169,7 @@ async function addMedia(files: File[], as?: 'portrait' | 'cover') {
         <button
           v-if="sceneCount"
           type="button"
-          class="count"
+          class="count tap-tall"
           :aria-label="appears"
           :title="appears"
           data-testid="entry-count-scenes"
@@ -1180,7 +1180,7 @@ async function addMedia(files: File[], as?: 'portrait' | 'cover') {
         <button
           v-if="linkedCount"
           type="button"
-          class="count"
+          class="count tap-tall"
           :aria-label="linkedLine"
           :title="linkedLine"
           data-testid="entry-count-links"
@@ -1192,7 +1192,7 @@ async function addMedia(files: File[], as?: 'portrait' | 'cover') {
       <button
         v-if="!inDrawer"
         type="button"
-        class="more star"
+        class="more star tap-tall"
         :class="{ on: starred }"
         :aria-label="t('bookmarks.add')"
         :aria-pressed="starred"
@@ -1209,7 +1209,7 @@ async function addMedia(files: File[], as?: 'portrait' | 'cover') {
       </button>
       <DropdownMenuRoot>
         <DropdownMenuTrigger
-          class="more"
+          class="more tap"
           :aria-label="t('world.menu', { name: entry.name })"
           data-testid="entry-menu"
         >

@@ -17,6 +17,8 @@ export interface WaitingSource {
   noKeep?: boolean
   /** Shiro wrote these: the pill wears the ensō only while some are counted (docs/design). */
   ai?: boolean
+  /** The one open is read in Shiro's tray, which keeps or discards it: alone, it needs no pill. */
+  tray?: boolean
 }
 
 export const useWaitingStore = defineStore('waiting', () => {
@@ -55,5 +57,8 @@ export const useWaitingStore = defineStore('waiting', () => {
     for (const s of list.value) s.discardAll()
   }
 
-  return { set, count, index, noKeep, ai, step, keepAll, discardAll }
+  /** There is something for the pill to say. */
+  const pill = computed(() => count.value > (list.value.some((s) => s.tray) ? 1 : 0))
+
+  return { set, pill, count, index, noKeep, ai, step, keepAll, discardAll }
 })

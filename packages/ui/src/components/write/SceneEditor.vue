@@ -309,6 +309,7 @@ import { useProseStore } from '../../stores/prose'
 import FindBar from './FindBar.vue'
 import SceneIndex from './SceneIndex.vue'
 import KeyboardBar from './KeyboardBar.vue'
+import { dockHeight, useDock } from '../../composables/useDock'
 import { useKeyboardInset } from '../../composables/useKeyboardInset'
 import FootnotePopover from './FootnotePopover.vue'
 import ImageInsertDialog from './ImageInsertDialog.vue'
@@ -550,7 +551,10 @@ watch(keyboard, (h, was) => {
   if (h > was && focused.value) requestAnimationFrame(() => editor.value?.commands.scrollIntoView())
 })
 const focused = ref(false)
-/** A touch screen: the selection toolbar goes below the selection, clear of the system's menu. */
+/**
+ * A touch screen: the selection toolbar is a row at the foot of the screen, in the place of the row
+ * of writing keys (on the keyboard, or by itself with none), clear of the system's own menu.
+ */
 const touch = typeof matchMedia === 'function' && matchMedia('(hover: none)').matches
 
 const el = ref<HTMLElement>()
@@ -1870,6 +1874,7 @@ const bar = ref<{ x: number; top: number; bottom: number } | null>(null)
 const barEl = ref<HTMLElement>()
 const barAt = ref<{ left: number; top: number; menuUp: boolean; hidden: boolean } | null>(null)
 const barMenuEl = ref<HTMLElement>()
+useDock(barEl, ref(touch))
 /** The toolbar's More menu is open; on a section break, its styles. */
 const barMore = ref(false)
 /**
@@ -1963,6 +1968,38 @@ function onSelection() {
   viewTimer = setTimeout(emitView, 120)
 }
 /**
+ * The phone's own menu over selected words (Copy, Look Up) has Shiro's two as well, while the words
+ * are this text's. A command picked there comes back by its id.
+ */
+const native = backend.native
+if (native?.selectionMenu) {
+  const offered = computed(() =>
+    bar.value
+      ? [
+          ...(props.noShiro || ui.focus
+            ? []
+            : [{ id: 'selection-ask', title: t('shiro.selection.ask') }]),
+          ...(canComment.value && !ui.focus
+            ? [{ id: 'selection-comment', title: t('comments.comment') }]
+            : []),
+        ]
+      : [],
+  )
+  watch(
+    () => offered.value.map((o) => o.id).join(),
+    () => native.selectionMenu!(offered.value),
+  )
+  const stop = native.keys.listen((id) => {
+    if (!bar.value) return
+    if (id === 'selection-ask') ask()
+    else if (id === 'selection-comment') comment()
+  })
+  onBeforeUnmount(() => {
+    stop()
+    if (offered.value.length) native.selectionMenu!([])
+  })
+}
+/**
  * The part of the window where the text shows: the scrolling column, less the sheet's floating
  * header (its scroll padding), inside the window.
  */
@@ -1983,23 +2020,22 @@ function placeBar() {
     barAt.value = null
     return
   }
+  // Docked at the foot of the screen: its menus open upwards.
+  if (touch) return void (barAt.value = { left: 0, top: 0, menuUp: true, hidden: false })
   const w = el.offsetWidth
   const h = el.offsetHeight
   const { width: vw, height: vh } = pageWindow()
   const room = textRoom()
   const left = Math.max(BAR_MARGIN, Math.min(at.x - w / 2, vw - w - BAR_MARGIN))
-  // A touch screen puts it below the selection, clear of the system's own menu.
   const above = at.top - BAR_MARGIN - h
-  const below = at.bottom + (touch ? 44 : BAR_MARGIN)
-  const fitsAbove = !touch && above >= room.top
+  const below = at.bottom + BAR_MARGIN
+  const fitsAbove = above >= room.top
   const fitsBelow = below + h <= room.bottom
   let top: number
   if (fitsAbove) top = above
   else if (fitsBelow) top = below
   // A selection taller than the text on screen: the bar keeps to the edge it is nearest to.
-  else
-    top =
-      !touch && at.top >= room.top ? Math.max(room.top, above) : Math.min(below, room.bottom - h)
+  else top = at.top >= room.top ? Math.max(room.top, above) : Math.min(below, room.bottom - h)
   top = Math.max(BAR_MARGIN, Math.min(top, vh - h - BAR_MARGIN))
   // Scrolled out of sight: the bar waits, hidden, for the selection to come back.
   const hidden = at.bottom <= room.top || at.top >= room.bottom
@@ -3134,31 +3170,18 @@ function closeSlash() {
  * the keyboard's height, or 0 for the menu at the caret.
  */
 const slashDock = computed(() => (touch && focused.value ? keyboard.value : 0))
-// The tray covers the foot of the text: the line with the slash scrolls up to stay just above it.
-watch(
-  () => !!slash.value && slashDock.value > 0,
-  async (docked) => {
-    // The page ends at the tray's top while it is up (AppShell), as it ends at the keyboard bar's.
-    document.documentElement.classList.toggle('slash-tray', docked)
-    if (!docked) return
-    await nextTick()
-    const ed = editor.value
-    const tray = document.querySelector<HTMLElement>('.slash-menu.docked')
-    if (!ed || !tray) return
-    const caret = ed.view.coordsAtPos(ed.state.selection.head)
-    const over = caret.bottom + 12 - tray.getBoundingClientRect().top
-    if (over <= 0) return
-    let box: HTMLElement | null = ed.view.dom.parentElement
-    while (
-      box &&
-      !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))
-    )
-      box = box.parentElement
-    box?.scrollBy({ top: over })
-  },
-)
-onBeforeUnmount(() => {
-  if (slash.value && slashDock.value) document.documentElement.classList.remove('slash-tray')
+// What is docked at the foot of the screen grew (the slash menu's tray, Shiro's): the page ends at its
+// top (AppShell), and the line being written scrolls up to stay just above it.
+watch(dockHeight, async (h, was) => {
+  if (h <= was) return
+  await nextTick()
+  const ed = editor.value
+  if (!ed || ed.isDestroyed) return
+  const { from, to, empty } = ed.state.selection
+  const caret = pageRect(ed.view.coordsAtPos(empty ? from : to))
+  // Clear of the soft edge the text fades out under, too.
+  const over = caret.bottom + 40 - (pageWindow().height - keyboard.value - h)
+  if (over > 0) scroller(ed.view.dom)?.scrollBy({ top: over })
 })
 // The text box keeps the focus while the menu is open; screen readers follow the highlighted row.
 watch(
@@ -3969,6 +3992,16 @@ defineExpose({
   moveMoment: (section: string | null, from: number, to: number) =>
     !!editor.value && typable.value && moveMoment(editor.value.view, section, from, to),
   focus: (pos: 'start' | 'end' = 'end') => editor.value?.commands.focus(pos),
+  /** The caret at the end of a paragraph, counted from 0; of the text for -1. */
+  focusBlock(block: number) {
+    const ed = editor.value
+    if (!ed) return
+    const { doc } = ed.state
+    if (block < 0 || block >= doc.childCount) return void ed.commands.focus('end')
+    let end = 0
+    for (let i = 0; i <= block; i++) end += doc.child(i).nodeSize
+    ed.commands.focus(Math.max(1, end - 1))
+  },
   find,
   findStep,
   toggleIndex: () => (indexing.value = !indexing.value),
@@ -4213,7 +4246,10 @@ defineExpose({
   <Teleport v-if="imageError" to="body">
     <p class="image-error" role="alert">{{ imageError }}</p>
   </Teleport>
-  <Teleport v-if="editor && keyboard && focused && writable && !simple && !slash" to="body">
+  <Teleport
+    v-if="editor && keyboard && focused && writable && !simple && !slash && !inline?.docked && !bar"
+    to="body"
+  >
     <KeyboardBar
       :editor="editor"
       :lang="lang"
@@ -4394,20 +4430,23 @@ defineExpose({
     @pick="pickSlash"
     @close="closeSlash"
   />
-  <Teleport v-if="bar" to="body">
+  <Teleport v-if="bar && !(touch && inline?.docked)" to="body">
     <div
       ref="barEl"
       class="shiro-bar"
+      :class="{ docked: touch }"
       role="toolbar"
       :aria-label="t('shiro.selection.label')"
       :style="
-        barAt
-          ? {
-              left: `${barAt.left}px`,
-              top: `${barAt.top}px`,
-              ...(barAt.hidden ? { visibility: 'hidden' } : {}),
-            }
-          : { left: `${bar.x}px`, top: `${bar.top}px`, visibility: 'hidden' }
+        touch
+          ? { bottom: `${keyboard}px` }
+          : barAt
+            ? {
+                left: `${barAt.left}px`,
+                top: `${barAt.top}px`,
+                ...(barAt.hidden ? { visibility: 'hidden' } : {}),
+              }
+            : { left: `${bar.x}px`, top: `${bar.top}px`, visibility: 'hidden' }
       "
       @mousedown.prevent
       @keydown.esc="barMore ? (barMore = false) : turning ? (turning = false) : (colouring = false)"
@@ -4654,7 +4693,7 @@ defineExpose({
           <button
             v-if="!noTools && writable && !simple"
             type="button"
-            class="ask"
+            class="ask first"
             :aria-label="t('shiro.selection.rewriteButton')"
             :title="`${t('shiro.selection.rewriteButton')} (${keys('write-bar')})`"
             aria-haspopup="dialog"
@@ -4668,6 +4707,7 @@ defineExpose({
           <button
             v-if="canComment"
             type="button"
+            class="first"
             :aria-label="t('comments.comment')"
             @click="comment()"
           >
@@ -6636,24 +6676,78 @@ defineExpose({
   right: auto;
   min-width: 0;
 }
-/* On a phone the bar keeps to the screen: Ask and Comment drop their words, the buttons grow to a
-   finger's size, and what still does not fit scrolls sideways. */
+/* On a touch screen: a row at the foot of the screen, as wide as it is, in the row of writing keys'
+   place. Shiro and comments come first, in words; formatting follows, and the row scrolls sideways.
+   Its menus are fixed above it, so the row does not cut them. */
+.shiro-bar.docked {
+  z-index: 50;
+  left: 0;
+  right: 0;
+  padding: 4px env(safe-area-inset-right, 0) 4px env(safe-area-inset-left, 0);
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: 0;
+  background: var(--sheet);
+  box-shadow: 0 -1px 0 var(--line);
+}
+:global(html:not(.keyboard-open) .shiro-bar.docked) {
+  padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+}
+.shiro-bar.docked > button {
+  flex: none;
+  justify-content: center;
+  min-width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0 12px;
+}
+.shiro-bar.docked > .first {
+  order: -1;
+}
+.shiro-bar.docked .ask:not(.first) {
+  background: transparent;
+  color: var(--ink);
+}
+.shiro-bar.docked .bar-menu {
+  position: fixed;
+  top: auto;
+  right: 8px;
+  bottom: calc(var(--keyboard-inset, 0px) + var(--dock-height, 52px) + 8px);
+  max-height: calc(var(--viewport-height, 100svh) - var(--dock-height, 52px) - 72px);
+  overflow-y: auto;
+}
+.shiro-bar.docked .style-menu {
+  right: auto;
+  left: 8px;
+}
+@media (max-width: 699px) {
+  /* A phone's menus are sheets as wide as the screen (base.css). */
+  .shiro-bar.docked .bar-menu {
+    right: 0;
+    left: 0;
+    padding-bottom: var(--space-2);
+  }
+}
+.shiro-bar.docked .bar-menu .shiro-menu-item {
+  min-height: var(--touch-target);
+}
+/* On a narrow window the bar keeps to the screen: Ask and Comment drop their words, the buttons
+   grow to a finger's size, and what still does not fit scrolls sideways. */
 @media (max-width: 599px) {
-  .shiro-bar {
+  .shiro-bar:not(.docked) {
     max-width: calc(100 * var(--vw) - 16px);
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .shiro-bar:has(.bar-menu) {
+  .shiro-bar:not(.docked):has(.bar-menu) {
     overflow: visible;
   }
-  .shiro-bar > button {
+  .shiro-bar:not(.docked) > button {
     min-width: 40px;
     height: 40px;
     justify-content: center;
     padding: 0 8px;
   }
-  .shiro-bar .bar-label {
+  .shiro-bar:not(.docked) .bar-label {
     display: none;
   }
 }
@@ -7129,7 +7223,7 @@ defineExpose({
   white-space: normal;
 }
 :global(html.keyboard-open) .link-pop.suggestion-sheet {
-  bottom: calc(var(--keyboard-inset, 0px) + var(--touch-target) + 20px);
+  bottom: calc(var(--keyboard-inset, 0px) + var(--dock-height, 0px) + 12px);
 }
 .suggestion-sheet .suggestion-actions > .shiro-button {
   flex: 1;
@@ -7165,6 +7259,13 @@ defineExpose({
   margin: 0 3px;
   border: 1px solid var(--line-control);
   border-radius: 50%;
+}
+.shiro-bar.docked > .swatch {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  margin: 0 8px;
+  padding: 0;
 }
 .shiro-bar .swatch[data-color='yellow'] {
   background: color-mix(in srgb, var(--label-ochre) 55%, transparent);

@@ -679,13 +679,15 @@ function setSearch(key: string) {
 }
 .cat-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   padding: 10px 12px 10px 6px;
 }
 .cat-toggle {
   display: flex;
-  flex: 1;
+  /* On a phone a long model name goes under the words, which keep their room. */
+  flex: 1 1 200px;
   align-items: flex-start;
   gap: 6px;
   min-width: 0;

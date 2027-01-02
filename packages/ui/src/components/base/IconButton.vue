@@ -41,4 +41,19 @@ const tip = useTooltip()
   background: var(--hover);
   color: var(--ink);
 }
+/* By touch it takes a finger a little around it: in height all the way, in width up to half the gap to
+   its neighbour, as these sit side by side. A place that wants more puts .tap on it. */
+@media (pointer: coarse) {
+  :where(.icon-button) {
+    position: relative;
+  }
+  .icon-button:not(.tap, .tap-tall, .tap-wide)::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, 36px);
+    height: max(100%, var(--touch-target));
+    transform: translate(-50%, -50%);
+  }
+}
 </style>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AiMark from '../base/AiMark.vue'
 import { isCarnet, lensesFor, thirdLens, type Lens, type ProjectSummary } from '@shiro/core'
-import { onKeyStroke, useElementSize, useMediaQuery } from '@vueuse/core'
+import { useElementSize, useMediaQuery } from '@vueuse/core'
 import {
   ArrowLeft,
   ChevronDown,
@@ -11,7 +11,6 @@ import {
   MessageSquare,
   PanelRight,
   Puzzle,
-  SlidersHorizontal,
   Timer,
   X,
 } from 'lucide-vue-next'
@@ -22,7 +21,7 @@ import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
 } from 'reka-ui'
-import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { tabKey, useDeskTabs } from '../../composables/useDeskTabs'
@@ -58,6 +57,7 @@ import PluginPanel from '../plugins/PluginPanel.vue'
 import { usePluginsStore } from '../../stores/plugins'
 import SeriesRail from './SeriesRail.vue'
 import { useSettingUpStore } from '../../stores/settingUp'
+import { usePlaceStore } from '../../stores/place'
 import { useWorkspaceStore } from '../../stores/workspace'
 import { useTemplateEditStore } from '../../stores/templateEdit'
 import { useBoardStore } from '../../stores/board'
@@ -65,6 +65,7 @@ import SheetHeader from './SheetHeader.vue'
 import { HEADER_ROOM, PAGE_FACES } from './headerRoom'
 import PhoneBook from './PhoneBook.vue'
 import PhoneTabs from './PhoneTabs.vue'
+import WaitingReview from '../waiting/WaitingReview.vue'
 import { loadLens, preloadLenses } from '../../views/lenses/load'
 import { usePhoneNav } from '../../composables/phoneNav'
 import ShiroPanel, { type Suggestion } from './ShiroPanel.vue'
@@ -98,7 +99,8 @@ import { canOf, useProjectRole } from '../../composables/useProjectRole'
 // open in World or Research, or the whole project's in the other lenses. One button in the sheet's corner opens and closes it; on the Board it
 // only closes it, since a card opens it. The Shiro panel on the right follows the writer and
 // nothing replaces it.
-// Below 1200px the panel overlays the sheet; below 700px the phone layout takes over.
+// Below 1180px (a tablet; an 11-inch iPad on its side is 1194) the panel overlays the sheet, over a
+// light shade that closes it on a tablet; below 700px the phone layout takes over.
 const props = defineProps<{
   project: ProjectSummary | null
   active: Lens
@@ -129,8 +131,9 @@ const ui = useUiStore()
 const router = useRouter()
 const platform = usePlatform()
 const shortcuts = useShortcutsStore()
-const narrow = useMediaQuery('(max-width: 1199px)')
+const narrow = useMediaQuery('(max-width: 1179px)')
 const phone = useMediaQuery('(max-width: 699px)')
+const touch = useMediaQuery('(hover: none) and (pointer: coarse)')
 const offlineStore = useOfflineStore()
 
 const workspace = useWorkspaceStore()
@@ -267,6 +270,8 @@ const pageToggle = computed(
     !props.noPage &&
     (onBoard.value || !worldOpen.value || !!panelEntry.value),
 )
+/** The corner button: on a phone in Write the scene's ⋯ menu opens the panel, a sheet with its own ×. */
+const pageButton = computed(() => pageToggle.value && !(phone.value && props.active === 'write'))
 // On the Board the button closes the drawer whole, a card's scene and the project's alike.
 function togglePage() {
   if (!onBoard.value) ui.scenePage = !ui.scenePage
@@ -293,7 +298,7 @@ const drawerOver = computed(
  * drawer lying over them.
  */
 const headerEnd = computed(() => {
-  if (!pageToggle.value) return '12px'
+  if (!pageButton.value) return '12px'
   if (phone.value || !pageOpen.value) return '50px'
   return drawerOver.value ? `${drawerWidth.value + 12}px` : '12px'
 })
@@ -439,11 +444,20 @@ function openDisplay() {
 // Shiro), the book's page behind ‹, and in the installed app a row of tabs at the foot of every
 // screen but the one you write in.
 const phoneNav = usePhoneNav()
+const place = usePlaceStore()
 /** The book's page, over the lens it was opened from. It is in the address, so Back leaves it. */
 const bookOpen = computed(() => phone.value && !!props.project && route.query.book === '1')
 function openBook() {
-  moreOpen.value = false
   void router.push({ query: { ...route.query, book: '1' } })
+}
+/** On a page of Publish on a phone, which has its list a step behind it. */
+const publishPage = computed(
+  () => phone.value && props.active === 'publish' && typeof route.query.section === 'string',
+)
+function toPublishList() {
+  const query = { ...route.query }
+  delete query.section
+  void router.replace({ query })
 }
 /**
  * The lens a tap on the book's page or the tabs is opening. A phone takes a moment to fetch a lens
@@ -475,7 +489,7 @@ async function phoneTo(l: Lens) {
     if (tap === phoneTap) phoneGoing.value = null
   }, 400)
   if (l === 'write') {
-    const s = workspace.lastScene
+    const s = workspace.lastScene ?? place.place?.scene
     if (s && workspace.vault?.node(s)?.kind === 'scene')
       return void router.push({
         name: 'lens',
@@ -490,6 +504,20 @@ async function phoneTo(l: Lens) {
   }
   go(l)
 }
+/** Listen, from the book's page: Write opens where the writer was, and reads. */
+async function phoneListen(what: 'read-scene' | 'read-chapter' | 'read-book') {
+  await phoneTo('write')
+  await nextTick()
+  ui.run(what)
+}
+/** What waits, one card at a time: an address of its own, so that Back closes it and a link opens it. */
+const reviewOpen = computed(() => !!props.project && route.query.review === '1')
+const openReview = () => router.push({ query: { ...route.query, review: '1' } })
+function closeReview() {
+  const rest = { ...route.query }
+  delete rest.review
+  return router.replace({ query: rest })
+}
 const tabsShown = computed(
   () =>
     phoneNav.tabs.value &&
@@ -499,15 +527,6 @@ const tabsShown = computed(
     !props.bare &&
     (bookOpen.value || props.active !== 'write'),
 )
-/** The phone's tools under the line (Focus, the sprint, how you are working): pick 1A. */
-const moreOpen = ref(false)
-watch(
-  () => route.fullPath,
-  () => (moreOpen.value = false),
-)
-onKeyStroke('Escape', () => {
-  if (moreOpen.value) moreOpen.value = false
-})
 /** A phone row of the account menu: closes it, then goes. */
 function phoneGo(run: () => unknown) {
   ui.accountMenuOpen = false
@@ -791,21 +810,18 @@ const bookTitle = computed(() => props.project?.title ?? '')
                 :switchable="!!project && !templateEdit.active"
               />
             </template>
-            <!-- On a phone: ‹ to the book's page, then where you are (Write's scene, or the lens). -->
+            <!-- On a phone: ‹ to the book's page (from a page of Publish, to its list first), then where you are (Write's scene, or the lens). -->
             <template v-else-if="phone && project" #lead>
               <button
                 type="button"
                 class="phone-back tap"
-                :aria-label="t('shell.phoneNav.book')"
+                :aria-label="publishPage ? t('shell.backToList') : t('shell.phoneNav.book')"
                 data-testid="phone-back"
-                @click="openBook"
+                @click="publishPage ? toPublishList() : openBook()"
               >
                 <ChevronLeft :size="22" :stroke-width="1.8" aria-hidden="true" />
               </button>
               <span v-if="active === 'publish'" class="phone-title">{{ lensLabel(active) }}</span>
-              <!-- A page can name itself here, so its own big title gives the screen back
-                   (the relationship map). -->
-              <span id="phone-lead" class="phone-lead" />
             </template>
             <slot name="header" />
             <PresenceStack v-if="project && !pageFaces" />
@@ -867,18 +883,6 @@ const bookTitle = computed(() => props.project?.title ?? '')
                 :project-id="project.id"
               />
               <button
-                v-if="focusable || active === 'write'"
-                type="button"
-                class="phone-icon tap"
-                :class="{ on: moreOpen }"
-                :aria-expanded="moreOpen"
-                :aria-label="t('shell.phoneNav.tools')"
-                data-testid="phone-tools"
-                @click="moreOpen = !moreOpen"
-              >
-                <SlidersHorizontal :size="18" :stroke-width="1.8" aria-hidden="true" />
-              </button>
-              <button
                 v-if="hasChat && !ai.disabled"
                 type="button"
                 class="phone-shiro tap"
@@ -892,35 +896,6 @@ const bookTitle = computed(() => props.project?.title ?? '')
               </button>
             </template>
           </SheetHeader>
-          <!-- The phone's tools, under the line: Write's sprint, way of working and count land here
-               (WordCount), so the text has the screen. -->
-          <template v-if="phone && project">
-            <div v-show="moreOpen" class="phone-scrim" @click="moreOpen = false" />
-            <div v-show="moreOpen" class="phone-more" data-testid="phone-tools-card">
-              <button
-                v-if="focusable"
-                type="button"
-                class="more-row"
-                @click="((moreOpen = false), ui.setFocus(true))"
-              >
-                <Focus :size="18" :stroke-width="1.8" aria-hidden="true" />
-                <span>{{ t('shell.focus') }}</span>
-              </button>
-              <div class="more-row tool">
-                <span>{{ t('shell.phoneNav.sprint') }}</span>
-                <span id="phone-more-sprint" class="slot" />
-              </div>
-              <div class="more-row tool">
-                <span>{{ t('shell.phoneNav.mode') }}</span>
-                <span id="phone-more-mode" class="slot" />
-              </div>
-              <!-- The scene's count (WordCount): on a phone it is here, not under the text. -->
-              <div v-if="active === 'write'" class="more-row tool">
-                <span>{{ t('shell.phoneNav.count') }}</span>
-                <span id="phone-more-count" class="slot" />
-              </div>
-            </div>
-          </template>
           <slot v-if="phone && !ui.focus && !bare && project" name="tabs" />
           <div class="content">
             <div class="lens-body">
@@ -1007,10 +982,13 @@ const bookTitle = computed(() => props.project?.title ?? '')
           :going="phoneGoing"
           @go="phoneTo"
           @extras="openExtras()"
+          @listen="phoneListen"
+          @review="openReview"
         />
+        <WaitingReview v-if="reviewOpen" @close="closeReview" />
         <DrawerNews v-if="pageToggle && !bookOpen && !pageOpen && newsScene" :scene="newsScene" />
         <button
-          v-if="pageToggle && !bookOpen"
+          v-if="pageButton && !bookOpen"
           type="button"
           class="page-toggle tap"
           :class="{ on: pageOpen }"
@@ -1052,6 +1030,14 @@ const bookTitle = computed(() => props.project?.title ?? '')
       @go="phoneTo"
     />
 
+    <!-- A tablet: the page under the panel steps back, and a tap on it closes the panel. -->
+    <div
+      v-if="panelOpen && narrow && !phone && !bare && touch"
+      class="panel-shade"
+      data-testid="panel-shade"
+      aria-hidden="true"
+      @click="ui.shiroOpen = false"
+    />
     <Transition name="shiro-panel" :css="panelSlides">
       <ShiroPanel
         v-if="panelOpen"
@@ -1508,7 +1494,13 @@ const bookTitle = computed(() => props.project?.title ?? '')
   outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
-/* Below 1200px the Shiro panel overlays the sheet instead of pushing it. */
+/* Below 1180px the Shiro panel overlays the sheet instead of pushing it. */
+.panel-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background: color-mix(in srgb, var(--scrim) 45%, transparent);
+}
 .narrow .panel {
   position: absolute;
   top: var(--desk-gap);
@@ -1680,8 +1672,8 @@ const bookTitle = computed(() => props.project?.title ?? '')
   display: none;
 }
 /* With the on-screen keyboard up, the text and its keyboard row need the room: the top row goes,
-   and the sheet ends above the keyboard and its row of keys (KeyboardBar, 52px), so the line being
-   written is never under them. */
+   and the sheet ends at the top of whatever is docked there (useDock.ts: the row of keys, the slash
+   menu's tray, Shiro's), so the line being written is never under it and no desk shows between. */
 .keyboard-open .phone > .column > .top {
   display: none;
 }
@@ -1692,14 +1684,14 @@ const bookTitle = computed(() => props.project?.title ?? '')
   display: none;
 }
 .keyboard-open .phone {
-  padding-bottom: calc(var(--keyboard-inset, 0px) + var(--touch-target) + 8px);
+  padding-bottom: var(--keyboard-inset, 0px);
 }
-/* The slash menu docked on the keyboard, in the row of keys' place (SlashMenu.vue): the page ends
-   at its top, so the line with the slash can scroll up above it. */
-.keyboard-open.slash-tray .phone {
-  padding-bottom: calc(
-    var(--keyboard-inset, 0px) + min(264px, calc(var(--viewport-height, 100svh) * 0.5))
-  );
+.docked .shell {
+  padding-bottom: calc(var(--keyboard-inset, 0px) + var(--dock-height, 0px));
+}
+/* Nothing above the text in Write then: the strip under the status bar is the sheet's own paper. */
+.keyboard-open .phone:has(.sheet[data-lens='write']) {
+  background: var(--sheet);
 }
 .phone-shiro:focus-visible {
   outline: 2px solid var(--focus);
@@ -1746,80 +1738,9 @@ const bookTitle = computed(() => props.project?.title ?? '')
   font: var(--type-ui-body-strong);
   color: var(--ink);
 }
-.phone-lead {
-  display: flex;
-  align-items: center;
-  flex: none;
-  max-width: 60%;
-  overflow: hidden;
-}
-.phone-lead:empty {
-  display: none;
-}
-.phone-icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: var(--touch-target);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--ink-muted);
-}
-.phone-icon.on {
-  background: var(--sheet-sunken);
-  color: var(--ink);
-}
-.phone-back:focus-visible,
-.phone-icon:focus-visible,
-.more-row:focus-visible {
+.phone-back:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: -2px;
-}
-.phone-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 11;
-}
-.phone-more {
-  position: absolute;
-  top: calc(var(--sheet-header-h, 52px) - 4px);
-  right: var(--space-2);
-  z-index: 12;
-  display: flex;
-  flex-direction: column;
-  min-width: 220px;
-  padding: 6px;
-  border-radius: var(--radius-lg, 14px);
-  background: var(--lift, var(--sheet));
-  box-shadow: var(--shadow-float);
-}
-.more-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: var(--touch-target);
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--ink);
-  font: var(--type-ui-body);
-  text-align: left;
-}
-button.more-row {
-  justify-content: flex-start;
-}
-/* A tool only Write has (the sprint, the way of working) leaves its row out elsewhere. */
-.more-row.tool:has(.slot:empty) {
-  display: none;
-}
-.slot {
-  display: flex;
-  align-items: center;
-  gap: 6px;
 }
 /* Room at the foot for the tabs (in the installed app); the keyboard puts them away. */
 .with-tabs > .column {

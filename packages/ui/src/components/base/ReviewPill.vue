@@ -76,7 +76,8 @@ const { t } = useI18n()
 .review-pill {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  /* Over the keyboard and whatever is docked on it (useDock.ts). */
+  bottom: calc(24px + var(--keyboard-inset, 0px) + var(--dock-height, 0px));
   z-index: 40;
   translate: -50% 0;
   display: flex;

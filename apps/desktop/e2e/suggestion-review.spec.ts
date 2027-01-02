@@ -22,7 +22,7 @@ async function suggest(page: Page) {
   const text = page.getByRole('textbox', { name: /^Text of/ })
   await text.locator('p').first().click()
   await page.keyboard.press('ControlOrMeta+Shift+E')
-  await expect(page.getByTestId('mode-pill')).toHaveAttribute('data-way', 'suggest')
+  await expect(page.locator('.write')).toHaveAttribute('data-way', 'suggest')
   await text.locator('p').first().click()
   await page.keyboard.press('End')
   await page.keyboard.type(' and this is a suggestion')

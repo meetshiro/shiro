@@ -309,7 +309,7 @@ onBeforeUnmount(() => clearTimeout(litTimer))
               :key="x"
               type="button"
               role="tab"
-              class="tab"
+              class="tab tap-tall"
               :class="{ ai: x === 'ai', lit: x === 'yours' && lit }"
               :aria-selected="x === tab"
               :tabindex="x === tab ? 0 : -1"
@@ -628,6 +628,13 @@ onBeforeUnmount(() => clearTimeout(litTimer))
   gap: 2px;
   overflow-x: auto;
   scrollbar-width: none;
+}
+/* Room for a finger above and below the row, which clips as it scrolls sideways. */
+@media (pointer: coarse) {
+  .tabs {
+    margin-block: -6px;
+    padding-block: 6px;
+  }
 }
 .tab {
   flex: none;

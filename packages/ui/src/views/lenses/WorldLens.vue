@@ -213,6 +213,9 @@ const board = computed(() => {
 .world {
   position: relative;
   flex: 1;
+  /* As wide as the sheet, never as a page's widest row: that width is what says whether the outline
+     has room, and a long row of the Checks used to push a phone into the two column layout. */
+  min-width: 0;
   min-height: 0;
   display: flex;
   gap: 28px;

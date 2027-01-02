@@ -297,6 +297,12 @@ function fix(c: ExportCheck) {
   font: var(--type-ui-body);
   color: var(--ink-muted);
 }
+@media (pointer: coarse) {
+  .list button {
+    justify-content: center;
+    min-height: var(--touch-target);
+  }
+}
 .list button:hover {
   background: var(--hover);
   color: var(--ink);

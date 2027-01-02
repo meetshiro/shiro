@@ -33,6 +33,7 @@ import { useAiHistoryStore } from '../stores/aiHistory'
 import { useAppStoreStore } from '../stores/appStore'
 import { useEncryptionStore } from '../stores/encryption'
 import { useShortcutsStore } from '../stores/shortcuts'
+import { ONE_PANE } from '../composables/phoneNav'
 import { usePlatform } from '../platform'
 import { useUiStore } from '../stores/ui'
 import { useWorkspaceStore } from '../stores/workspace'
@@ -311,8 +312,8 @@ watch(
 /** Profile is the sign-in page's snowy pond across the whole page, signed in or out; its own pane
  *  carries the title when there is one. */
 const bleed = computed(() => section.value === 'profile' && account.available)
-// On a phone the list and the page take turns: the list first, unless a link named a page.
-const phone = useMediaQuery('(max-width: 699px)')
+// On a phone, and a tablet held upright, the list and the page take turns: the list first, unless a link named a page.
+const phone = useMediaQuery(ONE_PANE)
 const listing = computed(() => phone.value && !route.params.section)
 function toList() {
   const params = { ...route.params }
@@ -709,44 +710,44 @@ async function setLocale(l: Locale) {
 h2 {
   margin: 0;
 }
-/* Phone: the window fills the screen and the list sits above the page. */
-@media (max-width: 699px) {
-  .you {
-    width: calc(100 * var(--vw));
-    height: calc(100 * var(--dvh));
-    border-radius: 0;
-  }
-  .head {
-    top: calc(env(safe-area-inset-top, 0px) + var(--space-2));
-    right: var(--space-2);
-  }
-  .settings {
-    flex-direction: column;
-    gap: var(--space-4);
-    padding: var(--space-4);
-    overflow-y: auto;
-  }
-  .settings > .sections {
-    flex: none;
-  }
-  /* Clear of the close button in the corner. */
-  .find {
-    top: calc(-1 * var(--space-4));
-    margin: calc(-1 * var(--space-4)) 44px var(--space-3) 0;
-    padding: var(--space-4) 0 0;
-  }
-  .find-field {
-    height: 40px;
-  }
-  .settings > .sections,
-  .page {
-    padding: 0;
-    overflow: visible;
-  }
-  .page,
-  .page.bleed {
-    margin-left: 0;
-  }
+/* Phone, and a tablet held upright: the window fills the screen and the list sits above the page. */
+.you.phone {
+  width: calc(100 * var(--vw));
+  height: calc(100 * var(--dvh));
+  border-radius: 0;
+}
+.you.phone .head {
+  top: calc(env(safe-area-inset-top, 0px) + var(--space-2));
+  right: var(--space-2);
+}
+.you.phone .settings {
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  /* On a tablet, a phone's width of page in the middle of the paper, not rows a hand apart. */
+  padding-inline: max(var(--space-4), calc((100% - 640px) / 2));
+  overflow-y: auto;
+}
+.you.phone .settings > .sections {
+  flex: none;
+}
+/* Clear of the close button in the corner. */
+.you.phone .find {
+  top: calc(-1 * var(--space-4));
+  margin: calc(-1 * var(--space-4)) 44px var(--space-3) 0;
+  padding: var(--space-4) 0 0;
+}
+.you.phone .find-field {
+  height: 40px;
+}
+.you.phone .settings > .sections,
+.you.phone .page {
+  padding: 0;
+  overflow: visible;
+}
+.you.phone .page,
+.you.phone .page.bleed {
+  margin-left: 0;
 }
 /* Phone (Settings B, picked 2026-12-29): on the paper, named in the serif; the account as a card;
    groups named in sentence case with no line under them; each page a tall row on a hairline with a

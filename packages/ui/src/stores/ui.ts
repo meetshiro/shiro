@@ -443,6 +443,8 @@ interface Saved {
    */
   defaultTemplate?: string
   shiroOpen?: boolean
+  /** The same, chosen on a tablet, where it starts closed. */
+  shiroOpenTouch?: boolean
   scenePage?: boolean
   /** The Board's drawer of the whole project, with no card picked. */
   boardPage?: boolean
@@ -584,7 +586,12 @@ export const useUiStore = defineStore('ui', () => {
   // D5: the Shiro panel is open on first launch, then remembers the writer's choice. On a phone the
   // panel, the drawer and the Board's drawer are sheets over the whole screen: they start closed.
   const phone = small()
-  const shiroOpen = ref(phone ? false : (saved.shiroOpen ?? true))
+  // On a tablet it would cover half the page: closed until the writer opens it there, and remembered
+  // for that device apart from the computer's choice, which was open before anyone chose.
+  const tablet = !phone && touch()
+  const shiroOpen = ref(
+    phone ? false : tablet ? (saved.shiroOpenTouch ?? false) : (saved.shiroOpen ?? true),
+  )
   const shiroWidth = ref(
     typeof saved.shiroWidth === 'number' &&
       saved.shiroWidth >= SHIRO_WIDTH.min &&
@@ -900,7 +907,9 @@ export const useUiStore = defineStore('ui', () => {
             paperPage: paperPage.value,
             locale: locale.value,
             ...(defaultTemplate.value ? { defaultTemplate: defaultTemplate.value } : {}),
-            shiroOpen: shiroOpen.value,
+            ...(tablet
+              ? { shiroOpenTouch: shiroOpen.value, shiroOpen: saved.shiroOpen }
+              : { shiroOpen: shiroOpen.value, shiroOpenTouch: saved.shiroOpenTouch }),
             shiroWidth: shiroWidth.value,
             scenePage: scenePage.value,
             boardPage: boardPage.value,

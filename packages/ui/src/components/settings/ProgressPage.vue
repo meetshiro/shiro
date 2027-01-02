@@ -817,6 +817,8 @@ const workLine = (r: ModelWork) =>
 }
 .head {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   align-items: center;
   justify-content: space-between;
 }

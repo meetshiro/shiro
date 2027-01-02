@@ -172,31 +172,38 @@ test('below 700px one line heads the sheet, ‹ opens the book’s page, and not
   const sheet = (await page.locator('.sheet').first().boundingBox())!
   expect(sheet.y + sheet.height).toBeGreaterThan(830)
   await expect(page.getByTestId('phone-tabs')).toHaveCount(0)
-  // Nothing under the text: the sprint, the mode (pick 1A) and the count are under Tools.
-  await expect(page.getByTestId('word-count').getByRole('button', { name: /sprint/i })).toHaveCount(
-    0,
-  )
+  // Nothing under the text, and the header holds ‹, the place, Shiro and ⋯ alone: the panel, focus,
+  // the sprint, the mode and the count are the first rows of ⋯.
   await expect(page.getByTestId('word-count').getByTestId('word-count-cycle')).toHaveCount(0)
-  await page.getByTestId('phone-tools').click()
-  await expect(page.getByTestId('phone-tools-card').getByText('Focus mode')).toBeVisible()
-  await expect(page.getByTestId('phone-tools-card').getByTestId('word-count-cycle')).toBeVisible()
-  await page.locator('.phone-scrim').click({ position: { x: 20, y: 600 } })
-  await expect(page.getByTestId('phone-tools-card')).toBeHidden()
+  await expect(page.getByTestId('scene-page-toggle')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Scene options' }).click()
+  const menu = page.getByRole('menu')
+  await expect(menu.getByTestId('phone-focus')).toBeVisible()
+  await expect(menu.getByTestId('phone-sprint')).toBeVisible()
+  await expect(menu.getByTestId('phone-count')).toContainText('words')
+  await menu.getByTestId('phone-mode').click()
+  await expect(menu.getByTestId('posture-read')).toBeVisible()
+  await menu.getByTestId('phone-panel').click()
+  await expect(page.getByTestId('scene-page')).toBeVisible()
+  await page.getByTestId('scene-page').getByRole('button', { name: 'Close the side panel' }).click()
+  await expect(page.getByTestId('scene-page')).toHaveCount(0)
 
   await back.click()
   const book = page.getByTestId('phone-book')
   await expect(book.getByRole('heading', { name: 'Salt and Silence' })).toBeVisible()
   await expect(page).toHaveURL(/book=1/)
-  // The rail's order and groups: the lenses, then Starred, Inbox and Search, then Extras.
+  // The scene to go back to, Listen, then the rail's order and groups.
+  await expect(book.locator('.continue')).toContainText('Salt Flats')
   await expect(book.locator('.place .name')).toHaveText([
+    'Listen',
     'Board',
-    'Write',
     'World',
     'Publish',
     'Starred',
     'Inbox',
     'Search',
     'Extras',
+    'Settings',
   ])
   await book.getByTestId('phone-book-starred').click()
   await expect(book.getByTestId('phone-book-starred-list')).toBeVisible()

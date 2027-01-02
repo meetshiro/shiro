@@ -819,9 +819,6 @@ function onRootKey(e: KeyboardEvent) {
           <span v-if="!touch" class="esc">{{ t('world.map.focus.esc') }}</span>
         </nav>
         <h1 :class="{ sr: phone }">{{ t('world.map.title') }}</h1>
-        <Teleport v-if="phone" defer to="#phone-lead">
-          <span class="bar-title" aria-hidden="true">{{ t('world.map.title') }}</span>
-        </Teleport>
         <p class="summary">{{ ready ? summary : t('world.map.start.notYet') }}</p>
       </div>
       <div v-if="ready && !phone" class="head-tools">
@@ -1358,16 +1355,7 @@ h1 {
   align-items: center;
   gap: 10px 14px;
 }
-/* A phone: the title is in the top bar, the controls are one row, the options fold under it. */
-.bar-title {
-  min-width: 0;
-  margin-right: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font: var(--type-ui-body-strong);
-  color: var(--ink);
-}
+/* A phone: the title is in the top bar (PlaceButton), the controls are one row, the options fold under it. */
 .phone-bar {
   display: flex;
   align-items: center;

@@ -1,4 +1,5 @@
 import { useBackend, type Backend } from '../backend/types'
+import { listenSpeech } from './native'
 
 /**
  * Read aloud's voices: the ones the operating system already has, through Web Speech in the
@@ -60,13 +61,14 @@ function webVoices(): Promise<SpeechSynthesisVoice[]> {
   })
 }
 
-export function createSpeaker(native?: NativeSpeech): Speaker {
+/** `only`: the shell's voices are the webview's too, and better (the iPhone app): offer them once. */
+export function createSpeaker(native?: NativeSpeech, only = false): Speaker {
   // Kept while it speaks: Chrome drops the end event of an utterance nothing refers to.
   let current: SpeechSynthesisUtterance | null = null
   let finish: (() => void) | null = null
   return {
     async voices() {
-      const web = (await webVoices())
+      const web = (only ? [] : await webVoices())
         .filter((v) => v.localService)
         .map((v) => ({ id: `web:${v.voiceURI}`, name: v.name, lang: v.lang, default: v.default }))
       const shell = native ? await native.voices().catch(() => []) : []
@@ -116,7 +118,11 @@ const speakers = new WeakMap<Backend, Speaker>()
 export function useSpeaker(): Speaker {
   const backend = useBackend()
   let s = speakers.get(backend)
-  if (!s) speakers.set(backend, (s = createSpeaker(backend.speech)))
+  if (!s) {
+    const listen = backend.native?.listen
+    s = listen ? createSpeaker(listenSpeech(listen), true) : createSpeaker(backend.speech)
+    speakers.set(backend, s)
+  }
   return s
 }
 

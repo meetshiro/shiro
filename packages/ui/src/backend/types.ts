@@ -599,4 +599,17 @@ export interface WidgetToday {
   /** `412 / 1,000 words · 9 days in a row`, in the app's language. */
   line: string
   at: string
+  /** The numbers the line says, for the Today widget: the words, the day's goal (0: none), the run. */
+  words?: number
+  goal?: number
+  run?: string
+  /** What a sprint started from a widget needs; absent without a book to sprint in. */
+  sprint?: {
+    book: string
+    minutes: number
+    words: string
+    paused: string
+    break: string
+    done: string
+  }
 }

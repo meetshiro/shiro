@@ -188,7 +188,7 @@ async function confirmDelete() {
       <li v-for="(r, i) in rows" :key="r.name" :data-value="r.name">
         <DropdownMenuRoot v-if="coloured">
           <DropdownMenuTrigger
-            class="swatch"
+            class="swatch tap-tall"
             :aria-label="
               t('values.colour', { name: r.name, colour: t(`values.colours.${r.color}`) })
             "
@@ -234,7 +234,7 @@ async function confirmDelete() {
           @keydown.enter.prevent="($event.target as HTMLInputElement).blur()"
         />
         <IconButton
-          class="up"
+          class="up tap-tall"
           :label="t('values.up', { name: r.name })"
           :disabled="i === 0 || busy"
           @click="move(i, -1)"
@@ -242,7 +242,7 @@ async function confirmDelete() {
           <ChevronUp :size="16" :stroke-width="1.8" aria-hidden="true" />
         </IconButton>
         <IconButton
-          class="down"
+          class="down tap-tall"
           :label="t('values.down', { name: r.name })"
           :disabled="i === rows.length - 1 || busy"
           @click="move(i, 1)"
@@ -250,7 +250,7 @@ async function confirmDelete() {
           <ChevronDown :size="16" :stroke-width="1.8" aria-hidden="true" />
         </IconButton>
         <IconButton
-          class="remove"
+          class="remove tap-tall"
           :label="t('values.remove', { name: r.name })"
           :disabled="rows.length <= minimum || busy"
           @click="askDelete(i)"

@@ -22,7 +22,7 @@ import {
 } from '@shiro/core'
 import { editorMarkdown, sectionMarkdown, selectedText } from '@shiro/editor'
 import type { Editor } from '@tiptap/core'
-import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef, watch, watchEffect } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
 import GoalPopover from '../shell/GoalPopover.vue'
@@ -30,6 +30,7 @@ import { useTemplateEditStore } from '../../stores/templateEdit'
 import ModeMenu from '../revise/ModeMenu.vue'
 import SprintControl from '../shell/SprintControl.vue'
 import SaveStatus from '../shell/SaveStatus.vue'
+import { phoneCount } from '../../composables/phoneCount'
 import { useSaveView } from '../../composables/useSaveStatus'
 import { useSprintStore } from '../../stores/sprint'
 import ReadingSign from './ReadingSign.vue'
@@ -87,17 +88,15 @@ const sprintOpen = ref(false)
 const sprintStore = useSprintStore()
 /**
  * The sprint lives in Focus's menu (pick 3B): in the header only while one runs, or while its setup
- * is open (it anchors the setup's popover). On a phone it keeps its row in the header's Tools.
+ * is open (it anchors the setup's popover).
  */
-const sprintShown = computed(
-  () => phone.value || sprintOpen.value || !!(sprintStore.here && sprintStore.run),
-)
+const sprintShown = computed(() => sprintOpen.value || !!(sprintStore.here && sprintStore.run))
 const phone = useMediaQuery('(max-width: 699px)')
 /**
- * On a phone the count is not under the text but in the header's Tools, with the sprint and the
- * way of working (2026-11-20): the screen is the text's. The scene's target ring and the
+ * On a phone the count is not under the text but in the header's ⋯ menu (phoneCount), with the
+ * sprint and the way of working: the screen is the text's. The scene's target ring and the
  * first words stay on the line, which goes when nothing is left on it. In focus, where the
- * header's Tools are not, the count stays.
+ * header's menu is not, the count stays.
  */
 const countAway = computed(() => phone.value && !ui.focus)
 const goalSet = computed(() => !!(workspace.goals.daily || workspace.goals.target))
@@ -414,6 +413,16 @@ const nextHint = computed(() =>
     ? t('count.hide')
     : t('count.next', { what: t(`count.units.${nextUnit.value}`) }),
 )
+watchEffect(() => {
+  phoneCount.value = !countAway.value
+    ? null
+    : props.chapterWords != null
+      ? { text: t('chapterPage.words', { n: n(props.chapterWords) }, props.chapterWords) }
+      : props.live
+        ? { text: shown.value || t('count.shows.none'), next: cycle }
+        : null
+})
+onBeforeUnmount(() => (phoneCount.value = null))
 /** Progress to the scene's target, for the ring: its circumference and how much of it is drawn. */
 const RING = 2 * Math.PI * 5
 const share = computed(() => (target.value ? Math.min(1, sceneWords.value / target.value) : 0))
@@ -429,34 +438,30 @@ const share = computed(() => (target.value ? Math.min(1, sceneWords.value / targ
       <SaveStatus v-if="!ui.focus && saveShown && chapterWords == null" inline />
     </div>
     <div v-if="chapterWords != null" class="middle">
-      <Teleport to="#phone-more-count" defer :disabled="!countAway">
-        <span class="words still" data-testid="word-count-chapter">{{
-          t('chapterPage.words', { n: n(chapterWords) }, chapterWords)
-        }}</span>
-      </Teleport>
+      <span v-if="!countAway" class="words still" data-testid="word-count-chapter">{{
+        t('chapterPage.words', { n: n(chapterWords) }, chapterWords)
+      }}</span>
     </div>
     <div v-else class="middle">
-      <Teleport to="#phone-more-count" defer :disabled="!countAway">
-        <button
-          v-if="live"
-          type="button"
-          class="words"
-          :class="{
-            selecting: selection && !['none', 'bookWords', 'bookCharacters'].includes(unit),
-            hidden: unit === 'none',
-          }"
-          :title="nextHint"
-          :aria-label="
-            unit === 'none' ? `${t('count.shows.none')}. ${nextHint}` : `${shown}. ${nextHint}`
-          "
-          data-testid="word-count-cycle"
-          :data-unit="unit"
-          @click="cycle"
-        >
-          <span v-if="unit === 'none'" class="dot" aria-hidden="true" />
-          <template v-else>{{ shown }}</template>
-        </button>
-      </Teleport>
+      <button
+        v-if="live && !countAway"
+        type="button"
+        class="words"
+        :class="{
+          selecting: selection && !['none', 'bookWords', 'bookCharacters'].includes(unit),
+          hidden: unit === 'none',
+        }"
+        :title="nextHint"
+        :aria-label="
+          unit === 'none' ? `${t('count.shows.none')}. ${nextHint}` : `${shown}. ${nextHint}`
+        "
+        data-testid="word-count-cycle"
+        :data-unit="unit"
+        @click="cycle"
+      >
+        <span v-if="unit === 'none'" class="dot" aria-hidden="true" />
+        <template v-else>{{ shown }}</template>
+      </button>
       <svg
         v-if="live && target"
         class="target-ring"
@@ -485,15 +490,12 @@ const share = computed(() => (target.value ? Math.min(1, sceneWords.value / targ
     </div>
     <!-- In focus the sprint and the goal live in the ensō, and focus is for writing only. -->
     <div v-if="!ui.focus && chapterWords == null" class="end">
-      <!-- On a phone the line keeps only the count (pick 1A): the sprint and the way of working go
-           under the header's Tools. -->
-      <Teleport :to="phone ? '#phone-more-sprint' : '#write-title-tools'" defer>
+      <!-- On a phone the way of working and the sprint's setup are in the header's ⋯ menu. -->
+      <Teleport to="#write-title-tools" defer>
         <SprintControl v-if="sprintShown" v-model:open="sprintOpen" />
       </Teleport>
       <GoalPopover v-if="goalSet && !templateEdit.active" />
-      <Teleport to="#phone-more-mode" defer :disabled="!phone">
-        <ModeMenu compact />
-      </Teleport>
+      <ModeMenu v-if="!phone" compact />
     </div>
   </div>
 </template>

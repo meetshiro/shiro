@@ -8,7 +8,12 @@ import {
 import { pageAxis } from './pageAxis'
 import type { Editor, EditorEvents } from '@tiptap/core'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { useBackend } from '../backend/types'
+import type { NativeListenEvent, NativePassage } from '../native/types'
 import { pickVoice, useSpeaker, voicesFor, type Voice } from '../speech'
+import { readingId } from '../speech/native'
+import { TOUCH } from '../i18n/touch'
+import { sentencesOf } from './useReadText'
 import { useShortcutsStore } from '../stores/shortcuts'
 import { useUiStore } from '../stores/ui'
 import { matches } from './useShortcuts'
@@ -45,6 +50,13 @@ export function useReadAloud(opts: {
   bookFirst?: () => string | null
   bookNext?: () => string | null
   open: (id: string) => void
+  /**
+   * For a reading that goes on with the screen locked, where no scene can open: the book's title,
+   * a scene's title, and the paragraphs of the scenes after this one, as far as the reading goes.
+   */
+  book?: () => string
+  title?: () => string
+  after?: (scope: 'chapter' | 'book') => { id: string; title: string; paragraphs: string[] }[]
   /** Tells the writer why reading did not start, and where in Settings it is fixed. */
   say: (text: string, fix?: SettingsPlace) => void
   noVoice: (lang: string) => string
@@ -53,6 +65,8 @@ export function useReadAloud(opts: {
   const ui = useUiStore()
   const shortcuts = useShortcutsStore()
   const speaker = useSpeaker()
+  const listen = useBackend().native?.listen ?? null
+  const touch = typeof matchMedia === 'function' && matchMedia(TOUCH).matches
 
   const state = ref<'idle' | 'playing' | 'paused'>('idle')
   const scope = ref<ReadScope>('scene')
@@ -118,7 +132,116 @@ export function useReadAloud(opts: {
     return ed ? readingChunks(ed.state.doc, opts.lang(), { ...range, notes: ui.speech.notes }) : []
   }
 
+  // ------------------------------------------------------------ the shell's reader
+
+  /** The reading the shell has, and what of it is being said. */
+  let passages: NativePassage[] = []
+  let nativeId = 0
+  let said = -1
+  /** It goes on past the open scene. */
+  let runsOn = false
+  /** The scene the shell went on into, until its editor is ready. */
+  let crossing: string | null = null
+  let word: { at: number; length: number } | null = null
+  let frame = 0
+
+  function playNative(i: number) {
+    const v = voice.value
+    if (!listen || !v) return stop()
+    const scene = opts.scene() ?? ''
+    const title = opts.title?.() ?? ''
+    passages = chunks.slice(i).map((c) => ({ text: c.pause ? '' : c.text, scene, title }))
+    const here = passages.length
+    if (scope.value === 'chapter' || scope.value === 'book')
+      for (const s of opts.after?.(scope.value) ?? [])
+        for (const x of sentencesOf(s.paragraphs, opts.lang()))
+          passages.push({ text: x.text, scene: s.id, title: s.title })
+    runsOn = passages.length > here
+    said = -1
+    word = null
+    index = i
+    crossing = null
+    nativeId = readingId()
+    void listen
+      .start({
+        id: nativeId,
+        book: opts.book?.() ?? '',
+        voice: v.id.replace(/^native:/, ''),
+        rate: ui.speech.rate,
+        passages,
+      })
+      .catch(() => stop())
+  }
+  /** The sentence being said, lit in the text: found by its words, from where the reading was. */
+  function showSaid() {
+    const p = passages[said]
+    if (!p) return
+    if (runsOn && p.scene !== (opts.scene() ?? '')) {
+      if (crossing === p.scene) return
+      crossing = p.scene
+      mark({ sentence: null, word: null })
+      opts.open(p.scene)
+      return
+    }
+    if (crossing) return
+    const same = (c: ReadingChunk) => (c.pause ? '' : c.text) === p.text
+    let at = chunks.findIndex((c, n) => n >= index && same(c))
+    if (at < 0) at = chunks.findIndex(same)
+    if (at < 0) return
+    index = at
+    const c = chunks[at]!
+    resumeAt = c.from
+    mark({ sentence: c.pause ? null : c, word: null })
+    const w = word && ui.speech.words ? wordRange(c, word.at, word.length) : null
+    if (w) mark({ word: w })
+    follow(w?.from ?? c.from)
+  }
+  function onNative(e: NativeListenEvent) {
+    if (e.id !== nativeId || state.value === 'idle') return
+    if (e.kind === 'ended') return nativeEnded()
+    // Another voice took the shell's reader (a reply read in the chat): play picks up from here.
+    if (e.kind === 'paused' || e.kind === 'stopped') {
+      // The page's own pause is said back too: it already knows whether the writer's hand moved.
+      if (state.value === 'paused') return
+      state.value = 'paused'
+      moved = false
+      return mark({ word: null })
+    }
+    if (e.kind === 'playing') {
+      state.value = 'playing'
+      return
+    }
+    said = e.index
+    word = e.kind === 'word' ? { at: e.at, length: e.length } : null
+    // What was said while the screen was off comes all at once: only the last of it is shown.
+    frame ||= requestAnimationFrame(() => {
+      frame = 0
+      if (state.value !== 'idle') showSaid()
+    })
+  }
+  /** All the shell was given is read: a long chapter or book goes on from the next scene. */
+  function nativeEnded() {
+    const next = passages.at(-1)?.scene === opts.scene() || !runsOn ? nextScene() : null
+    if (!next) return stop()
+    nativeId = 0
+    pending = next
+    mark({ sentence: null, word: null })
+    opts.open(next)
+  }
+  /** The scene a chapter or book reading goes on to after the open one. */
+  function nextScene() {
+    if (scope.value === 'chapter') return opts.next()
+    return scope.value === 'book' ? (opts.bookNext?.() ?? null) : null
+  }
+  const unheard = listen?.on(onNative)
+
   async function playFrom(i: number) {
+    if (listen) {
+      run++
+      state.value = 'playing'
+      moved = false
+      return playNative(i)
+    }
     const my = ++run
     speaker.stop()
     state.value = 'playing'
@@ -150,12 +273,7 @@ export function useReadAloud(opts: {
       if (my !== run) return
     }
     if (my !== run) return
-    const next =
-      scope.value === 'chapter'
-        ? opts.next()
-        : scope.value === 'book'
-          ? (opts.bookNext?.() ?? null)
-          : null
+    const next = nextScene()
     if (!next) return stop()
     // The next scene opens; its editor calls ready() and the reading carries on there.
     pending = next
@@ -203,7 +321,8 @@ export function useReadAloud(opts: {
   function pause() {
     if (state.value !== 'playing') return
     run++
-    speaker.stop()
+    if (listen) void listen.pause().catch(() => {})
+    else speaker.stop()
     state.value = 'paused'
     mark({ word: null })
   }
@@ -232,6 +351,11 @@ export function useReadAloud(opts: {
   function stop() {
     run++
     pending = null
+    nativeId = 0
+    crossing = null
+    passages = []
+    cancelAnimationFrame(frame)
+    frame = 0
     speaker.stop()
     if (state.value !== 'idle') mark({ sentence: null, word: null })
     state.value = 'idle'
@@ -270,7 +394,19 @@ export function useReadAloud(opts: {
 
   // ------------------------------------------------------------ the writer's hands
 
-  function onPointer() {
+  function onPointer(e: MouseEvent) {
+    // A finger on a line being read: the reading goes there, and no keyboard comes up over it.
+    if (touch && state.value === 'playing') {
+      const ed = view()
+      const at = ed?.view.posAtCoords({ left: e.clientX, top: e.clientY })?.pos
+      const i = at === undefined ? -1 : chunks.findIndex((c) => !c.pause && c.to >= at)
+      e.preventDefault()
+      if (i >= 0) {
+        following.value = ui.speech.follow
+        void playFrom(i)
+      }
+      return
+    }
     moved = true
     pause()
   }
@@ -333,7 +469,14 @@ export function useReadAloud(opts: {
     box = scroller(ed.view.dom)
     box?.addEventListener('wheel', onScroll, { passive: true })
     box?.addEventListener('touchmove', onScroll, { passive: true })
-    if (pending && pending === opts.scene()) {
+    if (crossing && crossing === opts.scene()) {
+      // The shell read on into this scene: the text catches up with the voice.
+      crossing = null
+      end = ed.state.doc.content.size
+      chunks = build({ from: 0, to: end })
+      index = 0
+      showSaid()
+    } else if (pending && pending === opts.scene()) {
       pending = null
       end = ed.state.doc.content.size
       chunks = build({ from: 0, to: end })
@@ -351,6 +494,7 @@ export function useReadAloud(opts: {
   onBeforeUnmount(() => {
     window.removeEventListener('keydown', onWindowKey)
     stop()
+    unheard?.()
     unbind()
   })
 

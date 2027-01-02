@@ -123,6 +123,8 @@ export type {
   HandoffPlace,
   HapticKind,
   NativeApp,
+  NativeListen,
+  NativeListenEvent,
   NativeHandwriting,
   NativeKey,
   NativeReminder,
