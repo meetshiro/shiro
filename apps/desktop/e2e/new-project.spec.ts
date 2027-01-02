@@ -295,6 +295,9 @@ test('a book with no title is Untitled', async ({ page }) => {
   await page.getByTestId('new-project-card').click()
   const titlePage = page.getByTestId('new-project-page')
   await titlePage.getByRole('button', { name: 'Next' }).click()
+  // The language was chosen on the first page: the kind of book page does not ask it again.
+  await expect(titlePage.getByRole('button', { name: 'Start writing' })).toBeVisible()
+  await expect(titlePage.getByTestId('create-details')).toHaveCount(0)
   await titlePage.getByRole('button', { name: 'Start writing' }).click()
   await expect(page).toHaveURL(/\/write/)
   await page.goto('/#/')

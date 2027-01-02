@@ -109,6 +109,7 @@ import {
 } from '../templates/templateLibrary'
 import { useNoticesStore } from '../../stores/notices'
 import { useTooltip } from '../../composables/useTooltip'
+import { useScrollEdges } from '../../composables/useScrollEdges'
 import { usePlatform } from '../../platform'
 import Tooltip from '../base/Tooltip.vue'
 import SetupScreen from './SetupScreen.vue'
@@ -643,6 +644,9 @@ const setupModels = computed(() =>
  * matters most when the book is made.
  */
 const detailsOpen = ref(false)
+/** The details panel's AI setups, which run to its bottom edge and fade there with more below. */
+const setupList = ref<HTMLElement>()
+const setupEdges = useScrollEdges(setupList)
 const detailsChip = ref<ComponentPublicInstance | null>(null)
 /** The chip's name for a screen reader, which the icon alone does not give. */
 const chipLabel = computed(() =>
@@ -3953,10 +3957,12 @@ async function create() {
                     "
                   />
                 </span>
-                <!-- The language and the AI setup, which can both change later, in one chip. With AI's
-                     idea page has its language on the book's face, so its chip is the setup alone. -->
+                <!-- The language and the AI setup, which can both change later, in one chip, on the
+                     first page only: the kind of book page after it keeps to its own question
+                     (2027-01-02). With AI's idea page has its language on the book's face, so its
+                     chip is the setup alone. -->
                 <PopoverRoot
-                  v-if="atStart || (step === 'spark' && showAi && chosenSetup)"
+                  v-if="step === 'doors' || (step === 'spark' && showAi && chosenSetup)"
                   v-model:open="detailsOpen"
                 >
                   <PopoverTrigger
@@ -4034,12 +4040,17 @@ async function create() {
                           </optgroup>
                         </ShiroSelect>
                       </div>
-                      <div v-if="showAi" class="detail">
+                      <div v-if="showAi" class="detail detail-setups">
                         <span id="create-ai-setup" class="detail-name">{{
                           t('setups.wizard')
                         }}</span>
                         <div
-                          class="setup-cards"
+                          ref="setupList"
+                          class="setup-cards edge-fade"
+                          :class="{
+                            'more-above': setupEdges.above,
+                            'more-below': setupEdges.below,
+                          }"
                           role="radiogroup"
                           aria-labelledby="create-ai-setup"
                           data-testid="create-ai-setup"
@@ -4449,6 +4460,10 @@ body > .shiro-overlay + .title-page {
   font: var(--type-ui-meta);
   color: var(--ink-faint);
   overflow-wrap: anywhere;
+}
+/* Nothing to say here (the kind of book page): no empty row above the buttons. */
+.where:empty {
+  display: none;
 }
 .err {
   margin: 0;
@@ -5633,6 +5648,16 @@ body > .shiro-overlay + .title-page {
   width: min(340px, calc(100 * var(--vw) - 24px));
   padding: var(--space-4);
 }
+/* With the AI setups in it, the list runs to the panel's bottom edge, no padding under it: what
+   is past the end fades out there instead of being cut above a white strip (2027-01-02). The
+   panel itself does not scroll; the list gives up height when the window is short. */
+.shiro-menu.details-pop:has(.setup-cards) {
+  padding-bottom: 0;
+  overflow: hidden;
+}
+.details-pop .detail-setups {
+  min-height: 0;
+}
 /* As it opens, each row settles in a beat after the one above. */
 .details-pop[data-state='open'] > *,
 .details-pop[data-state='open'] .setup-card {
@@ -5686,11 +5711,17 @@ body > .shiro-overlay + .title-page {
 /* The AI setups as cards, each with its icon and what it promises; the chosen one ringed in ink,
    as the doors on the page are. */
 .details-pop .setup-cards {
+  --fade-top: 24px;
+  --fade-bottom: 48px;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-height: 0;
   margin: 0 calc(var(--space-2) * -1);
-  max-height: min(320px, calc(50 * var(--vh)));
+  /* The panel's own bottom padding, inside the list: scrolled to its end, the last card sits as
+     far from the edge as the panel's other sides. */
+  padding-bottom: var(--space-4);
+  max-height: min(360px, calc(55 * var(--vh)));
   overflow-y: auto;
 }
 .details-pop .setup-card {
