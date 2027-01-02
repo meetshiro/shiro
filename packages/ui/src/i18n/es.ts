@@ -16425,6 +16425,17 @@ const messages: typeof en = {
     },
   },
   // end start-with-ai
+  shareScene: {
+    menu: 'Compartir esta escena…',
+    title: 'Compartir «{title}»',
+    hint: 'Quien tenga el enlace lee esta escena en el navegador, sin cuenta. Sus comentarios llegan al panel de Shiro, sobre el pasaje.',
+    needsPlan: 'El enlace a una escena lo aloja Shiro Cloud, con un plan de pago.',
+    more: 'Más opciones',
+    share: 'Compartir…',
+    done: 'Listo',
+    manage: 'Verlo con tus otros enlaces en Publicar › Lectores',
+    tooLarge: 'Es mucho texto para un solo enlace. Divide la escena y comparte una parte.',
+  },
   makeSkill: {
     menu: 'Crear una habilidad a partir de esto…',
     menuBook: 'Crear una habilidad a partir del libro…',

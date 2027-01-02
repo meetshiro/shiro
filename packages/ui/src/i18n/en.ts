@@ -16079,6 +16079,17 @@ export default {
     },
   },
   // end start-with-ai
+  shareScene: {
+    menu: 'Share this scene…',
+    title: 'Share “{title}”',
+    hint: 'Anyone with the link reads this scene in the browser, with no account. Their comments arrive in the Shiro panel, on the passage.',
+    needsPlan: 'A link to a scene is hosted by Shiro Cloud, on a paid plan.',
+    more: 'More options',
+    share: 'Share…',
+    done: 'Done',
+    manage: 'See it with your other links in Publish › Readers',
+    tooLarge: 'That is a lot of text for one link. Split the scene and share a part.',
+  },
   makeSkill: {
     menu: 'Make a skill from this…',
     menuBook: 'Make a skill from the book…',

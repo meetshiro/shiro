@@ -812,4 +812,9 @@ export default {
     'No setups planned yet: Shiro plans them before the first section it drafts.',
   'japanese.site.scene': 'This section',
   'offline.sync.scenes': '{n} section | {n} sections',
+  'shareScene.menu': 'Share this section…',
+  'shareScene.hint':
+    'Anyone with the link reads this section in the browser, with no account. Their comments arrive in the Shiro panel, on the passage.',
+  'shareScene.needsPlan': 'A link to a section is hosted by Shiro Cloud, on a paid plan.',
+  'shareScene.tooLarge': 'That is a lot of text for one link. Split the section and share a part.',
 } satisfies Record<string, string>

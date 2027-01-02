@@ -588,7 +588,7 @@ On the desktop app and Shiro Cloud.
 - `pass` (optional): string. For tasks: the revision pass (id or name).
 - `due` (optional): string. For tasks: due day, YYYY-MM-DD.
 - `kind` (optional): `review`, `beta`. For share: a review or a beta read.
-- `chapters` (optional): array. For share: chapter ids or titles, in any order. Left out: the whole book.
+- `chapters` (optional): array. For share: chapter ids or titles, in any order; a scene id shares that scene alone. Left out: the whole book.
 - `released` (optional): integer. For share: release in parts, starting with this many chapters.
 - `upTo` (optional): integer. For release: readers see chapters 1 to upTo.
 - `access` (optional): `comment`, `view`

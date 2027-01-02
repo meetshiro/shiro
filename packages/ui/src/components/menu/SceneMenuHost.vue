@@ -5,9 +5,10 @@ import { useSceneMenu } from '../../composables/useSceneMenu'
 import { useWorkspaceStore } from '../../stores/workspace'
 import NameDialog from '../base/NameDialog.vue'
 import SaveChapterTemplateDialog from '../templates/SaveChapterTemplateDialog.vue'
+import ShareSceneDialog from '../write/ShareSceneDialog.vue'
 
 // What a scene's menu leaves behind once it closes, wherever it was opened: the name it asks for (a
-// new collection, a scene's new title), a chapter's Save as template, and what it did, read out.
+// new collection, a scene's new title), a chapter's Save as template, a scene's Share this scene, and what it did, read out.
 // Mounted once by the project view.
 const { t } = useI18n()
 const m = useSceneMenu()
@@ -47,5 +48,6 @@ function submit(name: string) {
     @submit="submit"
   />
   <SaveChapterTemplateDialog />
+  <ShareSceneDialog />
   <p class="sr-only" aria-live="polite">{{ m.announce.value }}</p>
 </template>

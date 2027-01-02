@@ -16523,6 +16523,18 @@ const messages: typeof en = {
     },
   },
   // end start-with-ai
+  shareScene: {
+    menu: 'Diese Szene teilen…',
+    title: '„{title}“ teilen',
+    hint: 'Wer den Link hat, liest diese Szene im Browser, ohne Konto. Die Kommentare kommen im Shiro-Bereich an, an der Stelle im Text.',
+    needsPlan:
+      'Ein Link zu einer Szene wird von Shiro Cloud bereitgestellt, mit einem bezahlten Plan.',
+    more: 'Weitere Optionen',
+    share: 'Teilen…',
+    done: 'Fertig',
+    manage: 'Mit deinen anderen Links unter Veröffentlichen › Leser ansehen',
+    tooLarge: 'Das ist viel Text für einen Link. Teile die Szene und gib einen Teil weiter.',
+  },
   makeSkill: {
     menu: 'Einen Skill daraus machen…',
     menuBook: 'Einen Skill aus dem Buch machen…',

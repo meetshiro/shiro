@@ -849,4 +849,11 @@ export default {
     'Rien de semé pour l’instant : Shiro le planifie avant la première section qu’il écrit.',
   'japanese.site.scene': 'Cette section',
   'offline.sync.scenes': '{n} section | {n} sections',
+  'shareScene.menu': 'Partager cette section…',
+  'shareScene.hint':
+    'Toute personne qui a le lien lit cette section dans son navigateur, sans compte. Ses commentaires arrivent dans le panneau Shiro, sur le passage.',
+  'shareScene.needsPlan':
+    'Le lien vers une section est hébergé par Shiro Cloud, avec une offre payante.',
+  'shareScene.tooLarge':
+    'C’est beaucoup de texte pour un seul lien. Coupez la section et partagez-en une partie.',
 } satisfies Record<string, string>

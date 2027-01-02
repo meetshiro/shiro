@@ -72,6 +72,7 @@ import {
   PanelRight as IconPanelRight,
   PanelRightClose as IconPanelRightClose,
   Scissors as IconScissors,
+  Share as IconShare,
   SlidersHorizontal as IconSliders,
   Trash2 as IconTrash2,
   Type as IconType,
@@ -217,6 +218,7 @@ import { useDictionariesStore } from '../../stores/dictionaries'
 import { pageAxis } from '../../composables/pageAxis'
 import { manuscriptVars } from '../../manuscript'
 import { useWorkspaceStore } from '../../stores/workspace'
+import { useShareSceneStore } from '../../stores/shareScene'
 import { checkInBook } from '../../onboarding/checklist'
 import { useSettingsAction, type SettingsPlace } from '../../composables/useOpenSettings'
 import { DICTATION_FIX } from '../../dictation/fix'
@@ -3105,6 +3107,7 @@ const menuTarget = computed(() =>
   hostMenu.value && menuInDrawer.value ? '#drawer-scene-menu' : '#write-title-tools',
 )
 const rights = useBoardRights()
+const shareScene = useShareSceneStore()
 const editingFields = ref(false)
 const pageStarred = computed(
   () => !!pageScene.value && bookmarks.has({ kind: 'doc', id: pageScene.value }),
@@ -3558,6 +3561,15 @@ onBeforeUnmount(() => saveStatus.publish(null))
                               @select="saveAsTemplate"
                               ><IconFileStack :size="16" :stroke-width="1.8" aria-hidden="true" />{{
                                 t('templates.saveAs')
+                              }}</DropdownMenuItem
+                            >
+                            <DropdownMenuItem
+                              v-if="shareScene.available && rights.book && scene?.kind === 'scene'"
+                              class="shiro-menu-item with-icon"
+                              data-testid="share-scene-menu"
+                              @select="shareScene.open(scene.id)"
+                              ><IconShare :size="16" :stroke-width="1.8" aria-hidden="true" />{{
+                                t('shareScene.menu')
                               }}</DropdownMenuItem
                             >
 

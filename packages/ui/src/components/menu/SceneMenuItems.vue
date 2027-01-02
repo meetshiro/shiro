@@ -15,6 +15,7 @@ import {
   Pencil,
   Plus,
   Scissors,
+  Share,
   Star,
   StarOff,
   Timer,
@@ -30,6 +31,7 @@ import { useAdaptStore } from '../../stores/adapt'
 import { useAiStore } from '../../stores/ai'
 import { useBoardStore } from '../../stores/board'
 import { useBookmarksStore } from '../../stores/bookmarks'
+import { useShareSceneStore } from '../../stores/shareScene'
 import { useShiroStore } from '../../stores/shiro'
 import { useSprintStore } from '../../stores/sprint'
 import { useWorkspaceStore } from '../../stores/workspace'
@@ -61,6 +63,7 @@ const shortcuts = useShortcutsStore()
 const platform = usePlatform()
 
 const makeSkill = useMakeSkillStore()
+const shareScene = useShareSceneStore()
 const node = computed(() => workspace.vault?.node(props.id))
 const rights = m.rights
 const starred = computed(() => bookmarks.has({ kind: 'doc', id: props.id }))
@@ -121,6 +124,13 @@ async function mergeNext() {
     :icon="starred ? StarOff : Star"
     :label="starred ? t('bookmarks.remove') : t('bookmarks.add')"
     @select="bookmarks.toggle({ kind: 'doc', id })"
+  />
+  <MenuRow
+    v-if="shareScene.available && rights.book && node?.kind === 'scene'"
+    :icon="Share"
+    :label="t('shareScene.menu')"
+    data-testid="menu-share-scene"
+    @select="shareScene.open(id)"
   />
   <MenuRow
     v-if="rights.book"

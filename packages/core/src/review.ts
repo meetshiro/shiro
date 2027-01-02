@@ -145,10 +145,25 @@ export function reviewableChapters(v: Vault): BinderNode[] {
   return out
 }
 
-/** The chosen chapters as they read now, for a review link. */
+/**
+ * What a link with these ids holds, in book order: the chapters named, then each scene named on its
+ * own (Share this scene), which reads as a chapter of one scene under the scene's title.
+ */
+export function reviewPick(v: Vault, ids: string[]): BinderNode[] {
+  const chapters = reviewableChapters(v)
+  const picked = chapters.filter((n) => ids.includes(n.id))
+  const have = new Set(chapters.map((n) => n.id))
+  const scenes = ids
+    .filter((id) => !have.has(id))
+    .map((id) => v.node(id))
+    .filter((n): n is BinderNode => n?.kind === 'scene')
+  return [...picked, ...scenes]
+}
+
+/** The chosen chapters (or scenes alone) as they read now, for a review link. */
 export async function reviewChapters(v: Vault, ids: string[]): Promise<ReviewChapter[]> {
   const out: ReviewChapter[] = []
-  for (const c of reviewableChapters(v).filter((n) => ids.includes(n.id))) {
+  for (const c of reviewPick(v, ids)) {
     const scenes = c.kind === 'scene' ? [c] : c.children.filter((n) => n.kind === 'scene')
     const chapter: ReviewChapter = { id: c.id, title: c.title, scenes: [] }
     for (const s of scenes) {

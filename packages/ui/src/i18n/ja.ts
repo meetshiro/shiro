@@ -16242,6 +16242,17 @@ const messages: typeof en = {
     },
   },
   // end start-with-ai
+  shareScene: {
+    menu: 'このシーンを共有…',
+    title: '「{title}」を共有',
+    hint: 'リンクを知っている人は、アカウントなしでこのシーンをブラウザで読めます。コメントは Shiro パネルの該当箇所に届きます。',
+    needsPlan: 'シーンへのリンクは Shiro Cloud の有料プランでホストされます。',
+    more: 'その他のオプション',
+    share: '共有…',
+    done: '完了',
+    manage: '公開 › 読者で、ほかのリンクと一緒に確認する',
+    tooLarge: '1 つのリンクには文章が多すぎます。シーンを分割して一部を共有してください。',
+  },
   makeSkill: {
     menu: 'これを元にスキルを作る…',
     menuBook: '作品を元にスキルを作る…',
