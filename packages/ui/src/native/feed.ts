@@ -46,19 +46,41 @@ export function useNativeLinks(router: Router) {
       return
     }
     void (async () => {
-      if (!workspace.currentId) {
-        await until(() => !writer.loading)
-        const last = writer.items[0]?.summary.id
-        if (!last) return void router.push('/')
-        await router.push({ name: 'lens', params: { projectId: last, lens: 'write' } })
-      }
-      const id = workspace.currentId
-      if (!(await until(() => !!workspace.vault && workspace.currentId === id))) return
-      if (sprint.run) return
+      if (!(await inBook()) || sprint.run) return
       await sprint.start(link.minutes ? { minutes: link.minutes } : {})
     })()
   })
-  onBeforeUnmount(stop)
+  /** The book open, else the one written in last, opened: a sprint counts its words. */
+  async function inBook() {
+    if (!workspace.currentId) {
+      await until(() => !writer.loading)
+      const last = writer.items[0]?.summary.id
+      if (!last) {
+        void router.push('/')
+        return false
+      }
+      await router.push({ name: 'lens', params: { projectId: last, lens: 'write' } })
+      await until(() => !!workspace.currentId)
+    }
+    const id = workspace.currentId
+    return until(() => !!workspace.vault && workspace.currentId === id)
+  }
+
+  // A sprint started from a widget while the app was away goes on here, with the time it has left.
+  // Without one, and with none of the page's own, what a past launch left on the Lock Screen goes.
+  async function takeSprint() {
+    const s = (await native!.sprint.take?.().catch(() => null)) ?? null
+    if (s && s.endsAt > Date.now() && !sprint.run && (await inBook()))
+      await sprint.pickUp(s.at, s.endsAt)
+    if (!sprint.run) native!.sprint.show(null)
+  }
+  const back = () => document.visibilityState === 'visible' && void takeSprint()
+  document.addEventListener('visibilitychange', back)
+  void takeSprint()
+  onBeforeUnmount(() => {
+    stop()
+    document.removeEventListener('visibilitychange', back)
+  })
 }
 
 /** The route's place, for Handoff: a book's lens, with its scene or entry. Null elsewhere. */
@@ -241,7 +263,8 @@ export function useSprintActivity() {
       // A sprint that ended, or gave way to its break: felt in the hand.
       if (was && was.includes(':sprint:') && !now.startsWith(`${was.split(':')[0]}:sprint:`))
         haptic('success')
-      show(true)
+      // Nothing at the start: a widget's sprint may be on the Lock Screen (useNativeLinks).
+      if (now || was) show(true)
     },
     { immediate: true },
   )

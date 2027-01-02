@@ -424,6 +424,22 @@ export const useSprintStore = defineStore('sprint', () => {
     await begin(1, undefined, endsAt)
   }
 
+  /** Takes over a sprint started outside the page (an iPhone widget), from when it started. */
+  async function pickUp(at: number, endsAt: number) {
+    if (run.value || endsAt - Date.now() < 1000) return
+    known.value = true
+    cycle.value = []
+    dropped.value = []
+    summaryOpen.value = false
+    await begin(1, workspace.lastScene ?? undefined)
+    const r = run.value as Run | null
+    if (!r) return
+    r.at = new Date(at).toISOString()
+    r.length = endsAt - at
+    r.endsAt = endsAt
+    r.left = Math.max(0, endsAt - Date.now())
+  }
+
   // In a cloud book, the sprint is shared with the others in it, so they can see it and join.
   const presence = usePresenceStore()
   watch(
@@ -484,6 +500,7 @@ export const useSprintStore = defineStore('sprint', () => {
     words,
     start,
     join,
+    pickUp,
     saveNote,
     noteFor,
     pause,

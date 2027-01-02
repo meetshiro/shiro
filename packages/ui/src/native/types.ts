@@ -25,7 +25,11 @@ export interface NativeApp {
   /** Handoff: where the writer is, for their other devices to pick up. Null when nowhere. */
   handoff: { set(place: HandoffPlace | null): void }
   /** A sprint on the Lock Screen and in the Dynamic Island (a Live Activity). Null ends it. */
-  sprint: { show(sprint: SprintActivity | null): void }
+  sprint: {
+    show(sprint: SprintActivity | null): void
+    /** A sprint started from a widget while the page was away, said once (ms since 1970). */
+    take?(): Promise<{ at: number; endsAt: number } | null>
+  }
   /**
    * The keyboard's commands (iPad with a keyboard): holding ⌘ lists them. A command pressed is
    * heard by its id, since the system takes its keys before the page sees them.
